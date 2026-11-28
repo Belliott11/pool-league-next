@@ -2,16 +2,12 @@ import { headToHead } from "@/lib/headToHead"
 import { injuryBoard, statusInfo } from "@/lib/injuries"
 import { gameDays, playerLine } from "@/lib/nightRecap"
 import { adder, rank, say, streaks, twoWayPer25Of, type Item } from "@/lib/storylines"
-import type { PooleanState, Rsvp } from "@/lib/types"
+import type { PooleanState } from "@/lib/types"
 
 type Name = (id: string) => string
 
-const localToday = () => new Date().toLocaleDateString("en-CA")
 
-// The next night people have signed up for: the earliest RSVP that is today or later.
-export function upcomingRsvp(state: PooleanState, today = localToday()): Rsvp | null {
-  return [...(state.rsvps ?? [])].filter((r) => r.date >= today && r.playerIds.length > 0).sort((a, b) => a.date.localeCompare(b.date))[0] ?? null
-}
+export { upcomingRsvp } from "@/lib/upcomingNight"
 
 // Stories about this particular group: who is missing, who is hurt but coming, who is on a streak, who has a
 // history with whom. Ranked so the most interesting are first, never more than two about the same player.

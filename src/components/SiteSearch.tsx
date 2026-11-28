@@ -36,16 +36,6 @@ export function SiteSearch({ state, open, onOpenChange, go, openPlayer, readOnly
   const input = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault()
-        onOpenChange(true)
-      }
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [onOpenChange])
-  useEffect(() => {
     if (open) {
       setQ("")
       setActive(0)

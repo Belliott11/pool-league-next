@@ -4,7 +4,6 @@ import { lazyPage } from "@/lib/lazyPage"
 import { setAppGames } from "@/lib/matchup"
 import { setPaceGames } from "@/lib/per"
 import { AccountMenu } from "@/components/AccountMenu"
-import { StoryPublisher } from "@/components/StoryPublisher"
 import { PullToRefresh } from "@/components/PullToRefresh"
 import { SyncChip } from "@/components/SyncChip"
 import { getClient } from "@/lib/cloud"
@@ -18,7 +17,6 @@ import { headlinesBehind, headlinesFormulaStale } from "@/lib/published"
 import { readsBehind, readsFormulaStale } from "@/lib/writtenReads"
 import { myPlayerId, useWho } from "@/lib/identity"
 import { BottomNav } from "@/components/BottomNav"
-import { SiteSearch } from "@/components/SiteSearch"
 import { HomeScreenTip } from "@/components/HomeScreenTip"
 import { ArrowLeft, Search } from "lucide-react"
 import { DEFAULT_VIEW, hashToView, sameView, viewToHash, type View } from "@/lib/nav"
@@ -48,6 +46,10 @@ import { underCurrentRules } from "@/lib/rulebook"
 import type { PooleanState } from "@/lib/types"
 import { GamesPage } from "@/pages/Games"
 
+// The editor's headline publisher (it writes every headline, so its code is large) loads only for the editor.
+const StoryPublisher = lazyPage(() => import("@/components/StoryPublisher").then((m) => ({ default: m.StoryPublisher })))
+// Search loads the first time it is opened (Ctrl/Cmd+K is listened for here so the shortcut works before then).
+const SiteSearch = lazyPage(() => import("@/components/SiteSearch").then((m) => ({ default: m.SiteSearch })))
 const PlayersPage = lazyPage(() => import("@/pages/PlayersPage").then((m) => ({ default: m.PlayersPage })))
 const ExportPage = lazyPage(() => import("@/pages/ExportPage").then((m) => ({ default: m.ExportPage })))
 const PlayerDetailPage = lazyPage(() => import("@/pages/PlayerDetail").then((m) => ({ default: m.PlayerDetailPage })))
@@ -281,6 +283,21 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
     setPlayerIdState(id)
   }
   const [searching, setSearching] = useState(false)
+  // Search's code is fetched the first time it is wanted, then kept mounted.
+  const [searchLoaded, setSearchLoaded] = useState(false)
+  useEffect(() => {
+    if (searching) setSearchLoaded(true)
+  }, [searching])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        setSearching(true)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
   const openPlayer = (id: string) => {
     setPlayerId(id)
     go({ tab: "player", sub: "", player: id })
@@ -357,7 +374,11 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
     <ReadOnlyContext.Provider value={readOnly}>
     <UpdateContext.Provider value={readOnly ? null : update}>
     <LabelsContext.Provider value={{ labels, setPlayerLabels, hideLine: (t) => setPlayerLabels(HIDDEN, (cur) => (cur.includes(t) ? cur : [...cur, t])), restoreHidden: () => setPlayerLabels(HIDDEN, () => []), reviewLine: (t, verdict) => { const k = lineKey(t); const drop = (cur: string[]) => cur.filter((x) => lineKey(x) !== k); setPlayerLabels(HIDDEN, (cur) => (verdict === "no" ? [...drop(cur), t] : drop(cur))); setPlayerLabels(APPROVED, (cur) => (verdict === "ok" ? [...drop(cur), t] : drop(cur))) } }}>
-    {!readOnly && <StoryPublisher state={state} update={update} />}
+    {!readOnly && (
+      <Suspense fallback={null}>
+        <StoryPublisher state={state} update={update} />
+      </Suspense>
+    )}
     <div className="mx-auto flex max-w-5xl flex-col gap-4 p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-6">
       <a
         href="#main"
@@ -524,7 +545,11 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       </Tabs>
       </main>
       <BottomNav tab={tab} onChange={setTab} onSearch={() => setSearching(true)} editor={!readOnly} you={!!me} />
-      <SiteSearch state={state} open={searching} onOpenChange={setSearching} go={go} openPlayer={openPlayer} readOnly={readOnly} />
+      {searchLoaded && (
+        <Suspense fallback={null}>
+          <SiteSearch state={state} open={searching} onOpenChange={setSearching} go={go} openPlayer={openPlayer} readOnly={readOnly} />
+        </Suspense>
+      )}
       <p className="text-xs text-muted-foreground">
         {readOnly ? "You are viewing the shared stats. Only the league editor can make changes." : "A subset of the full site, with more stats on the classic site."}
       </p>

@@ -1,6 +1,4 @@
 import { Suspense, type ReactNode } from "react"
-import { PotyCard } from "./games/PlayOfYear"
-import { AwardsCard } from "./games/AwardVote"
 import { lazyPage } from "@/lib/lazyPage"
 import { Award, BookOpen, Newspaper, Calculator, CalendarDays, Crown, Dices, Radio, Shield, Swords, Trophy } from "lucide-react"
 import { PageSkeleton } from "@/components/PageSkeleton"
@@ -13,11 +11,9 @@ import { Section } from "@/components/Section"
 import { useReadOnly } from "@/lib/mode"
 import { Sidebar } from "./games/Sidebar"
 import { LiveBanner } from "./live/LiveBanner"
-import { GoingIn } from "./games/GoingIn"
-import { NightPreviewCard } from "./games/NightPreview"
 import { PickEmCard } from "./games/PickEm"
 import { findLiveGame } from "@/lib/live"
-import { upcomingRsvp } from "@/lib/nightPreview"
+import { upcomingRsvp } from "@/lib/upcomingNight"
 import { showHub } from "@/lib/offseason"
 import { OffseasonHub } from "./games/OffseasonHub"
 import { NewSeasonPrompt } from "./games/NewSeasonPrompt"
@@ -41,6 +37,12 @@ const Wrapped = lazyPage(() => import("./games/Wrapped").then((m) => ({ default:
 const FilmPlayPage = lazyPage(() => import("./games/FilmPlayPage").then((m) => ({ default: m.FilmPlayPage })))
 const AwardsPage = lazyPage(() => import("./games/AwardVote").then((m) => ({ default: m.AwardsPage })))
 const PlayOfYearPage = lazyPage(() => import("./games/PlayOfYear").then((m) => ({ default: m.PlayOfYearPage })))
+// The headline cards (they write headlines live, a large piece of code) load after the page shows; they sit below the fold.
+const GoingIn = lazyPage(() => import("./games/GoingIn").then((m) => ({ default: m.GoingIn })))
+const NightPreviewCard = lazyPage(() => import("./games/NightPreview").then((m) => ({ default: m.NightPreviewCard })))
+// The awards and Play of the Year cards load with their pages' code, only when the Games home shows them.
+const AwardsCard = lazyPage(() => import("./games/AwardVote").then((m) => ({ default: m.AwardsCard })))
+const PotyCard = lazyPage(() => import("./games/PlayOfYear").then((m) => ({ default: m.PotyCard })))
 const DreamMatchupPage = lazyPage(() => import("./games/DreamMatchupPage").then((m) => ({ default: m.DreamMatchupPage })))
 const SeasonPreviewPage = lazyPage(() => import("./games/SeasonPreviewPage").then((m) => ({ default: m.SeasonPreviewPage })))
 const RulesPage = lazyPage(() => import("./games/RulesPage").then((m) => ({ default: m.RulesPage })))
@@ -190,8 +192,10 @@ export function GamesPage({
             state.games.some((g) => g.scoringEvents.length > 0) && { key: "how", Icon: Calculator, title: "How the numbers work", text: "The odds, runs and Two-Way explained on real moments.", onClick: () => go("how") },
           ]}
         />
-        <AwardsCard state={state} onOpen={() => go("awards")} />
-        <PotyCard state={state} onOpen={() => go("poty")} />
+        <Suspense fallback={null}>
+          <AwardsCard state={state} onOpen={() => go("awards")} />
+          <PotyCard state={state} onOpen={() => go("poty")} />
+        </Suspense>
         <TopPlays state={state} />
         {showHub(state) && <div id="offseason-hub" className="scroll-mt-24"><OffseasonHub state={state} onWrapped={() => go("wrapped")} onOpenPlayer={onOpenPlayer} onLive={() => go("live")} onOpenGame={open} /></div>}
         <GameAlerts />
@@ -199,8 +203,10 @@ export function GamesPage({
           <PickEmCard state={state} />
         </div>
         {/* The hub already covers opening night, so the regular next-night card would repeat it. */}
-        {!(showHub(state) && upcomingRsvp(state)?.date === state.openingNight?.date) && <NightPreviewCard state={state} update={update} />}
-        <GoingIn state={state} update={update} />
+        <Suspense fallback={null}>
+          {!(showHub(state) && upcomingRsvp(state)?.date === state.openingNight?.date) && <NightPreviewCard state={state} update={update} />}
+          <GoingIn state={state} update={update} />
+        </Suspense>
         <GameLog state={state} update={update} onOpen={open} />
         {!readOnly && (
           <>

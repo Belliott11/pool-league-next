@@ -271,6 +271,10 @@ score (A's ball, B's ball) are solved together, since an empty trip only hands t
 `floor`) settles on its own, and then one pass from the top is exact. Same answers to six decimals; drama for every game went from 4.9 s
 to 0.07 s cold. `possessionOdds` (shotChoice.ts) solves its pairs the same way. `pointsAdded(state)` for the whole league is kept per copy
 of the league data like the per-game answers.
+First-load script trimmed 2026-11-28 (977 KB to 875 KB): search (`SiteSearch`, loaded on first open; App owns Ctrl/Cmd+K), the
+editor's `StoryPublisher`, and the Games home's award, Play of the Year, going-in, night preview and season headlines cards load lazily.
+The headline code (`storylines.ts`, 83 KB) stays off the first load: `upcomingRsvp` lives in `src/lib/upcomingNight.ts` and
+`RecordsCard` in its own file, so nothing eager imports `nightPreview.ts` or `SeasonCards.tsx`. Keep it that way when adding imports.
 Avatars use 160px WebP copies (`public/photos/sm`, `playerThumbUrl`); run `scripts/photo-thumbs.sh` after adding a photo. The league
 data is fetched with a plain request (`fetchPublic` in `src/lib/cloud.ts`) while the database library loads.
 

@@ -11,7 +11,12 @@ import { AwardRaceCard } from "./AwardRace"
 import { AttendanceCard, RivalriesCard } from "./RivalryCards"
 import { SeasonPredictionsCard } from "./Predictions"
 import { PredictionScorecard } from "./PredictionScorecard"
-import { RecordsCard, SeasonStoriesCard } from "./SeasonCards"
+import { RecordsCard } from "./RecordsCard"
+import { lazyPage } from "@/lib/lazyPage"
+import { Suspense } from "react"
+
+// The season headlines write themselves live (a large piece of code), so their card loads after the page shows.
+const SeasonStoriesCard = lazyPage(() => import("./SeasonCards").then((m) => ({ default: m.SeasonStoriesCard })))
 import { distinctNumbers } from "@/lib/format"
 import { showHub } from "@/lib/offseason"
 import { MIN_GAMES as MIN_RANKED } from "@/lib/ratings"
@@ -140,7 +145,9 @@ export function Sidebar({
           )}
         </CardContent>
       </Card>
-      <SeasonStoriesCard state={state} update={update} />
+      <Suspense fallback={null}>
+        <SeasonStoriesCard state={state} update={update} />
+      </Suspense>
       <AwardRaceCard state={state} onOpenPlayer={onOpenPlayer} />
       {state.openingNight && !showHub(state) && <SeasonPredictionsCard state={state} />}
       <InjuryBoard state={state} update={update} onOpenPlayer={onOpenPlayer} />

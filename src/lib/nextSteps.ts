@@ -1,5 +1,5 @@
 import { findLiveGame } from "@/lib/live"
-import { upcomingRsvp } from "@/lib/nightPreview"
+import { upcomingRsvp } from "@/lib/upcomingNight"
 import { isOffseason, seasonGames, showHub } from "@/lib/offseason"
 import { openForVotes } from "@/lib/pickem"
 import { currentSet, teamOf } from "@/lib/seasonTeams"
