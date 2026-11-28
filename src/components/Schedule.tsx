@@ -22,7 +22,7 @@ export function ScheduleCard({ state, onOpenPlayer }: { state: PooleanState; onO
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
         <p className="text-muted-foreground">
-          Who everyone played with and against, by power ranking, and the record an average player would have had in the same games (same
+          Who everyone played with and against, by rating, and the record an average player would have had in the same games (same
           teammates, same opponents, same team sizes). Toughest schedule first. Over every result, {MIN_RESULTS}+ games.
         </p>
         <div className="overflow-x-auto">
@@ -69,8 +69,9 @@ export function ScheduleCard({ state, onOpenPlayer }: { state: PooleanState; onO
           </table>
         </div>
         <p className="text-xs text-muted-foreground">
-          Teammates and opponents are their average power ranking (0 to 100, an average player is {AVERAGE_PCT}). Rankings are everyone's
-          current ones, so this looks back with what is known now. Every result counts here, whatever the filters.
+          Teammates and opponents are their average rating (0 to 100, an average player is {AVERAGE_PCT}): the power ranking, with a newcomer's
+          own results mixed in until they have a few ranked nights. Ratings are everyone's current ones, so this looks back with what is known
+          now. Every result counts here, whatever the filters.
         </p>
       </CardContent>
     </Card>

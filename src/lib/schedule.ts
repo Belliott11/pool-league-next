@@ -2,8 +2,8 @@ import { matchups } from "@/lib/evenTeams"
 import { getRealMatchupModel, PREGAME_SHRINK } from "@/lib/matchup"
 import type { PooleanState } from "@/lib/types"
 
-// Strength of schedule (Stats page, Matchups tab): over every result, how strong each player's teammates and opponents were, by power
-// ranking, and the record an average player would have had in exactly their games. That average player is them swapped for a ranking of
+// Strength of schedule (Stats page, Matchups tab): over every result, how strong each player's teammates and opponents were, by the
+// model's rating (power ranking with newcomers' results mixed in, blendPct in matchup.ts), and the record an average player would have had in exactly their games. That average player is them swapped for a ranking of
 // AVERAGE_PCT, with the pre-game read's own weights for power rankings and team size (matchup.ts; the history-together term is left out,
 // since it would count each game's own result). Rankings are everyone's current ones (last summer's season card), so this is a look back,
 // not what was known on the night. Every result counts whatever the filters, like records.

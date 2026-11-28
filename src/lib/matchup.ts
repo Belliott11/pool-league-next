@@ -13,7 +13,10 @@ const REAL_MATCHUP_L2 = 0.05
 // only the games before it, the raw odds were overconfident (its 80%+ calls were right about two times
 // in three), and shrinking them lowered log loss on every window tested. It never changes which side is
 // favored, only how sure the number sounds.
-export const PREGAME_SHRINK = 0.7
+// Retuned 2026-11-28 once newcomers were rated from their results (blendPct): with that, the raw odds were too cautious, not too sure.
+// Called from earlier games only: 0.7 gave 0.479, 0.85 0.459, 1.0 0.446, 1.2 0.436; the season's second half was best at 1.0 (0.490 against
+// 0.507 at 0.7, 0.492 at 1.2), and larger values only helped the thin early nights, so 1.0 (no pull). Its 80%+ calls went 15 of 15.
+export const PREGAME_SHRINK = 1
 const REAL_MATCHUP_FACTOR_LABELS = ["Power rankings", "Extra player", "History together and against"]
 
 // Real percentile assumed for a player with literally no track record at all (see app.js).
@@ -32,6 +35,20 @@ const byPlayOrder = (x: RealGame, y: RealGame) =>
   x.n - y.n
 
 const shrunkEdge = (rec: Rec) => (rec ? (rec.w + 2.5) / (rec.gp + 5) - 0.5 : 0)
+
+// Newcomers rated from their results (2026-11-28): a player's power ranking leans toward the percentile their own win record implies
+// (50 plus 100 times their shrunk win edge) until they have a few ranked nights. The record counts as BLEND_NIGHTS nights once it has a
+// few games behind it (games / (games + 3) of that), so a guest who keeps winning stops being rated as if near the bottom. Called from
+// earlier games only, it took log loss from 0.575 to 0.476 over all 45 calls; almost all of the gain is early in the season, when
+// rankings are thin (first half 0.639 to 0.443, second half 0.515 to 0.509). 5 and 8 nights did almost as well.
+export const BLEND_NIGHTS = 3
+type IndivRec = { w: number; gp: number }
+export function blendPct(rank: number, nights: number, rec: IndivRec | undefined): number {
+  if (!rec || rec.gp === 0) return rank
+  const weight = (BLEND_NIGHTS * rec.gp) / (rec.gp + 3)
+  const fromRecord = Math.max(0, Math.min(100, 50 + 100 * shrunkEdge(rec)))
+  return (nights * rank + weight * fromRecord) / (nights + weight)
+}
 
 function realMatchupFeatures(
   a: string[],
@@ -111,10 +128,15 @@ function buildRealMatchupRows(): Row[] {
   const rows: Row[] = []
   const together: Record<string, { w: number; gp: number }> = {}
   const against: Record<string, { w: number; gp: number }> = {}
+  const indiv: Record<string, { w: number; gp: number }> = {} // each player's own record from earlier games, for blendPct
   const bump = (map: Record<string, { w: number; gp: number }>, key: string, won: boolean) => {
     const r = map[key] || (map[key] = { w: 0, gp: 0 })
     r.gp++
     if (won) r.w++
+  }
+  const bumpPlayers = (a: string[], b: string[], aWon: boolean) => {
+    a.forEach((p) => bump(indiv, p, aWon))
+    b.forEach((p) => bump(indiv, p, !aWon))
   }
   let prevCards: Record<string, { powerPct: number }> | null = null
   realSeasonsInOrder().forEach((season) => {
@@ -128,8 +150,9 @@ function buildRealMatchupRows(): Row[] {
       }
       const pctOf = (id: string) => {
         const v = nightPcts[id]
-        if (v && v.length) return v.reduce((x, y) => x + y, 0) / v.length
-        return prevCards && prevCards[id] ? prevCards[id].powerPct : UNKNOWN_PLAYER_PCT
+        const rank = v && v.length ? v.reduce((x, y) => x + y, 0) / v.length : prevCards && prevCards[id] ? prevCards[id].powerPct : UNKNOWN_PLAYER_PCT
+        const nights = v && v.length ? v.length : prevCards && prevCards[id] ? BLEND_NIGHTS : 0
+        return blendPct(rank, nights, indiv[id])
       }
       const x = realMatchupFeatures(
         g.a,
@@ -150,6 +173,7 @@ function buildRealMatchupRows(): Row[] {
           bump(against, `${q}|${p}`, !aWon)
         }),
       )
+      bumpPlayers(g.a, g.b, aWon)
     })
     prevCards = season.cards
   })
@@ -157,7 +181,8 @@ function buildRealMatchupRows(): Row[] {
   if (appGames.length) {
     const L = realMatchupLookups()
     appGames.forEach((g) => {
-      const x = realMatchupFeatures(g.a, g.b, (id) => (prevCards && prevCards[id] ? prevCards[id].powerPct : L.pctOf(id)), (p, q) => together[[p, q].sort().join("|")], (p, q) => against[`${p}|${q}`])
+      const pctOf = (id: string) => blendPct(prevCards && prevCards[id] ? prevCards[id].powerPct : L.rankPctOf(id), L.nightsOf(id), indiv[id])
+      const x = realMatchupFeatures(g.a, g.b, pctOf, (p, q) => together[[p, q].sort().join("|")], (p, q) => against[`${p}|${q}`])
       const aWon = g.w === "A"
       rows.push({ x, y: aWon ? 1 : 0 })
       const pairs = (ids: string[]) => ids.flatMap((p, i) => ids.slice(i + 1).map((q) => [p, q].sort().join("|")))
@@ -169,6 +194,7 @@ function buildRealMatchupRows(): Row[] {
           bump(against, `${q}|${p}`, !aWon)
         }),
       )
+      bumpPlayers(g.a, g.b, aWon)
     })
   }
   return rows
@@ -192,8 +218,15 @@ function fitRealMatchupWeights(rows: Row[], start: Features = [0, 0, 0], iterati
 // not ranked this season), and every season's together/against records summed.
 function realMatchupLookups() {
   const pct: Record<string, number> = {}
+  const nights: Record<string, number> = {} // ranked nights in the season their ranking comes from
+  const indiv: Record<string, { w: number; gp: number }> = {}
   const together: Record<string, { w: number; gp: number }> = {}
   const against: Record<string, { w: number; gp: number }> = {}
+  const bumpIndiv = (id: string, won: boolean) => {
+    const r = indiv[id] || (indiv[id] = { w: 0, gp: 0 })
+    r.gp++
+    if (won) r.w++
+  }
   const add = (map: Record<string, { w: number; gp: number }>, src: Record<string, PairRecord>) =>
     Object.entries(src).forEach(([k, v]) => {
       const r = map[k] || (map[k] = { w: 0, gp: 0 })
@@ -203,12 +236,19 @@ function realMatchupLookups() {
   realSeasonsInOrder().forEach((season) => {
     Object.entries(season.cards).forEach(([slug, c]) => {
       pct[slug] = c.powerPct
+      nights[slug] = season.rankings.filter((r) => r.players.some((p) => p.slug === slug)).length || BLEND_NIGHTS
+    })
+    season.games.forEach((g) => {
+      g.a.forEach((p) => bumpIndiv(p, g.w === "A"))
+      g.b.forEach((p) => bumpIndiv(p, g.w === "B"))
     })
     add(together, season.together)
     add(against, season.against)
   })
   appGames.forEach((g) => {
     const aWon = g.w === "A"
+    g.a.forEach((p) => bumpIndiv(p, aWon))
+    g.b.forEach((p) => bumpIndiv(p, !aWon))
     const bumpRec = (map: Record<string, { w: number; gp: number }>, key: string, won: boolean) => {
       const r = map[key] || (map[key] = { w: 0, gp: 0 })
       r.gp++
@@ -225,7 +265,11 @@ function realMatchupLookups() {
     )
   })
   return {
-    pctOf: (id: string) => pct[id] ?? UNKNOWN_PLAYER_PCT,
+    // The rating the model uses: the power ranking, with newcomers' results mixed in (blendPct).
+    pctOf: (id: string) => blendPct(pct[id] ?? UNKNOWN_PLAYER_PCT, nights[id] ?? 0, indiv[id]),
+    // The room's own power ranking, for anywhere it is shown or used as a power ranking.
+    rankPctOf: (id: string) => pct[id] ?? UNKNOWN_PLAYER_PCT,
+    nightsOf: (id: string) => nights[id] ?? 0,
     hasPct: (id: string) => id in pct,
     togetherOf: ((p: string, q: string) => together[[p, q].sort().join("|")]) as Lookup2,
     againstOf: ((p: string, q: string) => against[`${p}|${q}`]) as Lookup2,
@@ -439,5 +483,5 @@ export function worstPairingGap(teams: string[][]): number {
 // A player's power ranking from the old site's votes (0 to 100), or null when they have none.
 export function powerOf(id: string): number | null {
   const L = getRealMatchupModel()?.lookups
-  return L && L.hasPct(id) ? L.pctOf(id) : null
+  return L && L.hasPct(id) ? L.rankPctOf(id) : null
 }

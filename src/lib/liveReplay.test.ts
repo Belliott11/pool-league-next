@@ -4,7 +4,7 @@ import type { Game, PooleanState } from "@/lib/types"
 
 // Checks the live odds' PREGAME_WEIGHT_LIVE (live.ts) against every game on record, each called from only the nights before it: the results
 // that were never filmed at their opening moment (at 0-0 the live odds are exactly the weighted pre-game read), and the complete filmed
-// games at every moment, basket by basket. Each game counts once. The shipped weight must beat both the full read and starting at 50/50;
+// games at every moment, basket by basket. Each game counts once. The shipped weight must beat starting at 50/50 and at least tie the full read;
 // when new games make it fail, rerun the sweep in the CLAUDE.md "Live win probability" notes. Needs public/test-data.json (never committed).
 const FILE = "public/test-data.json"
 vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} })
@@ -55,6 +55,8 @@ it.skipIf(!existsSync(FILE))("the live odds' pre-game weight beats the full read
   }
   const shipped = average(PREGAME_WEIGHT_LIVE)
   expect(unfilmed.length + filmed.length).toBeGreaterThanOrEqual(30)
-  expect(shipped).toBeLessThan(average(1)) // the full read
+  // The shipped weight is the full read since 2026-11-28 (then it only has to tie it), and nothing lower may beat it by much.
+  expect(shipped).toBeLessThanOrEqual(average(1) + 1e-9) // the full read
+  expect(shipped).toBeLessThanOrEqual(average(0.8) + 0.005)
   expect(shipped).toBeLessThan(average(0)) // 50/50
 }, 300000)

@@ -534,8 +534,9 @@ Fame). Every result on record (the old site's list, then this site's games after
 nights only) and the final score when it agrees with who won and the game was not stopped early (two August 16 films log 7-18 and 0-6 for
 the winners, so partly filmed). Views: most even and most lopsided on paper, upsets (biggest favourites first), closest finals and
 blowouts; uneven matchups marked "2 on 3"; rows with a game open it. Every result counts whatever the filters, like records. On
-2026-11-28: the favourite won 33 of 45 called games; the July 29 rematches (Adam and Ben, 95% against Michael, Ian and Zach) are the
-biggest upsets, and August 16's 19-6 the biggest blowout. The selected view is marked with an outline and bold, not the filled accent
+2026-11-28: the favourite won 33 of 45 called games, the July 29 rematches (Adam and Ben, 95% against Michael, Ian and Zach) the biggest
+upsets; after the newcomer fix the same day, 34 of 45, that game 68%, and the biggest upset August 10's (77%). August 16's 19-6 is the
+biggest blowout. The selected view is marked with an outline and bold, not the filled accent
 button, which failed contrast at small size in light mode.
 
 ## What an extra player is worth, strength of schedule (2026-11-28)
@@ -548,8 +549,8 @@ button, which failed contrast at small size in light mode.
   teams?: over every result (8+), each player's teammates' and opponents' average power ranking and the record an average player
   (`AVERAGE_PCT` 50 in their place) would have had in the same games, with the read's power and team-size weights and `PREGAME_SHRINK`
   (history left out, since it would count each game's own result). Current rankings, so a look back. Toughest schedule first. On
-  2026-11-28: Evan's was toughest (an average player 7-9, he went 12-4), Lukas's easiest (10-4); Zach's was average (27-27) and he went
-  17-37. Win impact (winImpact.ts, deep-dive card and Player page) already measures each player's own effect on winning, so this card sticks
+  2026-11-28 (after the newcomer fix): Evan's was toughest (an average player 7-9, he went 12-4), Lukas's easiest (11-3); Zach's an
+  average player would have gone 25-29, and he went 17-37. Ratings are the model's blended ones. Win impact (winImpact.ts, deep-dive card and Player page) already measures each player's own effect on winning, so this card sticks
   to the schedule.
 
 ## Game drama rating (2026-11-27)
@@ -841,12 +842,21 @@ nights were filmed (the old site's results have no scores), so it says nothing y
 
 `src/lib/live.ts`: an exact race to the target (win by 2) from the pre-game read (`predictRealMatchup`, fitted on the old site's 60 results:
 power rankings, extra player, history together and against) and the baskets so far (the read counts as 20 baskets, `PRIOR_SCORES`). The live
-odds start from 0.9 of the read's lean (`PREGAME_WEIGHT_LIVE`; 0.7 until 2026-11-28, see below).
+odds start from the full read (`PREGAME_WEIGHT_LIVE` 1; 0.7 until 2026-11-28, see below).
 Team strength in the read is the sum of power rankings scaled by the average team size (`realMatchupFeatures` in matchup.ts, since
 2026-11-28): the old team average made a lower-ranked third player look like he weakened his team, so the bigger team in 16 called uneven
 games was expected to win 5 and won 11. Called from earlier games only, the sum took log loss from 0.656 to 0.575 over all 45 calls (uneven
-0.995 to 0.789) and is identical for even teams. The live weight was swept again with it (liveReplay.test.ts): 0.9 best at 0.532 (0.7
-0.542, the full read 0.534), flat 0.8 to 1.0. The notes below are from before that change. At 0-0 the live odds equal that, so every result on record tests it.
+0.995 to 0.789) and is identical for even teams.
+Newcomers rated from their results (same day, asked): `blendPct` in matchup.ts leans each player's ranking toward the percentile their own
+record implies (50 plus 100 times the shrunk win edge), the record counting as `BLEND_NIGHTS` (3) ranked nights once it has a few games
+(times games / (games + 3)); in the backtest only from earlier games, in the current model from every result. Log loss 0.575 to 0.476
+(first half of the season 0.639 to 0.443, second half 0.515 to 0.509). Michael went from 0 to 39, Lukas 8 to 36, Ian 21 to 36; regulars
+move a point or two. With that the read was too cautious, so `PREGAME_SHRINK` went from 0.7 to 1 (0.446; the second half best at 1.0) and
+the live weight to 1 (sweep 0.407 at 1.0, 0.464 at 0.7; values above 1 only look better because of the 1% clamp in the check). The bigger
+team in called uneven games is now expected to win 10.8 of 16 (it won 11), and the 80%+ calls won 97 to 98%. `powerOf` and anything shown
+as a power ranking keep the room's own ranking (`lookups.rankPctOf`); the model and strength of schedule use the blended one (`pctOf`).
+The classic layer's copy of the model (legacy-core.ts) was removed: its `getRealMatchupModel`, `predictRealMatchup` and
+`computeRealMatchupTrackRecord` hand off to matchup.ts. The notes below are from before these changes. At 0-0 the live odds equal that, so every result on record tests it.
 Checked 2026-11-24 on all 44 games with a pre-game call (35 unfilmed results at their opening moment, 9 filmed games at every moment,
 each game counted once, calls from earlier nights only): 0.7 is best (log loss 0.582; 0.5 gave 0.591, the full read 0.611), flat from 0.6
 to 0.8. The 9 filmed games alone pointed to 0.5 or less, but they come mostly from the read's two worst nights. Over all its calls the read
