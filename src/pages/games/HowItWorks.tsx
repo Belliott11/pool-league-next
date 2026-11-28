@@ -188,7 +188,7 @@ function LiveOdds({ state }: { state: PooleanState }) {
           </li>
           {walk.pre !== null && (
             <li>
-              The live odds take {Math.round(PREGAME_WEIGHT_LIVE * 100)}% of that read's lean, so they start at {pct(walk.start)}. Checked on every result on record, the full read was too sure.
+              The live odds take {Math.round(PREGAME_WEIGHT_LIVE * 100)}% of that read's lean, so they start at {pct(walk.start)}. Checked on every result on record, the full read was a little too sure.
             </li>
           )}
           <li>The read counts as 20 baskets of evidence. Each basket after that shifts how often each team is expected to score, so a team that keeps scoring is believed more.</li>

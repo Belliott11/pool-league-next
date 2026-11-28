@@ -538,6 +538,20 @@ blowouts; uneven matchups marked "2 on 3"; rows with a game open it. Every resul
 biggest upsets, and August 16's 19-6 the biggest blowout. The selected view is marked with an outline and bold, not the filled accent
 button, which failed contrast at small size in light mode.
 
+## What an extra player is worth, strength of schedule (2026-11-28)
+
+- `src/lib/extraPlayer.ts`: every result with one more player on a side, the bigger team's record (leaned on 50/50 by `LEAN` 4 games), and
+  the head start for the short team that evens it in a race to `DEFAULT_TARGET` (the basket share that wins that often, then the head
+  start nearest 50%). Shown on the Rules page as the "What an extra player is worth" idea and in the uneven-teams question's note
+  (ruleIdeas.ts). On 2026-11-28: 11 of 17, a 3-point head start in a game to 21 (49% after). It also led to the read's sum fix above.
+- `src/lib/schedule.ts`, card `ScheduleCard` (`src/components/Schedule.tsx`) on the Stats page's Matchups tab under How even were the
+  teams?: over every result (8+), each player's teammates' and opponents' average power ranking and the record an average player
+  (`AVERAGE_PCT` 50 in their place) would have had in the same games, with the read's power and team-size weights and `PREGAME_SHRINK`
+  (history left out, since it would count each game's own result). Current rankings, so a look back. Toughest schedule first. On
+  2026-11-28: Evan's was toughest (an average player 7-9, he went 12-4), Lukas's easiest (10-4); Zach's was average (27-27) and he went
+  17-37. Win impact (winImpact.ts, deep-dive card and Player page) already measures each player's own effect on winning, so this card sticks
+  to the schedule.
+
 ## Game drama rating (2026-11-27)
 
 `src/lib/drama.ts`, `src/components/Drama.tsx`: each finished game with 4+ baskets scored by the excitement index, the total of every
@@ -827,7 +841,12 @@ nights were filmed (the old site's results have no scores), so it says nothing y
 
 `src/lib/live.ts`: an exact race to the target (win by 2) from the pre-game read (`predictRealMatchup`, fitted on the old site's 60 results:
 power rankings, extra player, history together and against) and the baskets so far (the read counts as 20 baskets, `PRIOR_SCORES`). The live
-odds start from 0.7 of the read's lean (`PREGAME_WEIGHT_LIVE`). At 0-0 the live odds equal that, so every result on record tests it.
+odds start from 0.9 of the read's lean (`PREGAME_WEIGHT_LIVE`; 0.7 until 2026-11-28, see below).
+Team strength in the read is the sum of power rankings scaled by the average team size (`realMatchupFeatures` in matchup.ts, since
+2026-11-28): the old team average made a lower-ranked third player look like he weakened his team, so the bigger team in 16 called uneven
+games was expected to win 5 and won 11. Called from earlier games only, the sum took log loss from 0.656 to 0.575 over all 45 calls (uneven
+0.995 to 0.789) and is identical for even teams. The live weight was swept again with it (liveReplay.test.ts): 0.9 best at 0.532 (0.7
+0.542, the full read 0.534), flat 0.8 to 1.0. The notes below are from before that change. At 0-0 the live odds equal that, so every result on record tests it.
 Checked 2026-11-24 on all 44 games with a pre-game call (35 unfilmed results at their opening moment, 9 filmed games at every moment,
 each game counted once, calls from earlier nights only): 0.7 is best (log loss 0.582; 0.5 gave 0.591, the full read 0.611), flat from 0.6
 to 0.8. The 9 filmed games alone pointed to 0.5 or less, but they come mostly from the read's two worst nights. Over all its calls the read

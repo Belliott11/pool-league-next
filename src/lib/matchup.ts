@@ -13,7 +13,7 @@ const REAL_MATCHUP_L2 = 0.05
 // only the games before it, the raw odds were overconfident (its 80%+ calls were right about two times
 // in three), and shrinking them lowered log loss on every window tested. It never changes which side is
 // favored, only how sure the number sounds.
-const PREGAME_SHRINK = 0.7
+export const PREGAME_SHRINK = 0.7
 const REAL_MATCHUP_FACTOR_LABELS = ["Power rankings", "Extra player", "History together and against"]
 
 // Real percentile assumed for a player with literally no track record at all (see app.js).
@@ -40,7 +40,12 @@ function realMatchupFeatures(
   togetherOf: Lookup2,
   againstOf: Lookup2,
 ): Features {
-  const avg = (ids: string[]) => ids.reduce((sum, id) => sum + pctOf(id), 0) / ids.length
+  // Team strength is the sum of the players' power rankings, scaled by the average team size in the game, so even teams come out exactly
+  // as an average would. An average made a third player who ranks below his teammates look like he weakened his team, and the extra-player
+  // weight could not make up for it: the bigger team was expected to win 5 of 16 called uneven games and won 11 (2026-11-28). Called from
+  // earlier games only, the sum lowered log loss from 0.656 to 0.575 over all 45 calls (uneven games 0.995 to 0.789; even games unchanged).
+  const sum = (ids: string[]) => ids.reduce((total, id) => total + pctOf(id), 0)
+  const size = (a.length + b.length) / 2
   const chem = (ids: string[]) => {
     let sum = 0
     let n = 0
@@ -59,7 +64,7 @@ function realMatchupFeatures(
       n++
     }),
   )
-  return [(avg(a) - avg(b)) / 10, a.length - b.length, 10 * (chem(a) - chem(b) + (n ? h2h / n : 0))]
+  return [(sum(a) - sum(b)) / size / 10, a.length - b.length, 10 * (chem(a) - chem(b) + (n ? h2h / n : 0))]
 }
 
 interface Row {

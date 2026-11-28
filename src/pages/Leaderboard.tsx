@@ -1,5 +1,6 @@
 import { SeasonSwitch } from "@/components/SeasonSwitch"
 import { EvenTeamsCard } from "@/components/EvenTeams"
+import { ScheduleCard } from "@/components/Schedule"
 import { seasonView } from "@/lib/season"
 import { AdvancedReads } from "./leaderboard/AdvancedReads"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
@@ -122,6 +123,7 @@ export function LeaderboardPage({
         {k === "comparison" && <FatigueCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "comparison" && <WeatherCard state={state} />}
         {k === "matchups" && <EvenTeamsCard state={state} />}
+        {k === "matchups" && <ScheduleCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "style" && <CalibrationCard state={state} />}
         {k === "style" && <FormVsReadCard state={state} />}
         <LegacyPanels state={season} section={k} onOpenPlayer={onOpenPlayer} version={version} />

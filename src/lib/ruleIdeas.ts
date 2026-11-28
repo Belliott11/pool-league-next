@@ -1,3 +1,4 @@
+import { extraPlayer } from "@/lib/extraPlayer"
 import { filmedGames } from "@/lib/filmed"
 import { joinNames } from "@/lib/format"
 import { currentRules } from "@/lib/rulebook"
@@ -49,7 +50,11 @@ export function ruleGaps(state: PooleanState, text = rulesText()): Gap[] {
       section: "General principle",
       topic: "Uneven teams",
       ask: "With an odd number of players (3 against 2), is anything different: a head start, a sub, a shorter game?",
-      why: uneven ? `${uneven} ${uneven === 1 ? "game has" : "games have"} had uneven teams.` : null,
+      why: (() => {
+        const x = extraPlayer(state)
+        if (x) return `The team with the extra player has won ${x.bigWon} of ${x.games} uneven games.${x.headStart ? ` A ${x.headStart}-point head start for the short team would have made them about even.` : ""}`
+        return uneven ? `${uneven} ${uneven === 1 ? "game has" : "games have"} had uneven teams.` : null
+      })(),
       covered: /uneven|odd number|extra player|short.?handed|3 (on|against|v) 2/,
     },
     {
@@ -138,6 +143,19 @@ export function ruleIdeas(state: PooleanState): Idea[] {
             : "2s pay better than 3s, so most 3s are a worse shot. Moving the line in a little would make the 3 a real choice.",
     })
   }
+  // Uneven teams: what the extra player has been worth, and the head start that would even it (extraPlayer.ts).
+  const extra = extraPlayer(state)
+  if (extra) {
+    out.push({
+      key: "uneven",
+      title: "What an extra player is worth",
+      fact: `The team with the extra player won ${extra.bigWon} of ${extra.games} games with one more player (${pct(extra.bigWon / extra.games)}).`,
+      idea: extra.headStart
+        ? `Going by those games, starting the short team ${extra.headStart} ${extra.headStart === 1 ? "point" : "points"} up in a game to ${extra.target} would make it about even (the bigger team would win about ${pct(extra.after)}). Worth trying as a trial rule on a night with an odd number.`
+        : "The extra player has not been winning more than half the time, so uneven teams look fair as they are.",
+    })
+  }
+
   // Instant replay: how often a flagged call was overturned.
   const reviews = state.games.flatMap((g) => g.reviews ?? [])
   const decided = reviews.filter((r) => r.verdict)

@@ -115,7 +115,9 @@ const PRIOR_SCORES = 20
 // 0.6 to 0.8. The 9 filmed games alone pointed lower (0.5 or less), but they come mostly from the read's two worst nights (Jul 29, Aug 16);
 // over all its calls the read is right 73% of the time, though too sure at the top (its 80%+ calls won 67%). A team-specific point mix and
 // moving the odds by points instead of baskets did not help. src/lib/liveReplay.test.ts rechecks this with live data.
-export const PREGAME_WEIGHT_LIVE = 0.7
+// Swept again 2026-11-28 after the read's team strength became the sum of power rankings (matchup.ts; uneven games were badly undersold):
+// 0.9 is best (0.532; 0.7 gave 0.542, the full read 0.534, 0.5 0.565), flat from 0.8 to 1.0. The better read is worth leaning on more.
+export const PREGAME_WEIGHT_LIVE = 0.9
 
 export function winProbabilityFrom(a: number, b: number, target: number, pregameA: number | null, nA = 0, nB = 0): number {
   if (gameOver(a, b, target)) return a > b ? 0.99 : 0.01
