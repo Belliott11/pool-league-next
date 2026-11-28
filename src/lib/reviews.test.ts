@@ -39,3 +39,19 @@ test("the tally counts flags, calls and who was right, most overturned first", a
   expect(t).toMatchObject({ flagged: 5, settled: 4, overturned: 3 })
   expect(t.players.map((p) => [p.id, p.flagged, p.overturned, p.stood])).toEqual([["zach", 2, 2, 0], ["ben", 2, 1, 1]])
 })
+
+test("the tally keeps each person's calls newest first, counts the ones not watched back and the unsigned, and the right share", async () => {
+  const { reviewTally, rightShare } = await import("@/lib/reviews")
+  const g = (id: string, date: string, reviews: object[]) => ({ ...game, id, date, reviews }) as unknown as Game
+  const t = reviewTally([
+    g("a", "2026-08-01", [{ id: "1", at: 10, by: "ben", verdict: "overturned", note: "goaltend" }, { id: "2", at: 20, by: "ben" }, { id: "3", at: 30 }]),
+    g("b", "2026-08-08", [{ id: "4", at: 40, by: "ben", verdict: "stands" }]),
+  ])
+  expect(t).toMatchObject({ flagged: 4, settled: 2, overturned: 1, unsigned: 1 })
+  const ben = t.players[0]
+  expect(ben).toMatchObject({ flagged: 3, overturned: 1, stood: 1, waiting: 1 })
+  expect(ben.calls.map((c) => [c.id, c.gameId, c.verdict])).toEqual([["4", "b", "stands"], ["2", "a", null], ["1", "a", "overturned"]])
+  expect(ben.calls[2].note).toBe("goaltend")
+  expect(rightShare(ben)).toBe(0.5)
+  expect(rightShare({ overturned: 0, stood: 0 })).toBeNull()
+})

@@ -43,29 +43,58 @@ export function reviewTime(state: PooleanState, game: Game, r: Review): number |
 // Every call settled so far, for a season tally.
 export const settled = (games: Game[]) => games.flatMap((g) => (g.reviews ?? []).filter((r) => r.verdict))
 
+export interface ReviewCall {
+  id: string
+  gameId: string
+  date: string
+  at: number
+  note: string | null
+  verdict: "stands" | "overturned" | null
+}
+
+export interface ReviewPlayer {
+  id: string
+  flagged: number
+  overturned: number
+  stood: number
+  waiting: number // flagged, no call made yet
+  calls: ReviewCall[] // newest first
+}
+
 export interface ReviewTally {
   flagged: number // every flagged moment
   settled: number // ones the group made a call on
   overturned: number
-  players: { id: string; flagged: number; overturned: number; stood: number }[] // by who flagged it, most overturned first
+  unsigned: number // flagged with no name on it
+  players: ReviewPlayer[] // by who flagged it, most overturned first
 }
 
-// The season's replay reviews, all games given: how often a call is overturned, and who flags, and is right, most often.
+export const MIN_SETTLED = 3 // calls made before a person's overturn rate means much; fewer are shown in italics
+
+// The season's replay reviews, all games given: how often a call is overturned, and who flags, and is right, most often. Test games are
+// thrown away when they end, so they never reach this.
 export function reviewTally(games: Game[]): ReviewTally {
-  const all = games.flatMap((g) => g.reviews ?? [])
-  const by = new Map<string, { id: string; flagged: number; overturned: number; stood: number }>()
-  for (const r of all) {
+  const all = games.flatMap((g) => (g.reviews ?? []).map((r) => ({ r, g })))
+  const by = new Map<string, ReviewPlayer>()
+  for (const { r, g } of all) {
     if (!r.by) continue
-    const p = by.get(r.by) ?? { id: r.by, flagged: 0, overturned: 0, stood: 0 }
+    const p = by.get(r.by) ?? { id: r.by, flagged: 0, overturned: 0, stood: 0, waiting: 0, calls: [] }
     p.flagged++
     if (r.verdict === "overturned") p.overturned++
-    if (r.verdict === "stands") p.stood++
+    else if (r.verdict === "stands") p.stood++
+    else p.waiting++
+    p.calls.push({ id: r.id, gameId: g.id, date: g.date, at: r.at, note: r.note ?? null, verdict: r.verdict ?? null })
     by.set(r.by, p)
   }
+  for (const p of by.values()) p.calls.sort((a, b) => b.at - a.at)
   return {
     flagged: all.length,
-    settled: all.filter((r) => r.verdict).length,
-    overturned: all.filter((r) => r.verdict === "overturned").length,
+    settled: all.filter(({ r }) => r.verdict).length,
+    overturned: all.filter(({ r }) => r.verdict === "overturned").length,
+    unsigned: all.filter(({ r }) => !r.by).length,
     players: [...by.values()].sort((a, b) => b.overturned - a.overturned || b.flagged - a.flagged || a.id.localeCompare(b.id)),
   }
 }
+
+// Of the calls the group made on someone's reviews, the share overturned: how often they were right to stop the game. Null before any.
+export const rightShare = (p: Pick<ReviewPlayer, "overturned" | "stood">) => (p.overturned + p.stood ? p.overturned / (p.overturned + p.stood) : null)

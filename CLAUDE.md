@@ -157,6 +157,11 @@ in `game.reviews` (type `Review`). Once the recording's start time is known, `re
 video, and the Reviews card under the game video (`src/pages/games/ReviewsCard.tsx`) replays it from 8 s before to 3 s after, looping,
 at normal, 0.5x or 0.25x speed; the editor records "Call stands" or "Overturned". Without a recording time, the editor can set the moment
 from where the video is.
+Who calls for a review (asked 2026-11-28): `reviewTally` in reviews.ts counts each person's flags, overturned, stood and waiting (not
+watched back yet), their calls newest first, and unsigned flags; `rightShare` is overturned out of the ones called, in italics under
+`MIN_SETTLED` (3). Card `ReviewRecord` (`src/components/ReviewRecord.tsx`) on the Rules page under Trial rules (tap a name for their calls,
+each linking to its game, where the Reviews card is), `PlayerReviews` on the Player page's History tab (hidden until they flag one), and the
+Hall of Fame's Replay review board. On 2026-11-28 no review had been flagged yet, so the card shows how it works.
 
 Live stream with instant replay: anyone at the game pastes the unlisted YouTube live link (`src/components/StreamLink.tsx`; the editor's
 screen saves it directly, friends' through the function's `stream` action, which accepts only https YouTube links), saved as

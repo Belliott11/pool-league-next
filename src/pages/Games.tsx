@@ -118,7 +118,7 @@ export function GamesPage({
   }
 
   if (kind === "rules") {
-    return <Lazy><RulesPage state={state} update={update} onBack={goBack} /></Lazy>
+    return <Lazy><RulesPage state={state} update={update} onBack={goBack} onOpenPlayer={onOpenPlayer} /></Lazy>
   }
 
   if (kind === "how") {

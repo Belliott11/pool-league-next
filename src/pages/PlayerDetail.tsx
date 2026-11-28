@@ -42,6 +42,7 @@ import { SummerGoals } from "@/components/SummerGoals"
 import { PlayerFilm } from "@/components/FilmRoom"
 import { PageTabs, TabGroup, useJumpTab } from "@/components/PageTabs"
 import { PlayerMilestones } from "@/components/Milestones"
+import { PlayerReviews } from "@/components/ReviewRecord"
 import { syncLegacy } from "@/lib/legacy"
 import {
   PLAYER_PANELS,
@@ -340,6 +341,7 @@ export function PlayerDetailPage({
                 <>
                   <PlayerMilestones state={state} pid={pid} />
                   <PlayerFatigue state={state} pid={pid} />
+                  <PlayerReviews state={state} pid={pid} />
                   <PlayerGameFlow state={season} pid={pid} />
                   <PlayerOldSite state={state} pid={pid} />
                 </>
