@@ -1,6 +1,8 @@
 import { playValues, pointsAdded } from "@/lib/epa"
 import type { Game, PooleanState } from "@/lib/types"
 import { filmedGames } from "@/lib/filmed"
+import { sizeAllowed } from "@/lib/filters"
+import { outlierGames } from "@/lib/stats"
 
 // Do players tire? Each filmed night's games in the order they were played, then how the league shot and looked after the ball by game
 // number (first game of the night, second, third, fourth or later), and for each player their Points added a game early in the night
@@ -61,7 +63,9 @@ export interface Fatigue {
 
 export function fatigue(state: PooleanState): Fatigue {
   const num = gameNumbers(state)
-  const games = filmedGames(state)
+  // Game numbers count every game that night; the numbers follow the filters (even teams unless imbalanced games are included, and each
+  // player's own outlier games left out of their line).
+  const games = filmedGames(state).filter(sizeAllowed)
   const plays = playValues(state, games.map((g) => g.id))
   const key = (n: number) => (n >= 4 ? 4 : n)
   const agg = new Map<number, { games: Set<string>; pts: number[]; tov: number; trips: number }>()
@@ -96,10 +100,13 @@ export function fatigue(state: PooleanState): Fatigue {
 
   // Each player's Points added a game, early in the night against late.
   const lines = new Map<string, { early: number[]; late: number[] }>()
+  const skips = new Map<string, Set<string>>()
+  const outOf = (id: string) => skips.get(id) ?? skips.set(id, outlierGames(state, id) ?? new Set()).get(id)!
   for (const g of games) {
     const n = num.get(g.id)
     if (!n) continue
     for (const r of pointsAdded(state, { only: g.id }).rows) {
+      if (outOf(r.id).has(g.id)) continue
       const v = lines.get(r.id) ?? lines.set(r.id, { early: [], late: [] }).get(r.id)!
       ;(n > EARLY ? v.late : v.early).push(r.total)
     }

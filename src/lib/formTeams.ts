@@ -1,3 +1,4 @@
+import { filters } from "@/lib/filters"
 import { currentForm } from "@/lib/form"
 import { backtestPick } from "@/lib/matchup"
 import type { PooleanState } from "@/lib/types"
@@ -8,13 +9,14 @@ import type { PooleanState } from "@/lib/types"
 // ranking by the read until form has done better over READY_AT games.
 export const READY_AT = 30
 
-// Each player's form rating, worked out once per copy of the league data.
-const cache = new WeakMap<PooleanState, Map<string, number>>()
+// Each player's form rating, worked out once per copy of the league data and per filters (the rating follows them).
+const cache = new WeakMap<PooleanState, { key: string; m: Map<string, number> }>()
 export function formOf(state: PooleanState): Map<string, number> {
+  const key = JSON.stringify(filters())
   const kept = cache.get(state)
-  if (kept) return kept
+  if (kept && kept.key === key) return kept.m
   const m = new Map(currentForm(state).rows.map((r) => [r.id, r.mean]))
-  cache.set(state, m)
+  cache.set(state, { key, m })
   return m
 }
 export const teamForm = (state: PooleanState, ids: string[]) => ids.reduce((a, id) => a + (formOf(state).get(id) ?? 0), 0)
@@ -37,7 +39,7 @@ export function formVsRead(state: PooleanState): FormVsRead {
     let form = byDate.get(g.date)
     if (!form) {
       const before = { ...state, games: state.games.filter((x) => (x.date || "") < g.date) }
-      form = new Map(currentForm(before).rows.map((r) => [r.id, r.mean]))
+      form = new Map(currentForm(before, undefined, true).rows.map((r) => [r.id, r.mean])) // a model check: every game, whatever the filters
       byDate.set(g.date, form)
     }
     if (!form.size) continue

@@ -1,4 +1,6 @@
 import { pointsAdded, type Parts } from "@/lib/epa"
+import { sizeAllowed } from "@/lib/filters"
+import { outlierGames } from "@/lib/stats"
 import type { PooleanState } from "@/lib/types"
 
 // Current form: a DARKO-style rating (an NBA projection system: daily, adjusted, regressed, Kalman-filtered). How many points a player
@@ -56,12 +58,19 @@ export interface Form {
 
 type Line = { gameId: string; date: string; parts: Parts; total: number }
 
-// Every filmed game's Points added for each player in it, oldest first.
-export function gameLines(state: PooleanState): Map<string, Line[]> {
-  const sorted = state.games.filter((g) => g.scoringEvents.length > 0 && !g.liveInProgress && !g.test).sort((a, b) => (a.date || "").localeCompare(b.date || ""))
+// Every filmed game's Points added for each player in it, oldest first. It follows the filters (even teams unless imbalanced games are
+// included, and each player's own outlier games left out) unless `all`: the night grade grades a night's own line, like the night
+// recap, so it rates every game.
+export function gameLines(state: PooleanState, all = false): Map<string, Line[]> {
+  const sorted = state.games
+    .filter((g) => g.scoringEvents.length > 0 && !g.liveInProgress && !g.test && (all || sizeAllowed(g)))
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""))
   const out = new Map<string, Line[]>()
+  const skips = new Map<string, Set<string> | null>()
+  const skipped = (id: string, gid: string) => !all && ((skips.has(id) ? skips.get(id)! : skips.set(id, outlierGames(state, id)).get(id)!)?.has(gid) ?? false)
   for (const g of sorted) {
     for (const r of pointsAdded(state, { only: g.id }).rows) {
+      if (skipped(r.id, g.id)) continue
       const list = out.get(r.id) ?? out.set(r.id, []).get(r.id)!
       list.push({ gameId: g.id, date: g.date, parts: { ...r.parts }, total: r.total })
     }
@@ -109,8 +118,8 @@ export function filter(xs: number[], noise: number, spread: number, drift = DRIF
   return out
 }
 
-export function currentForm(state: PooleanState, drift = DRIFT): Form {
-  const lines = gameLines(state)
+export function currentForm(state: PooleanState, drift = DRIFT, all = false): Form {
+  const lines = gameLines(state, all)
   const filmed = new Set([...lines.values()].flat().map((l) => l.gameId)).size
   const measured = filmed >= FORM_MEASURE_AT
   const noise = {} as Record<keyof Parts, number>

@@ -37,7 +37,7 @@ export function seasonPreview(state: PooleanState): PreviewRow[] {
   const past = pastSeasonAwards()[0]
   const games = seasonGames(state)
   const filmed = games.filter((g) => g.scoringEvents.length > 0)
-  const form = new Map(currentForm(state).rows.map((r) => [r.id, r.mean]))
+  const form = new Map(currentForm(state, undefined, true).rows.map((r) => [r.id, r.mean])) // every game, like the rest of the preview
   const trend = new Map(improving(state).map((r) => [r.id, r.change]))
   const ids = new Set(state.players.map((p) => p.id))
   const out: PreviewRow[] = []

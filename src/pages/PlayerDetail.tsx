@@ -319,7 +319,7 @@ export function PlayerDetailPage({
             <ClipStrip state={season} clips={clips.slice(1)} />
             <PlayerCompare key={pid} state={season} pid={pid} />
             <PlayerPointsAdded state={season} pid={pid} />
-            <PlayerFormCard state={state} pid={pid} />
+            <PlayerFormCard state={season} pid={pid} />
             <PlayerYearOverYear state={state} pid={pid} />
             <Panels section="overview" pid={pid} version={version} />
             <ScoutingCard state={season} pid={pid} update={update} />
@@ -334,13 +334,13 @@ export function PlayerDetailPage({
               {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
               {k === "shooting" && <ThreeWorth state={state} pid={pid} />}
               {k === "passing" && <PlayerLiveTov state={season} pid={pid} />}
-              {k === "matchups" && <PlayerTeammates state={state} pid={pid} />}
+              {k === "matchups" && <PlayerTeammates state={season} pid={pid} />}
               <Panels section={k} pid={pid} version={version} />
               {k === "passing" && <PlayerInsight state={season} pid={pid} />}
               {k === "trends" && (
                 <>
                   <PlayerMilestones state={state} pid={pid} />
-                  <PlayerFatigue state={state} pid={pid} />
+                  <PlayerFatigue state={season} pid={pid} />
                   <PlayerReviews state={state} pid={pid} />
                   <PlayerGameFlow state={season} pid={pid} />
                   <PlayerOldSite state={state} pid={pid} />

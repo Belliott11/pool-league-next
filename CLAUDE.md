@@ -32,6 +32,18 @@ personal bests, streaks, night recaps and highlights read every game's own line 
 change with it. Which games are outliers is worked out fresh from the player's current games on every call (no cache), so each new stat
 entry can move a game in or out. `src/lib/outliers.test.ts` checks all three, in both stat engines.
 
+The newer models follow the same filters (since 2026-11-28; before, several counted every game): Points added (`pointsAdded`), win chance
+added every play (`winChancePlays`), the form rating (`gameLines`/`currentForm`) and so Who's improving and the balancer's form, Who makes
+you better (`teammateFit`) and Do players tire? (`fatigue`) count even-team games only unless imbalanced games are included, and leave each
+player's own outlier games out of that player's numbers (`outlierGames` and `countsForPlayer` in stats.ts); the league's rates still use
+every game, and one game's own line (`pointsAdded(state, { only })`) never changes. The filters can change without a new copy of the league
+data, so caches of these keep the filters they were worked out under (`JSON.stringify(filters())`). Exceptions on purpose, which use every
+game whatever the filters: the night grade and night grades (`currentForm(state, undefined, true)`, a night's own line like the recap), the
+season preview's form, and model checks (`formVsRead`, form.test.ts). The past-seasons switch: the form rating, Who's improving, Who makes
+you better and the Player page's Early or late? get the season view like the other player cards; league-wide checks (rule changes,
+weather, calibration, Is a 3 worth it?, Do players tire? for the league) keep every game. `src/lib/filterFollow.test.ts` checks it with
+live data.
+
 ## Written text and Filters
 
 The written reads and headlines are for the default Filters. With any other filter, `writtenReadFor` and `customStories`/`customNight`

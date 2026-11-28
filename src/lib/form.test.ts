@@ -30,14 +30,14 @@ it.skipIf(!existsSync(FILE))("predicts players' next nights better than leaning 
   const { setPaceGames } = await import("@/lib/per")
   setPaceGames(state.games)
   const f = await import("@/lib/form")
-  const all = f.gameLines(state)
+  const all = f.gameLines(state, true) // a model check: every game, whatever the filters
   const dates = [...new Set([...all.values()].flat().map((l) => l.date))].sort()
   let form = 0, lean = 0, n = 0
   for (const d of dates.slice(1)) {
     const before = { ...state, games: state.games.filter((g) => (g.date || "") < d) }
-    const fb = f.currentForm(before)
+    const fb = f.currentForm(before, undefined, true)
     const byId = new Map(fb.rows.map((r) => [r.id, r]))
-    const lines = f.gameLines(before)
+    const lines = f.gameLines(before, true)
     for (const [id, list] of all) {
       const prior = lines.get(id) ?? []
       const leaned = prior.reduce((a, x) => a + x.total, 0) / (prior.length + 3)

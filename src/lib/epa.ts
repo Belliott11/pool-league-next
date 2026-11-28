@@ -1,4 +1,6 @@
 import { CREDIT, games } from "@/lib/insight"
+import { filters } from "@/lib/filters"
+import { outlierGames } from "@/lib/stats"
 import { PER, gamePace } from "@/lib/per"
 import { sameMathRules } from "@/lib/rulebook"
 import { defendersOf } from "@/lib/matchupRecord"
@@ -116,13 +118,16 @@ const TYPE: Record<string, string> = { catchAndShoot: "Catch and shoot", drive: 
 // One game's Points added is asked for by many cards (form rating, fatigue, teammates, the night grade, season teams, the game summary),
 // so each copy of the league data keeps its per-game answers.
 const perGameCache = new WeakMap<PooleanState, Map<string, Epa>>()
-const wholeCache = new WeakMap<PooleanState, Epa>() // the whole league's, which several cards on one page ask for
+// The whole league's, which several cards on one page ask for. It follows the filters (even teams, outliers), so it is kept with the
+// filters it was worked out under: switching a filter does not always make a new copy of the league data.
+const wholeCache = new WeakMap<PooleanState, { key: string; e: Epa }>()
 export function pointsAdded(state: PooleanState, opts: { only?: string } = {}): Epa {
   if (!opts.only) {
+    const key = JSON.stringify(filters())
     const kept = wholeCache.get(state)
-    if (kept) return kept
+    if (kept && kept.key === key) return kept.e
     const e = computePointsAdded(state, opts)
-    wholeCache.set(state, e)
+    wholeCache.set(state, { key, e })
     return e
   }
   const kept = perGameCache.get(state) ?? perGameCache.set(state, new Map()).get(state)!
@@ -138,7 +143,7 @@ function computePointsAdded(state: PooleanState, opts: { only?: string }): Epa {
   const v = leagueValues(sameMathRules(gs, newest))
   const keep = (k: number) => (k === 2 ? v.keep2 : v.keep3)
   const by = new Map<string, { games: number; used: number; pace: number; parts: Parts }>()
-  const row = (id: string) => by.get(id) ?? by.set(id, { games: 0, used: 0, pace: 0, parts: blankParts() }).get(id)!
+  const rowOf = (id: string) => by.get(id) ?? by.set(id, { games: 0, used: 0, pace: 0, parts: blankParts() }).get(id)!
   const shotTally = new Map<string, { label: string; att: number; sum: number }>()
   const tally = (key: string, label: string, x: number) => {
     const t = shotTally.get(key) ?? shotTally.set(key, { label, att: 0, sum: 0 }).get(key)!
@@ -149,7 +154,16 @@ function computePointsAdded(state: PooleanState, opts: { only?: string }): Epa {
 
   // One game's plays (for its summary), valued at the league's rates; any filmed game, even uneven ones.
   const counted = opts.only ? state.games.filter((g) => g.id === opts.only && g.scoringEvents.length > 0) : gs
+  // A player's own outlier games (Include outlier games off) are left out of their row; the league's values still use every game, and
+  // one game's answer (opts.only, the game's own line) never leaves anything out.
+  const skips = new Map<string, Set<string> | null>()
+  const sink = () => ({ games: 0, used: 0, pace: 0, parts: blankParts() })
   for (const g of counted) {
+    const row = (id: string) => {
+      if (opts.only) return rowOf(id)
+      const sk = skips.has(id) ? skips.get(id)! : skips.set(id, outlierGames(state, id)).get(id)!
+      return sk && sk.has(g.id) ? sink() : rowOf(id)
+    }
     const total = g.scoringEvents.reduce((n, e) => n + (made(e) ? e.points : 0), 0)
     const pace = gamePace(g, total)
     for (const id of [...g.teamA, ...g.teamB]) {

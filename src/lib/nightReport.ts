@@ -133,7 +133,7 @@ export function nightReport(state: PooleanState, pid: string, on?: string): Nigh
   const tonight = mine.filter((g) => g.date === date)
   const values = nightValues(state)
   const added = values.get(`${pid}|${date}`) ?? 0
-  const form = currentForm(state)
+  const form = currentForm(state, undefined, true) // every game: a night is graded on its own line, whatever the filters
   const row = form.rows.find((r) => r.id === pid)
   const prior = row?.history.filter((h) => h.date < date).at(-1) ?? null
   // How much one game's Points added swings by chance (the parts' noise together), shrunk for a night of several games, plus how unsure

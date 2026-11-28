@@ -1,4 +1,6 @@
 import { pointsAdded } from "@/lib/epa"
+import { filters } from "@/lib/filters"
+import { countsForPlayer, outlierGames } from "@/lib/stats"
 import { pairRecord } from "@/lib/headToHead"
 import { realSeasonsInOrder } from "@/lib/real"
 import type { PooleanState } from "@/lib/types"
@@ -24,15 +26,20 @@ export interface Fit {
   record: [number, number] // wins and losses together, every result
 }
 
+// Kept per copy of the league data and per filters (even teams, outliers), which can change without a new copy.
 const fitCache = new WeakMap<PooleanState, Map<string, Fit[]>>()
 export function teammateFit(state: PooleanState, pid: string): Fit[] {
   const kept = fitCache.get(state) ?? fitCache.set(state, new Map()).get(state)!
-  if (!kept.has(pid)) kept.set(pid, fitFor(state, pid))
-  return kept.get(pid)!
+  const key = `${pid}|${JSON.stringify(filters())}`
+  if (!kept.has(key)) kept.set(key, fitFor(state, pid))
+  return kept.get(key)!
 }
 
+// The lifts follow the filters: the player's filmed games with even teams (unless imbalanced games are included), less their own outlier
+// games. The record together counts every result.
 function fitFor(state: PooleanState, pid: string): Fit[] {
-  const mine = filmedGames(state).filter((g) => g.teamA.includes(pid) || g.teamB.includes(pid))
+  const skips = outlierGames(state, pid)
+  const mine = filmedGames(state).filter((g) => (g.teamA.includes(pid) || g.teamB.includes(pid)) && countsForPlayer(g, skips))
   const ids = new Set(state.players.map((p) => p.id))
   const mean = (xs: number[]) => (xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : 0)
   const out: Fit[] = []

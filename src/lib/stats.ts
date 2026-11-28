@@ -37,6 +37,22 @@ export function qualifyingGamesForPlayer(state: PooleanState, playerId: string):
   return base.filter((_, i) => inside[i])
 }
 
+// The games left out of one player's averages as outliers (Include outlier games off, enough games), or null when none are. The newer
+// models (Points added, win chance added, form rating, teammates, fatigue) skip these for that player's own numbers, as the classic stats
+// do; league rates and each game's own line still use every game.
+export function outlierGames(state: PooleanState, playerId: string): Set<string> | null {
+  if (filters().outliers) return null
+  const base = state.games.filter((g) => isQualifyingGame(g) && (g.teamA.includes(playerId) || g.teamB.includes(playerId)))
+  if (base.length < OUTLIER_MIN_GAMES) return null
+  const kept = new Set(qualifyingGamesForPlayer(state, playerId).map((g) => g.id))
+  const out = new Set(base.filter((g) => !kept.has(g.id)).map((g) => g.id))
+  return out.size ? out : null
+}
+
+// One player's game counts for that player's averages and models under the current filters: even teams unless imbalanced games are
+// included, and not one of their outliers. `skips` is outlierGames' answer, worked out once per player.
+export const countsForPlayer = (g: Game, skips: Set<string> | null) => sizeAllowed(g) && !(skips && skips.has(g.id))
+
 export function teamScore(game: Game, playerIds: string[]): number {
   return playerIds.reduce((sum, pid) => {
     const s = game.stats.find((st) => st.playerId === pid)

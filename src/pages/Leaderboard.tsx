@@ -117,7 +117,7 @@ export function LeaderboardPage({
       <TabGroup key={k} id={`lb-section-${k}`} title={groups.length > 1 ? sectionTitle(k) : null} icon={sectionIcon(k)} teaser={k === "defense" ? DEFENSE_TEASER : (teasers[k] ?? "")}>
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "comparison" && <RuleChangeCard state={state} />}
-        {k === "comparison" && <ImprovingCard state={state} onOpenPlayer={onOpenPlayer} />}
+        {k === "comparison" && <ImprovingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "comparison" && <FatigueCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "comparison" && <WeatherCard state={state} />}
         {k === "style" && <CalibrationCard state={state} />}
@@ -155,7 +155,7 @@ export function LeaderboardPage({
               <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />
             </Later>
             <Later id="lb-form">
-              <FormRatingCard state={state} onOpenPlayer={onOpenPlayer} />
+              <FormRatingCard state={season} onOpenPlayer={onOpenPlayer} />
             </Later>
             <Later id="lb-wpa-plays">
               <WinChancePlaysCard state={season} onOpenPlayer={onOpenPlayer} />

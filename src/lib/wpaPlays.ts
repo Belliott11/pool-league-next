@@ -1,4 +1,5 @@
 import { games, CREDIT, targetOf } from "@/lib/insight"
+import { outlierGames } from "@/lib/stats"
 import { leagueValues, playValues, type PlayValue } from "@/lib/epa"
 import { gameOver } from "@/lib/race"
 import { sameMathRules } from "@/lib/rulebook"
@@ -77,8 +78,12 @@ export function winChancePlays(state: PooleanState): PlayWpa {
   const row = (id: string) => by.get(id) ?? by.set(id, { id, games: 0, total: 0, shots: 0, passes: 0, boards: 0, defense: 0, turnovers: 0, perGame: 0, clutch2: 0, bigPlays: 0, biggest: 0 }).get(id)!
   // d is this person's share of a play; whole is the play's full swing from their team's side (the same as d unless it is shared).
   // Their clutch squared is their share of the whole swing squared: d times |whole|, so the sign stays with the play.
+  // A player's own outlier games (Include outlier games off) are left out of their row, as in Points added.
+  const skips = new Map<string, Set<string> | null>()
+  let cur = ""
+  const out = (id: string) => (skips.has(id) ? skips.get(id)! : skips.set(id, outlierGames(state, id)).get(id)!)?.has(cur) ?? false
   const credit = (id: string | null | undefined, part: Part, d: number, whole = d) => {
-    if (!id || !d) return
+    if (!id || !d || out(id)) return
     const r = row(id)
     r[part] += d
     r.total += d
@@ -96,7 +101,8 @@ export function winChancePlays(state: PooleanState): PlayWpa {
       continue
     }
     counted++
-    for (const id of [...g.teamA, ...g.teamB]) row(id).games++
+    cur = g.id
+    for (const id of [...g.teamA, ...g.teamB]) if (!out(id)) row(id).games++
     const target = targetOf(g) ?? usual
     const W = tableFor(target)
     const score: [number, number] = [0, 0]
