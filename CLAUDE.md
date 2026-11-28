@@ -527,6 +527,17 @@ and sends nothing (checked 2026-11-28). Push subscriptions have no player, so it
   shot's (`EventForm.tsx`); the contest level carries only with the same defenders. `src/pages/statentry/Untagged.tsx` lists shots with
   no defender and no contest, or a defender but no contest, with a jump to each.
 
+## How even were the teams? (2026-11-28)
+
+`src/lib/evenTeams.ts`, card `EvenTeamsCard` (`src/components/EvenTeams.tsx`) on the Stats page's Matchups tab (asked: not the Hall of
+Fame). Every result on record (the old site's list, then this site's games after it), each with the pre-game call (`backtestPick`, earlier
+nights only) and the final score when it agrees with who won and the game was not stopped early (two August 16 films log 7-18 and 0-6 for
+the winners, so partly filmed). Views: most even and most lopsided on paper, upsets (biggest favourites first), closest finals and
+blowouts; uneven matchups marked "2 on 3"; rows with a game open it. Every result counts whatever the filters, like records. On
+2026-11-28: the favourite won 33 of 45 called games; the July 29 rematches (Adam and Ben, 95% against Michael, Ian and Zach) are the
+biggest upsets, and August 16's 19-6 the biggest blowout. The selected view is marked with an outline and bold, not the filled accent
+button, which failed contrast at small size in light mode.
+
 ## Game drama rating (2026-11-27)
 
 `src/lib/drama.ts`, `src/components/Drama.tsx`: each finished game with 4+ baskets scored by the excitement index, the total of every
