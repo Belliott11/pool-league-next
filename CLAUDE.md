@@ -849,7 +849,9 @@ other stats can ever be added: do not suggest filming, stat entry or clip work f
 ## Streamlined (2026-11-28)
 
 Asked to remove redundancies: one Win chance added card (every play, with Clutch squared as a view; the baskets-only view left "What
-decided games", though `winProbAdded` in insight.ts still feeds the written reads and the head-to-head page), one fatigue card, and shared
+decided games"; since 2026-11-28 the written reads' metric and the head-to-head tale of the tape use the every-play model per game too,
+`FORMULA_VERSION` 4, the two written reads that quoted it updated, Evan +26 to +34 and Viraj -28 to -24; `winProbAdded` is left only as
+the Player page's fallback for a player with no play-by-play games), one fatigue card, and shared
 helpers instead of copies: `signed` in `src/lib/format.ts`, `filmedGames`/`isFilmed` in `src/lib/filmed.ts`, `shareFile`/`shareVideo` in
 `src/lib/shareFile.ts`, `VIDEO_HOST` from `src/lib/clipShare.ts`. `pointsAdded(state, { only })` keeps each game's answer per copy of the
 league data (many cards ask for the same game). Second pass the same day: the off-season home's "Predicted players to watch" tally moved

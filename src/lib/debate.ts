@@ -1,6 +1,6 @@
 import { pointsAdded } from "@/lib/epa"
 import { headToHead, pairRecord } from "@/lib/headToHead"
-import { winProbAdded } from "@/lib/insight"
+import { winChancePlays } from "@/lib/wpaPlays"
 import { playerLine, type PlayerLine } from "@/lib/nightRecap"
 import { defenseTable, playerDefense } from "@/lib/playerDefense"
 import { realSeasonsInOrder } from "@/lib/real"
@@ -60,10 +60,11 @@ export function taleOfTheTape(state: PooleanState, a: string, b: string): Tape {
     const r = epa.find((x) => x.id === id)
     return r && r.used >= MIN_TRIPS ? r.perGame : null
   }
-  const wpa = winProbAdded(state).rows
+  // Win chance added over every play (wpaPlays.ts), per game: the same model as the Stats page.
+  const wpa = winChancePlays(state).rows
   const wc = (id: string) => {
     const r = wpa.find((x) => x.id === id)
-    return r && r.games >= MIN_GAMES ? r.net25 * 100 : null
+    return r && r.games >= MIN_GAMES ? r.perGame * 100 : null
   }
   const dt = defenseTable(state)
   const def = (id: string) => {
@@ -81,7 +82,7 @@ export function taleOfTheTape(state: PooleanState, a: string, b: string): Tape {
     { label: "Win rate, all time", a: rec(a), b: rec(b), text: pct, higher: true, note: "Every result on record, filmed or not" },
     { label: "Two-Way a game", a: filmed(a, (r) => r.twoWayPer25), b: filmed(b, (r) => r.twoWayPer25), text: one, higher: true, note: "Offense plus defense, filmed games" },
     { label: "Points added a game", a: pa(a), b: pa(b), text: signed, higher: true, note: "Every play against an average trip" },
-    { label: "Win chance added a game", a: wc(a), b: wc(b), text: signed, higher: true, note: "How far their plays moved the live odds" },
+    { label: "Win chance added a game", a: wc(a), b: wc(b), text: signed, higher: true, note: "How far every play of theirs moved the win chance, filmed games" },
     { label: "Points a game", a: filmed(a, (r) => r.ptsPer25), b: filmed(b, (r) => r.ptsPer25), text: one, higher: true, note: "Filmed games, scaled to an average game" },
     { label: "Assists a game", a: filmed(a, (r) => r.astPer25), b: filmed(b, (r) => r.astPer25), text: one, higher: true, note: "Filmed games, scaled to an average game" },
     { label: "True shooting", a: filmed(a, (r) => (r.tsPct === null ? null : r.tsPct / 100)), b: filmed(b, (r) => (r.tsPct === null ? null : r.tsPct / 100)), text: pct, higher: true, note: "Points per shot, free throws included" },

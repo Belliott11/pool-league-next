@@ -5,4 +5,5 @@
 //  1  rates per 25 combined points
 //  2  rates per average game of trips (turns with the ball)
 //  3  double teams split between defenders everywhere; the Filters menu applies to every panel and stat
-export const FORMULA_VERSION = 3
+//  4  Win chance added counts every play (wpaPlays.ts) in the written reads and the head-to-head page, per game
+export const FORMULA_VERSION = 4

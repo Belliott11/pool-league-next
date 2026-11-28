@@ -1,6 +1,7 @@
 import { beatRates } from "@/lib/beatRate"
 import { careers, oldGames } from "@/lib/hallOfFame"
-import { passBlame, shotsCreated, turnoverCost, winProbAdded } from "@/lib/insight"
+import { passBlame, shotsCreated, turnoverCost } from "@/lib/insight"
+import { winChancePlays } from "@/lib/wpaPlays"
 import { playerIdentity } from "@/lib/playerIdentity"
 import { applyPronouns } from "@/lib/pronouns"
 import type { RealGame } from "@/lib/real"
@@ -45,7 +46,7 @@ export interface Metrics {
   reb: number
   fought: number
   contested: number | null // share of their rebounds that were contested
-  wpa: number | null // win chance net per game, in points of win chance
+  wpa: number | null // win chance added a game over every play (wpaPlays.ts), in points of win chance
   impact: { value: number; games: number; sure: string } | null
   career: [number, number] | null // wins and losses over every result
 }
@@ -80,7 +81,8 @@ function metricsFor(state: PooleanState, old: RealGame[]): Metrics[] {
   const created = new Map(shotsCreated(state).rows.map((r) => [r.id, r]))
   const blame = new Map(passBlame(state).map((r) => [r.id, r]))
   const tov = new Map(turnoverCost(state).rows.map((r) => [r.id, r]))
-  const wpa = new Map(winProbAdded(state).rows.map((r) => [r.id, r]))
+  // Win chance added over every play (wpaPlays.ts), per game, the same model as the Stats page's card (moved off the baskets-only one, 2026-11-28).
+  const wpa = new Map(winChancePlays(state).rows.map((r) => [r.id, r]))
   const impact = new Map(winImpact(state, old).rows.map((r) => [r.id, r]))
   const career = new Map(careers(state, old).map((r) => [r.id, r]))
   return board.map((r) => {
@@ -139,7 +141,7 @@ function metricsFor(state: PooleanState, old: RealGame[]): Metrics[] {
       reb: per25(rebs),
       fought: per25(rebs - (1 - FREE_REBOUND) * free),
       contested: rebs ? fought / rebs : null,
-      wpa: w ? w.net25 * 100 : null,
+      wpa: w ? w.perGame * 100 : null,
       impact: im ? { value: im.impact, games: im.games, sure: im.sure } : null,
       career: ca ? [ca.w, ca.gp - ca.w] : null,
     }
