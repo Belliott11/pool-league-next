@@ -107,17 +107,25 @@ function Cost({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (id:
   )
 }
 
-// League view: four tabs from the same logged games. A collapsed section like Game flow, built only when opened.
-export function InsightCard({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (id: string) => void }) {
+// The Stats page splits these by topic (asked 2026-11-29: panels grouped by what they answer): shots set up and turnover cost under
+// Passing & turnovers, what decided games under Winning.
+export function PassingInsightCard({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (id: string) => void }) {
   return (
-    <Section id="lb-insight" title="What decided games" icon={Lightbulb} teaser="Why games went the way they did, who sets up shots and what turnovers cost.">
+    <Section id="lb-passing-insight" title="Shots set up and turnover cost" icon={Lightbulb} teaser="Who sets up shots, whose fault a contest was, and what a giveaway costs.">
       <ViewTabs
         tabs={[
-          { value: "decided", label: "What decided games", node: <Decided state={state} onOpenPlayer={onOpenPlayer} /> },
-          { value: "cost", label: "Turnover cost", node: <Cost state={state} onOpenPlayer={onOpenPlayer} /> },
           { value: "created", label: "Shots set up", node: <Created state={state} onOpenPlayer={onOpenPlayer} /> },
+          { value: "cost", label: "Turnover cost", node: <Cost state={state} onOpenPlayer={onOpenPlayer} /> },
         ]}
       />
+    </Section>
+  )
+}
+
+export function DecidedCard({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (id: string) => void }) {
+  return (
+    <Section id="lb-insight" title="What decided games" icon={Lightbulb} teaser="Every game's margin split into shot quality, shot making, turnovers, rebounds and the rest.">
+      <Decided state={state} onOpenPlayer={onOpenPlayer} />
     </Section>
   )
 }

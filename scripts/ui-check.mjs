@@ -175,7 +175,7 @@ async function checkRun(browser, size, theme, s, findings) {
       }
       await check(page, `${base}-${(name || "main").toLowerCase().replace(/\s+/g, "-")}`, findings)
       count++
-      if (seen.size >= 8) break
+      if (seen.size >= 12) break
     }
   }
   for (const e of errors) findings.push({ view: `${size.name}-${theme}`, kind: "script error", detail: e })

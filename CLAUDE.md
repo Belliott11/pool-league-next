@@ -971,14 +971,26 @@ the question.
 
 ## Folded panels (2026-11-29)
 
-Asked to shorten and fold panels together. Stats Overview: the Two-Way ranking and the full stat table are two views of one block (a flat
-`PanelGroup` titled Rankings, so Jump to a panel still reaches either), and Points added, Form rating, Win chance added and Who's improving
-are four views of one block (`ViewTabs`; Who's improving left the Trends tab). Stats Matchups: How even were the teams? and Strength of
+Asked to shorten and fold panels together. Stats Overview: the full stat table and the Two-Way ranking are two views of one block (a flat
+`PanelGroup` titled Rankings, so Jump to a panel still reaches either). The four-view player-value block was split by topic on 2026-11-29 (see Stats page grouped by topic). Stats Matchups: How even were the teams? and Strength of
 schedule are two views. Classic panel groups on the Stats page fold (`frame="details"` in `LegacyPanels`) whenever a section has more than
 one, and stay open when alone (the Defense tab), as on the Player page; jumping opens a folded group (jump.ts). Player page: the night report
 folds on everyone else's page with the grade on its folded line (open on your own), and Overview's Points added and Form rating are two
 views. On a phone: Stats Overview 6,150 to 3,581 px, Matchups 5,963 to 2,052, History 7,196 to 1,434, Trends 6,730 to 2,557, Shooting 5,440 to 2,348; every
 Player tab about 430 px shorter. axe clean in both themes on the changed pages.
+
+## Stats page grouped by topic (2026-11-29)
+
+Asked: group panels logically and do not favour the newest metrics. The Stats page's tabs are Overview, Shooting, Passing, Defense,
+Rebounding, Winning, Matchups, Trends, History (and Models for editors), each answering one question; group homes are in
+`src/lib/panelGroups.ts` (turnovers moved to Passing, rebounding and second chances to Rebounding, close games to Winning; the old
+Situational tab is gone) and the tab list in `TABS` (`src/pages/Leaderboard.tsx`). In every tab the classic panels come first and the newer
+cards follow on the same topic: Is a 3 worth it? after shot mix; Shots set up and turnover cost (`PassingInsightCard`) in Passing; Points
+added, Win chance added and What decided games (`DecidedCard`) in Winning after close games; How even and Strength of schedule in Matchups;
+Form rating and Who's improving (two views), Do players tire?, weather and rule changes in Trends. Overview is League at a glance, the
+Leaderboard, Rankings with the full stat table first and the Two-Way ranking second, then Advanced reads. A new card goes in the tab for its
+topic, after the classic panels there, never at the top of Overview. The table's season-leader cells are bold on a green tint (green text
+failed contrast once the table led Overview). Poolean's ported screens follow the same grouping.
 
 ## A friend's notes: leaderboard and less text (2026-11-29)
 
