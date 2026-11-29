@@ -7,8 +7,8 @@
 import fs from "node:fs"
 import path from "node:path"
 
-export const FILES = ["awardText", "beatRate", "debate", "drama", "epa", "filters", "form", "format", "gameFlow", "hallOfFame", "headToHead", "improving", "insight", "live", "liveBall", "matchup", "matchupRecord", "matchupSets", "momentum", "nightRecap", "oddsTimeline", "pastAwards", "per", "playerDefense", "possessions", "race", "rankBoard", "ratings", "real", "recordingTime", "records", "reviews", "rivalries", "rulebook", "scorecard", "season", "seasonDraft", "seasonTeams", "seasonTrades", "shotChoice", "stats", "store", "types", "winImpact", "winsAdded", "wpaPlays"]
-const DATA = ["poolean-seasons.json", "rulebook.json"]
+export const FILES = ["advancedReads", "awardText", "beatRate", "debate", "drama", "epa", "filters", "form", "format", "formulaVersion", "gameFlow", "hallOfFame", "headToHead", "improving", "insight", "live", "liveBall", "matchup", "matchupRecord", "matchupSets", "momentum", "nightRecap", "oddsTimeline", "pastAwards", "per", "playerDefense", "playerIdentity", "possessions", "pronouns", "race", "rankBoard", "ratings", "real", "recordingTime", "records", "reviews", "rivalries", "rulebook", "scorecard", "season", "seasonDraft", "seasonTeams", "seasonTrades", "shotChoice", "stats", "store", "terms", "trust", "types", "winImpact", "winsAdded", "wpaPlays", "writtenReads"]
+const DATA = ["advanced-reads.json", "poolean-seasons.json", "rulebook.json"]
 
 const root = path.resolve(import.meta.dirname, "..")
 const dir = process.argv[2]

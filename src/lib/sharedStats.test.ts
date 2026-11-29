@@ -27,6 +27,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const rb = await import("@/lib/rankBoard")
   const { currentForm } = await import("@/lib/form")
   const { improving } = await import("@/lib/improving")
+  const { advancedReads } = await import("@/lib/advancedReads")
+  const ins = await import("@/lib/insight")
   setSeasonStart(null)
   setAppGames(state.games)
   setPaceGames(state.games)
@@ -62,6 +64,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
       board: Object.fromEntries(rb.STATS.map((s) => [s.key, rb.rankBoard(state, s.key, "all")])),
       form: currentForm(state),
       improving: improving(state),
+      reads: advancedReads(state),
+      decided: { margin: ins.marginBreakdown(state), players: ins.playerBreakdowns(state), cost: ins.turnoverCost(state), created: ins.shotsCreated(state), blame: ins.passBlame(state) },
     },
   }
   fs.writeFileSync(path.join(fixtures, "shared-stats-expected.json"), JSON.stringify(out, null, 1) + "\n")
