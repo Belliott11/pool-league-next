@@ -227,7 +227,7 @@ html { overscroll-behavior-y: contain; }
   --background: #f3f5f9; --foreground: #15191f; --card: #ffffff; --card-foreground: #15191f; --popover: #ffffff; --popover-foreground: #15191f;
   --primary: #0b63d6; --primary-foreground: #ffffff; --accent: #0b63d6; --accent-foreground: #ffffff; --ring: #0b63d6; --chart-1: #0b63d6;
   --secondary: #eaf1fd; --secondary-foreground: #15191f; --muted: #edf0f5; --muted-foreground: #576070;
-  --border: #e6eaf0; --input: #d3d9e2; --pos: #126b3d; --neg: #ad3722; --destructive: #ad3722; --gold: #7a560a;
+  --border: #e6eaf0; --input: #d3d9e2; --pos: #157545; --neg: #bd351d; --destructive: #bd351d; --gold: #7a560a;
   --sidebar: #ffffff; --sidebar-foreground: #15191f; --sidebar-primary: #0b63d6; --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #edf0f5; --sidebar-accent-foreground: #15191f; --sidebar-border: #e6eaf0; --sidebar-ring: #0b63d6;
 }

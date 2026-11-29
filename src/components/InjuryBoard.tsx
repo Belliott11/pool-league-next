@@ -13,10 +13,10 @@ import type { Injury, InjuryStatus, PooleanState } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const TONE = {
-  neg: "bg-neg/15 text-neg",
+  neg: "bg-neg/10 text-neg",
   gold: "bg-gold/15 text-gold",
   muted: "bg-muted text-muted-foreground",
-  pos: "bg-pos/15 text-pos",
+  pos: "bg-pos/10 text-pos",
 } as const
 
 // A news-ticker style board for who is out or away. Anyone can read it; only the editor changes it.

@@ -27,7 +27,7 @@ scrolling, axe failures (WCAG 2.1 AA plus 2.2's tap-target size, serious or crit
 view and `ui-check/report.md` (ignored by git). `--quick` is one phone size. `.github/workflows/ui-check.yml` runs it on every push to `main`
 and every pull request; the pictures are the run's artifact. 88 views were clean on 2026-11-29. Add a new page to `views()` when it ships.
 The Poolean theme (`data-accent="poolean"` in index.css: Adam's blue #0B63D6 and gold, Saira Condensed headings) is the default in
-`public/theme-boot.js`; its green and red are deepened (#126b3d, #ad3722) to pass contrast on light tints.
+`public/theme-boot.js`; its green and red are deeper shades of the app's own hues (#157545, #bd351d) so small text passes contrast; their badge tints are 10%.
 
 ## Rules
 

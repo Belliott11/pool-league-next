@@ -197,7 +197,7 @@ export function DataTable<R>({ columns, rows, rowKey, defaultSort, renderFirst, 
                     <TableCell
                       key={col.key}
                       title={isBest ? "Season leader in this column" : undefined}
-                      className={`relative tabular-nums ${isBest ? "bg-pos/15 text-pos font-semibold" : ""}`}
+                      className={`relative tabular-nums ${isBest ? "bg-pos/10 text-pos font-semibold" : ""}`}
                     >
                       {ranges[col.key] && typeof v === "number" && Number.isFinite(v) && (
                         <span
