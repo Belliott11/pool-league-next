@@ -989,7 +989,11 @@ cards follow on the same topic: Is a 3 worth it? after shot mix; Shots set up an
 added, Win chance added and What decided games (`DecidedCard`) in Winning after close games; How even and Strength of schedule in Matchups;
 Form rating and Who's improving (two views), Do players tire?, weather and rule changes in Trends. Overview is League at a glance, the
 Leaderboard, Rankings with the full stat table first and the Two-Way ranking second, then Advanced reads. A new card goes in the tab for its
-topic, after the classic panels there, never at the top of Overview. The table's season-leader cells are bold on a green tint (green text
+topic, after the classic panels there, never at the top of Overview. The Player page follows the same rule: tabs Overview, Shooting,
+Passing, Defense, Winning, Matchups, History, Film; Overview is the read, clips, compare, the classic overview panels and the scouting card,
+then This season against last; Winning holds Points added and What decided their games (`PlayerInsight`); the form chart sits in History
+with milestones and Early or late?; in Shooting, Defense, Passing and Matchups the classic panels come before Is a 3 worth it?, Beat rate
+and Who stops whom, live-ball turnovers and Who makes you better. The table's season-leader cells are bold on a green tint (green text
 failed contrast once the table led Overview). Poolean's ported screens follow the same grouping.
 
 ## A friend's notes: leaderboard and less text (2026-11-29)

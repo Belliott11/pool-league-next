@@ -43,7 +43,6 @@ import { PlayerFilm } from "@/components/FilmRoom"
 import { PageTabs, TabGroup, useJumpTab } from "@/components/PageTabs"
 import { PlayerMilestones } from "@/components/Milestones"
 import { PlayerReviews } from "@/components/ReviewRecord"
-import { ViewTabs } from "@/components/PanelGroup"
 import { syncLegacy } from "@/lib/legacy"
 import {
   PLAYER_PANELS,
@@ -76,6 +75,7 @@ const SECTIONS: { key: string; title: string }[] = [
   { key: "shooting", title: "Shooting" },
   { key: "defense", title: "Defense" },
   { key: "passing", title: "Passing & Ball Security" },
+  { key: "winning", title: "Winning" },
   { key: "matchups", title: "Matchups" },
   { key: "team", title: "Team Context" },
   { key: "trends", title: "Trends & History" },
@@ -164,6 +164,7 @@ const TABS: { key: string; title: string; sections: string[] }[] = [
   { key: "shooting", title: "Shooting", sections: ["shooting"] },
   { key: "defense", title: "Defense", sections: ["defense"] },
   { key: "passing", title: "Passing", sections: ["passing"] },
+  { key: "winning", title: "Winning", sections: ["winning"] },
   { key: "matchups", title: "Matchups", sections: ["matchups", "team"] },
   { key: "history", title: "History", sections: ["trends", "media"] },
   { key: "film", title: "Film", sections: [] },
@@ -319,15 +320,9 @@ export function PlayerDetailPage({
             <PlayerRead state={state} season={season} pid={pid} />
             <ClipStrip state={season} clips={clips.slice(1)} />
             <PlayerCompare key={pid} state={season} pid={pid} />
-            <ViewTabs
-              tabs={[
-                { value: "pa", label: "Points added", node: <PlayerPointsAdded state={season} pid={pid} /> },
-                { value: "form", label: "Form rating", node: <PlayerFormCard state={season} pid={pid} /> },
-              ]}
-            />
-            <PlayerYearOverYear state={state} pid={pid} />
             <Panels section="overview" pid={pid} version={version} />
             <ScoutingCard state={season} pid={pid} update={update} />
+            <PlayerYearOverYear state={state} pid={pid} />
           </>
         )}
         {tab === "film" && <PlayerFilm state={state} pid={pid} />}
@@ -335,16 +330,19 @@ export function PlayerDetailPage({
           .sections.filter((k) => k !== "overview")
           .map((k, i, all) => (
             <TabGroup key={k} id={`section-${k}`} title={all.length > 1 || i > 0 ? SECTIONS.find((s) => s.key === k)!.title : null} icon={sectionIcon(k)} teaser={teasers[k] ?? ""}>
-              {k === "defense" && <PlayerDefense state={season} pid={pid} />}
-              {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
-              {k === "shooting" && <ThreeWorth state={state} pid={pid} />}
-              {k === "passing" && <PlayerLiveTov state={season} pid={pid} />}
-              {k === "matchups" && <PlayerTeammates state={season} pid={pid} />}
               <Panels section={k} pid={pid} version={version} />
-              {k === "passing" && <PlayerInsight state={season} pid={pid} />}
+              {/* Grouped by topic with the classic panels first and the newer cards after them (asked 2026-11-29). */}
+              {k === "shooting" && <ThreeWorth state={state} pid={pid} />}
+              {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
+              {k === "defense" && <PlayerDefense state={season} pid={pid} />}
+              {k === "passing" && <PlayerLiveTov state={season} pid={pid} />}
+              {k === "winning" && <PlayerPointsAdded state={season} pid={pid} />}
+              {k === "winning" && <PlayerInsight state={season} pid={pid} />}
+              {k === "matchups" && <PlayerTeammates state={season} pid={pid} />}
               {k === "trends" && (
                 <>
                   <PlayerMilestones state={state} pid={pid} />
+                  <PlayerFormCard state={season} pid={pid} />
                   <PlayerFatigue state={season} pid={pid} />
                   <PlayerReviews state={state} pid={pid} />
                   <PlayerGameFlow state={season} pid={pid} />
