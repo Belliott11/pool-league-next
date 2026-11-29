@@ -33,7 +33,7 @@ const onMobileData = () => {
 // Safari on iPhone says nothing, so there the backdrops play as on Wi-Fi. A scrim keeps whatever sits on top readable.
 // `poster`: a picture of the play (the clip tiles pass the one cut-clips saved). It shows until the video has a frame, and the clip itself is
 // only downloaded once this backdrop is actually going to play, so a page of tiles does not fetch every clip it scrolls past.
-export function ClipBackdrop({ state, clip, className, scrim = "bg-background/65", cellularOk = false, still = false, contain = false, manual = false, poster = null, children }: { state: PooleanState; clip: Clip; className?: string; scrim?: string; cellularOk?: boolean; still?: boolean; contain?: boolean; manual?: boolean; poster?: string | null; children?: ReactNode }) {
+export function ClipBackdrop({ state, clip, className, scrim = "bg-background/65", cellularOk = false, still = false, contain = false, manual = false, poster = null, onPlayedThrough, children }: { state: PooleanState; clip: Clip; className?: string; scrim?: string; cellularOk?: boolean; still?: boolean; contain?: boolean; manual?: boolean; poster?: string | null; onPlayedThrough?: () => void; children?: ReactNode }) {
   const game = state.games.find((g) => g.id === clip.gameId)
   const url = game ? gameVideoUrl(state, game) : ""
   const file = isDirectVideoUrl(url)
@@ -45,6 +45,8 @@ export function ClipBackdrop({ state, clip, className, scrim = "bg-background/65
   // it: a frame saved before the follow was cut in has the wrong framing.)
   const saved = file && !source.followed ? readStill(stillKey(url, startAt)) : null
   const video = useRef<HTMLVideoElement>(null)
+  const through = useRef(onPlayedThrough) // told each time the clip reaches its end (the headline window moves on then)
+  through.current = onPlayedThrough
   const [frame, setFrame] = useState(() => (file ? readFrame(url) : null)) // crop onto the pool
   // Reduced motion or Data Saver holds a backdrop still. With `manual`, a Play button lets the person start it anyway.
   const prefsCalm = typeof matchMedia !== "undefined" && (matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator as Navigator & { connection?: Conn }).connection?.saveData === true)
@@ -112,9 +114,11 @@ export function ClipBackdrop({ state, clip, className, scrim = "bg-background/65
     document.addEventListener("visibilitychange", sync)
     window.addEventListener(FREED, sync)
     const loop = () => {
-      if (v.currentTime >= end - offset || v.currentTime < start - offset - 0.5) v.currentTime = Math.max(0, start - offset)
+      const over = v.currentTime >= end - offset
+      if (over || v.currentTime < start - offset - 0.5) v.currentTime = Math.max(0, start - offset)
+      if (over) through.current?.()
     }
-    const again = () => ((v.currentTime = Math.max(0, start - offset)), sync()) // a cut can end before the last timeupdate reaches `end`
+    const again = () => ((v.currentTime = Math.max(0, start - offset)), through.current?.(), sync()) // a cut can end before the last timeupdate reaches `end`
     v.addEventListener("timeupdate", loop)
     v.addEventListener("ended", again)
     return () => {
