@@ -6,6 +6,8 @@ import path from "node:path"
 // checkout; the league itself is built by Poolean's fixture, so both repos compute on exactly the same games.
 const dir = process.env.SHARED_STATS_DIR
 test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async () => {
+  const mem: Record<string, string> = {}
+  ;(globalThis as { localStorage?: unknown }).localStorage ??= { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v }, removeItem: (k: string) => { delete mem[k] } }
   const fixtures = path.resolve(dir!, "scripts/tests/fixtures")
   const { league } = await import(/* @vite-ignore */ path.join(fixtures, "shared-stats-league.mjs"))
   const state = league()
@@ -33,6 +35,13 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   setAppGames(state.games)
   setPaceGames(state.games)
   setFilmedGames(state.games.length)
+  // The classic layer (legacy-core.ts), synced the way App syncs it, for the full stat table.
+  const { syncLegacy } = await import("@/lib/legacy")
+  const { DEFAULT_TOGGLES } = await import("@/lib/toggles")
+  const legacy = await import("@/lib/legacy-core")
+  syncLegacy(state, DEFAULT_TOGGLES)
+  const classicRows = JSON.parse(JSON.stringify(legacy.computeLeaderboard()))
+  const classicShown = (legacy.LEADERBOARD_COLUMNS as { key: string; accessor: (r: unknown) => unknown; display?: (r: unknown) => string }[]).map((c) => [c.key, legacy.computeLeaderboard().map((r: unknown) => (c.display ? c.display(r) : String(c.accessor(r))))])
   const out = {
     leaderboard: computeLeaderboard(state).map((r) => ({ ...r, player: r.player.id })),
     pointsAdded: pointsAdded(state).rows,
@@ -45,6 +54,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     headToHead: (() => { const h = headToHead(state, "p-ace", "p-two"); return { ...h, meetings: h.meetings.map((m) => ({ ...m, game: m.game.id })) } })(),
     pairRecord: pairRecord("ben", "zach"),
     mostMet: mostMetPair(state),
+    classic: { rows: classicRows, shown: classicShown },
     // Hall of fame boards
     hall: {
       career: hof.careerTable(state, Infinity),

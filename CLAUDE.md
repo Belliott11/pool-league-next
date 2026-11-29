@@ -30,6 +30,9 @@ Poolean's own copy of the filmed games is missing Intel's later tags (204 contes
 games, 2026-11-29), so ported screens read Intel's public league row (`src/lib/intelLeague.ts` there) until a sync is approved
 (AdamMirmina/poolean#11, needs Adam). Settle it was the first screen ported 1-1 (AdamMirmina/poolean#10); the full port list and order
 are AdamMirmina/poolean#9. An older head-to-head card on Poolean's per-20 numbers sits on its `ben/head-to-head` branch, superseded.
+The classic layer itself (`legacy-core.ts` with site, nbaComps, scouting, newSeason, dayLoad, sampleSize) is in the copied set since
+2026-11-29; the copy script also turns its four load-time `localStorage.getItem` reads into `globalThis.localStorage?.getItem` (a phone has
+none). Poolean syncs it like `syncLegacy` in its `src/lib/intelLeague.ts`. So any classic panel's math is available there to port.
 
 ## UI check (2026-11-29)
 

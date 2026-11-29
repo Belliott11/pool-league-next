@@ -7,7 +7,7 @@
 import fs from "node:fs"
 import path from "node:path"
 
-export const FILES = ["advancedReads", "awardText", "beatRate", "debate", "drama", "epa", "filters", "form", "format", "formulaVersion", "gameFlow", "hallOfFame", "headToHead", "improving", "insight", "live", "liveBall", "matchup", "matchupRecord", "matchupSets", "momentum", "nightRecap", "oddsTimeline", "pastAwards", "per", "playerDefense", "playerIdentity", "possessions", "pronouns", "race", "rankBoard", "ratings", "real", "recordingTime", "records", "reviews", "rivalries", "rulebook", "scorecard", "season", "seasonDraft", "seasonTeams", "seasonTrades", "shotChoice", "stats", "store", "terms", "trust", "types", "winImpact", "winsAdded", "wpaPlays", "writtenReads"]
+export const FILES = ["advancedReads", "awardText", "beatRate", "dayLoad", "debate", "drama", "epa", "filters", "form", "format", "formulaVersion", "gameFlow", "hallOfFame", "headToHead", "improving", "insight", "legacy-core", "live", "liveBall", "matchup", "matchupRecord", "matchupSets", "momentum", "nbaComps", "newSeason", "nightRecap", "oddsTimeline", "pastAwards", "per", "playerDefense", "playerIdentity", "possessions", "pronouns", "race", "rankBoard", "ratings", "real", "recordingTime", "records", "reviews", "rivalries", "rulebook", "sampleSize", "scorecard", "scouting", "season", "seasonDraft", "seasonTeams", "seasonTrades", "shotChoice", "site", "stats", "store", "terms", "trust", "types", "winImpact", "winsAdded", "wpaPlays", "writtenReads"]
 const DATA = ["advanced-reads.json", "poolean-seasons.json", "rulebook.json"]
 
 const root = path.resolve(import.meta.dirname, "..")
@@ -18,7 +18,13 @@ if (!dir) {
   process.exit(2)
 }
 const out = path.resolve(dir, "shared/stats")
-const rewrite = (s) => s.replace(/from "@\/lib\/([a-zA-Z]+)"/g, 'from "./$1"').replace(/from "@\/data\/([a-zA-Z-]+\.json)"/g, 'from "./data/$1"')
+// Import paths only, plus one guard: the classic layer reads four saved toggles from browser storage as it loads, which a phone does
+// not have, so those reads become optional (the defaults are the same as Intel's).
+const rewrite = (s) =>
+  s
+    .replace(/from "@\/lib\/([a-zA-Z-]+)"/g, 'from "./$1"')
+    .replace(/from "@\/data\/([a-zA-Z-]+\.json)"/g, 'from "./data/$1"')
+    .replace(/^(let [A-Za-z]+ = )localStorage\.getItem\(/gm, "$1globalThis.localStorage?.getItem(")
 const pairs = [
   ...FILES.map((f) => [path.join(root, "src/lib", f + ".ts"), path.join(out, f + ".ts"), true]),
   ...DATA.map((f) => [path.join(root, "src/data", f), path.join(out, "data", f), false]),
