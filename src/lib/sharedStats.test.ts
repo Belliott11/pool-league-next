@@ -17,6 +17,13 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { winChancePlays } = await import("@/lib/wpaPlays")
   const { taleOfTheTape, bestAgainst } = await import("@/lib/debate")
   const { headToHead, pairRecord, mostMetPair } = await import("@/lib/headToHead")
+  const hof = await import("@/lib/hallOfFame")
+  const { recordBook } = await import("@/lib/records")
+  const { rivalries } = await import("@/lib/rivalries")
+  const { dramaRanking } = await import("@/lib/drama")
+  const { reviewTally } = await import("@/lib/reviews")
+  const { champions } = await import("@/lib/seasonTeams")
+  const { pastSeasonAwards } = await import("@/lib/pastAwards")
   setSeasonStart(null)
   setAppGames(state.games)
   setPaceGames(state.games)
@@ -33,6 +40,19 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     headToHead: (() => { const h = headToHead(state, "p-ace", "p-two"); return { ...h, meetings: h.meetings.map((m) => ({ ...m, game: m.game.id })) } })(),
     pairRecord: pairRecord("ben", "zach"),
     mostMet: mostMetPair(state),
+    // Hall of fame boards
+    hall: {
+      career: hof.careerTable(state, Infinity),
+      bestPts: hof.bestGames(state, "pts"),
+      bestTw: hof.bestGames(state, "twoWay"),
+      book: recordBook(state),
+      streaks: hof.longestStreaks(state),
+      rivals: rivalries(state, 5, hof.oldGames()),
+      drama: dramaRanking(state),
+      replay: reviewTally(state.games),
+      teams: champions(state),
+      pastAwards: pastSeasonAwards(),
+    },
   }
   fs.writeFileSync(path.join(fixtures, "shared-stats-expected.json"), JSON.stringify(out, null, 1) + "\n")
 })
