@@ -33,6 +33,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { defenseTable } = await import("@/lib/playerDefense")
   const ot = await import("@/lib/oddsTimeline")
   const nr = await import("@/lib/nightRecap")
+  const fr = await import("@/lib/filmRoom")
   const { nightGrades } = await import("@/lib/nightReport")
   const { ballRates } = await import("@/lib/liveBall")
   const { gameDrama } = await import("@/lib/drama")
@@ -70,6 +71,11 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     pairRecord: pairRecord("ben", "zach"),
     mostMet: mostMetPair(state),
     awardRace: awardRace(state),
+    // The film room: every game's team lists, and every player's own lists, how they got beaten, and against their most-met opponent.
+    film: {
+      games: Object.fromEntries(state.games.map((g: { id: string }) => [g.id, fr.gameFilm(state, g.id)])),
+      players: Object.fromEntries(state.players.map((p: { id: string }) => { const vs = fr.opponentsOf(state, p.id)[0]?.id ?? null; return [p.id, { film: fr.playerFilm(state, p.id, vs), beaten: fr.beatenBy(state, p.id), opponents: fr.opponentsOf(state, p.id) }] })),
+    },
     // The night recap: every night's summary and its grades.
     nights: Object.fromEntries(nr.gameDays(state).map((d: string) => [d, { summary: nr.summarizeNight(state, d), grades: nightGrades(state, d) }])),
     // The game page: the odds basket by basket, the five biggest what-ifs, the winners' swing, drama and the run check, every game.
