@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 const pctText = (r: Rate) => (r.att > 0 ? `${Math.round(pct(r)!)}%` : "-")
 
 function Tag({ v }: { v: Verdict }) {
-  return <span className={cn("rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground", v === "clear" && "border-primary bg-primary/15 text-primary", v === "hint" && "border-gold text-gold")}>{VERDICT_LABEL[v]}</span>
+  return <span className={cn("rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground", v === "clear" && "border-primary bg-primary/15 text-primary", v === "hint" && "border-gold text-gold")}>{VERDICT_LABEL[v]}</span>
 }
 
 function Block({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {

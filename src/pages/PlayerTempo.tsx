@@ -36,7 +36,7 @@ export function ScoreStateBody({ state, pid }: { state: PooleanState; pid: strin
         </div>
       ))}
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span className={cn("rounded-full border px-2 py-0.5 font-medium", cmp?.verdict === "clear" && "border-primary bg-primary/15 text-primary", cmp?.verdict === "hint" && "border-gold text-gold")}>{VERDICT_LABEL[cmp?.verdict ?? "early"]}</span>
+        <span className={cn("rounded-md border px-2 py-0.5 font-medium", cmp?.verdict === "clear" && "border-primary bg-primary/15 text-primary", cmp?.verdict === "hint" && "border-gold text-gold")}>{VERDICT_LABEL[cmp?.verdict ?? "early"]}</span>
         {cmp?.diff != null && <span>Leading against trailing: {cmp.diff > 0 ? "+" : ""}{Math.round(cmp.diff)} points.</span>}
       </p>
     </>

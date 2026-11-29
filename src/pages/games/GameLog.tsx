@@ -308,7 +308,7 @@ export function GameLog({
               type="button"
               aria-pressed={on}
               onClick={() => setFilters({ ...filters, stat: on ? EMPTY_FILTERS.stat : { playerId: "", field: "pts", op: "gte", value: String(n) } })}
-              className={`min-h-8 rounded-full border px-3 text-xs font-medium ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}
+              className={`min-h-8 rounded-md border px-3 text-xs font-medium ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}
             >
               Someone scored {n}+
             </button>

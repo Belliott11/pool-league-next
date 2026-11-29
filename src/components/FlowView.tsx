@@ -41,7 +41,7 @@ function Row({ label, value, max, text, sub, dim }: { label: string; value: numb
 function Verdict({ v, children }: { v: Verdict; children?: ReactNode }) {
   return (
     <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-      <span className={cn("rounded-full border px-2 py-0.5 font-medium", v === "clear" && "border-primary bg-primary/15 text-primary", v === "hint" && "border-gold text-gold")}>{VERDICT_LABEL[v]}</span>
+      <span className={cn("rounded-md border px-2 py-0.5 font-medium", v === "clear" && "border-primary bg-primary/15 text-primary", v === "hint" && "border-gold text-gold")}>{VERDICT_LABEL[v]}</span>
       {children}
     </p>
   )

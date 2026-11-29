@@ -328,7 +328,7 @@ function SeriesCard({ s, onOpenGame }: { s: Series; onOpenGame: (id: string) => 
   )
   return (
     <div className="flex flex-col gap-1 rounded-lg border p-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{s.round === "final" ? `Final, first to ${s.need}` : "Semifinal, one game"}</p>
+      <p className="text-sm font-semibold text-muted-foreground">{s.round === "final" ? `Final, first to ${s.need}` : "Semifinal, one game"}</p>
       {side(s.a, s.seedA, s.wins[0])}
       {side(s.b, s.seedB, s.wins[1])}
       {s.games.length > 0 && (

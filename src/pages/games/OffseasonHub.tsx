@@ -81,7 +81,7 @@ export function OffseasonHub({ state, onWrapped, onOpenPlayer, onLive, onOpenGam
   return (
     <section className="flex flex-col gap-4 rounded-xl border-2 border-accent/60 bg-card p-4" aria-label="Offseason">
       <div className="flex flex-col gap-1">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent">{tonight ? "Opening night is tonight" : "Opening night"}</p>
+        <p className="text-sm font-semibold text-accent">{tonight ? "Opening night is tonight" : "Opening night"}</p>
         <h2 className="font-display text-2xl font-bold">
           {formatDateLong(o.date)}
           {o.time && <span className="whitespace-nowrap text-muted-foreground">, {formatTime(o.time)}</span>}
@@ -103,7 +103,7 @@ export function OffseasonHub({ state, onWrapped, onOpenPlayer, onLive, onOpenGam
         {coming.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {coming.map((id) => (
-              <span key={id} className={cn("flex items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 text-sm", tonight && playedTonight.has(id) && "border-pos")}>
+              <span key={id} className={cn("flex items-center gap-1.5 rounded-md border py-0.5 pl-0.5 pr-2.5 text-sm", tonight && playedTonight.has(id) && "border-pos")}>
                 <PlayerAvatar id={id} name={playerName(state, id)} size="sm" />
                 {playerName(state, id)}
                 {tonight && playedTonight.has(id) && <Check aria-label="has played tonight" className="size-3.5 text-pos" />}

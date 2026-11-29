@@ -84,7 +84,7 @@ export function ReviewsCard({ state, game, update, readOnly, control, hasVideo, 
               <li key={r.id} className={cn("flex flex-col gap-2 rounded-lg border p-3", playing === r.id && "border-primary")}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium">{r.note || "A moment flagged for review"}</span>
-                  {r.verdict && <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", r.verdict === "stands" ? "bg-muted" : "bg-primary text-primary-foreground")}>{r.verdict === "stands" ? "Call stands" : "Overturned"}</span>}
+                  {r.verdict && <span className={cn("rounded-md px-2 py-0.5 text-xs font-semibold", r.verdict === "stands" ? "bg-muted" : "bg-primary text-primary-foreground")}>{r.verdict === "stands" ? "Call stands" : "Overturned"}</span>}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Flagged at {clock(r.at)}{r.by ? ` by ${playerName(state, r.by)}` : ""}

@@ -31,7 +31,7 @@ function Card({ r, state, onOpenPlayer }: { r: Read; state: PooleanState; onOpen
     <article className="flex flex-col gap-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Who state={state} id={r.id} onOpenPlayer={onOpenPlayer} />
-        <span className={`rounded-full bg-muted px-2 py-0.5 text-xs font-semibold ${r.early ? "text-gold" : "text-muted-foreground"}`}>
+        <span className={`rounded-md bg-muted px-2 py-0.5 text-xs font-semibold ${r.early ? "text-gold" : "text-muted-foreground"}`}>
           {r.early ? "Early read: " : ""}
           {r.m.games} games, {r.m.shots} shots
         </span>

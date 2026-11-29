@@ -22,7 +22,7 @@ export function Chip({ selected, onClick, children, disabled }: { selected?: boo
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-sm font-medium text-muted-foreground">{label}</p>
       <div className="flex flex-wrap gap-2">{children}</div>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>

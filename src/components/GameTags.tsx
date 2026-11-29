@@ -17,7 +17,7 @@ export function PickChips({ value, onChange }: { value?: string; onChange: (v: P
   return (
     <div className="flex flex-wrap gap-1.5" role="group" aria-label="How teams were picked">
       {PICK_METHODS.map((m) => (
-        <button key={m.key} type="button" aria-pressed={value === m.key} onClick={() => onChange(value === m.key ? undefined : m.key)} className={cn("min-h-10 rounded-full border px-3 text-sm font-medium", value === m.key && "border-primary bg-primary text-primary-foreground")}>
+        <button key={m.key} type="button" aria-pressed={value === m.key} onClick={() => onChange(value === m.key ? undefined : m.key)} className={cn("min-h-10 rounded-md border px-3 text-sm font-medium", value === m.key && "border-primary bg-primary text-primary-foreground")}>
           {m.label}
         </button>
       ))}

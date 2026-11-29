@@ -521,7 +521,7 @@ export function HowItWorks({ state, onBack, onOpenGame }: { state: PooleanState;
           ["how-epa", "Points added"],
           ["how-rules", "Rule changes"],
         ].map(([id, label]) => (
-          <button key={id} className="rounded-full border px-3 py-1 hover:bg-muted" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+          <button key={id} className="rounded-md border px-3 py-1 hover:bg-muted" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
             {label}
           </button>
         ))}

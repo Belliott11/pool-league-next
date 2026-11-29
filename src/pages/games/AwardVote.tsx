@@ -180,7 +180,7 @@ export function AwardsPage({ state, update, onBack }: { state: PooleanState; upd
               <Card key={k} className={cn(k === b.awards[b.revealed - 1] && "ring-2 ring-gold/60")}>
                 <CardContent className="flex flex-col gap-3">
                   <div>
-                    <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{def?.label ?? k}</p>
+                    <p className="text-sm font-semibold text-muted-foreground">{def?.label ?? k}</p>
                     {def && <p className="mt-0.5 text-xs text-muted-foreground">{def.description}</p>}
                   </div>
                   {t.winners.length ? (
@@ -293,7 +293,7 @@ export function AwardsPage({ state, update, onBack }: { state: PooleanState; upd
                                   aria-label={place >= 0 ? `${name(id)}, ranked ${place + 1}. Tap to take out.` : `Rank ${name(id)} next`}
                                   onClick={() => tap(k, id)}
                                   className={cn(
-                                    "flex min-h-10 items-center gap-2 rounded-full border px-3 py-1 text-sm",
+                                    "flex min-h-10 items-center gap-2 rounded-md border px-3 py-1 text-sm",
                                     place >= 0 ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary/60",
                                   )}
                                 >
@@ -389,7 +389,7 @@ function DuoBallot({ candidates, ranking, half, name, onTap, onRemove }: { candi
               type="button"
               aria-pressed={half === id}
               onClick={() => onTap(id)}
-              className={cn("min-h-10 rounded-full border px-3 py-1 text-sm", half === id ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary/60")}
+              className={cn("min-h-10 rounded-md border px-3 py-1 text-sm", half === id ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary/60")}
             >
               {name(id)}
             </button>
@@ -438,7 +438,7 @@ function TeamsResult({ title, description, ballots, name, latest }: { title: str
     <Card className={cn(latest && "ring-2 ring-gold/60")}>
       <CardContent className="flex flex-col gap-3">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</p>
+          <p className="text-sm font-semibold text-muted-foreground">{title}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
         </div>
         {flat.length ? (

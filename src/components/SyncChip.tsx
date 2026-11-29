@@ -34,7 +34,7 @@ export function SyncChip({ cloud }: { cloud: CloudState }) {
           : { label: "Saved", Icon: Cloud, tone: "text-pos" }
   const quiet = online && (cloud.sync === "saved" || cloud.sync === "idle")
   return (
-    <span role="status" className={cn("flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium", tone, quiet && "max-sm:hidden")}>
+    <span role="status" className={cn("flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium", tone, quiet && "max-sm:hidden")}>
       <Icon key={label} aria-hidden className={cn("anim-chip size-3.5", cloud.sync === "saving" && online && "animate-pulse")} />
       <span className={cn(quiet && "max-md:sr-only")}>{label}</span>
     </span>

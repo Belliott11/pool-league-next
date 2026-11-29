@@ -36,7 +36,7 @@ function Side({ side, ids, total, other, game, state, pops }: { side: "A" | "B";
   return (
     <section className="flex min-w-0 flex-col gap-2" aria-label={`Team ${side}`}>
       <div className={cn("rounded-xl border-2 p-3 text-center transition-colors duration-300", won && "anim-sheen", total > other ? cn(TEAM[side].border, TEAM[side].tint) : "border-border bg-card")}>
-        <div className={cn("text-xs font-semibold uppercase tracking-wide", TEAM[side].text)}>Team {side}</div>
+        <div className={cn("text-sm font-semibold", TEAM[side].text)}>Team {side}</div>
         <div className="flex justify-center text-6xl leading-none">
           <FlipDigits value={total} />
         </div>

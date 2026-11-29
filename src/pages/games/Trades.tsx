@@ -138,7 +138,7 @@ function Offer({ state, set, mine, busy, onSend }: { state: PooleanState; set: S
         {members
           .filter((p) => p !== captain)
           .map((p) => (
-            <button key={p} type="button" aria-pressed={list.includes(p)} onClick={() => toggle(list, set, p)} className={cn("rounded-full border px-3 py-1", list.includes(p) ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")}>
+            <button key={p} type="button" aria-pressed={list.includes(p)} onClick={() => toggle(list, set, p)} className={cn("rounded-md border px-3 py-1", list.includes(p) ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")}>
               {playerName(state, p)}
             </button>
           ))}

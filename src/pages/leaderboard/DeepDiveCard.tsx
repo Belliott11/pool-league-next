@@ -217,7 +217,7 @@ function StatCheckTab({ state }: { state: PooleanState }) {
           <li key={r.id} className="flex flex-col gap-0.5 border-t pt-2 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{r.stat}</span>
-              <span className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground ${RULE_TONE[r.verdict]}`}>
+              <span className={`inline-block whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground ${RULE_TONE[r.verdict]}`}>
                 {RULE_LABEL[r.verdict]}{r.strength === "hint" ? ", a hint" : ""}
               </span>
             </div>
@@ -253,7 +253,7 @@ function HoldUpTab({ state }: { state: PooleanState }) {
           <li key={r.id} className="flex flex-col gap-0.5 border-t pt-2 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{r.claim}</span>
-              <span className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground ${RULE_TONE[r.verdict]}`}>
+              <span className={`inline-block whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground ${RULE_TONE[r.verdict]}`}>
                 {RULE_LABEL[r.verdict]}{r.strength === "hint" ? ", a hint" : ""}
               </span>
             </div>

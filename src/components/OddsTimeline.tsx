@@ -57,7 +57,7 @@ function Row({ state, game, s, big, active, onPick }: { state: PooleanState; gam
         <div>
           <span className={cn("font-semibold", TEAM[s.side].text)}>{who}</span> {s.ends ? "wins it with" : "makes"} a {s.points}
           {s.assistId ? <span className="text-muted-foreground">, from {playerName(state, s.assistId)}</span> : null}
-          {big && <span className="ml-2 rounded-full border px-1.5 text-xs font-medium">Big swing</span>}
+          {big && <span className="ml-2 rounded-md border px-1.5 text-xs font-medium">Big swing</span>}
         </div>
         <div className="text-xs text-muted-foreground">
           {s.a}-{s.b}. Team A {pct(s.before)} to {pct(s.after)}

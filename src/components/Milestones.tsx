@@ -29,7 +29,7 @@ export function PlayerMilestones({ state, pid }: { state: PooleanState; pid: str
       <CardContent className="flex flex-col gap-4 text-sm">
         {ahead.length > 0 && (
           <div className="flex flex-col gap-2">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Next up</h4>
+            <h4 className="text-sm font-semibold text-muted-foreground">Next up</h4>
             {ahead.map((a) => (
               <div key={a.label} className="flex flex-col gap-1">
                 <div className="flex justify-between gap-2">
@@ -45,10 +45,10 @@ export function PlayerMilestones({ state, pid }: { state: PooleanState; pid: str
         )}
         {got.length > 0 && (
           <div className="flex flex-col gap-2">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Reached ({got.length})</h4>
+            <h4 className="text-sm font-semibold text-muted-foreground">Reached ({got.length})</h4>
             <ul className="flex flex-wrap gap-1.5">
               {got.map((m) => (
-                <li key={`${m.kind}${m.value}${m.date}`} className="rounded-full border px-2.5 py-1 text-xs">
+                <li key={`${m.kind}${m.value}${m.date}`} className="rounded-md border px-2.5 py-1 text-xs">
                   <span className="font-semibold">{m.label}</span> <span className="text-muted-foreground">{formatDateDisplay(m.date)}</span>
                 </li>
               ))}

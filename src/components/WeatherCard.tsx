@@ -55,7 +55,7 @@ export function WeatherCard({ state }: { state: PooleanState }) {
         )}
         {w.players.length > 0 && (
           <div className="flex flex-col gap-1">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Warmer nights against cooler, by player</h4>
+            <h4 className="text-sm font-semibold text-muted-foreground">Warmer nights against cooler, by player</h4>
             <ul className="flex flex-col gap-1">
               {w.players.slice(0, 5).map((p) => (
                 <li key={p.id}>
@@ -70,7 +70,7 @@ export function WeatherCard({ state }: { state: PooleanState }) {
           </div>
         )}
         <div className="flex flex-col gap-1">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Each filmed night</h4>
+          <h4 className="text-sm font-semibold text-muted-foreground">Each filmed night</h4>
           <ul className="grid gap-1 sm:grid-cols-2">
             {w.nights.map((n) => (
               <li key={n.date} className="flex justify-between gap-2 rounded-lg bg-muted/50 px-2.5 py-1.5 tabular-nums">

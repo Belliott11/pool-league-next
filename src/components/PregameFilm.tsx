@@ -20,7 +20,7 @@ export function PregameFilm({ state, game }: { state: PooleanState; game: Game }
       {teams.map((list, i) =>
         list.length ? (
           <div key={i} className="flex flex-col gap-2">
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
               <span className="size-2 rounded-full" style={{ background: `var(--color-team-${i ? "b" : "a"})` }} /> Team {i ? "B" : "A"}
             </span>
             <ul className="flex flex-col gap-2">

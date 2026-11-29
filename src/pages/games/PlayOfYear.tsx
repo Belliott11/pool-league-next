@@ -134,7 +134,7 @@ function VoteMatch({ state, m, n, of, clips, mine, onVote, showCounts, title }: 
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <h4 className="text-sm font-semibold text-muted-foreground">
         {title ?? `Matchup ${n} of ${of}`}
         {mine && " · voted"}
       </h4>
@@ -152,7 +152,7 @@ function BracketList({ b }: { b: Bracket }) {
     <div className="flex flex-col gap-3">
       {b.rounds.map((ms, r) => (
         <div key={r} className="flex flex-col gap-1.5">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h4 className="text-sm font-semibold text-muted-foreground">
             {roundName(r, b.rounds.length)}
             {b.current === r && " (voting now)"}
           </h4>
@@ -263,7 +263,7 @@ function LiveVote({ state, update, b, p, clips, mineFor, vote, readOnly }: { sta
           {last?.winner && (
             <Card>
               <CardContent className="flex flex-col gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{where(last)}</span>
+                <span className="text-sm font-semibold text-muted-foreground">{where(last)}</span>
                 <p className="font-display text-lg font-bold">
                   {titleOf(last.winner)} wins, {Math.max(last.votesA, last.votesB)} to {Math.min(last.votesA, last.votesB)}
                   {last.votesA === last.votesB && " (a tie goes to the higher seed)"}

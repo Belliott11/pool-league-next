@@ -12,14 +12,14 @@ export function Hint({ children }: { children: ReactNode }) {
   return <p className="text-xs text-muted-foreground">{children}</p>
 }
 
-const chip = "inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground"
+const chip = "inline-block whitespace-nowrap text-xs font-semibold text-muted-foreground"
 // How much is behind a number.
 export function TrustChip({ t }: { t: Trust }) {
-  return <span className={`${chip} ${t === "steady" ? "border-primary bg-primary/15 text-primary" : t === "some" ? "border-gold text-gold" : ""}`}>{TRUST_LABEL[t]}</span>
+  return <span className={`${chip} ${t === "steady" ? "text-primary" : t === "some" ? "text-gold" : ""}`}>{TRUST_LABEL[t]}</span>
 }
 // Whether a difference or link is real.
 export function SureChip({ v }: { v: Verdict }) {
-  return <span className={`${chip} self-start ${v === "clear" ? "border-primary bg-primary/15 text-primary" : v === "hint" ? "border-gold text-gold" : ""}`}>{VERDICT_LABEL[v]}</span>
+  return <span className={`${chip} self-start ${v === "clear" ? "text-primary" : v === "hint" ? "text-gold" : ""}`}>{VERDICT_LABEL[v]}</span>
 }
 
 export function Who({ state, id, onOpenPlayer }: { state: PooleanState; id: string; onOpenPlayer: (id: string) => void }) {

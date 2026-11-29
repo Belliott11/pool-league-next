@@ -137,12 +137,12 @@ export function PlayStyleClusters({ onOpen }: { onOpen: (id: string) => void }) 
             ) : (
               <div className="flex flex-wrap gap-1.5 text-xs">
                 {up.map((s) => (
-                  <span key={s.label} className="rounded-full bg-chart-4/20 px-2 py-0.5 font-medium">
+                  <span key={s.label} className="rounded-md bg-chart-4/20 px-2 py-0.5 font-medium">
                     Strong: {s.label}
                   </span>
                 ))}
                 {down.map((s) => (
-                  <span key={s.label} className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
+                  <span key={s.label} className="rounded-md bg-muted px-2 py-0.5 text-muted-foreground">
                     Room to grow: {s.label}
                   </span>
                 ))}

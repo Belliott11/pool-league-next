@@ -249,7 +249,7 @@ function Plays({ state, plays, title, empty, dated, viewer, notes }: { state: Po
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h4>
+        <h4 className="text-sm font-semibold text-muted-foreground">{title}</h4>
         {plays.length > 1 && (
           <button type="button" onClick={() => viewer.open(plays, 0)} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
             <ListVideo aria-hidden className="size-3.5" /> Watch all {plays.length}
@@ -415,7 +415,7 @@ export function PlayerFilm({ state, pid }: { state: PooleanState; pid: string })
         </div>
         {beaten.length > 0 && (
           <div className="flex flex-col gap-2 border-t pt-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">How {name} got beaten</h4>
+            <h4 className="text-sm font-semibold text-muted-foreground">How {name} got beaten</h4>
             <ul className="flex flex-col gap-1.5 text-sm">
               {beaten.slice(0, 5).map((b) => (
                 <li key={b.id} className="flex flex-wrap items-center justify-between gap-2">

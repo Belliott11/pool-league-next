@@ -135,7 +135,7 @@ export function Sidebar({
               <p className="mt-1 text-xs text-muted-foreground">They need {MIN_RANKED} games with a box score and even teams to be ranked. Their pages and stats are all still there.</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {unranked.map((r) => (
-                  <button key={r.player.id} type="button" className="flex items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 hover:bg-muted" onClick={() => onOpenPlayer(r.player.id)}>
+                  <button key={r.player.id} type="button" className="flex items-center gap-1.5 rounded-md border py-0.5 pl-0.5 pr-2.5 hover:bg-muted" onClick={() => onOpenPlayer(r.player.id)}>
                     <PlayerAvatar id={r.player.id} name={r.player.name} size="sm" />
                     {r.player.name}
                   </button>

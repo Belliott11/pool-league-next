@@ -238,7 +238,7 @@ function Explore({ tiles }: { tiles: (Tile | false)[] }) {
   if (!shown.length) return null
   return (
     <section aria-labelledby="explore-h" className="flex flex-col gap-2">
-      <h2 id="explore-h" className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+      <h2 id="explore-h" className="text-sm font-semibold text-muted-foreground">
         Explore
       </h2>
       <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3">

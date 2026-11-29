@@ -66,7 +66,7 @@ export function TvBoard({ game, state, onClose }: { game: Game; state: PooleanSt
         <span>{live ? `Live, first to ${target}, win by 2` : "Final"}</span>
         <div className="flex items-center gap-2">
           {streamId && (
-            <button type="button" onClick={() => setShowStream((v) => !v)} className="flex h-11 items-center gap-2 rounded-full border px-4 text-base" aria-pressed={showStream}>
+            <button type="button" onClick={() => setShowStream((v) => !v)} className="flex h-11 items-center gap-2 rounded-md border px-4 text-base" aria-pressed={showStream}>
               <Tv aria-hidden className="size-5" /> {showStream ? "Scores only" : "Show the stream"}
             </button>
           )}

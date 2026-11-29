@@ -36,7 +36,7 @@ function Trial({ state, trial, update }: { state: PooleanState; trial: RuleTrial
         <span className="text-muted-foreground">Nights:</span>
         {trial.dates.length === 0 && <span className="italic text-muted-foreground">none yet</span>}
         {[...trial.dates].sort().map((d) => (
-          <span key={d} className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5">
+          <span key={d} className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5">
             {formatDateDisplay(d)}
             {update && (
               <button type="button" aria-label={`Take ${formatDateDisplay(d)} off this trial`} onClick={() => setTrials(update, (ts) => ts.map((t) => (t.id === trial.id ? { ...t, dates: t.dates.filter((x) => x !== d) } : t)))}>

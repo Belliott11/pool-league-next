@@ -33,7 +33,7 @@ export function GuardPlanCard({ state, game }: { state: PooleanState; game: Game
   const team = (label: string, color: string, calls: GuardCall[], side: string[]) =>
     calls.length > 0 && (
       <div className="flex flex-col gap-1">
-        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
           <span className="size-2 rounded-full" style={{ background: color }} /> {label} defending
         </span>
         <ul className="flex flex-col gap-1">

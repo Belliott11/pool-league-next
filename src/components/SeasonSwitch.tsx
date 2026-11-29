@@ -14,14 +14,14 @@ export function SeasonSwitch({ state, toggles, setToggles }: { state: PooleanSta
       aria-pressed={on}
       disabled={!setToggles}
       onClick={() => pick(all)}
-      className={`min-h-10 rounded-full px-4 text-sm font-semibold ${on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+      className={`min-h-10 rounded-md px-4 text-sm font-semibold ${on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
     >
       {label}
     </button>
   )
   return (
     <div className="flex flex-col gap-1.5">
-      <div role="group" aria-label="Which games the stats count" className="inline-flex self-start rounded-full border bg-card p-1">
+      <div role="group" aria-label="Which games the stats count" className="inline-flex self-start rounded-lg border bg-card p-1">
         {btn("This season", !toggles.pastSeasons, false)}
         {btn("All time", toggles.pastSeasons, true)}
       </div>

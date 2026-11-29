@@ -78,7 +78,7 @@ export function MyCard({ state, onOpenPlayer, go }: { state: PooleanState; onOpe
         </ul>
         {d.steps.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Next up for you</h3>
+            <h3 className="text-sm font-semibold text-muted-foreground">Next up for you</h3>
             <ul className="flex flex-col divide-y rounded-xl border">
               {d.steps.map((s) => (
                 <li key={s.key}>

@@ -300,7 +300,7 @@ export function NightRecap({ state, update, onBack, onOpenGame, onStatEntry, onO
 
       {!quick && s.mvp && (
         <section className="anim-sheen rounded-xl border-2 border-accent bg-accent/10 p-4" aria-label="Night MVP">
-          <p className="text-xs font-semibold uppercase tracking-wide text-foreground">Night MVP</p>
+          <p className="text-sm font-semibold text-foreground">Night MVP</p>
           <button type="button" className="mt-1 flex items-center gap-3 text-left" onClick={() => onOpenPlayer(s.mvp!.id)}>
             <PlayerAvatar id={s.mvp.id} name={name(s.mvp.id)} />
             <span>

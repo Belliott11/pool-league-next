@@ -10,9 +10,9 @@ import { panelIcon } from "@/lib/panelIcons"
 // The stock tab strip is one fixed-height row, so a strip that wraps onto a second line spilled over the text below it.
 // These let it grow with its tabs and keep a clear gap before the content.
 export const TAB_LIST = { variant: "line" as const, className: "w-full flex-wrap justify-start gap-2 pb-2", style: { height: "auto" } }
-// Each tab is a bordered pill so it reads as a control, not loose text; the open one is filled.
+// Each view is plain text with room to tap; the open one is bolder with a line under it (no pill, no fill).
 export const TAB_TRIGGER = {
-  className: "min-h-10 flex-none rounded-full border-border! px-3 py-1.5 after:hidden data-active:border-primary! data-active:bg-primary! data-active:text-primary-foreground!",
+  className: "min-h-10 flex-none px-2 py-1.5 data-active:font-semibold data-active:after:bg-primary group-data-[orientation=horizontal]/tabs:after:bottom-0",
   style: { height: "auto" },
 }
 

@@ -55,7 +55,7 @@ export function NightPreviewCard({ state, update }: { state: PooleanState; updat
       )}
       <div className="flex flex-wrap gap-1.5">
         {coming.map((id) => (
-          <span key={id} className="flex items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 text-sm">
+          <span key={id} className="flex items-center gap-1.5 rounded-md border py-0.5 pl-0.5 pr-2.5 text-sm">
             <PlayerAvatar id={id} name={playerName(state, id)} size="sm" />
             {playerName(state, id)}
           </span>
