@@ -1,0 +1,40 @@
+// Copies Intel's stats code into Poolean's shared/stats (AdamMirmina/poolean, issue #7), or checks that the copy there still matches.
+//   node scripts/shared-stats.mjs ../poolean            copy (only import paths change)
+//   node scripts/shared-stats.mjs ../poolean --check    exit 1 if any file differs
+// Then regenerate the expected answers with Intel's code:
+//   SHARED_STATS_DIR=../poolean npx vitest run src/lib/sharedStats.test.ts
+// and run Poolean's own check there: node --test scripts/tests/shared-stats.test.mjs
+import fs from "node:fs"
+import path from "node:path"
+
+export const FILES = ["beatRate", "epa", "filters", "format", "insight", "live", "liveBall", "matchup", "matchupRecord", "matchupSets", "nightRecap", "per", "possessions", "race", "real", "rulebook", "scorecard", "season", "seasonTrades", "shotChoice", "stats", "store", "types", "winsAdded", "wpaPlays"]
+const DATA = ["poolean-seasons.json", "rulebook.json"]
+
+const root = path.resolve(import.meta.dirname, "..")
+const dir = process.argv[2]
+const check = process.argv.includes("--check")
+if (!dir) {
+  console.error("Usage: node scripts/shared-stats.mjs <poolean checkout> [--check]")
+  process.exit(2)
+}
+const out = path.resolve(dir, "shared/stats")
+const rewrite = (s) => s.replace(/from "@\/lib\/([a-zA-Z]+)"/g, 'from "./$1"').replace(/from "@\/data\/([a-zA-Z-]+\.json)"/g, 'from "./data/$1"')
+const pairs = [
+  ...FILES.map((f) => [path.join(root, "src/lib", f + ".ts"), path.join(out, f + ".ts"), true]),
+  ...DATA.map((f) => [path.join(root, "src/data", f), path.join(out, "data", f), false]),
+]
+let differ = 0
+for (const [from, to, code] of pairs) {
+  const want = code ? rewrite(fs.readFileSync(from, "utf8")) : fs.readFileSync(from, "utf8")
+  const have = fs.existsSync(to) ? fs.readFileSync(to, "utf8") : null
+  if (want === have) continue
+  differ++
+  if (check) console.log("differs:", path.relative(dir, to))
+  else {
+    fs.mkdirSync(path.dirname(to), { recursive: true })
+    fs.writeFileSync(to, want)
+    console.log("wrote", path.relative(dir, to))
+  }
+}
+if (check && differ) process.exit(1)
+console.log(differ ? `${differ} file${differ === 1 ? "" : "s"} ${check ? "differ" : "copied"}` : "Poolean's shared/stats matches Intel's")

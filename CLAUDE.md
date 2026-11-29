@@ -18,6 +18,16 @@ that repo's `docs/COLLAB.md` and the order of work `docs/MERGE-PLAN.md`; read bo
   sentence). Branches `ben/<topic>`; commits there authored by Ben with no co-author trailers; every changed screen shown at 390 px and
   desktop, light and dark, with empty, loading and error states, screenshots attached. `npx tsc --noEmit` and `scripts/tests` pass first.
 
+## Shared stats in Poolean (2026-11-29)
+
+Ben wants Intel's screens carried over to Poolean mostly 1-1 (same rows, features and numbers, in Poolean's look), so Intel's stats code
+goes into Poolean's `shared/stats/` first (AdamMirmina/poolean#7). `scripts/shared-stats.mjs <poolean checkout>` copies the 25 files in
+`FILES` plus `poolean-seasons.json` and `rulebook.json`, changing only import paths; `--check` exits 1 when Poolean's copy differs.
+`SHARED_STATS_DIR=<poolean checkout> npx vitest run src/lib/sharedStats.test.ts` writes the answers Poolean's
+`scripts/tests/shared-stats.test.mjs` must match exactly (leaderboard, Points added, win chance added every play, the pre-game read) on
+Poolean's made-up league fixture. Change a formula in one of those files here, then copy, regenerate and send both to Poolean together.
+A head-to-head card built on Poolean's own per-20 numbers is paused on a local `ben/head-to-head` branch: it did not match Intel's numbers.
+
 ## UI check (2026-11-29)
 
 `npm run ui-check` (`scripts/ui-check.mjs`, after `npm run build`) opens every main page and each of its tabs (Games home, Stats, Rules, Hall of
