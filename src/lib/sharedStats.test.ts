@@ -24,6 +24,9 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { reviewTally } = await import("@/lib/reviews")
   const { champions } = await import("@/lib/seasonTeams")
   const { pastSeasonAwards } = await import("@/lib/pastAwards")
+  const rb = await import("@/lib/rankBoard")
+  const { currentForm } = await import("@/lib/form")
+  const { improving } = await import("@/lib/improving")
   setSeasonStart(null)
   setAppGames(state.games)
   setPaceGames(state.games)
@@ -52,6 +55,13 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
       replay: reviewTally(state.games),
       teams: champions(state),
       pastAwards: pastSeasonAwards(),
+    },
+    // Stats overview: the leaderboard for every stat over all time, the form rating and who's improving
+    overview: {
+      seasons: rb.boardSeasons(state),
+      board: Object.fromEntries(rb.STATS.map((s) => [s.key, rb.rankBoard(state, s.key, "all")])),
+      form: currentForm(state),
+      improving: improving(state),
     },
   }
   fs.writeFileSync(path.join(fixtures, "shared-stats-expected.json"), JSON.stringify(out, null, 1) + "\n")
