@@ -27,6 +27,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { champions } = await import("@/lib/seasonTeams")
   const { pastSeasonAwards } = await import("@/lib/pastAwards")
   const { dreamMatchup } = await import("@/lib/dreamMatchup")
+  const { awardRace } = await import("@/lib/awardRace")
   const rb = await import("@/lib/rankBoard")
   const { currentForm } = await import("@/lib/form")
   const { improving } = await import("@/lib/improving")
@@ -57,6 +58,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     headToHead: (() => { const h = headToHead(state, "p-ace", "p-two"); return { ...h, meetings: h.meetings.map((m) => ({ ...m, game: m.game.id })) } })(),
     pairRecord: pairRecord("ben", "zach"),
     mostMet: mostMetPair(state),
+    awardRace: awardRace(state),
     // Dream matchup: the chance, the read's factors and one seeded game, for an even and an uneven matchup and a replay.
     dream: [dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"]), dreamMatchup(state, ["p-ace", "p-two", "p-five"], ["p-three", "p-four"]), dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"], 2)],
     classic: { rows: classicRows, shown: classicShown, tables: tablesShown },
