@@ -1,3 +1,4 @@
+import { ratingsFromResults } from "@/lib/matchup"
 import { useState } from "react"
 import { Dices, Sparkles } from "lucide-react"
 import { TeamChip } from "@/components/TeamChip"
@@ -50,7 +51,7 @@ export function DraftLottery({ state, set, update, readOnly }: { state: PooleanS
             <label className="flex items-start gap-2">
               <input type="radio" name="lottery-mode" checked={mode === "weighted"} onChange={() => setMode("weighted")} className="mt-1 accent-[var(--color-primary)]" />
               <span>
-                <span className="font-medium">Weighted.</span> <span className="text-muted-foreground">The weakest captain by power ranking holds the most balls, the strongest the fewest.</span>
+                <span className="font-medium">Weighted.</span> <span className="text-muted-foreground">The weakest captain by {ratingsFromResults() ? "rating" : "power ranking"} holds the most balls, the strongest the fewest.</span>
               </span>
             </label>
           </fieldset>

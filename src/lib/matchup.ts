@@ -50,6 +50,34 @@ export function blendPct(rank: number, nights: number, rec: IndivRec | undefined
   return (nights * rank + weight * fromRecord) / (nights + weight)
 }
 
+// Next season (asked 2026-11-29): there will be no power rankings after summer 2026. Once a new season is started (startNewSeason, a start
+// date after the last ranked night), each player's rating comes from that season's own results, starting from last year's rating (their
+// power ranking blended with last year's record, as above) and leaning off it as games come in: the prior counts as PRIOR_GAMES games of
+// results. A player with no games yet this season keeps last year's rating; one with no history at all counts as UNKNOWN_PLAYER_PCT.
+// Until a new season is started, nothing here changes anything.
+export const PRIOR_GAMES = 6
+let newSeasonFrom: string | null = null
+function lastRankingDate(): string {
+  let last = ""
+  realSeasonsInOrder().forEach((s) => s.rankings.forEach((r) => (r.date > last ? (last = r.date) : last)))
+  return last
+}
+export function setSeasonStart(date: string | null | undefined) {
+  const next = date && date > lastRankingDate() ? date : null
+  if (next === newSeasonFrom) return
+  newSeasonFrom = next
+  modelCache = null
+  trackCache = null
+  backtestCache = null
+}
+// True once next season has started: ratings come from results, and season teams and the balancer sort by them.
+export const ratingsFromResults = () => newSeasonFrom !== null
+export function seasonRating(prior: number, rec: IndivRec | undefined): number {
+  if (!rec || rec.gp === 0) return prior
+  const fromRecord = Math.max(0, Math.min(100, 50 + 100 * (rec.w / rec.gp - 0.5)))
+  return (PRIOR_GAMES * prior + rec.gp * fromRecord) / (PRIOR_GAMES + rec.gp)
+}
+
 function realMatchupFeatures(
   a: string[],
   b: string[],
@@ -180,8 +208,13 @@ function buildRealMatchupRows(): Row[] {
   // Games played in this app since the imported history: features from what was known before them.
   if (appGames.length) {
     const L = realMatchupLookups()
+    const thisSeason: Record<string, { w: number; gp: number }> = {} // next season's own records, from earlier games only
     appGames.forEach((g) => {
-      const pctOf = (id: string) => blendPct(prevCards && prevCards[id] ? prevCards[id].powerPct : L.rankPctOf(id), L.nightsOf(id), indiv[id])
+      const inNewSeason = newSeasonFrom !== null && g.date >= newSeasonFrom
+      const pctOf = (id: string) =>
+        inNewSeason
+          ? seasonRating(L.priorOf(id), thisSeason[id])
+          : blendPct(prevCards && prevCards[id] ? prevCards[id].powerPct : L.rankPctOf(id), L.nightsOf(id), indiv[id])
       const x = realMatchupFeatures(g.a, g.b, pctOf, (p, q) => together[[p, q].sort().join("|")], (p, q) => against[`${p}|${q}`])
       const aWon = g.w === "A"
       rows.push({ x, y: aWon ? 1 : 0 })
@@ -195,6 +228,10 @@ function buildRealMatchupRows(): Row[] {
         }),
       )
       bumpPlayers(g.a, g.b, aWon)
+      if (inNewSeason) {
+        g.a.forEach((p) => bump(thisSeason, p, aWon))
+        g.b.forEach((p) => bump(thisSeason, p, !aWon))
+      }
     })
   }
   return rows
@@ -245,10 +282,16 @@ function realMatchupLookups() {
     add(together, season.together)
     add(against, season.against)
   })
+  const thisSeason: Record<string, { w: number; gp: number }> = {}
   appGames.forEach((g) => {
     const aWon = g.w === "A"
-    g.a.forEach((p) => bumpIndiv(p, aWon))
-    g.b.forEach((p) => bumpIndiv(p, !aWon))
+    if (newSeasonFrom !== null && g.date >= newSeasonFrom) {
+      for (const p of g.a) (thisSeason[p] ??= { w: 0, gp: 0 }), thisSeason[p].gp++, aWon && thisSeason[p].w++
+      for (const p of g.b) (thisSeason[p] ??= { w: 0, gp: 0 }), thisSeason[p].gp++, !aWon && thisSeason[p].w++
+    } else {
+      g.a.forEach((p) => bumpIndiv(p, aWon))
+      g.b.forEach((p) => bumpIndiv(p, !aWon))
+    }
     const bumpRec = (map: Record<string, { w: number; gp: number }>, key: string, won: boolean) => {
       const r = map[key] || (map[key] = { w: 0, gp: 0 })
       r.gp++
@@ -264,9 +307,14 @@ function realMatchupLookups() {
       }),
     )
   })
+  // Last year's rating: the power ranking with the record mixed in (before next season starts, this is everyone's rating).
+  const priorOf = (id: string) => blendPct(pct[id] ?? UNKNOWN_PLAYER_PCT, nights[id] ?? 0, indiv[id])
   return {
-    // The rating the model uses: the power ranking, with newcomers' results mixed in (blendPct).
-    pctOf: (id: string) => blendPct(pct[id] ?? UNKNOWN_PLAYER_PCT, nights[id] ?? 0, indiv[id]),
+    // The rating the model uses: the power ranking with newcomers' results mixed in (blendPct); once next season starts, that season's
+    // results on top of it (seasonRating).
+    pctOf: (id: string) => (newSeasonFrom !== null ? seasonRating(priorOf(id), thisSeason[id]) : priorOf(id)),
+    priorOf,
+    seasonGamesOf: (id: string) => thisSeason[id]?.gp ?? 0,
     // The room's own power ranking, for anywhere it is shown or used as a power ranking.
     rankPctOf: (id: string) => pct[id] ?? UNKNOWN_PLAYER_PCT,
     nightsOf: (id: string) => nights[id] ?? 0,
@@ -481,7 +529,11 @@ export function worstPairingGap(teams: string[][]): number {
 }
 
 // A player's power ranking from the old site's votes (0 to 100), or null when they have none.
+// How strong a player is for sorting (season-team captains and the draft board, the balancer's estimates): the room's power ranking this
+// season; once next season starts, the rating from results (which starts from last year's ranking and record).
 export function powerOf(id: string): number | null {
   const L = getRealMatchupModel()?.lookups
-  return L && L.hasPct(id) ? L.rankPctOf(id) : null
+  if (!L) return null
+  if (newSeasonFrom !== null) return L.hasPct(id) || L.seasonGamesOf(id) > 0 || L.priorOf(id) !== UNKNOWN_PLAYER_PCT ? L.pctOf(id) : null
+  return L.hasPct(id) ? L.rankPctOf(id) : null
 }

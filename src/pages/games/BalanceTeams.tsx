@@ -25,7 +25,7 @@ import {
   type BalanceOption,
 } from "@/lib/balance"
 import { formatDateDisplay, uid, signed } from "@/lib/format"
-import { predictRealMatchup, predictTeamWinChances, getRealMatchupModel, realMatchupAccuracyText } from "@/lib/matchup"
+import { predictRealMatchup, predictTeamWinChances, getRealMatchupModel, ratingsFromResults, realMatchupAccuracyText } from "@/lib/matchup"
 import { playerName } from "@/lib/players"
 import { poolNameOf } from "@/lib/real"
 import { newGame, type Update } from "@/lib/store"
@@ -306,8 +306,12 @@ export function BalanceTeams({
         q.source === "stats"
           ? `${q.quality.toFixed(1)} season Two-Way/G`
           : q.source === "reputation"
-            ? `No stats yet: estimated from a ${q.avgPercentile}th percentile power ranking (${q.parties} part${q.parties === 1 ? "y" : "ies"}), not logged film`
-            : "No stats or power ranking data: counted as a below-average unknown",
+            ? ratingsFromResults()
+              ? `No stats yet: estimated from a rating of ${q.avgPercentile} (last year's ranking and this season's results), not logged film`
+              : `No stats yet: estimated from a ${q.avgPercentile}th percentile power ranking (${q.parties} part${q.parties === 1 ? "y" : "ies"}), not logged film`
+            : ratingsFromResults()
+              ? "No stats or results yet: counted as a below-average unknown"
+              : "No stats or power ranking data: counted as a below-average unknown",
     }
   })
 

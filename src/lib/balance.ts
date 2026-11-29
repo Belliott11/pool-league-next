@@ -1,7 +1,7 @@
 // Balance Teams engine, ported verbatim from app.js (computeBalanceQualityMap ...
 // generateBalancedTeamSets). Reads the real-site data for the latest season, as the classic site's
 // header season picker does by default.
-import { predictRealMatchup, getRealMatchupModel, worstPairingGap, UNKNOWN_PLAYER_PCT } from "./matchup"
+import { predictRealMatchup, getRealMatchupModel, powerOf, ratingsFromResults, worstPairingGap, UNKNOWN_PLAYER_PCT } from "./matchup"
 import { currentRealSeason } from "./real"
 import {
   computeLeaderboard,
@@ -97,6 +97,11 @@ export function estimatedQualityFromReputation(avgPercentile: number, parties: n
 }
 
 function computePooleanReputation(playerId: string) {
+  // Next season there are no power rankings: the estimate comes from the rating (last year's ranking and record, then this season's results).
+  if (ratingsFromResults()) {
+    const r = powerOf(playerId)
+    return r === null ? null : { avgPercentile: Math.round(r), parties: 0 }
+  }
   const card = currentRealSeason()?.cards[playerId]
   if (card) return { avgPercentile: card.powerPct, parties: card.parties }
   const rep = PLAYER_REPUTATION_BY_ID[playerId]

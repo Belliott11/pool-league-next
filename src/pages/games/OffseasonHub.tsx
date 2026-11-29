@@ -1,3 +1,4 @@
+import { ratingsFromResults } from "@/lib/matchup"
 import { Check, Gift, Newspaper, Radio, Share2, Smartphone } from "lucide-react"
 import { FlipDigits } from "@/components/FlipDigits"
 import { findLiveGame, liveTotals } from "@/lib/live"
@@ -212,7 +213,7 @@ export function OffseasonHub({ state, onWrapped, onOpenPlayer, onLive, onOpenGam
         <Smartphone aria-hidden className="size-5 shrink-0 text-accent" />
         <span className="flex min-w-0 flex-col">
           <span className="font-semibold">Poolean for iPhone</span>
-          <span className="text-xs text-muted-foreground">Adam's app: party power rankings and the official rules. On the App Store.</span>
+          <span className="text-xs text-muted-foreground">{ratingsFromResults() ? "Adam's app: the official rules. On the App Store." : "Adam's app: party power rankings and the official rules. On the App Store."}</span>
         </span>
       </a>
     </section>

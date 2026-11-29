@@ -1,7 +1,7 @@
 import { forVisitors } from "@/lib/visibility"
 import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { lazyPage } from "@/lib/lazyPage"
-import { setAppGames } from "@/lib/matchup"
+import { setAppGames, setSeasonStart } from "@/lib/matchup"
 import { setPaceGames } from "@/lib/per"
 import { AccountMenu } from "@/components/AccountMenu"
 import { PullToRefresh } from "@/components/PullToRefresh"
@@ -124,6 +124,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
     }
   }, [])
   setArt(state) // stills for empty panels (see emptyArt.ts); cheap when the state has not changed
+  setSeasonStart(state.currentSeasonStartedAt) // next season: ratings from results (matchup.ts); nothing changes before then
   setAppGames(state.games)
   setPaceGames(state.games)
   // Private player labels: editor only, and never part of the shared league data.

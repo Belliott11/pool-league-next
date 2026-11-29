@@ -12,7 +12,7 @@ import { formatDateDisplay, signed } from "@/lib/format"
 import { useReadOnly } from "@/lib/mode"
 import { playerName } from "@/lib/players"
 import { captainOrder, currentSet, draftPick, MIN_COUNTED, movePlayer, newSet, nextNewcomerTeam, undoMove, finals, startFinals, FINAL_WINS, type Series, onTheClock, putSet, RIVALRY_WEIGHT, standings, teamStrength, THIN_NIGHTS, undoPick, type TeamLine } from "@/lib/seasonTeams"
-import { powerOf } from "@/lib/matchup"
+import { powerOf, ratingsFromResults } from "@/lib/matchup"
 import { DEFAULT_NIGHTS, titleOdds } from "@/lib/titleOdds"
 import { SEASON_TEAMS_PUBLIC } from "@/lib/visibility"
 import { makeCaptainLinks, parseCaptainLink, saveCaptainLink, savedCaptainLink, sendPick, sendUndo, type CaptainLink } from "@/lib/draftRoom"
@@ -78,7 +78,7 @@ function Setup({ state, update }: { state: PooleanState; update: Update }) {
         ))}
         {ok && (
           <p className="text-xs text-muted-foreground">
-            Draft order, weakest captain first by power ranking: {captainOrder(shown, (id) => playerName(state, id)).map((t, i) => `${i + 1}. ${playerName(state, t.captain!)}`).join(", ")}. The
+            Draft order, weakest captain first by {ratingsFromResults() ? "rating" : "power ranking"}: {captainOrder(shown, (id) => playerName(state, id)).map((t, i) => `${i + 1}. ${playerName(state, t.captain!)}`).join(", ")}. The
             snake then reverses, so the strongest captain also picks first in round two.
           </p>
         )}

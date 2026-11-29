@@ -855,6 +855,14 @@ move a point or two. With that the read was too cautious, so `PREGAME_SHRINK` we
 the live weight to 1 (sweep 0.407 at 1.0, 0.464 at 0.7; values above 1 only look better because of the 1% clamp in the check). The bigger
 team in called uneven games is now expected to win 10.8 of 16 (it won 11), and the 80%+ calls won 97 to 98%. `powerOf` and anything shown
 as a power ranking keep the room's own ranking (`lookups.rankPctOf`); the model and strength of schedule use the blended one (`pctOf`).
+Next season (asked 2026-11-29: no power rankings after summer 2026; change nothing until then): `setSeasonStart` (called in App with
+`currentSeasonStartedAt`) turns on `ratingsFromResults()` once a season is started after the last ranked night. Then each player's rating is
+`seasonRating(prior, this season's record)`: last year's rating (`priorOf`, the ranking blended with last year's record) counting as
+`PRIOR_GAMES` (6) games, plus that season's raw win share; no games yet keeps last year's, no history at all is `UNKNOWN_PLAYER_PCT`.
+Backtest calls for next season's games use only earlier games of it. `powerOf` (captain order, draft board, weighted lottery) and the
+balancer's estimates (`computePooleanReputation` in balance.ts) switch to the rating then, and the wording follows ("rating" for "power
+ranking"; the off-season home's link to Adam's app drops "party power rankings"). `src/lib/nextSeason.test.ts` runs a pretend next
+season on live data. PRIOR_GAMES is untested on real data (there is none yet): check it once next season has a few nights.
 The classic layer's copy of the model (legacy-core.ts) was removed: its `getRealMatchupModel`, `predictRealMatchup` and
 `computeRealMatchupTrackRecord` hand off to matchup.ts. The notes below are from before these changes. At 0-0 the live odds equal that, so every result on record tests it.
 Checked 2026-11-24 on all 44 games with a pre-game call (35 unfilmed results at their opening moment, 9 filmed games at every moment,
