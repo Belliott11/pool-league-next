@@ -154,7 +154,7 @@ export function DreamMatchupPage({ state, matchup, onBack, onPick, onOpenPlayer 
                       .filter((f) => Math.abs(f.lean) >= 0.5)
                       .map((f) => (
                         <li key={f.label}>
-                          {f.label}: leans Team {f.lean > 0 ? "A" : "B"} by {Math.abs(f.lean).toFixed(0)} points of win chance
+                          {f.label}: leans Team {f.lean > 0 ? "A" : "B"} by {Math.abs(f.lean).toFixed(0)} {Math.abs(f.lean).toFixed(0) === "1" ? "point" : "points"} of win chance
                         </li>
                       ))}
                   </ul>
