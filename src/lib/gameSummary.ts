@@ -2,8 +2,9 @@ import shares from "@/data/clip-shares.json"
 import { bestClips } from "@/lib/clips"
 import { clipIdOf, shareLink } from "@/lib/clipShare"
 import { pointsAdded } from "@/lib/epa"
-import { ballRates, type BallRates } from "@/lib/liveBall"
-import { oddsTimeline } from "@/lib/oddsTimeline"
+import { ballRates } from "@/lib/liveBall"
+import { swingOf, type Swing } from "@/lib/oddsTimeline"
+export { swingOf, type Swing }
 import { playerName } from "@/lib/players"
 import { SITE } from "@/lib/site"
 import { isLiveScoreOnly, liveScoreOf, teamScore } from "@/lib/stats"
@@ -12,13 +13,6 @@ import type { Game, PooleanState } from "@/lib/types"
 // A finished game in three lines, for the group chat: the final score, the basket that swung it (the winners' biggest move in the
 // live odds, leaving out the basket that ended the game) and who added the most points (Points added, filmed games only), with a link to the best play or the game.
 
-export interface Swing {
-  scorerId: string
-  points: number
-  side: "A" | "B"
-  before: [number, number]
-  gain: number // points of win chance it gave the scorer's team
-}
 
 export interface GameSummary {
   a: number
@@ -29,19 +23,6 @@ export interface GameSummary {
   link: string
   linkIsClip: boolean
   text: string
-}
-
-// The winners' basket that moved the odds most, not counting the one that ended it. Read off the same odds as the game page's Odds tab
-// (oddsTimeline.ts), so the summary and the chart always agree; with `rates`, they know who had the ball.
-export function swingOf(game: Game, winner?: "A" | "B" | null, rates?: BallRates | null): Swing | null {
-  let best: Swing | null = null
-  for (const k of oddsTimeline(game, rates).steps) {
-    if (k.ends) break
-    const gain = (k.side === "A" ? k.after - k.before : k.before - k.after) * 100
-    const at: [number, number] = k.side === "A" ? [k.a - k.points, k.b] : [k.a, k.b - k.points]
-    if ((!winner || k.side === winner) && (!best || gain > best.gain)) best = { scorerId: k.scorerId, points: k.points, side: k.side, before: at, gain }
-  }
-  return best
 }
 
 export function gameSummary(state: PooleanState, game: Game): GameSummary {

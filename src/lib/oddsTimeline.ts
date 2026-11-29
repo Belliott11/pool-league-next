@@ -187,3 +187,24 @@ export function bigSwings(t: OddsTimeline, n = 3): Set<number> {
 export function biggestWhatIfs(t: OddsTimeline, n = 5): WhatIf[] {
   return [...t.whatIfs].sort((x, y) => Math.abs(y.flipped - y.actual) - Math.abs(x.flipped - x.actual)).slice(0, n)
 }
+
+export interface Swing {
+  scorerId: string
+  points: number
+  side: "A" | "B"
+  before: [number, number]
+  gain: number // points of win chance it gave the scorer's team
+}
+
+// The winners' basket that moved the odds most, not counting the one that ended it. Read off the same odds as the game page's Odds tab
+// (oddsTimeline.ts), so the summary and the chart always agree; with `rates`, they know who had the ball.
+export function swingOf(game: Game, winner?: "A" | "B" | null, rates?: BallRates | null): Swing | null {
+  let best: Swing | null = null
+  for (const k of oddsTimeline(game, rates).steps) {
+    if (k.ends) break
+    const gain = (k.side === "A" ? k.after - k.before : k.before - k.after) * 100
+    const at: [number, number] = k.side === "A" ? [k.a - k.points, k.b] : [k.a, k.b - k.points]
+    if ((!winner || k.side === winner) && (!best || gain > best.gain)) best = { scorerId: k.scorerId, points: k.points, side: k.side, before: at, gain }
+  }
+  return best
+}

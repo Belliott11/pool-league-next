@@ -31,6 +31,10 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const sp = await import("@/lib/seasonPreview")
   const { leagueMomentum } = await import("@/lib/momentum")
   const { defenseTable } = await import("@/lib/playerDefense")
+  const ot = await import("@/lib/oddsTimeline")
+  const { ballRates } = await import("@/lib/liveBall")
+  const { gameDrama } = await import("@/lib/drama")
+  const { gameMomentum } = await import("@/lib/momentum")
   const { teammateFit } = await import("@/lib/teammates")
   const rb = await import("@/lib/rankBoard")
   const { currentForm } = await import("@/lib/form")
@@ -64,6 +68,12 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     pairRecord: pairRecord("ben", "zach"),
     mostMet: mostMetPair(state),
     awardRace: awardRace(state),
+    // The game page: the odds basket by basket, the five biggest what-ifs, the winners' swing, drama and the run check, every game.
+    games: Object.fromEntries(state.games.map((g: { id: string; winner?: string }) => {
+      const t = ot.oddsTimeline(g as never, ballRates(state))
+      const m = gameMomentum(g as never)
+      return [g.id, { odds: { ...t, whatIfs: undefined }, whatIfs: ot.biggestWhatIfs(t), swing: ot.swingOf(g as never, (g.winner === "A" || g.winner === "B" ? g.winner : null) as never, ballRates(state)), drama: gameDrama(g as never, state), momentum: m && { ...m, game: undefined } }]
+    })),
     // Player page: Who stops whom (the league's defense table) and Who makes you better, for every player.
     defense: defenseTable(state),
     fits: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, teammateFit(state, p.id)])),
