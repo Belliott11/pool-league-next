@@ -30,6 +30,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { awardRace } = await import("@/lib/awardRace")
   const sp = await import("@/lib/seasonPreview")
   const { leagueMomentum } = await import("@/lib/momentum")
+  const { defenseTable } = await import("@/lib/playerDefense")
+  const { teammateFit } = await import("@/lib/teammates")
   const rb = await import("@/lib/rankBoard")
   const { currentForm } = await import("@/lib/form")
   const { improving } = await import("@/lib/improving")
@@ -62,6 +64,9 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     pairRecord: pairRecord("ben", "zach"),
     mostMet: mostMetPair(state),
     awardRace: awardRace(state),
+    // Player page: Who stops whom (the league's defense table) and Who makes you better, for every player.
+    defense: defenseTable(state),
+    fits: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, teammateFit(state, p.id)])),
     // How the numbers work: runs against chance over every filmed game (games as ids).
     momentum: (() => { const m = leagueMomentum(state); return m && { ...m, games: m.games.map((g) => ({ ...g, game: g.game.id })) } })(),
     // Season preview: every regular's row and the sentence written from it.
