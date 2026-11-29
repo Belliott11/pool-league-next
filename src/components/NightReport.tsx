@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { ChevronRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PlaysToWatch } from "@/components/FilmRoom"
 import { formatDateDisplay, signed } from "@/lib/format"
@@ -21,12 +22,9 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
   const name = (id: string) => playerName(state, id)
   const own = me === pid
   const record = `${r.wins}-${r.losses}`
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{own ? "Your night" : `${name(pid)}'s ${r.date === nights[0] ? "last " : ""}night`}: {formatDateDisplay(r.date)}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3 text-sm">
+  const title = `${own ? "Your night" : `${name(pid)}'s ${r.date === nights[0] ? "last " : ""}night`}: ${formatDateDisplay(r.date)}`
+  const body = (
+      <div className="flex flex-col gap-3 text-sm">
         {nights.length > 1 && (
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             Night
@@ -99,7 +97,26 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
             Graded against {own ? "your" : "their"} own level, never anyone else&apos;s: half on Points added against {own ? "your" : "their"} form rating going in, half on Two-Way against {own ? "your" : "their"} own Two-Way going in, allowing for how much any night swings by chance. Below the league average, the bar for a B sits a quarter of the way up toward it, so a B means a step forward. A+ is one of {own ? "your" : "their"} best nights, C or D an off night.
           </p>
         )}
-      </CardContent>
+      </div>
+  )
+  // Open on your own page; folded on everyone else's, with the grade on the folded line, so it does not push each tab down.
+  if (!own)
+    return (
+      <details className="group rounded-xl border bg-card" data-night-report>
+        <summary className="flex cursor-pointer list-none items-center gap-2 p-4 [&::-webkit-details-marker]:hidden">
+          <ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
+          <span className="chyron flex-1 font-display text-base font-bold">{title}</span>
+          {r.grade && <span className={cn("font-display text-xl font-bold group-open:hidden", r.grade.startsWith("A") ? "text-pos" : "")}>{r.grade}</span>}
+        </summary>
+        <div className="p-4 pt-0">{body}</div>
+      </details>
+    )
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>{body}</CardContent>
     </Card>
   )
 }

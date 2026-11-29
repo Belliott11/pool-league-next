@@ -43,6 +43,7 @@ import { PlayerFilm } from "@/components/FilmRoom"
 import { PageTabs, TabGroup, useJumpTab } from "@/components/PageTabs"
 import { PlayerMilestones } from "@/components/Milestones"
 import { PlayerReviews } from "@/components/ReviewRecord"
+import { ViewTabs } from "@/components/PanelGroup"
 import { syncLegacy } from "@/lib/legacy"
 import {
   PLAYER_PANELS,
@@ -318,8 +319,12 @@ export function PlayerDetailPage({
             <PlayerRead state={state} season={season} pid={pid} />
             <ClipStrip state={season} clips={clips.slice(1)} />
             <PlayerCompare key={pid} state={season} pid={pid} />
-            <PlayerPointsAdded state={season} pid={pid} />
-            <PlayerFormCard state={season} pid={pid} />
+            <ViewTabs
+              tabs={[
+                { value: "pa", label: "Points added", node: <PlayerPointsAdded state={season} pid={pid} /> },
+                { value: "form", label: "Form rating", node: <PlayerFormCard state={season} pid={pid} /> },
+              ]}
+            />
             <PlayerYearOverYear state={state} pid={pid} />
             <Panels section="overview" pid={pid} version={version} />
             <ScoutingCard state={season} pid={pid} update={update} />

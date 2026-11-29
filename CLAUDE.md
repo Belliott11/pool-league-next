@@ -930,6 +930,17 @@ Player page leaves out the classic "Teammate Synergy (With/Without)" (`PLAYER_DR
 replaces. Before adding a card, check the Leaderboard and Player tabs for one that already answers
 the question.
 
+## Folded panels (2026-11-29)
+
+Asked to shorten and fold panels together. Stats Overview: the Two-Way ranking and the full stat table are two views of one block (a flat
+`PanelGroup` titled Rankings, so Jump to a panel still reaches either), and Points added, Form rating, Win chance added and Who's improving
+are four views of one block (`ViewTabs`; Who's improving left the Trends tab). Stats Matchups: How even were the teams? and Strength of
+schedule are two views. Classic panel groups on the Stats page fold (`frame="details"` in `LegacyPanels`) whenever a section has more than
+one, and stay open when alone (the Defense tab), as on the Player page; jumping opens a folded group (jump.ts). Player page: the night report
+folds on everyone else's page with the grade on its folded line (open on your own), and Overview's Points added and Form rating are two
+views. On a phone: Stats Overview 6,150 to 3,581 px, Matchups 5,963 to 2,052, History 7,196 to 1,434, Trends 6,730 to 2,557, Shooting 5,440 to 2,348; every
+Player tab about 430 px shorter. axe clean in both themes on the changed pages.
+
 ## Ideas not built
 
 - A custom domain on the R2 bucket, for caching and no rate limit (`r2.dev` is rate-limited). Needs a domain on Cloudflare.

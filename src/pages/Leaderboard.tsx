@@ -1,5 +1,6 @@
 import { SeasonSwitch } from "@/components/SeasonSwitch"
 import { EvenTeamsCard } from "@/components/EvenTeams"
+import { PanelGroup, ViewTabs } from "@/components/PanelGroup"
 import { ScheduleCard } from "@/components/Schedule"
 import { seasonView } from "@/lib/season"
 import { AdvancedReads } from "./leaderboard/AdvancedReads"
@@ -119,11 +120,16 @@ export function LeaderboardPage({
       <TabGroup key={k} id={`lb-section-${k}`} title={groups.length > 1 ? sectionTitle(k) : null} icon={sectionIcon(k)} teaser={k === "defense" ? DEFENSE_TEASER : (teasers[k] ?? "")}>
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "comparison" && <RuleChangeCard state={state} />}
-        {k === "comparison" && <ImprovingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "comparison" && <FatigueCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "comparison" && <WeatherCard state={state} />}
-        {k === "matchups" && <EvenTeamsCard state={state} />}
-        {k === "matchups" && <ScheduleCard state={state} onOpenPlayer={onOpenPlayer} />}
+        {k === "matchups" && (
+          <ViewTabs
+            tabs={[
+              { value: "even", label: "How even were the teams?", node: <EvenTeamsCard state={state} /> },
+              { value: "schedule", label: "Strength of schedule", node: <ScheduleCard state={state} onOpenPlayer={onOpenPlayer} /> },
+            ]}
+          />
+        )}
         {k === "style" && <CalibrationCard state={state} />}
         {k === "style" && <FormVsReadCard state={state} />}
         <LegacyPanels state={season} section={k} onOpenPlayer={onOpenPlayer} version={version} />
@@ -143,11 +149,18 @@ export function LeaderboardPage({
         {tab === "overview" ? (
           <>
             <SeasonSwitch state={state} toggles={toggles} setToggles={setToggles} />
+            {/* The ranking and the full table as two views of one block (asked 2026-11-29); Jump to a panel still finds both. */}
             <div id="lb-ranking" className="scroll-mt-28">
-              <LaneBars onOpenPlayer={onOpenPlayer} />
-            </div>
-            <div id="lb-rates" className="scroll-mt-28">
-              <SeasonRates state={state} toggles={toggles} setToggles={setToggles} onOpenPlayer={onOpenPlayer} />
+              <span id="lb-rates" className="block scroll-mt-28" />
+              <PanelGroup
+                title="Rankings"
+                section="overview"
+                frame="flat"
+                tabs={[
+                  { title: "Two-Way Ranking", label: "Two-Way ranking", node: () => <LaneBars onOpenPlayer={onOpenPlayer} /> },
+                  { title: "Season Rates (Individual)", label: "Full stat table", node: () => <SeasonRates state={state} toggles={toggles} setToggles={setToggles} onOpenPlayer={onOpenPlayer} /> },
+                ]}
+              />
             </div>
             <Later id="lb-reads">
               <AdvancedReads state={season} all={state} onOpenPlayer={onOpenPlayer} />
@@ -156,13 +169,17 @@ export function LeaderboardPage({
               <InsightCard state={season} onOpenPlayer={onOpenPlayer} />
             </Later>
             <Later id="lb-epa">
-              <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />
-            </Later>
-            <Later id="lb-form">
-              <FormRatingCard state={season} onOpenPlayer={onOpenPlayer} />
-            </Later>
-            <Later id="lb-wpa-plays">
-              <WinChancePlaysCard state={season} onOpenPlayer={onOpenPlayer} />
+              {/* Four ways of asking what each player is worth, as one card at a time (asked 2026-11-29: fewer, folded panels). */}
+              <section aria-label="Player value" className="flex min-w-0 flex-col gap-3">
+                <ViewTabs
+                  tabs={[
+                    { value: "pa", label: "Points added", node: <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} /> },
+                    { value: "form", label: "Form rating", node: <FormRatingCard state={season} onOpenPlayer={onOpenPlayer} /> },
+                    { value: "wpa", label: "Win chance added", node: <WinChancePlaysCard state={season} onOpenPlayer={onOpenPlayer} /> },
+                    { value: "improving", label: "Who's improving", node: <ImprovingCard state={season} onOpenPlayer={onOpenPlayer} /> },
+                  ]}
+                />
+              </section>
             </Later>
           </>
         ) : (

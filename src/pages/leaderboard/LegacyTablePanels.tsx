@@ -164,15 +164,19 @@ export function LegacyPanels({
     if (native) return bare ? <>{native}</> : <Panel title={title} hint={HINTS[title]?.hint} tag={HINTS[title]?.tag}>{native}</Panel>
     return <LegacyMountPanel spec={s as MountSpec} version={version} bare={bare} />
   }
+  const list = layout.get(section) ?? []
+  // Folded when a section holds more than one, so a tab opens as a short list of what it has (asked 2026-11-29); open when it is alone.
+  // Jump to a panel opens a folded one (jump.ts).
+  const frame = list.length > 1 ? "details" : "card"
   return (
     <>
-      {(layout.get(section) ?? []).map((p) =>
+      {list.map((p) =>
         p.group ? (
           <PanelBoundary key={p.group.id} title={p.group.title}>
             <PanelGroup
               title={p.group.title}
               section={section}
-              frame="card"
+              frame={frame}
               tabs={p.members!.map((m) => ({ title: m.title, label: m.label, hint: HINTS[m.title]?.hint ?? (m.title === "Beat Rate" ? BEAT_TIP : m.title === "Matchup Record" ? MATCHUP_TIP : undefined), tag: HINTS[m.title]?.tag, node: () => bodyOf(m.title, true) }))}
             />
           </PanelBoundary>
