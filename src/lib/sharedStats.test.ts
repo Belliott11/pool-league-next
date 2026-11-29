@@ -32,6 +32,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { leagueMomentum } = await import("@/lib/momentum")
   const { defenseTable } = await import("@/lib/playerDefense")
   const ot = await import("@/lib/oddsTimeline")
+  const nr = await import("@/lib/nightRecap")
+  const { nightGrades } = await import("@/lib/nightReport")
   const { ballRates } = await import("@/lib/liveBall")
   const { gameDrama } = await import("@/lib/drama")
   const { gameMomentum } = await import("@/lib/momentum")
@@ -68,6 +70,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     pairRecord: pairRecord("ben", "zach"),
     mostMet: mostMetPair(state),
     awardRace: awardRace(state),
+    // The night recap: every night's summary and its grades.
+    nights: Object.fromEntries(nr.gameDays(state).map((d: string) => [d, { summary: nr.summarizeNight(state, d), grades: nightGrades(state, d) }])),
     // The game page: the odds basket by basket, the five biggest what-ifs, the winners' swing, drama and the run check, every game.
     games: Object.fromEntries(state.games.map((g: { id: string; winner?: string }) => {
       const t = ot.oddsTimeline(g as never, ballRates(state))
