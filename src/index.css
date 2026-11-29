@@ -9,8 +9,8 @@
     --color-pos: var(--pos);
     --color-neg: var(--neg);
     --color-gold: var(--gold);
-    --font-display: "Anybody", "Hanken Grotesk", sans-serif;
-    --font-heading: "Anybody", "Hanken Grotesk", sans-serif;
+    --font-display: var(--display-font);
+    --font-heading: var(--display-font);
     --font-sans: var(--font-body);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -56,6 +56,7 @@
 
 :root {
     --font-body: "Hanken Grotesk", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --display-font: "Anybody", "Hanken Grotesk", sans-serif;
 
     --background: #eef1f6;
     --foreground: #0a1226;
@@ -217,6 +218,30 @@ html { overscroll-behavior-y: contain; }
 }
 
 /* Accent options. Only the identity color changes: pos, neg and gold keep their meaning. */
+/* Poolean: the Poolean app's own look (Adam's "Arena" tokens, src/theme.ts in his repo), the default since 2026-11-29 so the two read as
+   one app. Pool blue for structure and actions, gold for first place and live moments only, near-black ink on cool white, and his
+   type: Saira Condensed headings over Hanken Grotesk. Gold and the up/down colours are his deeper text shades where his bright ones
+   would fail contrast as text. The other accents stay in the Look menu. */
+:root[data-accent="poolean"] {
+  --display-font: "Saira Condensed", "Hanken Grotesk", sans-serif;
+  --background: #f3f5f9; --foreground: #15191f; --card: #ffffff; --card-foreground: #15191f; --popover: #ffffff; --popover-foreground: #15191f;
+  --primary: #0b63d6; --primary-foreground: #ffffff; --accent: #0b63d6; --accent-foreground: #ffffff; --ring: #0b63d6; --chart-1: #0b63d6;
+  --secondary: #eaf1fd; --secondary-foreground: #15191f; --muted: #edf0f5; --muted-foreground: #576070;
+  --border: #e6eaf0; --input: #d3d9e2; --pos: #126b3d; --neg: #ad3722; --destructive: #ad3722; --gold: #7a560a;
+  --sidebar: #ffffff; --sidebar-foreground: #15191f; --sidebar-primary: #0b63d6; --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #edf0f5; --sidebar-accent-foreground: #15191f; --sidebar-border: #e6eaf0; --sidebar-ring: #0b63d6;
+}
+:root.dark[data-accent="poolean"] {
+  --background: #0b0e13; --foreground: #eef1f5; --card: #171b22; --card-foreground: #eef1f5; --popover: #171b22; --popover-foreground: #eef1f5;
+  --primary: #4f8ff5; --primary-foreground: #0b0e13; --accent: #4f8ff5; --accent-foreground: #0b0e13; --ring: #4f8ff5; --chart-1: #4f8ff5;
+  --secondary: #1f2a3a; --secondary-foreground: #eef1f5; --muted: #20252e; --muted-foreground: #a9b1bd;
+  --border: #262c33; --input: #333a44; --pos: #3ecf85; --neg: #ff6f5c; --destructive: #ff6f5c; --gold: #f4b41a;
+  --sidebar: #171b22; --sidebar-foreground: #eef1f5; --sidebar-primary: #4f8ff5; --sidebar-primary-foreground: #0b0e13;
+  --sidebar-accent: #20252e; --sidebar-accent-foreground: #eef1f5; --sidebar-border: #262c33; --sidebar-ring: #4f8ff5;
+}
+/* Saira Condensed is already narrow: no extra width stretch on it. */
+:root[data-accent="poolean"] .font-display { font-stretch: normal; letter-spacing: 0; }
+
 :root[data-accent="violet"] { --primary: #6d4bd1; --accent: #6d4bd1; --ring: #6d4bd1; --chart-1: #6d4bd1; --primary-foreground: #fff; --accent-foreground: #fff; }
 :root[data-accent="blue"] { --primary: #1f63d6; --accent: #1f63d6; --ring: #1f63d6; --chart-1: #1f63d6; --primary-foreground: #fff; --accent-foreground: #fff; }
 :root[data-accent="magenta"] { --primary: #a62bb0; --accent: #a62bb0; --ring: #a62bb0; --chart-1: #a62bb0; --primary-foreground: #fff; --accent-foreground: #fff; }

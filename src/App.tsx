@@ -481,16 +481,18 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       {cloud && <PullToRefresh onRefresh={cloud.refresh} />}
       <main id="main" tabIndex={-1} className="outline-none">
       <Tabs className="min-w-0" value={tab} onValueChange={(v) => setTab(String(v))}>
-        <TabsList className="max-sm:hidden">
+        <div className="flex items-center gap-1 max-sm:hidden">
+        <TabsList>
           <TabsTrigger value="games">Games</TabsTrigger>
           <TabsTrigger value="leaderboard">Stats</TabsTrigger>
           <TabsTrigger value="player">{me ? "You" : "Player"}</TabsTrigger>
           {!readOnly && <TabsTrigger value="players">Players</TabsTrigger>}
           {!readOnly && <TabsTrigger value="export">Export</TabsTrigger>}
-          <button type="button" onClick={() => setSearching(true)} className="ml-1 flex items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:text-foreground">
+        </TabsList>
+          <button type="button" onClick={() => setSearching(true)} className="flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:text-foreground">
             <Search aria-hidden className="size-4" /> Search <kbd className="rounded border px-1 text-[10px]">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K"}</kbd>
           </button>
-        </TabsList>
+        </div>
         <TabsContent value="games">
           <GamesPage
             state={shown}

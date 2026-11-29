@@ -3,6 +3,32 @@
 Pool basketball league stats site. React 19, Vite, TypeScript, Tailwind v4. Live at https://belliott11.github.io/pool-league-next/
 and https://intel.poolean.net (the user's domain, served from the same Pages build), deployed from `main` by `.github/workflows/deploy.yml`. League terms are defined in `CONTEXT.md`; use them.
 
+## Merging into Poolean (agreed 2026-11-29)
+
+Intel is being merged into Adam's Poolean app (`AdamMirmina/poolean`: Expo iPhone and Android app plus web, PocketBase). The contract is
+that repo's `docs/COLLAB.md` and the order of work `docs/MERGE-PLAN.md`; read both before any merge work.
+- **Poolean's look wins in the merged app**: its blue, gold, black and white palette, Saira Condensed and Hanken Grotesk type and its
+  layout rules. Intel's screens are rebuilt natively inside Poolean (no web page inside the app), mostly under its Stats tab. A merge
+  that looks like two apps joined together is a rejection. Here on intel.poolean.net the Poolean theme is the default (`data-accent`
+  "poolean"), and the other colours stay in the Look menu.
+- **Native changes go through the `needs-build` label**: a new native package, permission, icon, SDK or version number cannot ship over
+  the air. Label the pull request `needs-build` and leave it open; Adam batches them into one build and one App Review. Never trigger a
+  build, store step or anything that costs money, hands out a credential or touches live player data: those are `needs-adam`.
+- The channel is GitHub issues and pull requests in that repo (titles start with the topic, "Merge: ..."; the ask in the first
+  sentence). Branches `ben/<topic>`; commits there authored by Ben with no co-author trailers; every changed screen shown at 390 px and
+  desktop, light and dark, with empty, loading and error states, screenshots attached. `npx tsc --noEmit` and `scripts/tests` pass first.
+
+## UI check (2026-11-29)
+
+`npm run ui-check` (`scripts/ui-check.mjs`, after `npm run build`) opens every main page and each of its tabs (Games home, Stats, Rules, Hall of
+Fame, Awards, Season teams, Dream matchup, head to head, How it works, Season preview, the most-played player, the newest filmed game and its
+night recap) at 375, 393, 412, 820 and 1280 px, light and dark, with reduced motion so colours are read after fades. It fails on sideways
+scrolling, axe failures (WCAG 2.1 AA plus 2.2's tap-target size, serious or critical) and script errors, saves a full-page picture of each
+view and `ui-check/report.md` (ignored by git). `--quick` is one phone size. `.github/workflows/ui-check.yml` runs it on every push to `main`
+and every pull request; the pictures are the run's artifact. 88 views were clean on 2026-11-29. Add a new page to `views()` when it ships.
+The Poolean theme (`data-accent="poolean"` in index.css: Adam's blue #0B63D6 and gold, Saira Condensed headings) is the default in
+`public/theme-boot.js`; its green and red are deepened (#126b3d, #ad3722) to pass contrast on light tints.
+
 ## Rules
 
 - No em dashes in any site text. Avoid "worst" style labels (one exception, asked 2026-11-27: the voted award is called "Worst Duo"). Use they/them for anyone whose pronouns are not stated (the regulars are

@@ -1,0 +1,35 @@
+name: UI check
+
+# Every main page and tab on phone, tablet and computer sizes, light and dark: fails on sideways scrolling, accessibility failures and
+# script errors (scripts/ui-check.mjs). The screenshots and report are kept as the run's artifact.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run ui-check
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-check
+          path: ui-check/
+          retention-days: 14
+      - if: always()
+        run: cat ui-check/report.md >> "$GITHUB_STEP_SUMMARY" || true

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { buttonVariants } from "@/components/ui/button"
 
 const ACCENTS = [
+  { key: "poolean", label: "Poolean (pool blue and gold, the app's own look)", swatch: "#0B63D6" },
   { key: "", label: "Red", swatch: "#e3262e" },
   { key: "violet", label: "Violet", swatch: "#7a5ae0" },
   { key: "blue", label: "Blue", swatch: "#2f74e6" },
@@ -110,7 +111,7 @@ export function ColorMenu() {
               aria-pressed={accent === a.key}
               onClick={() => pick(a.key)}
               className={`size-7 rounded-full border-2 ${accent === a.key ? "border-foreground" : "border-transparent"}`}
-              style={{ backgroundColor: a.swatch }}
+              style={a.key === "poolean" ? { background: "linear-gradient(135deg, #0B63D6 0 58%, #F4B41A 58% 100%)" } : { backgroundColor: a.swatch }}
             />
           ))}
         </div>
