@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { pointsAdded, type Epa, type Parts } from "@/lib/epa"
@@ -85,10 +86,10 @@ const PARTS: [keyof Parts, string][] = [
 
 function Intro({ epa }: { epa: Epa }) {
   return (
-    <p className="text-sm text-muted-foreground">
+    <Hint className="text-sm" text={<>
       A trip with the ball is worth {epa.values.ep.toFixed(2)} points on average. Every play is scored by how far it moves that: a made 2 takes it to 2, a turnover to nothing, a miss
       to what the rebound is still worth (nothing if it goes out of bounds). The defender on a shot takes the other side of it. Add up a player's plays and you get the points they added beyond an average trip.
-    </p>
+    </>} />
   )
 }
 
@@ -103,11 +104,11 @@ function useWins(state: PooleanState, epa: Epa): { show: boolean; preview: boole
 
 function WinsNote({ preview, target }: { preview: boolean; target: number }) {
   return (
-    <p className="text-xs text-muted-foreground">
+    <Hint className="text-xs" text={<>
       Wins added turns points added into wins against an average player, in games to {target}: a player who adds a point a game shifts their team's share of the scoring, and the race
       to the target says what that is worth in wins.
       {preview ? ` Preview: only editors see it until there are ${WINS_SHOW_AT} filmed games (${filmedGameCount()} so far), since one game swings it too much before then.` : ""}
-    </p>
+    </>} />
   )
 }
 
@@ -168,10 +169,10 @@ export function PointsAddedCard({ state, onOpenPlayer }: { state: PooleanState; 
             ))}
           </TableBody>
         </Table>
-        <p className="-mt-2 text-xs text-muted-foreground">
+        <Hint className="-mt-2 text-xs" text={<>
           Per game is everything, scaled to an average game. Per trip used is their own shots and turnovers over the trips they ended. Italic rows have fewer than {THIN_TRIPS} trips used, so
           read them as early. An assisted basket's value is shared, most of it to the shooter.
-        </p>
+        </>} />
         {wins.show && <WinsNote preview={wins.preview} target={wins.target} />}
         <div className="grid gap-4 md:grid-cols-2">
           <div>

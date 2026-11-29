@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/EmptyState"
+import { Hint } from "@/components/Hint"
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -344,11 +345,11 @@ export function BalanceTeams({
     <Card>
       <CardHeader>
         <CardTitle className="font-display">Balance Teams</CardTitle>
-        <p className="text-sm text-muted-foreground">
+        <Hint className="text-sm" text={<>
           Pick who&apos;s here and get the fairest splits. Teams are ranked by the Matchup Predictor&apos;s odds when it has enough real
           games, otherwise by each team&apos;s average Two-Way/G (nudged by real chemistry and past record), with height, build, effort
           and role only as a tiebreak.
-        </p>
+        </>} />
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">

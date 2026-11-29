@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card"
+import { Hint } from "@/components/Hint"
 import { pastSeasonAwards } from "@/lib/pastAwards"
 import { poolNameOf } from "@/lib/real"
 import type { PooleanState } from "@/lib/types"
@@ -15,10 +16,10 @@ export function PastAwards({ state }: { state: PooleanState }) {
       {seasons.map((s) => (
         <section key={s.season} aria-label={`${s.season} awards`} className="flex flex-col gap-2">
           <h3 className="font-display text-lg font-bold">{s.season}, voted in Poolean</h3>
-          <p className="text-xs text-muted-foreground">
+          <Hint className="text-xs" text={<>
             Counted in Adam's Poolean app: each ballot's top three scored 3, 2 and 1 points. A tie on points went to whoever came to more
             parties. The ballots stay private there; these are the final points.
-          </p>
+          </>} />
           <Card>
             <CardContent className="flex flex-col divide-y">
               {s.awards.map((a) => {

@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { defenseTable, MIN_PAIR_SHOTS, MIN_RANK_SHOTS, playerDefense, PRIOR_SHOTS, type Pair } from "@/lib/playerDefense"
@@ -65,10 +66,10 @@ export function PlayerDefense({ state, pid }: { state: PooleanState; pid: string
     <Card>
       <CardHeader>
         <CardTitle className="font-display">Who stops whom</CardTitle>
-        <p className="text-sm text-muted-foreground">
+        <Hint className="text-sm" text={<>
           Every shot {name} guarded, against what the same shooters score on everyone else, and the defenders who hold {name} down. Points are per shot (2s and 3s); the league
           scores {table.league.toFixed(2)} a shot.
-        </p>
+        </>} />
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         {me && me.shots > 0 && (
@@ -104,11 +105,11 @@ export function PlayerDefense({ state, pid }: { state: PooleanState; pid: string
             )}
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <Hint className="text-xs" text={<>
           Usual is the shooter's points per shot when anyone else guarded them, leaning on the league's as if they had {PRIOR_SHOTS} more shots, so one hot night does not decide it.
           Saved is the points kept off the board against that. A shot guarded by two people counts half for each; with no defender tagged, the game's matchups list says who was on the shooter, but only on a contested shot (an
           uncontested one usually means the listed defender was not there, so nobody is charged). Pairs with at least {MIN_PAIR_SHOTS} shots are listed; italic rows have fewer than {THIN}.
-        </p>
+        </>} />
       </CardContent>
     </Card>
   )

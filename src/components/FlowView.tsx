@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Hint } from "@/components/Hint"
 import {
   compareMeans,
   compareNights,
@@ -179,10 +180,10 @@ export function FlowView({ flow, league }: { flow: Flow; league?: Flow }) {
         )}
       </Block>
 
-      <p className="text-xs text-muted-foreground">
+      <Hint className="text-xs" text={<>
         {flow.games} {flow.games === 1 ? "game" : "games"} and {flow.shots} shots with video times. This shows patterns, not causes: a late dip could be tiredness, or a trailing team taking harder shots. Games end at a target score, so they vary in length.
         {player && " Everyone's card is checked at once, so a single hint on one player is more likely chance than a real habit."}
-      </p>
+      </>} />
     </div>
   )
 }

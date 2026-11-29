@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -61,10 +62,10 @@ export function ThreeWorth({ state, pid, onOpenPlayer }: { state: PooleanState; 
     <Card>
       <CardHeader>
         <CardTitle className="font-display">Is a 3 worth it?</CardTitle>
-        <p className="text-sm text-muted-foreground">
+        <Hint className="text-sm" text={<>
           How often a 3 has to go in to beat {pid ? `${name}'s` : "a"} 2, counting where the misses go. A missed 3 goes out of bounds {pct(league.oob3)} of the time (a missed 2,{" "}
           {pct(league.oob2)}), and the shooting team gets it back {pct(league.keep3)} of the time (a missed 2, {pct(league.keep2)}).
-        </p>
+        </>} />
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         <div className="flex flex-wrap items-center gap-2">
@@ -162,7 +163,7 @@ export function ThreeWorth({ state, pid, onOpenPlayer }: { state: PooleanState; 
                 })}
               </TableBody>
             </Table>
-            <p className="mt-1 text-xs text-muted-foreground">The last two columns are how often each player's 3 has to go in. A green number is one that player's 3s clear. A better 2 shooter needs a better 3 to make the 3 worth it.</p>
+            <Hint className="mt-1 text-xs" text={<>The last two columns are how often each player's 3 has to go in. A green number is one that player's 3s clear. A better 2 shooter needs a better 3 to make the 3 worth it.</>} />
           </div>
         )}
         <ul className="flex list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">

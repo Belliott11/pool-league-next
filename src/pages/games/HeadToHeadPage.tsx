@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { ArrowLeft, Check, Share2 } from "lucide-react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { Button } from "@/components/ui/button"
@@ -168,10 +169,10 @@ export function HeadToHeadPage({
                   <TapeLine key={row.label} r={row} />
                 ))}
               </ul>
-              <p className="text-xs text-muted-foreground">
+              <Hint className="text-xs" text={<>
                 The better number in each row is in bold. A dash means not enough games yet (3 filmed games, 10 trips used, or 5 shots guarded). Filmed stats come from
                 last summer's filmed games, so a few nights can still swing them.
-              </p>
+              </>} />
               <Button size="sm" variant="outline" className="self-start" onClick={() => void share()}>
                 {copied ? <Check aria-hidden /> : <Share2 aria-hidden />}
                 {copied ? "Copied" : "Share this debate"}

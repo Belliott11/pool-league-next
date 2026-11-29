@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { ArrowLeft, Share2 } from "lucide-react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { Button } from "@/components/ui/button"
@@ -114,10 +115,10 @@ export function SeasonPreviewPage({ state, onBack, onOpenPlayer }: { state: Pool
       <Button variant="outline" className="self-start" onClick={() => void share()}>
         <Share2 aria-hidden /> {sent === "copied" ? "Copied" : sent === "failed" ? "Could not share" : "Share the preview"}
       </Button>
-      <p className="text-xs text-muted-foreground">
+      <Hint className="text-xs" text={<>
         Last summer's record, parties and power-ranking nights come from Adam's Poolean results; points, form and partners from the filmed games.
         Form is Points added a game going in. Jump picks and goals are what people set on their own phones.
-      </p>
+      </>} />
     </div>
   )
 }

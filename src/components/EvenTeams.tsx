@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { Scale } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -87,10 +88,10 @@ export function EvenTeamsCard({ state }: { state: PooleanState }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
-        <p className="text-muted-foreground">
+        <Hint text={<>
           Every result on record, judged by the pre-game call (each team's chance from earlier nights only) and, where there is one, the final
           score. The favourite won {lists.favWon} of {lists.favCalls} called games.
-        </p>
+        </>} />
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Which list">
           {VIEWS.map((x) => (
             <Button

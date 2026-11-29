@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/EmptyState"
+import { Hint } from "@/components/Hint"
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { axis, showTick } from "@/lib/axis"
@@ -150,7 +151,7 @@ export function PlayStyleClusters({ onOpen }: { onOpen: (id: string) => void }) 
           </div>
         )
       })}
-      <p className="text-xs text-muted-foreground">Compared with the league average per game. Only stats at least 0.75 standard deviations from average are listed, and with few games a player's list can change quickly.</p>
+      <Hint className="text-xs" text={<>Compared with the league average per game. Only stats at least 0.75 standard deviations from average are listed, and with few games a player's list can change quickly.</>} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { ChevronDown, ChevronRight, Video } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDateDisplay } from "@/lib/format"
@@ -56,10 +57,10 @@ export function ReviewRecord({ state, onOpenPlayer }: { state: PooleanState; onO
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
         {t.flagged === 0 ? (
-          <p className="text-muted-foreground">
+          <Hint text={<>
             No reviews yet. Anyone at a game can tap Review that on the live screen and put their name to it. Once the group watches the moment
             back and makes the call under the game video, it shows up here: who stops the game most, and how often they were right.
-          </p>
+          </>} />
         ) : (
           <>
             <p>

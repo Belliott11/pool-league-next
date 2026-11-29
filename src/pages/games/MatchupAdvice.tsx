@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Hint } from "@/components/Hint"
 import { adviseMatchups, MIN_GAMES } from "@/lib/matchupAdvice"
 import { playerName } from "@/lib/players"
 import type { PooleanState } from "@/lib/types"
@@ -10,7 +11,7 @@ export function MatchupAdvice({ state, teamA, teamB }: { state: PooleanState; te
   return (
     <div className="flex flex-col gap-3 rounded-lg border p-3">
       <p className="text-sm font-semibold">Suggestions come from small samples.</p>
-      <p className="text-xs text-muted-foreground">Faded lines have a player with fewer than {MIN_GAMES} games. Defenders are judged on opponent FG% without beat shots and on Beat Rate, scorers on points per shot without breakdown shots, shots at the rim and usage.</p>
+      <Hint className="text-xs" text={<>Faded lines have a player with fewer than {MIN_GAMES} games. Defenders are judged on opponent FG% without beat shots and on Beat Rate, scorers on points per shot without breakdown shots, shots at the rim and usage.</>} />
       {sides.map((side) => (
         <div key={side.forTeam} className="flex flex-col gap-2">
           <p className="text-sm font-medium">Team {side.forTeam} defenders</p>

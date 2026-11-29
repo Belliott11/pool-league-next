@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formVsRead, READY_AT } from "@/lib/formTeams"
 import type { PooleanState } from "@/lib/types"
@@ -20,10 +21,10 @@ export function FormVsReadCard({ state }: { state: PooleanState }) {
         <CardTitle>Should the balancer use the form rating?</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-2 text-sm">
-        <p className="text-muted-foreground">
+        <Hint text={<>
           On every filmed game, each called only from earlier nights: did the side with the higher combined form rating win, and did the
           pre-game read&apos;s favourite win?
-        </p>
+        </>} />
         {r.games > 0 && (
           <p>
             Form rating: <span className="font-semibold tabular-nums">{r.formRight}</span> of {r.games}. Pre-game read:{" "}

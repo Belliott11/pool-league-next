@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { WatchTime } from "@/components/WatchTime"
@@ -117,10 +118,10 @@ export function GameReplay({ state, game }: { state: PooleanState; game: Game })
         </span>
         <input type="range" min={0} max={steps.length} value={at} onChange={(e) => (setPlaying(false), setAt(Number(e.target.value)))} className="flex-1 accent-[var(--color-primary)]" aria-label="Move through the shots" />
       </label>
-      <p className="text-xs text-muted-foreground">
+      <Hint className="text-xs" text={<>
         One court, a net at each end: Team A shoots at the bottom net, Team B at the top one, and the dashed line in each team's colour is its 3-point
         range. Filled dots are makes, rings are misses. Free throws and shots with no spot logged only move the score.
-      </p>
+      </>} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { ChevronRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PlaysToWatch } from "@/components/FilmRoom"
@@ -93,9 +94,9 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
           </p>
         )}
         {r.grade && (
-          <p className="text-xs text-muted-foreground">
+          <Hint className="text-xs" text={<>
             Graded against {own ? "your" : "their"} own level, never anyone else&apos;s: half on Points added against {own ? "your" : "their"} form rating going in, half on Two-Way against {own ? "your" : "their"} own Two-Way going in, allowing for how much any night swings by chance. Below the league average, the bar for a B sits a quarter of the way up toward it, so a B means a step forward. A+ is one of {own ? "your" : "their"} best nights, C or D an off night.
-          </p>
+          </>} />
         )}
       </div>
   )

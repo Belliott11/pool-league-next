@@ -2,6 +2,7 @@ import { SeasonSwitch } from "@/components/SeasonSwitch"
 import { EvenTeamsCard } from "@/components/EvenTeams"
 import { PanelGroup, ViewTabs } from "@/components/PanelGroup"
 import { ScheduleCard } from "@/components/Schedule"
+import { RankBoardCard } from "@/components/RankBoard"
 import { seasonView } from "@/lib/season"
 import { AdvancedReads } from "./leaderboard/AdvancedReads"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
@@ -149,6 +150,7 @@ export function LeaderboardPage({
         {tab === "overview" ? (
           <>
             <SeasonSwitch state={state} toggles={toggles} setToggles={setToggles} />
+            <RankBoardCard state={state} onOpenPlayer={onOpenPlayer} />
             {/* The ranking and the full table as two views of one block (asked 2026-11-29); Jump to a panel still finds both. */}
             <div id="lb-ranking" className="scroll-mt-28">
               <span id="lb-rates" className="block scroll-mt-28" />

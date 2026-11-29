@@ -1,0 +1,112 @@
+import { useMemo, useState } from "react"
+import { ListOrdered } from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { playerName } from "@/lib/players"
+import { boardSeasons, rankBoard, STATS, type StatKey } from "@/lib/rankBoard"
+import type { PooleanState } from "@/lib/types"
+
+// The leaderboard: pick a season and a stat, see everyone ranked (rankBoard.ts). The phone remembers the last pick.
+
+const KEY = "pooleanRankBoard"
+const fmt = (kind: string, v: number) => (kind === "pct" ? `${Math.round(v * 100)}%` : kind === "rate" ? v.toFixed(1) : String(Math.round(v)))
+
+function load(): { stat: StatKey; season: string } | null {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? "null")
+  } catch {
+    return null
+  }
+}
+
+export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (id: string) => void }) {
+  const seasons = useMemo(() => boardSeasons(state), [state])
+  const saved = load()
+  const [stat, setStat] = useState<StatKey>(saved && STATS.some((s) => s.key === saved.stat) ? saved.stat : "wins")
+  const [season, setSeason] = useState<string>(saved && (saved.season === "all" || seasons.includes(saved.season)) ? saved.season : (seasons[0] ?? "all"))
+  const rows = useMemo(() => rankBoard(state, stat, season), [state, stat, season])
+  const def = STATS.find((s) => s.key === stat)!
+  const pick = (next: { stat?: StatKey; season?: string }) => {
+    const v = { stat: next.stat ?? stat, season: next.season ?? season }
+    setStat(v.stat)
+    setSeason(v.season)
+    try {
+      localStorage.setItem(KEY, JSON.stringify(v))
+    } catch {
+      /* private mode: just not remembered */
+    }
+  }
+  const ranked = rows.filter((r) => r.qualified)
+  const rest = rows.filter((r) => !r.qualified)
+  const select = "h-10 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm"
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <ListOrdered className="size-4" aria-hidden /> Leaderboard
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        <div className="flex gap-2">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted-foreground">
+            Season
+            <select className={select} value={season} onChange={(e) => pick({ season: e.target.value })}>
+              {seasons.map((y) => (
+                <option key={y} value={y}>
+                  Summer {y}
+                </option>
+              ))}
+              <option value="all">All time</option>
+            </select>
+          </label>
+          <label className="flex min-w-0 flex-[1.4] flex-col gap-1 text-xs text-muted-foreground">
+            Ranked by
+            <select className={select} value={stat} onChange={(e) => pick({ stat: e.target.value as StatKey })}>
+              {STATS.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {ranked.length === 0 && rest.length === 0 ? (
+          <p className="text-muted-foreground">Nothing to rank yet for this season.</p>
+        ) : (
+          <ol className="flex flex-col">
+            {ranked.map((r, i) => (
+              <li key={r.id} className="flex items-center gap-3 border-t py-1.5 first:border-t-0">
+                <span className="w-6 text-right tabular-nums text-muted-foreground">{i + 1}</span>
+                <button type="button" className="min-w-0 flex-1 truncate text-left font-medium hover:underline" onClick={() => onOpenPlayer(r.id)}>
+                  {playerName(state, r.id)}
+                </button>
+                <span className="hidden text-xs text-muted-foreground sm:inline">{r.sample}</span>
+                <span className="w-16 text-right font-display text-base font-bold tabular-nums">{fmt(def.kind, r.value)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        {rest.length > 0 && (
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer">
+              {rest.length} more with too few {def.min?.of === "fga" ? "shots" : def.min?.of === "tpa" ? "3s taken" : "games"} to rank
+            </summary>
+            <ul className="mt-1 flex flex-col">
+              {rest.map((r) => (
+                <li key={r.id} className="flex justify-between gap-3 py-0.5 italic">
+                  <span>{playerName(state, r.id)}</span>
+                  <span className="tabular-nums">
+                    {fmt(def.kind, r.value)} ({r.sample})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <p className="text-xs text-muted-foreground">
+          {def.min ? `Ranked from ${def.min.n}+ ${def.min.of === "fga" ? "shots" : def.min.of === "tpa" ? "3s taken" : def.min.of === "filmed" ? "filmed games" : "games"}. ` : ""}
+          {stat === "wins" || stat === "winPct" || stat === "games" ? "Every result counts." : "From filmed games."}
+        </p>
+      </CardContent>
+    </Card>
+  )
+}

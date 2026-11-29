@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { Check, Copy, Crown, Shield, Smartphone, Trophy, Undo2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -268,10 +269,10 @@ function Draft({ state, set, update, readOnly, captain }: { state: PooleanState;
             </div>
           )}
           {strength && (
-            <p className="text-xs text-muted-foreground">
+            <Hint className="text-xs" text={<>
               The percentage on each team is its chance of beating the other teams if they played each other, from the same model as the pre-game odds. Even teams sit near 50%. Mid-round, the teams that have
               just picked have an extra player, so judge it at the end of each round, and use the last picks to close any gap.
-            </p>
+            </>} />
           )}
           {!readOnly && <p className="text-xs text-muted-foreground">Players who are not picked simply have no season team. Finish whenever the picks you want are in.</p>}
           {!readOnly && <CaptainLinks state={state} set={set} update={update} />}
@@ -358,11 +359,11 @@ function FinalsCard({ state, set, editor, update, onOpenGame }: { state: Poolean
           <CardTitle className="flex items-center gap-2 font-display">
             <Trophy aria-hidden className="size-4" /> Finals night
           </CardTitle>
-          <p className="text-sm text-muted-foreground">
+          <Hint className="text-sm" text={<>
             End the season with a playoff: the top {n} by the standings, seeded as they stand when you start it.{" "}
             {n === 4 ? `Semifinals are one game each (1 against 4, 2 against 3), then a final, first to ${FINAL_WINS}.` : `A final, first to ${FINAL_WINS}.`} Every game is a rivalry
             game: start each one from the live screen with "Rivalry game" so each side is one whole season team.
-          </p>
+          </>} />
         </CardHeader>
         <CardContent>
           <Button size="sm" onClick={() => confirm(`Start finals night today with the top ${n}?`) && update((st) => putSet(st, startFinals(st, set, today())))}>
@@ -442,10 +443,10 @@ function TitleOddsCard({ state, set, editor, update }: { state: PooleanState; se
             </li>
           ))}
         </ul>
-        <p className="text-xs text-muted-foreground">
+        <Hint className="text-xs" text={<>
           A team's nights so far say how good it is, leaned toward the league's average by 3 nights, so one big night does not settle it. Each night left is drawn
           around that, as spread out as real nights have been.
-        </p>
+        </>} />
         {editor && (
           <label className="flex flex-wrap items-center gap-2 text-xs">
             <span>Nights planned this season</span>
@@ -622,7 +623,7 @@ function Standings({ state, set, onOpenPlayer, onOpenGame, editor, update }: { s
               ))}
             </TableBody>
           </Table>
-          <p className="text-xs text-muted-foreground">
+          <Hint className="text-xs" text={<>
             Each night a player plays, they score their game wins plus their Wins added (filmed games), per game they played, so a long night counts the
             same as a short one. Each team counts the average of its best few players that night, the same
             number for every team: the fewest any team had there, but at least {MIN_COUNTED}. A team with fewer there than that gets a bench night ({one(s.bench)}, the bottom
@@ -630,7 +631,7 @@ function Standings({ state, set, onOpenPlayer, onOpenGame, editor, update }: { s
             extra players are depth. Every night counts for every team: a team with nobody there gets a bench night for each spot, so coming is never
             worse than staying home. A team's score is the average of its nights. Rivalry games, where the two pickup teams are two whole season teams, count{" "}
             {RIVALRY_WEIGHT === 2 ? "double" : `${RIVALRY_WEIGHT} times`}. Nights stay with the team a player was on that night. Italic rows have fewer than {THIN_NIGHTS} nights.
-          </p>
+          </>} />
           {tonight?.scores[0] && (
             <p>
               Team of the night, {formatDateDisplay(tonight.date)}: <TeamChip team={tonight.scores[0].team} /> ({one(tonight.scores[0].score)} a game, best {tonight.counted} counted).

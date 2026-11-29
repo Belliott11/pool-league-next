@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useHeaderHeight } from "@/components/PageTabs"
@@ -115,10 +116,10 @@ export function OddsTimelineCard({ state, game }: { state: PooleanState; game: G
         ))}
       </ol>
       <WhatIfs state={state} t={t} />
-      <p className="text-xs text-muted-foreground">
+      <Hint className="text-xs" text={<>
         The live odds from the screen everyone watched: the pre-game read from the nights before, then the race to {t.target} as the baskets came. The number on the right is how many
         points of win chance the basket gave the scoring team. How it works is on the How the numbers work page.
-      </p>
+      </>} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Hint } from "@/components/Hint"
 import { CalendarRange } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { playerName } from "@/lib/players"
@@ -21,10 +22,10 @@ export function ScheduleCard({ state, onOpenPlayer }: { state: PooleanState; onO
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
-        <p className="text-muted-foreground">
+        <Hint text={<>
           Who everyone played with and against, by rating, and the record an average player would have had in the same games (same
           teammates, same opponents, same team sizes). Toughest schedule first. Over every result, {MIN_RESULTS}+ games.
-        </p>
+        </>} />
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -68,11 +69,11 @@ export function ScheduleCard({ state, onOpenPlayer }: { state: PooleanState; onO
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <Hint className="text-xs" text={<>
           Teammates and opponents are their average rating (0 to 100, an average player is {AVERAGE_PCT}): the power ranking, with a newcomer's
           own results mixed in until they have a few ranked nights. Ratings are everyone's current ones, so this looks back with what is known
           now. Every result counts here, whatever the filters.
-        </p>
+        </>} />
       </CardContent>
     </Card>
   )

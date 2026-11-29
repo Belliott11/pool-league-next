@@ -941,6 +941,19 @@ folds on everyone else's page with the grade on its folded line (open on your ow
 views. On a phone: Stats Overview 6,150 to 3,581 px, Matchups 5,963 to 2,052, History 7,196 to 1,434, Trends 6,730 to 2,557, Shooting 5,440 to 2,348; every
 Player tab about 430 px shorter. axe clean in both themes on the changed pages.
 
+## A friend's notes: leaderboard and less text (2026-11-29)
+
+- Leaderboard (`src/lib/rankBoard.ts`, card `RankBoardCard` in `src/components/RankBoard.tsx`, first on the Stats Overview): a Season
+  picker (each summer a year, from the old site's results and this site's games, plus All time) and a "Ranked by" picker (games won, win
+  rate, games, points a game, points, shots, shooting %, 3s, 3-point %, assists, rebounds, steals and blocks, Two-Way a game). Wins, win
+  rate and games count every result; the rest come from filmed games. Rates need a minimum (`STATS[].min`: 5 games for win rate, 3 filmed
+  games, 20 shots, 10 3s taken); anyone short is listed in a fold under the ranking. Every game counts whatever the filters. The phone
+  remembers the last pick (localStorage `pooleanRankBoard`).
+- Less text: `Hint` (src/components/Hint.tsx) now shows two lines of any note, plain or with links and numbers, with "More" only when it is
+  really cut off (it measures), and 38 visitor-facing explanation paragraphs over 160 characters became Hints (card intros and footnotes
+  on the Stats, Player, Games, Season teams, Awards, Dream matchup and head-to-head pages). Editor-only status lines were left as they are.
+  Write new card explanations as a `Hint`, and keep the first sentence the one that matters.
+
 ## Ideas not built
 
 - A custom domain on the R2 bucket, for caching and no rate limit (`r2.dev` is rate-limited). Needs a domain on Cloudflare.

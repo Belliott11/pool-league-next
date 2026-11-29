@@ -1,4 +1,5 @@
 import { ArrowRight, Eye } from "lucide-react"
+import { Hint } from "@/components/Hint"
 import { useMemo } from "react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { playerName } from "@/lib/players"
@@ -56,7 +57,7 @@ export function PlayersToWatch({ state, onOpenPlayer }: { state: PooleanState; o
           </ul>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">Each line compares the first half of a player's record with the second half. It uses box scores where there are enough, points for games without them, and the old site's results and power rankings for games that were never filmed ({w.rated} players had something to compare). With this few games it is a hint, not a forecast.</p>
+      <Hint className="text-xs" text={<>Each line compares the first half of a player's record with the second half. It uses box scores where there are enough, points for games without them, and the old site's results and power rankings for games that were never filmed ({w.rated} players had something to compare). With this few games it is a hint, not a forecast.</>} />
     </section>
   )
 }

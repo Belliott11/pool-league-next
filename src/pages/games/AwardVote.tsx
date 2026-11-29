@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { Award, Check, Vote, X } from "lucide-react"
 import { PastAwards } from "@/components/PastAwards"
 import { ImprovingCard } from "@/components/Improving"
@@ -157,11 +158,11 @@ export function AwardsPage({ state, update, onBack }: { state: PooleanState; upd
           <Award aria-hidden className="size-5 text-gold" /> Season awards{b ? `: ${b.label}` : ""}
         </h2>
       </div>
-      <p className="text-sm text-muted-foreground">
+      <Hint className="text-sm" text={<>
         The players vote, one ballot each and never for themselves, ranking as many players as they like. Ranked choice: when nobody has a
         majority of first choices, the player with the fewest is knocked out and those ballots move to their next choice, until someone
         does. The votes stay secret until each award is revealed, then the site shows who the numbers had.
-      </p>
+      </>} />
 
       {!readOnly && <EditorControls state={state} update={update} b={b} />}
       {!b && <p className="text-sm text-muted-foreground">No vote yet this season. The editor opens it at the end of the season. Last season's results are below.</p>}

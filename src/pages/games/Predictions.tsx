@@ -1,4 +1,5 @@
 import { Rocket, Target } from "lucide-react"
+import { Hint } from "@/components/Hint"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { IdentityPrompt } from "@/components/WhoAmI"
@@ -168,9 +169,9 @@ export function PredictionsCard({ state, p }: { state: PooleanState; p: Predicti
       </h3>
       {open ? (
         <>
-          <p className="text-sm text-muted-foreground">
+          <Hint className="text-sm" text={<>
             Call the award winners and the season's top three players before opening night. Awards are worth 2 points, a top three spot 3 if exact and 1 if in the wrong spot. {entries.filter((e) => e.picks.mvp || (e.picks.top3 ?? []).length).length} in so far.
-          </p>
+          </>} />
           {!me ? (
             <p className="text-sm text-muted-foreground">Pick who you are above to make your picks.</p>
           ) : (

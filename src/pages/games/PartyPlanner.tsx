@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Hint } from "@/components/Hint"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -58,10 +59,10 @@ export function PartyPlanner({
     <Card>
       <CardHeader>
         <CardTitle className="font-display">Party Night Planner</CardTitle>
-        <p className="text-sm text-muted-foreground">
+        <Hint className="text-sm" text={<>
           A whole night&apos;s schedule at once. Whoever has played the fewest games plays next, and each game is the best of 300 random
           splits, avoiding repeat teammates and opponents and keeping the Matchup Predictor&apos;s odds close to even. Not saved anywhere.
-        </p>
+        </>} />
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">

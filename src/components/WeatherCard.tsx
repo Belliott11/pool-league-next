@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Hint } from "@/components/Hint"
 import { Sun } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDateDisplay } from "@/lib/format"
@@ -40,10 +41,10 @@ export function WeatherCard({ state }: { state: PooleanState }) {
         <CardTitle className="flex items-center gap-2 font-display">
           <Sun aria-hidden className="size-5 text-gold" /> Does the weather change the game?
         </CardTitle>
-        <p className="text-sm text-muted-foreground">
+        <Hint className="text-sm" text={<>
           Every filmed game against the weather it was played in, from Cherry Hill's hourly record.
           {!w.ready && ` Preview, only you see it: ${w.nights.length} of ${MIN_NIGHTS} filmed nights so far, too few to say anything.`}
-        </p>
+        </>} />
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         {(w.temp || w.sky) && (

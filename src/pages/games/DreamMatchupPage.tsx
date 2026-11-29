@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { Hint } from "@/components/Hint"
 import { ArrowLeft, Dices, Share2 } from "lucide-react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { Button } from "@/components/ui/button"
@@ -199,10 +200,10 @@ export function DreamMatchupPage({ state, matchup, onBack, onPick, onOpenPlayer 
                     <Share2 aria-hidden /> {sent === "copied" ? "Copied" : sent === "failed" ? "Could not share" : "Share this matchup"}
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <Hint className="text-xs" text={<>
                   One random game at those odds: each trip scores at its team's rate, a 2 or a 3 at the league's mix, and the scorer and passer are
                   drawn by each player's own makes and assists a game in filmed games (a player with few filmed games counts as closer to average).
-                </p>
+                </>} />
               </CardContent>
             </Card>
           </>

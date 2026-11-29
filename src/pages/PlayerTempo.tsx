@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Hint } from "@/components/Hint"
 import { compareRates, pct, PLAYER_PHASE_MIN, VERDICT_LABEL, type Rate } from "@/lib/gameFlow"
 import { playerScoreState, TRAIL, tempo } from "@/lib/tempo"
 import type { PooleanState } from "@/lib/types"
@@ -18,9 +19,9 @@ export function ScoreStateBody({ state, pid }: { state: PooleanState; pid: strin
   const cmp = ok(mine.trailing) && ok(mine.leading) ? compareRates(mine.trailing, mine.leading) : null
   return (
     <>
-      <p className="text-xs text-muted-foreground">
+      <Hint className="text-xs" text={<>
         Shots grouped by the team margin just before the shot: trailing by {TRAIL} or more, within {TRAIL - 1}, or leading by {TRAIL} or more. The basket that ends a game is left out. League numbers sit alongside.
-      </p>
+      </>} />
       {rows.map(([label, r, l]) => (
         <div key={label} className="flex items-baseline gap-2 text-sm">
           <span className="w-20 shrink-0 text-muted-foreground">{label}</span>

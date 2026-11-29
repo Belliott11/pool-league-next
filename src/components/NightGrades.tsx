@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { Hint } from "@/components/Hint"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { signed } from "@/lib/format"
 import { nightGrades } from "@/lib/nightReport"
@@ -14,7 +15,7 @@ export function NightGrades({ state, date, onOpenPlayer }: { state: PooleanState
   return (
     <section className="flex flex-col gap-1.5" aria-label="Night grades">
       <h3 className="font-display text-lg font-bold">Night grades</h3>
-      <p className="text-xs text-muted-foreground">Each player against their own usual level, half on Points added and half on Two-Way a game, so an A is a great night for them, not a ranking. A first filmed night has no grade yet.</p>
+      <Hint className="text-xs" text={<>Each player against their own usual level, half on Points added and half on Two-Way a game, so an A is a great night for them, not a ranking. A first filmed night has no grade yet.</>} />
       <div className="table-scroll overflow-x-auto">
         <Table>
           <TableHeader>

@@ -49,10 +49,10 @@ export function ClutchSquaredTable({ state, onOpenPlayer }: { state: PooleanStat
             ))}
           </TableBody>
         </Table>
-        <p className="text-xs text-muted-foreground">
+        <Hint className="text-xs" text={<>
           Big plays swung the win chance {Math.round(BIG_SWING * 100)} points or more their team's way with them in the play (a basket, a pass, a
           stop, a rebound). Biggest is the largest of those swings, in points of win chance.
-        </p>
+        </>} />
     </>
   )
 }
