@@ -136,7 +136,7 @@ export function Wrapped({ state, playerId, onPick, onClose }: { state: PooleanSt
   const ids = useMemo(() => wrappedPlayers(state), [state])
   const requested = playerId ? resolvePlayer(state, playerId) : null
   const id = requested && ids.includes(requested.id) ? requested.id : playerId ? undefined : (myPlayerId(who, state.players) ?? ids[0])
-  const slides = useMemo(() => (id ? wrappedFor(state, id) : []), [state, id])
+  const slides = useMemo(() => (id ? wrappedFor<Clip>(state, id, undefined, (season, pid, gameId) => bestClips(season, { pid, gameIds: [gameId], limit: 1 })[0]) : []), [state, id])
   const [i, setI] = useState(0)
   const pool = useMemo(() => {
     if (!id) return []

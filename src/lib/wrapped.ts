@@ -1,4 +1,3 @@
-import { bestClips, clipKey, type Clip } from "@/lib/clips"
 import { awardRace, shownAwards } from "@/lib/awardRace"
 import { playerLine, type PlayerLine } from "@/lib/nightRecap"
 import { seasonState } from "@/lib/offseason"
@@ -10,11 +9,20 @@ import type { PooleanState } from "@/lib/types"
 import { writtenReadFor } from "@/lib/writtenReads"
 import { currentSet, standings, teamOf } from "@/lib/seasonTeams"
 
+// The play shown on a slide. The caller picks it (Intel's Wrapped page passes its best clip from clips.ts), so this file needs no video
+// code and Poolean's copy runs on a phone.
+export interface SlideClip {
+  gameId: string
+  time: number
+  playerId: string
+}
+export type BestClip = (state: PooleanState, pid: string, gameId: string) => SlideClip | undefined
+
 // A player's season told one fact at a time, like a year-end recap. Slides with nothing to say are left out.
-export type Slide =
+export type Slide<C extends SlideClip = SlideClip> =
   | { kind: "intro"; gp: number; nights: number; totalNights: number; w: number; l: number }
   | { kind: "totals"; pts: number; ptsRank: number; twoWay: number | null; twoWayRank: number | null; players: number }
-  | { kind: "best"; gameId: string; date: string; line: PlayerLine; clip?: Clip }
+  | { kind: "best"; gameId: string; date: string; line: PlayerLine; clip?: C }
   | { kind: "teammate"; id: string; w: number; l: number }
   | { kind: "rival"; id: string; w: number; l: number }
   | { kind: "awards"; finishes: { label: string; place: string }[] }
@@ -34,7 +42,7 @@ const rankOf = (value: number, all: number[]) => all.filter((v) => v > value).le
 // games are in; points, two-way and the best game can only come from games played in the app.
 const seasonOld = (full: PooleanState): RealGame[] => (currentRealSeason()?.games ?? []).filter((g) => !full.currentSeasonStartedAt || g.date >= full.currentSeasonStartedAt)
 
-export function wrappedFor(full: PooleanState, id: string, old: RealGame[] = seasonOld(full)): Slide[] {
+export function wrappedFor<C extends SlideClip = SlideClip>(full: PooleanState, id: string, old: RealGame[] = seasonOld(full), bestClip?: (state: PooleanState, pid: string, gameId: string) => C | undefined): Slide<C>[] {
   const state = seasonState(full)
   const results = allResults(state, old)
   const totals = new Map<string, Totals>()
@@ -74,7 +82,7 @@ export function wrappedFor(full: PooleanState, id: string, old: RealGame[] = sea
   }
   if (w + l === 0) return []
   const me = totals.get(id)
-  const slides: Slide[] = []
+  const slides: Slide<C>[] = []
   slides.push({ kind: "intro", gp: w + l, nights: nights.size, totalNights: new Set(results.map((g) => g.date)).size, w, l })
 
   const all = [...totals.values()]
@@ -88,7 +96,7 @@ export function wrappedFor(full: PooleanState, id: string, old: RealGame[] = sea
     players: all.length,
   })
 
-  if (best) slides.push({ kind: "best", gameId: best.gameId, date: best.date, line: best.line, clip: bestClips(state, { pid: id, gameIds: [best.gameId], limit: 1 })[0] })
+  if (best) slides.push({ kind: "best", gameId: best.gameId, date: best.date, line: best.line, clip: bestClip?.(state, id, best.gameId) })
 
   // Best teammate: best record together over at least 3 games, pulled toward even by 5 phantom games (as the duo award).
   const mate = [...mates.entries()].filter(([, r]) => r.w + r.l >= 3).sort((x, y) => shrunk(y[1]) - shrunk(x[1]) || y[1].w + y[1].l - (x[1].w + x[1].l))[0]
@@ -182,9 +190,10 @@ const SAME_MOMENT = 8 // seconds: two plays this close in one game look like the
 
 // The play behind each slide, never one shown already: the best game slide keeps the play from that game, and a play within a few seconds
 // of one already used (a still of the same moment) is skipped. Once the player's plays run out, the rest of the slides have none.
-export function slideClips(slides: Slide[], pool: Clip[]): (Clip | undefined)[] {
-  const used: Clip[] = slides.flatMap((x) => (x.kind === "best" && x.clip ? [x.clip] : []))
-  const near = (c: Clip) => used.some((u) => clipKey(u) === clipKey(c) || (u.gameId === c.gameId && Math.abs(u.time - c.time) < SAME_MOMENT))
+export function slideClips<C extends SlideClip>(slides: Slide<C>[], pool: C[]): (C | undefined)[] {
+  const used: C[] = slides.flatMap((x) => (x.kind === "best" && x.clip ? [x.clip] : []))
+  const key = (c: SlideClip) => `${c.gameId}|${c.time}|${c.playerId}` // clipKey in clips.ts
+  const near = (c: C) => used.some((u) => key(u) === key(c) || (u.gameId === c.gameId && Math.abs(u.time - c.time) < SAME_MOMENT))
   const rest = [...pool]
   return slides.map((x) => {
     if (x.kind === "best" && x.clip) return x.clip

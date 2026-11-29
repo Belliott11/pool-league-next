@@ -34,7 +34,12 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const ot = await import("@/lib/oddsTimeline")
   const nr = await import("@/lib/nightRecap")
   const fr = await import("@/lib/filmRoom")
-  const { nightGrades } = await import("@/lib/nightReport")
+  const { replaySteps } = await import("@/lib/replay")
+  const wr = await import("@/lib/wrapped")
+  const ms = await import("@/lib/milestones")
+  const { fatigue } = await import("@/lib/fatigue")
+  const { realSeasonsInOrder } = await import("@/lib/real")
+  const { nightGrades, nightsOf, nightReport } = await import("@/lib/nightReport")
   const { ballRates } = await import("@/lib/liveBall")
   const { gameDrama } = await import("@/lib/drama")
   const { gameMomentum } = await import("@/lib/momentum")
@@ -76,6 +81,19 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
       games: Object.fromEntries(state.games.map((g: { id: string }) => [g.id, fr.gameFilm(state, g.id)])),
       players: Object.fromEntries(state.players.map((p: { id: string }) => { const vs = fr.opponentsOf(state, p.id)[0]?.id ?? null; return [p.id, { film: fr.playerFilm(state, p.id, vs), beaten: fr.beatenBy(state, p.id), opponents: fr.opponentsOf(state, p.id) }] })),
     },
+    // The profile's history cards: every player's milestones and the next ones up, every night report, and early or late.
+    history: (() => {
+      const book = ms.milestoneBook(state.games as never, realSeasonsInOrder().flatMap((x: { games: unknown[] }) => x.games) as never)
+      return {
+        milestones: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, { got: book.byPlayer.get(p.id) ?? [], next: ms.nextUp(book, p.id) }])),
+        reports: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, nightsOf(state, p.id).map((d: string) => nightReport(state, p.id, d))])),
+        fatigue: fatigue(state),
+      }
+    })(),
+    // Replay the game: every game's shots in order with the score after each.
+    replay: Object.fromEntries(state.games.map((g: { id: string }) => [g.id, replaySteps(g as never)])),
+    // Season Wrapped: every player with one, and their slides (the clip is picked by the caller, so none here).
+    wrapped: Object.fromEntries(wr.wrappedPlayers(state).map((id: string) => [id, wr.wrappedFor(state, id)])),
     // The night recap: every night's summary and its grades.
     nights: Object.fromEntries(nr.gameDays(state).map((d: string) => [d, { summary: nr.summarizeNight(state, d), grades: nightGrades(state, d) }])),
     // The game page: the odds basket by basket, the five biggest what-ifs, the winners' swing, drama and the run check, every game.
