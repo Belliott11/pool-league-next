@@ -74,10 +74,11 @@ const table = cuts as Record<string, string>
 // Where to play a clip from: its cut when there is one (with `offset`, the recording time the cut's first frame is at), else the recording.
 // Times in the recording become times in the cut by taking away `offset` (callers keep the result at 0 or more: the stretch is rounded).
 // `followed`: the cut already has the follow camera in it, so nothing should crop or pan it again.
-export function clipSource(url: string, clip: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number } }): { src: string; offset: number; cut: boolean; followed: boolean } {
+// `whole`: the whole picture, never the follow camera (a big window shows everyone; the follow's crop cut people off at its edges there).
+export function clipSource(url: string, clip: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number } }, whole = false): { src: string; offset: number; cut: boolean; followed: boolean } {
   const bare = url.split("#")[0]
   const w = cutWindow(clip)
-  const key = clipCutKey(url, clip)
+  const key = whole ? cutKey(url, w) : clipCutKey(url, clip)
   const path = table[key]
   if (!path) return { src: bare, offset: 0, cut: false, followed: false }
   try {
