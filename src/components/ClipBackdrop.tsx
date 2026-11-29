@@ -37,7 +37,7 @@ export function ClipBackdrop({ state, clip, className, scrim = "bg-background/65
   const game = state.games.find((g) => g.id === clip.gameId)
   const url = game ? gameVideoUrl(state, game) : ""
   const file = isDirectVideoUrl(url)
-  const source = clipSource(url, clip, contain) // `contain` (the headline window) shows the whole picture; the clip's short cut when there is one; times below are in the recording, less `offset` in the cut
+  const source = clipSource(url, clip) // the clip's short cut when there is one; times below are in the recording, less `offset` in the cut
   const offset = source.offset
   const box = useRef<HTMLDivElement>(null)
   const startAt = clip.kind === "still" ? clip.time : Math.max(0, clip.from ?? clip.time - BEFORE) // a still shows the frame the editor picked
