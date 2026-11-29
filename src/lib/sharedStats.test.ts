@@ -29,6 +29,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { dreamMatchup } = await import("@/lib/dreamMatchup")
   const { awardRace } = await import("@/lib/awardRace")
   const sp = await import("@/lib/seasonPreview")
+  const { leagueMomentum } = await import("@/lib/momentum")
   const rb = await import("@/lib/rankBoard")
   const { currentForm } = await import("@/lib/form")
   const { improving } = await import("@/lib/improving")
@@ -60,6 +61,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     pairRecord: pairRecord("ben", "zach"),
     mostMet: mostMetPair(state),
     awardRace: awardRace(state),
+    // How the numbers work: runs against chance over every filmed game (games as ids).
+    momentum: (() => { const m = leagueMomentum(state); return m && { ...m, games: m.games.map((g) => ({ ...g, game: g.game.id })) } })(),
     // Season preview: every regular's row and the sentence written from it.
     preview: sp.seasonPreview(state).map((r) => ({ ...r, story: sp.storyline(r, (id: string) => state.players.find((p) => p.id === id)?.name ?? id) })),
     // Dream matchup: the chance, the read's factors and one seeded game, for an even and an uneven matchup and a replay.
