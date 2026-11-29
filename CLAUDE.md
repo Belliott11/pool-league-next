@@ -26,7 +26,10 @@ goes into Poolean's `shared/stats/` first (AdamMirmina/poolean#7). `scripts/shar
 `SHARED_STATS_DIR=<poolean checkout> npx vitest run src/lib/sharedStats.test.ts` writes the answers Poolean's
 `scripts/tests/shared-stats.test.mjs` must match exactly (leaderboard, Points added, win chance added every play, the pre-game read) on
 Poolean's made-up league fixture. Change a formula in one of those files here, then copy, regenerate and send both to Poolean together.
-A head-to-head card built on Poolean's own per-20 numbers is paused on a local `ben/head-to-head` branch: it did not match Intel's numbers.
+Poolean's own copy of the filmed games is missing Intel's later tags (204 contest levels, 243 passers, 339 shot types, matchups for 6
+games, 2026-11-29), so ported screens read Intel's public league row (`src/lib/intelLeague.ts` there) until a sync is approved
+(AdamMirmina/poolean#11, needs Adam). Settle it was the first screen ported 1-1 (AdamMirmina/poolean#10); the full port list and order
+are AdamMirmina/poolean#9. An older head-to-head card on Poolean's per-20 numbers sits on its `ben/head-to-head` branch, superseded.
 
 ## UI check (2026-11-29)
 

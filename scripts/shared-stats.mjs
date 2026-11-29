@@ -7,7 +7,7 @@
 import fs from "node:fs"
 import path from "node:path"
 
-export const FILES = ["beatRate", "epa", "filters", "format", "insight", "live", "liveBall", "matchup", "matchupRecord", "matchupSets", "nightRecap", "per", "possessions", "race", "real", "rulebook", "scorecard", "season", "seasonTrades", "shotChoice", "stats", "store", "types", "winsAdded", "wpaPlays"]
+export const FILES = ["beatRate", "debate", "epa", "filters", "format", "headToHead", "insight", "live", "liveBall", "matchup", "matchupRecord", "matchupSets", "nightRecap", "per", "playerDefense", "possessions", "race", "real", "rulebook", "scorecard", "season", "seasonTrades", "shotChoice", "stats", "store", "types", "winsAdded", "wpaPlays"]
 const DATA = ["poolean-seasons.json", "rulebook.json"]
 
 const root = path.resolve(import.meta.dirname, "..")

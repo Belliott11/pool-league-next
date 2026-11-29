@@ -15,6 +15,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { computeLeaderboard } = await import("@/lib/stats")
   const { pointsAdded } = await import("@/lib/epa")
   const { winChancePlays } = await import("@/lib/wpaPlays")
+  const { taleOfTheTape, bestAgainst } = await import("@/lib/debate")
+  const { headToHead, pairRecord, mostMetPair } = await import("@/lib/headToHead")
   setSeasonStart(null)
   setAppGames(state.games)
   setPaceGames(state.games)
@@ -25,6 +27,12 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     winChancePlays: winChancePlays(state).rows,
     matchup: predictRealMatchup(["ben", "adam"], ["zach", "evan"]),
     matchupNew: predictRealMatchup(["p-ace", "p-eight"], ["p-two", "p-three"]),
+    // Head to head ("Settle it"): the tape keeps its numbers and labels (text() is a function, so it is applied here).
+    tape: (() => { const t = taleOfTheTape(state, "p-ace", "p-two"); return { ...t, rows: t.rows.map((r) => ({ ...r, text: undefined, shownA: r.a === null ? null : r.text(r.a), shownB: r.b === null ? null : r.text(r.b) })) } })(),
+    best: bestAgainst(state, "p-ace", "p-two").map((g) => ({ id: g.id, game: g.game.id, line: g.line, won: g.won })),
+    headToHead: (() => { const h = headToHead(state, "p-ace", "p-two"); return { ...h, meetings: h.meetings.map((m) => ({ ...m, game: m.game.id })) } })(),
+    pairRecord: pairRecord("ben", "zach"),
+    mostMet: mostMetPair(state),
   }
   fs.writeFileSync(path.join(fixtures, "shared-stats-expected.json"), JSON.stringify(out, null, 1) + "\n")
 })
