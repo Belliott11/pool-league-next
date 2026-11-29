@@ -4,41 +4,26 @@ import { TeamChip } from "@/components/TeamChip"
 import { Card, CardContent } from "@/components/ui/card"
 import { MixtapeButton } from "@/components/ReelButton"
 import { playerName } from "@/lib/players"
-import { computeLeaderboard } from "@/lib/legacy-core"
-import { metricsFor, scoutCard, type BoardRow } from "@/lib/scouting"
-import { nbaComps } from "@/lib/nbaComps"
+import { playerGlance, RANKED_GP } from "@/lib/playerGlance"
 import type { PooleanState } from "@/lib/types"
-
-type Row = BoardRow & { wins: number; losses: number; ties: number; winPct: number | null; twoWayPer25: number; totals: { pts: number }; shooting: { fga: number; fta?: number } }
-
-// Games a player needs before a standings rank means anything.
-const RANKED_GP = 3
 
 // The few numbers someone opening a player's page wants first: where they stand, how often they win, how much they set up and how well they shoot, and one
 // line each on what they do best and what to work on (from the scouting report). Everything else is in the tabs below.
 export function PlayerGlance({ state, pid }: { state: PooleanState; pid: string }) {
   const set = currentSet(state)
   const team = set && !set.drafting ? teamOf(set, pid) : null
-  const { row, rank, ranked, card, comp } = useMemo(() => {
-    const board = computeLeaderboard() as Row[]
-    const row = board.find((r) => r.player.id === pid) ?? null
-    const order = board.filter((r) => r.gp >= RANKED_GP).sort((a, b) => b.twoWayPer25 - a.twoWayPer25)
-    const at = order.findIndex((r) => r.player.id === pid)
-    const metrics = metricsFor(state, board)
-    return { row, rank: at >= 0 ? at + 1 : null, ranked: order.length, card: scoutCard(metrics, pid), comp: nbaComps(metrics).get(pid) ?? null }
-  }, [state, pid])
-  if (!row || row.gp === 0) return null
+  const g = useMemo(() => playerGlance(state, pid), [state, pid])
+  if (!g) return null
+  const { rank, ranked, comp } = g
 
-  const tsa = row.shooting.fga + 0.44 * (row.shooting.fta ?? 0)
-  const ts = tsa > 0 ? Math.round((row.totals.pts / (2 * tsa)) * 100) : null
   const tiles: { label: string; value: string; sub: string }[] = [
     { label: "Standing", value: rank ? `#${rank}` : "Unranked", sub: rank ? `of ${ranked} by Two-Way/G` : `needs ${RANKED_GP} games` },
-    { label: "Win rate", value: row.winPct === null ? "None yet" : `${Math.round(row.winPct)}%`, sub: `${row.gp} game${row.gp === 1 ? "" : "s"}` },
-    { label: "Assists/G", value: row.rate.ast.toFixed(1), sub: "per game" },
-    { label: "True shooting", value: ts === null ? "No shots" : `${ts}%`, sub: "3s and free throws count" },
+    { label: "Win rate", value: g.winPct === null ? "None yet" : `${Math.round(g.winPct)}%`, sub: `${g.gp} game${g.gp === 1 ? "" : "s"}` },
+    { label: "Assists/G", value: g.ast.toFixed(1), sub: "per game" },
+    { label: "True shooting", value: g.ts === null ? "No shots" : `${g.ts}%`, sub: "3s and free throws count" },
   ]
-  const best = card?.strengths[0]
-  const work = card?.workOn[0]
+  const best = g.best
+  const work = g.work
 
   return (
     <Card>

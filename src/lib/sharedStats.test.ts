@@ -43,6 +43,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { syncLegacy } = await import("@/lib/legacy")
   const { DEFAULT_TOGGLES } = await import("@/lib/toggles")
   const legacy = await import("@/lib/legacy-core")
+  const { playerGlance } = await import("@/lib/playerGlance")
   syncLegacy(state, DEFAULT_TOGGLES)
   const classicRows = JSON.parse(JSON.stringify(legacy.computeLeaderboard()))
   const classicShown = (legacy.LEADERBOARD_COLUMNS as { key: string; accessor: (r: unknown) => unknown; display?: (r: unknown) => string }[]).map((c) => [c.key, legacy.computeLeaderboard().map((r: unknown) => (c.display ? c.display(r) : String(c.accessor(r))))])
@@ -64,10 +65,11 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     // How the numbers work: runs against chance over every filmed game (games as ids).
     momentum: (() => { const m = leagueMomentum(state); return m && { ...m, games: m.games.map((g) => ({ ...g, game: g.game.id })) } })(),
     // Season preview: every regular's row and the sentence written from it.
-    preview: sp.seasonPreview(state).map((r) => ({ ...r, story: sp.storyline(r, (id: string) => state.players.find((p) => p.id === id)?.name ?? id) })),
+    preview: sp.seasonPreview(state).map((r) => ({ ...r, story: sp.storyline(r, (id: string) => state.players.find((p: { id: string }) => p.id === id)?.name ?? id) })),
     // Dream matchup: the chance, the read's factors and one seeded game, for an even and an uneven matchup and a replay.
     dream: [dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"]), dreamMatchup(state, ["p-ace", "p-two", "p-five"], ["p-three", "p-four"]), dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"], 2)],
     classic: { rows: classicRows, shown: classicShown, tables: tablesShown },
+    glance: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, playerGlance(state, p.id)])),
     // Hall of fame boards
     hall: {
       career: hof.careerTable(state, Infinity),
