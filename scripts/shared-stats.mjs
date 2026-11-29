@@ -8,7 +8,7 @@ import fs from "node:fs"
 import path from "node:path"
 
 export const FILES = ["advancedReads", "awardText", "beatRate", "dayLoad", "debate", "drama", "epa", "filters", "form", "format", "formulaVersion", "gameFlow", "hallOfFame", "headToHead", "improving", "insight", "legacy-core", "live", "liveBall", "matchup", "matchupRecord", "matchupSets", "momentum", "nbaComps", "newSeason", "nightRecap", "oddsTimeline", "pastAwards", "per", "playerDefense", "playerIdentity", "possessions", "pronouns", "race", "rankBoard", "ratings", "real", "recordingTime", "records", "reviews", "rivalries", "rulebook", "sampleSize", "scorecard", "scouting", "season", "seasonDraft", "seasonTeams", "seasonTrades", "shotChoice", "site", "stats", "store", "terms", "trust", "types", "winImpact", "winsAdded", "wpaPlays", "writtenReads"]
-const DATA = ["advanced-reads.json", "poolean-seasons.json", "rulebook.json"]
+const DATA = ["advanced-reads.json", "panel-hints.json", "poolean-seasons.json", "rulebook.json"]
 
 const root = path.resolve(import.meta.dirname, "..")
 const dir = process.argv[2]

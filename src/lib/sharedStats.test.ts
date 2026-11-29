@@ -42,6 +42,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   syncLegacy(state, DEFAULT_TOGGLES)
   const classicRows = JSON.parse(JSON.stringify(legacy.computeLeaderboard()))
   const classicShown = (legacy.LEADERBOARD_COLUMNS as { key: string; accessor: (r: unknown) => unknown; display?: (r: unknown) => string }[]).map((c) => [c.key, legacy.computeLeaderboard().map((r: unknown) => (c.display ? c.display(r) : String(c.accessor(r))))])
+  // The classic table panels (TABLE_PANELS), every row as shown, cell by cell.
+  const tablesShown = Object.fromEntries((legacy.TABLE_PANELS as { title: string; columns: { accessor: (r: unknown) => unknown; display?: (r: unknown) => string }[]; rows: () => unknown[] }[]).map((p) => [p.title, (p.rows() ?? []).map((r) => p.columns.map((c) => (c.display ? c.display(r) : String(c.accessor(r)))))]))
   const out = {
     leaderboard: computeLeaderboard(state).map((r) => ({ ...r, player: r.player.id })),
     pointsAdded: pointsAdded(state).rows,
@@ -54,7 +56,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     headToHead: (() => { const h = headToHead(state, "p-ace", "p-two"); return { ...h, meetings: h.meetings.map((m) => ({ ...m, game: m.game.id })) } })(),
     pairRecord: pairRecord("ben", "zach"),
     mostMet: mostMetPair(state),
-    classic: { rows: classicRows, shown: classicShown },
+    classic: { rows: classicRows, shown: classicShown, tables: tablesShown },
     // Hall of fame boards
     hall: {
       career: hof.careerTable(state, Infinity),
