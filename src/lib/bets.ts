@@ -1,5 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
-import { deviceKey } from "@/lib/deviceKey"
 import { liveTargetOf, winProbabilityFrom } from "@/lib/live"
 import { backtestPick } from "@/lib/matchup"
 import { linesFor, PRIOR_GAMES, type PropPick } from "@/lib/props"
@@ -156,11 +154,23 @@ export interface BoardRow {
   best: Settled | null // their biggest win
 }
 
+/** Which games a board counts: those dated after `after` and on or before `through` (YYYY-MM-DD), either end open. Poolean's Poker
+ *  screen counts the bets between two poker nights this way (asked 2026-11-30: bragging only, nothing changes hands). */
+export interface BoardWindow {
+  after?: string
+  through?: string
+}
+
 /** The betting board: every phone's points over every settled bet and points line, most points first. */
-export function bettingBoard(state: PooleanState, props: PropPick[], bets: Bet[]): BoardRow[] {
+export function bettingBoard(state: PooleanState, props: PropPick[], bets: Bet[], window: BoardWindow = {}): BoardRow[] {
   const rows = new Map<string, BoardRow>()
+  const dates = new Map(state.games.map((g) => [g.id, g.date]))
+  const inWindow = (gameId: string) => {
+    const d = dates.get(gameId)
+    return !!d && (!window.after || d > window.after) && (!window.through || d <= window.through)
+  }
   const add = (voter: string, s: Settled | null) => {
-    if (!s) return
+    if (!s || !inWindow(s.bet.gameId)) return
     const r = rows.get(voter) ?? { voter, points: 0, right: 0, bets: 0, best: null }
     r.points += s.points
     r.bets++
@@ -171,21 +181,6 @@ export function bettingBoard(state: PooleanState, props: PropPick[], bets: Bet[]
   for (const p of props) add(p.voter, settlePointsLine(state, p))
   for (const b of bets) add(b.voter, settle(state, b))
   return [...rows.values()].sort((a, b) => b.points - a.points || b.right - a.right || a.bets - b.bets)
-}
-
-export async function loadBets(client: SupabaseClient, gameId?: string): Promise<Bet[]> {
-  let q = client.from("bets").select("game_id,kind,key,voter,pick")
-  if (gameId) q = q.eq("game_id", gameId)
-  const { data, error } = await q
-  if (error || !data) return []
-  return data
-    .filter((r) => r.kind === "threes" || r.kind === "first" || r.kind === "live")
-    .map((r) => ({ gameId: String(r.game_id), kind: r.kind as BetKind, key: String(r.key), voter: String(r.voter), pick: String(r.pick) }))
-}
-
-export async function castBet(client: SupabaseClient, bet: Bet): Promise<boolean> {
-  const { data, error } = await client.rpc("cast_bet", { p_game_id: bet.gameId, p_kind: bet.kind, p_key: bet.key, p_voter: bet.voter, p_pick: bet.pick, p_secret: deviceKey() })
-  return !error && data === true
 }
 
 /** How many baskets a live game has, the key a live bet is placed under. */

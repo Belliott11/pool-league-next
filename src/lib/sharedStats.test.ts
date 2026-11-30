@@ -36,6 +36,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const fr = await import("@/lib/filmRoom")
   const { replaySteps } = await import("@/lib/replay")
   const { shotVolume } = await import("@/lib/shotVolume")
+  const bt = await import("@/lib/bets")
   const { guardPlan } = await import("@/lib/guardPlan")
   const { searchRules } = await import("@/lib/rulesLookup")
   const wr = await import("@/lib/wrapped")
@@ -96,6 +97,19 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     // Before the tip, on the live screen: the guard plan and film before you play for every fixture game's teams, and the rules search.
     pregame: Object.fromEntries(state.games.map((g: { id: string; teamA: string[]; teamB: string[] }) => [g.id, { guard: guardPlan(state, g as never), scout: fr.scoutGame(state, [...g.teamA, ...g.teamB]) }])),
     rules: Object.fromEntries(["oob", "foul", "and one", "three", "hug", "first possession"].map((q) => [q, searchRules(q)])),
+    // The betting board on made-up bets over the fixture games, whole and in a window of dates (Poolean's Poker screen).
+    betting: (() => {
+      const gs = state.games as { id: string; date: string; teamA: string[]; teamB: string[] }[]
+      const bets = gs.flatMap((g) => [
+        { gameId: g.id, kind: "first" as const, key: "first", voter: "p-two", pick: g.teamA[0] },
+        { gameId: g.id, kind: "live" as const, key: "0", voter: "p-three", pick: "A" },
+        { gameId: g.id, kind: "live" as const, key: "2", voter: "p-ace", pick: "B" },
+        { gameId: g.id, kind: "threes" as const, key: g.teamB[0], voter: "p-ace", pick: "over" },
+      ])
+      const props = gs.map((g) => ({ gameId: g.id, pid: g.teamA[0], voter: "p-four", pick: "under" as const }))
+      const mid = [...gs.map((g) => g.date)].sort()[Math.floor(gs.length / 2)]
+      return { all: bt.bettingBoard(state, props, bets), before: bt.bettingBoard(state, props, bets, { through: mid }), after: bt.bettingBoard(state, props, bets, { after: mid }) }
+    })(),
     // Points against true shooting: every row, the league lines and each row's corner.
     shotVolume: (() => { const v = shotVolume(state); return { rows: v.rows, medianPerGame: v.medianPerGame, leagueTs: v.leagueTs, corners: v.rows.map((r) => v.corner(r)) } })(),
     // Replay the game: every game's shots in order with the score after each.

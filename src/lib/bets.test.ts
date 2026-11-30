@@ -52,6 +52,13 @@ describe("bets", () => {
     expect(board[1]).toMatchObject({ voter: "y", right: 0, bets: 1 })
   })
 
+  it("counts only the games inside a window of dates", () => {
+    const bets = [{ gameId: "g3", kind: "first" as const, key: "first", voter: "z", pick: "b" }]
+    expect(bettingBoard(state, [], bets, { after: "2027-06-03" })).toEqual([])
+    expect(bettingBoard(state, [], bets, { after: "2027-06-02", through: "2027-06-03" })).toHaveLength(1)
+    expect(bettingBoard(state, [], bets, { through: "2027-06-02" })).toEqual([])
+  })
+
   it("leaves a game that is still live out of the board", () => {
     const live = { ...done, id: "g4", liveInProgress: true } as unknown as Game
     const s = { ...state, games: [...state.games, live] } as unknown as PooleanState
