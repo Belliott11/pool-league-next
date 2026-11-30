@@ -80,6 +80,18 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const classicShown = (legacy.LEADERBOARD_COLUMNS as { key: string; accessor: (r: unknown) => unknown; display?: (r: unknown) => string }[]).map((c) => [c.key, legacy.computeLeaderboard().map((r: unknown) => (c.display ? c.display(r) : String(c.accessor(r))))])
   // The classic table panels (TABLE_PANELS), every row as shown, cell by cell.
   const tablesShown = Object.fromEntries((legacy.TABLE_PANELS as { title: string; columns: { accessor: (r: unknown) => unknown; display?: (r: unknown) => string }[]; rows: () => unknown[] }[]).map((p) => [p.title, (p.rows() ?? []).map((r) => p.columns.map((c) => (c.display ? c.display(r) : String(c.accessor(r)))))]))
+  // The classic chart panels (Comebacks, Assist connections, Passing chemistry, the SVG charts, Stat strengths, Win shares), as the screens draw them.
+  const charts = (() => {
+    const lc = legacy as unknown as Record<string, (...a: unknown[]) => unknown>
+    const grid = lc.computePassingChemistryGrid(lc.computeXptsCombos(), lc.computeLeagueZonePointsPerAttempt()) as { passers: { id: string }[]; scorers: { id: string }[]; cellFor: (a: string, b: string) => unknown }
+    const ids = (xs: { id: string }[]) => xs.map((x) => x.id)
+    return JSON.parse(JSON.stringify({
+      comebacks: lc.computeComebacks(), winners: lc.computeGameWinningBuckets(), assists: lc.computeAssistConnections(),
+      chemistry: { passers: ids(grid.passers), scorers: ids(grid.scorers), cells: grid.passers.map((p) => grid.scorers.map((q) => grid.cellFor(p.id, q.id))) },
+      quadrant: lc.computeQuadrantData(), tsOver: lc.computeLeagueTsOverTime(), tsZone: lc.computeLeagueTsByZone(), rank: lc.computeTwoWayRankOverSeason(),
+      strengths: lc.computePlayerStrengths(), winShares: lc.computeWinSharesWeights(),
+    }))
+  })()
   const out = {
     leaderboard: computeLeaderboard(state).map((r) => ({ ...r, player: r.player.id })),
     pointsAdded: pointsAdded(state).rows,
@@ -163,7 +175,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     preview: sp.seasonPreview(state).map((r) => ({ ...r, story: sp.storyline(r, (id: string) => state.players.find((p: { id: string }) => p.id === id)?.name ?? id) })),
     // Dream matchup: the chance, the read's factors and one seeded game, for an even and an uneven matchup and a replay.
     dream: [dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"]), dreamMatchup(state, ["p-ace", "p-two", "p-five"], ["p-three", "p-four"]), dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"], 2)],
-    classic: { rows: classicRows, shown: classicShown, tables: tablesShown },
+    classic: { rows: classicRows, shown: classicShown, tables: tablesShown, charts },
     glance: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, playerGlance(state, p.id)])),
     // Hall of fame boards
     hall: {
