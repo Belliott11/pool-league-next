@@ -34,6 +34,10 @@ The classic layer itself (`legacy-core.ts` with site, nbaComps, scouting, newSea
 2026-11-29; the copy script also turns its four load-time `localStorage.getItem` reads into `globalThis.localStorage?.getItem` (a phone has
 none). Poolean syncs it like `syncLegacy` in its `src/lib/intelLeague.ts`. So any classic panel's math is available there to port.
 
+## Stat entry stays on Intel (2026-11-30)
+
+Ben, 2026-11-30: "could we have stat entry stay on intel". Stat entry (and the other editor screens that write game data: clip review and follow, headline tones, new season, backups) is not carried into Poolean. It keeps running here on intel.poolean.net, which stays up for editors. Poolean's Settings has an Admin row "Stat entry" that opens this site. This replaces the "admin tools wait for the staging PocketBase" step of AdamMirmina/poolean#9 for stat entry; the other write features (Pick'em, points lines, bets, awards voting, RSVP, goals, Play of the Year, season teams, film notes) are still ported once the staging database exists.
+
 ## UI check (2026-11-29)
 
 `npm run ui-check` (`scripts/ui-check.mjs`, after `npm run build`) opens every main page and each of its tabs (Games home, Stats, Rules, Hall of
