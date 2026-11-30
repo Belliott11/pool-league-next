@@ -781,6 +781,19 @@ attendance, 15 parties to 4, the winner announced.
   `supabase/props.sql`), which refuses a pick on yourself, on a test game, or once the game has a basket. A line is points per point of
   target over earlier games, leaned on the league's rate by 3 games, times the game's target, rounded down to a half; standings (in the
   Pick'em card) score against the line worked out again from the data, never the line a phone sent. Backed up nightly with the rest.
+- Player props and live bets (asked 2026-11-30, "add player props and live bets with a leaderboard"; `src/lib/bets.ts`,
+  `src/pages/games/Bets.tsx`, `supabase/bets.sql`): on both live screens under the points lines, until the first basket, each player's
+  3s line (made 3s per point of target, leaned on the league by `PRIOR_GAMES` 3, floor plus a half, `threeLines`) and "Who scores first?"
+  (right pays `STAKE` 50 times the other players in the game, wrong costs 50); and for the whole live game, "Live bet: who wins from
+  here?" at the live odds after each basket (`liveChances`: score-only odds and the pre-game read, the live baskets in tap-time order,
+  `basketsInOrder`), one bet per phone per basket count, changeable until the next basket: right pays 100 x the other side's chance,
+  wrong costs 100 x your side's, so a fair bettor breaks even. Saved through `cast_bet` only (table `bets`, phone-owned like Pick'em),
+  which reads the league data: a live, non-test game, props only before the first basket and never on yourself, a first-basket pick in
+  the game, and a live bet's basket count equal to the game's at that moment, so a bet cannot follow a basket already in. Checked on
+  2026-11-30 in a rolled-back transaction with a pretend live game (every rule held, nothing left). The Betting board (`bettingBoard`,
+  `BettingBoard`, in the Pick'em card, replacing the points-lines standings) adds every settled points line (±50, from `prop_picks`), 3s
+  line (±50), first basket and live bet on finished games, all scored from the league data, never a price a phone sent; italics under 5
+  bets. Backed up nightly with the rest.
 - Milestones (`src/lib/milestones.ts`, `src/components/Milestones.tsx` on the Player page's History tab): career points, 3s, assists,
   wins and games, win streaks, first 10/15-point and 5-assist games, each dated to its game, plus "Next up". Results come from the old
   site's list up to its last date, then this site's games; points, 3s and assists from this site's games. The `game-alerts` function

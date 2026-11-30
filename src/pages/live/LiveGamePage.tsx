@@ -30,6 +30,7 @@ import { useSwipeSteps } from "@/lib/useSwipe"
 import { LiveOdds } from "./LiveOdds"
 import { LivePickem } from "@/pages/games/PickEm"
 import { LiveProps } from "@/pages/games/Props"
+import { LiveBets, LiveMoreProps } from "@/pages/games/Bets"
 import type { Update } from "@/lib/store"
 import type { Game, PooleanState } from "@/lib/types"
 import { TEAM } from "@/lib/teamColors"
@@ -395,6 +396,8 @@ function Board({ game, state, update, onClose, onRecap }: { game: Game; state: P
       {!over && <VoiceScore state={state} ids={[...game.teamA, ...game.teamB]} add={add} />}
       <LivePickem state={state} game={game} />
       <LiveProps state={state} game={game} />
+      <LiveMoreProps state={state} game={game} />
+      <LiveBets state={state} game={game} />
       <GuardPlanCard state={state} game={game} />
       <PregameFilm state={state} game={game} />
       <LiveOdds game={game} />

@@ -25,6 +25,7 @@ import { Confetti, useScorePops, type Pop } from "./LiveGamePage"
 import { LiveOdds } from "./LiveOdds"
 import { LivePickem } from "@/pages/games/PickEm"
 import { LiveProps } from "@/pages/games/Props"
+import { LiveBets, LiveMoreProps } from "@/pages/games/Bets"
 import { getClient } from "@/lib/cloud"
 import { Scorekeeper, ViewerSetup } from "./Scorekeeper"
 import { TvBoard } from "./TvBoard"
@@ -149,6 +150,8 @@ export function LiveWatch({ state, onClose, onRecap }: { state: PooleanState; on
       )}
       {isLive && <LivePickem state={state} game={game} />}
       {isLive && <LiveProps state={state} game={game} />}
+      {isLive && <LiveMoreProps state={state} game={game} />}
+      {isLive && <LiveBets state={state} game={game} />}
       {isLive && <GuardPlanCard state={state} game={game} />}
       {isLive && <PregameFilm state={state} game={game} />}
       {isLive && <LiveOdds game={game} />}

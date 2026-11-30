@@ -5,7 +5,7 @@ import { getClient } from "@/lib/cloud"
 import { myPlayerId, useWho } from "@/lib/identity"
 import { liveOpenForVotes } from "@/lib/pickem"
 import { playerName } from "@/lib/players"
-import { castProp, linesFor, loadProps, propStandings, type PropPick, type PropSide } from "@/lib/props"
+import { castProp, linesFor, loadProps, type PropPick, type PropSide } from "@/lib/props"
 import type { PooleanState } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -67,33 +67,5 @@ export function LiveProps({ state, game }: { state: PooleanState; game: PooleanS
       </ul>
       <p className="text-xs text-muted-foreground">Each line is the player's points per game so far, scaled to this game's target and leaned toward the league's.</p>
     </section>
-  )
-}
-
-// The points-lines standings, for the Pick'em card on the Games home.
-export function PropStandings({ state }: { state: PooleanState }) {
-  const client = getClient()
-  const [picks, setPicks] = useState<PropPick[]>([])
-  useEffect(() => {
-    if (client) void loadProps(client).then(setPicks)
-  }, [client, state])
-  const rows = useMemo(() => propStandings(state, picks), [state, picks])
-  if (!rows.length) return null
-  return (
-    <div className="flex flex-col gap-1">
-      <h4 className="text-sm font-semibold">Points lines</h4>
-      <ul className="flex flex-col gap-0.5 text-sm" aria-label="Points lines standings">
-        {rows.slice(0, 8).map((r, i) => (
-          <li key={r.voter} className="flex justify-between">
-            <span>
-              {i + 1}. {playerName(state, r.voter)}
-            </span>
-            <span className="tabular-nums">
-              {r.right} of {r.total}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }

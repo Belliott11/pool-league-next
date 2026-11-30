@@ -7,7 +7,7 @@ import { formatDateDisplay } from "@/lib/format"
 import { myPlayerId, useWho } from "@/lib/identity"
 import { castVote, liveOpenForVotes, loadVotes, openForVotes, pickemStandings, type Vote } from "@/lib/pickem"
 import { playerName } from "@/lib/players"
-import { PropStandings } from "./Props"
+import { BettingBoard } from "./Bets"
 import type { Side } from "@/lib/scorecard"
 import type { PooleanState } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -98,16 +98,16 @@ export function PickEmCard({ state }: { state: PooleanState }) {
           </ul>
         </div>
       )}
-      <PropStandings state={state} />
+      <BettingBoard state={state} />
     </section>
   )
 }
 
-// With no Pick'em games yet, the points-lines standings can still show on their own.
+// With no Pick'em games yet, the betting board can still show on its own.
 function PropOnly({ state }: { state: PooleanState }) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 empty:hidden" aria-label="Points lines">
-      <PropStandings state={state} />
+    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 empty:hidden" aria-label="Betting board">
+      <BettingBoard state={state} />
     </section>
   )
 }
