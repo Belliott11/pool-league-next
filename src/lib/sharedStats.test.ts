@@ -53,6 +53,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { weatherGame } = await import("@/lib/weatherGame")
   const { ruleImpact } = await import("@/lib/ruleImpact")
   const { fatigue: dayLoad } = await import("@/lib/dayLoad")
+  const { calibration } = await import("@/lib/calibration")
+  const { formVsRead } = await import("@/lib/formTeams")
   const { realSeasonsInOrder } = await import("@/lib/real")
   const { nightGrades, nightsOf, nightReport } = await import("@/lib/nightReport")
   const { ballRates } = await import("@/lib/liveBall")
@@ -187,6 +189,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
         weather: weatherGame(state),
         rule: ruleImpact(state),
         dayLoad: dayLoad(state),
+        models: { calibration: calibration(state), formVsRead: formVsRead(state) },
       }
     })(),
     // Stats overview: the leaderboard for every stat over all time, the form rating and who's improving
