@@ -84,11 +84,13 @@ export function Ticker({ state }: { state: PooleanState }) {
       <span key={item.tag} className="ticker-tag">
         {item.tag}
       </span>
-      <div ref={box} className={`min-w-0 flex-1 overflow-hidden ${still ? "" : "whitespace-nowrap"}`}>
+      {/* With Reduce Motion a headline wraps instead of sliding, held to two lines in a box of fixed height so the bar never grows or shrinks
+          from one headline to the next (asked 2026-11-30: bars must not move up and down). */}
+      <div ref={box} className={`min-w-0 flex-1 overflow-hidden ${still ? "h-10 text-sm leading-5" : "whitespace-nowrap"}`}>
         <span
           key={at}
           ref={line}
-          className="ticker-line inline-block"
+          className={`ticker-line ${still ? "line-clamp-2" : "inline-block"}`}
           style={{ transform: `translateX(-${shift}px)`, transition: shift ? `transform ${shift / SPEED}s linear` : "none" }}
         >
           {item.text}

@@ -265,7 +265,9 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
   useEffect(() => installStackTables(), [])
   useEffect(() => installScrollHints(), [])
   useEffect(() => installDataViz(), [])
-  // The header shrinks once the page is scrolled.
+  // Once the page is scrolled the header gets a line under it. Its height never changes (asked 2026-11-30: "make sure bars dont move up
+  // and down"): it used to shrink past 24 px, which moved the pinned tab row under it, and the browser's scroll anchoring could then
+  // bounce it between the two sizes.
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -387,15 +389,15 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       >
         Skip to content
       </a>
-      <div data-header-menus className={`sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 bg-background/90 px-4 backdrop-blur transition-[padding] sm:-mx-6 sm:px-6 ${scrolled ? "py-1.5" : "py-3"}`}>
+      <div data-header-menus className={`sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 bg-background/90 px-4 backdrop-blur py-2 border-b transition-colors sm:-mx-6 sm:px-6 ${scrolled ? "border-border" : "border-transparent"}`}>
         <div className="flex min-w-0 flex-1 items-center gap-1">
           {(view.sub !== "" || view.tab !== "games") && (
             <Button size="icon" variant="ghost" className="-ml-2 size-9 shrink-0" aria-label="Back" onClick={goBack}>
               <ArrowLeft />
             </Button>
           )}
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className={`mr-2 shrink-0 rounded-lg transition-[width,height] max-sm:hidden ${view.sub !== "" || view.tab !== "games" ? "max-sm:hidden" : ""} ${scrolled ? "size-6" : "size-7 sm:size-8"}`} />
-          <h1 className={`min-w-0 truncate font-display font-extrabold uppercase whitespace-nowrap sm:tracking-wide transition-[font-size] ${scrolled ? "text-sm sm:text-lg" : "text-base sm:text-2xl"}`}>
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className={`mr-2 size-7 shrink-0 rounded-lg max-sm:hidden ${view.sub !== "" || view.tab !== "games" ? "max-sm:hidden" : ""}`} />
+          <h1 className={`min-w-0 truncate font-display font-extrabold uppercase whitespace-nowrap sm:tracking-wide text-base sm:text-xl`}>
             Poolean <span className="text-accent">Intel</span>
           </h1>
         </div>
