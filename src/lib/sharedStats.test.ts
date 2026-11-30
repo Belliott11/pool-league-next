@@ -37,6 +37,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { replaySteps } = await import("@/lib/replay")
   const { shotVolume } = await import("@/lib/shotVolume")
   const bt = await import("@/lib/bets")
+  const ri = await import("@/lib/ruleIdeas")
+  const rt = await import("@/lib/ruleTrials")
   const { guardPlan } = await import("@/lib/guardPlan")
   const { searchRules } = await import("@/lib/rulesLookup")
   const wr = await import("@/lib/wrapped")
@@ -109,6 +111,13 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
       const props = gs.map((g) => ({ gameId: g.id, pid: g.teamA[0], voter: "p-four", pick: "under" as const }))
       const mid = [...gs.map((g) => g.date)].sort()[Math.floor(gs.length / 2)]
       return { all: bt.bettingBoard(state, props, bets), before: bt.bettingBoard(state, props, bets, { through: mid }), after: bt.bettingBoard(state, props, bets, { after: mid }) }
+    })(),
+    // The Rules page extras: the open questions, the ideas from the numbers, and a trial on the fixture's later nights.
+    rulesPage: (() => {
+      const dates = [...new Set((state.games as { date: string }[]).map((g) => g.date))].sort()
+      const trial = { id: "t1", name: "Test trial", detail: "x", dates: dates.slice(Math.floor(dates.length / 2)) }
+      const withTrial = { ...state, ruleTrials: [trial] } as never
+      return { gaps: ri.ruleGaps(state), ideas: ri.ruleIdeas(state), forAdam: ri.rulesForAdam(state), trial: rt.trialResult(withTrial, trial) }
     })(),
     // Points against true shooting: every row, the league lines and each row's corner.
     shotVolume: (() => { const v = shotVolume(state); return { rows: v.rows, medianPerGame: v.medianPerGame, leagueTs: v.leagueTs, corners: v.rows.map((r) => v.corner(r)) } })(),
