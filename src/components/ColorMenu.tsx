@@ -14,10 +14,10 @@ const ACCENTS = [
 // What each color means. The accent is the one a person picks; Team A, Team B and the chart colors follow it.
 const KEY = [
   { cls: "bg-primary", name: "Accent", means: "The leader, what is selected, links and buttons" },
-  { cls: "bg-pos", name: "Aqua", means: "Better than average, a good result" },
-  { cls: "bg-neg", name: "Crimson", means: "Worse than average, a bad result" },
+  { cls: "bg-pos", name: "Better", means: "Better than average, a good result (blue on the Poolean look)" },
+  { cls: "bg-neg", name: "Worse", means: "Worse than average, a bad result (orange on the Poolean look)" },
   { cls: "bg-gold", name: "Gold", means: "First place and awards" },
-  { cls: "bg-team-a", name: "Team A", means: "Opposite the accent on the color wheel (blue with the red accent)" },
+  { cls: "bg-team-a", name: "Team A", means: "Pool blue on the Poolean look (Team B gold); with the other accents, opposite the accent on the color wheel" },
   { cls: "bg-chart-4", name: "Chart colors", means: "Only to tell lines or players apart; they shift with the accent" },
 ]
 

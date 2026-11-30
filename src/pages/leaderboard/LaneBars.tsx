@@ -54,7 +54,7 @@ export function LaneBars({ onOpenPlayer }: { onOpenPlayer: (id: string) => void 
   const pos = (v: number) => ((v - lo) / span) * 100
 
   return (
-    <Panel title="Two-Way Ranking" hint="Offense plus defense per game. Green bars are above zero and red bars are below it. Click a name for their page.">
+    <Panel title="Two-Way Ranking" hint="Offense plus defense per game. Bars above zero are in the better colour, bars below it in the worse one. Click a name for their page.">
       <div ref={card} className="rounded-xl border bg-card p-3">
         <div className="flex items-center gap-3 pb-1 text-[10px] text-muted-foreground">
           <span className="w-16 shrink-0 sm:w-24" />
