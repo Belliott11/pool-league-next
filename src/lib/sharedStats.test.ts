@@ -36,6 +36,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const fr = await import("@/lib/filmRoom")
   const { replaySteps } = await import("@/lib/replay")
   const { shotVolume } = await import("@/lib/shotVolume")
+  const { guardPlan } = await import("@/lib/guardPlan")
+  const { searchRules } = await import("@/lib/rulesLookup")
   const wr = await import("@/lib/wrapped")
   const ms = await import("@/lib/milestones")
   const { fatigue } = await import("@/lib/fatigue")
@@ -91,6 +93,9 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
         fatigue: fatigue(state),
       }
     })(),
+    // Before the tip, on the live screen: the guard plan and film before you play for every fixture game's teams, and the rules search.
+    pregame: Object.fromEntries(state.games.map((g: { id: string; teamA: string[]; teamB: string[] }) => [g.id, { guard: guardPlan(state, g as never), scout: fr.scoutGame(state, [...g.teamA, ...g.teamB]) }])),
+    rules: Object.fromEntries(["oob", "foul", "and one", "three", "hug", "first possession"].map((q) => [q, searchRules(q)])),
     // Points against true shooting: every row, the league lines and each row's corner.
     shotVolume: (() => { const v = shotVolume(state); return { rows: v.rows, medianPerGame: v.medianPerGame, leagueTs: v.leagueTs, corners: v.rows.map((r) => v.corner(r)) } })(),
     // Replay the game: every game's shots in order with the score after each.
