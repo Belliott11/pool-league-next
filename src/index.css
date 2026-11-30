@@ -220,14 +220,15 @@ html { overscroll-behavior-y: contain; }
 /* Accent options. Only the identity color changes: pos, neg and gold keep their meaning. */
 /* Poolean: the Poolean app's own look (Adam's "Arena" tokens, src/theme.ts in his repo), the default since 2026-11-29 so the two read as
    one app. Pool blue for structure and actions, gold for first place and live moments only, near-black ink on cool white, and his
-   type: Saira Condensed headings over Hanken Grotesk. Gold and the up/down colours are his deeper text shades where his bright ones
-   would fail contrast as text. The other accents stay in the Look menu. */
+   type: Saira Condensed headings over Hanken Grotesk. Gold is his deeper text shade where his bright one would fail contrast as text.
+   Better and worse are blue and orange, not green and red (asked 2026-11-30: the green and red read badly, and blue against orange
+   is the pair colour-blind readers tell apart); errors keep the red. The other accents stay in the Look menu. */
 :root[data-accent="poolean"] {
   --display-font: "Saira Condensed", "Hanken Grotesk", sans-serif;
   --background: #f3f5f9; --foreground: #15191f; --card: #ffffff; --card-foreground: #15191f; --popover: #ffffff; --popover-foreground: #15191f;
   --primary: #0b63d6; --primary-foreground: #ffffff; --accent: #0b63d6; --accent-foreground: #ffffff; --ring: #0b63d6; --chart-1: #0b63d6;
   --secondary: #eaf1fd; --secondary-foreground: #15191f; --muted: #edf0f5; --muted-foreground: #576070;
-  --border: #e6eaf0; --input: #d3d9e2; --pos: #157545; --neg: #bd351d; --destructive: #bd351d; --gold: #7a560a;
+  --border: #e6eaf0; --input: #d3d9e2; --pos: #0b63d6; --neg: #b4540a; --destructive: #bd351d; --gold: #7a560a;
   --sidebar: #ffffff; --sidebar-foreground: #15191f; --sidebar-primary: #0b63d6; --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #edf0f5; --sidebar-accent-foreground: #15191f; --sidebar-border: #e6eaf0; --sidebar-ring: #0b63d6;
 }
@@ -235,7 +236,7 @@ html { overscroll-behavior-y: contain; }
   --background: #0b0e13; --foreground: #eef1f5; --card: #171b22; --card-foreground: #eef1f5; --popover: #171b22; --popover-foreground: #eef1f5;
   --primary: #4f8ff5; --primary-foreground: #0b0e13; --accent: #4f8ff5; --accent-foreground: #0b0e13; --ring: #4f8ff5; --chart-1: #4f8ff5;
   --secondary: #1f2a3a; --secondary-foreground: #eef1f5; --muted: #20252e; --muted-foreground: #a9b1bd;
-  --border: #262c33; --input: #333a44; --pos: #3ecf85; --neg: #ff6f5c; --destructive: #ff6f5c; --gold: #f4b41a;
+  --border: #262c33; --input: #333a44; --pos: #6aa6ff; --neg: #ff9a52; --destructive: #ff6f5c; --gold: #f4b41a;
   --sidebar: #171b22; --sidebar-foreground: #eef1f5; --sidebar-primary: #4f8ff5; --sidebar-primary-foreground: #0b0e13;
   --sidebar-accent: #20252e; --sidebar-accent-foreground: #eef1f5; --sidebar-border: #262c33; --sidebar-ring: #4f8ff5;
 }
@@ -278,6 +279,10 @@ html { overscroll-behavior-y: contain; }
   :root:not([data-accent]) { --team-a: #1d4fd8; }
   :root.dark:not([data-accent]) { --team-a: #6f9bff; }
 }
+/* Poolean's teams are its own: Team A in pool blue, Team B in gold (deep gold for text on light), as the Poolean app draws them. After the
+   accent-following rules above, so they win; the complement of blue would be orange, which here means "worse". */
+:root[data-accent="poolean"] { --team-a: #0b63d6; --team-b: #7a560a; }
+:root.dark[data-accent="poolean"] { --team-a: #6aa6ff; --team-b: #f4b41a; }
 
 /* Two-Way Ranking reveal (LaneBars.tsx): played once, bars grow out of the zero line and the
    photos travel with them. Resting state is the normal layout; backwards fill only holds the

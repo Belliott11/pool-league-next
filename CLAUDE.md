@@ -43,7 +43,7 @@ scrolling, axe failures (WCAG 2.1 AA plus 2.2's tap-target size, serious or crit
 view and `ui-check/report.md` (ignored by git). `--quick` is one phone size. `.github/workflows/ui-check.yml` runs it on every push to `main`
 and every pull request; the pictures are the run's artifact. 88 views were clean on 2026-11-29. Add a new page to `views()` when it ships.
 The Poolean theme (`data-accent="poolean"` in index.css: Adam's blue #0B63D6 and gold, Saira Condensed headings) is the default in
-`public/theme-boot.js`; its green and red are deeper shades of the app's own hues (#157545, #bd351d) so small text passes contrast; their badge tints are 10%.
+`public/theme-boot.js`; better and worse are blue and orange there, not green and red (asked 2026-11-30: #0b63d6 and #b4540a light, #6aa6ff and #ff9a52 dark; errors keep the red), Team A is pool blue and Team B gold as in the Poolean app (the accent's complement would have been orange, the worse colour), and badge tints are 10%. Poolean's theme.ts up/down and its zone heat map use the same pair.
 
 ## Rules
 

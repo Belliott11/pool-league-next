@@ -1,4 +1,4 @@
-// Tints a heat-map cell against an average: aqua when `value` is above `mean`, crimson below.
+// Tints a heat-map cell against an average: the theme's better colour (--pos) when `value` is above `mean`, its worse colour (--neg) below.
 // A bigger gap (scaled by `spread`) and more attempts (up to `volumeFull`) make it stronger.
 export function heatFill(value: number, mean: number, spread: number, volume: number, volumeFull: number) {
   const d = value - mean
