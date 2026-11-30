@@ -1,5 +1,5 @@
 import { takePendingTab } from "@/lib/jump"
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 export interface PageTab {
@@ -12,9 +12,31 @@ export interface PageTab {
 export function PageTabs({ id, label, tabs, value, onChange, children }: { id: string; label: string; tabs: PageTab[]; value: string; onChange: (key: string) => void; children: ReactNode }) {
   const tabId = (k: string) => `${id}-tab-${k}`
   const top = useHeaderHeight()
+  // The tab row never jumps on a switch (asked 2026-11-30: "tab bars move up and down"). If the row was pinned when a tab was picked,
+  // the page scrolls to where the row pins, so the new tab starts right under it; and the panel is at least a screen tall, so a short tab
+  // cannot pull the page up and drag the row down with it.
+  const mark = useRef<HTMLDivElement>(null)
+  const row = useRef<HTMLDivElement>(null)
+  const pinned = useRef(false)
+  const pick = (k: string) => {
+    const r = row.current?.getBoundingClientRect()
+    const m = mark.current?.getBoundingClientRect()
+    pinned.current = !!r && !!m && m.top < r.top - 1 // the row has left its place in the page and is held under the header
+    onChange(k)
+  }
+  useLayoutEffect(() => {
+    if (!pinned.current || !mark.current) return
+    pinned.current = false
+    // The row sits one flex gap below the marker (the page lays its blocks out with a gap).
+    const parent = mark.current.parentElement
+    const gap = parent ? parseFloat(getComputedStyle(parent).rowGap) || 0 : 0
+    window.scrollTo({ top: window.scrollY + mark.current.getBoundingClientRect().top + gap - top, behavior: "instant" as ScrollBehavior })
+  }, [value, top])
+  const rowH = row.current?.offsetHeight ?? 45
   return (
     <>
-      <div role="tablist" aria-label={label} data-no-swipe style={{ top }} className="sticky z-20 -mx-4 flex gap-1 overflow-x-auto border-b bg-background/90 px-4 backdrop-blur [scrollbar-width:none] md:mx-0 md:px-0">
+      <div ref={mark} aria-hidden className="h-0" />
+      <div ref={row} role="tablist" aria-label={label} data-no-swipe style={{ top }} className="sticky z-20 -mx-4 flex gap-1 overflow-x-auto border-b bg-background/90 px-4 backdrop-blur [scrollbar-width:none] md:mx-0 md:px-0">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -24,12 +46,12 @@ export function PageTabs({ id, label, tabs, value, onChange, children }: { id: s
             aria-selected={value === t.key}
             aria-controls={`${id}-panel`}
             tabIndex={value === t.key ? 0 : -1}
-            onClick={() => onChange(t.key)}
+            onClick={() => pick(t.key)}
             onKeyDown={(e) => {
               const i = tabs.findIndex((x) => x.key === value)
               const next = e.key === "ArrowRight" ? tabs[(i + 1) % tabs.length] : e.key === "ArrowLeft" ? tabs[(i - 1 + tabs.length) % tabs.length] : null
               if (next) {
-                onChange(next.key)
+                pick(next.key)
                 document.getElementById(tabId(next.key))?.focus()
               }
             }}
@@ -42,14 +64,14 @@ export function PageTabs({ id, label, tabs, value, onChange, children }: { id: s
           </button>
         ))}
       </div>
-      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={tabId(value)} className="flex min-w-0 flex-col gap-4">
+      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={tabId(value)} className="flex min-w-0 flex-col gap-4" style={{ minHeight: `calc(100svh - ${top + rowH}px)` }}>
         {children}
       </div>
     </>
   )
 }
 
-// The site header is pinned too, and its height changes as the page scrolls, so the tab row pins just below it.
+// The site header is pinned too, so the tab row pins just below it (measured, since the header's height depends on the screen).
 export function useHeaderHeight() {
   const [h, setH] = useState(0)
   useEffect(() => {
