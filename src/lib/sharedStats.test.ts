@@ -48,6 +48,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const ms = await import("@/lib/milestones")
   const { fatigue } = await import("@/lib/fatigue")
   const { evenLists } = await import("@/lib/evenTeams")
+  const { callFor } = await import("@/lib/announcer")
   const { schedule } = await import("@/lib/schedule")
   const sc = await import("@/lib/shotChoice")
   const { weatherGame } = await import("@/lib/weatherGame")
@@ -202,6 +203,23 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
         rule: ruleImpact(state),
         dayLoad: dayLoad(state),
         models: { calibration: calibration(state), formVsRead: formVsRead(state) },
+        // The Announcer's calls: a made-up game stepped one basket at a time (to 11), a basket taken back, the end, and a game that is not live.
+        announcer: (() => {
+          const seq = [[2, "a"], [3, "b"], [2, "a"], [3, "a"], [2, "b"], [2, "a"], [3, "b"], [2, "a"], [2, "a"]] as [number, string][]
+          const out: (string | null)[] = []
+          let prev = null as ReturnType<typeof mk> | null
+          function mk(n: number, live = true) {
+            const used = seq.slice(0, n)
+            const bs = used.map(([points, side], i) => ({ pid: side === "a" ? "ann" : "bo", points, at: i + 1 }))
+            const a = used.filter(([, s]) => s === "a").reduce((x, [p]) => x + p, 0), b = used.filter(([, s]) => s === "b").reduce((x, [p]) => x + p, 0)
+            return { id: "g", baskets: bs, a, b, target: 11, live }
+          }
+          for (let n = 0; n <= seq.length; n++) { const nx = mk(n); out.push(callFor(prev, nx, (p: string) => (p === "ann" ? "Ann" : "Bo"))); prev = nx }
+          out.push(callFor(mk(5), mk(4), (p: string) => p))
+          out.push(callFor(mk(3), mk(3, false), (p: string) => p))
+          out.push(callFor(null, mk(2), (p: string) => p))
+          return out
+        })(),
       }
     })(),
     // Stats overview: the leaderboard for every stat over all time, the form rating and who's improving
