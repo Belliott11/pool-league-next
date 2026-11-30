@@ -437,6 +437,15 @@ Trends tab shows "Did the rule change work?" and the How page shows what changed
 `src/lib/ruleImpact.ts`: fouls, roughness free throws, steals and live-ball turnovers per 10 trips, heavy contests, defenders beaten,
 shooting, points per trip, offensive rebounds, out of bounds, trips per game, over every filmed game, with gameFlow.ts verdicts).
 
+## Points against true shooting (2026-11-30)
+
+`src/lib/shotVolume.ts`, card `ShotVolumeCard` (`src/components/ShotVolume.tsx`) on the Stats page's and the Player page's Shooting tabs,
+after the classic panels (asked: "efficiency x shot volume, I meant points and TS"): points a game across, true shooting up (points over
+twice the shots, free throws at 0.44), from `computeLeaderboard` under the current filters, players with `MIN_GAMES` (2) filmed games, a
+ring and italics under `THIN_SHOTS` (25) shots. Dashed lines at the median points a game and the league's true shooting over everyone
+shown name the four corners (`CORNER_TEXT`). A table with the same numbers sits under it; the Player page picks out its player. In
+Poolean's shared copy (`shared/stats/shotVolume.ts`, `ShotVolumeChart` there) and checked exactly by its shared-stats test.
+
 ## Is a 3 worth it?
 
 `src/lib/shotChoice.ts` and the card `src/components/ThreeWorth.tsx` (Leaderboard and Player Shooting tabs): how often a 3 has to go in

@@ -35,6 +35,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const nr = await import("@/lib/nightRecap")
   const fr = await import("@/lib/filmRoom")
   const { replaySteps } = await import("@/lib/replay")
+  const { shotVolume } = await import("@/lib/shotVolume")
   const wr = await import("@/lib/wrapped")
   const ms = await import("@/lib/milestones")
   const { fatigue } = await import("@/lib/fatigue")
@@ -90,6 +91,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
         fatigue: fatigue(state),
       }
     })(),
+    // Points against true shooting: every row, the league lines and each row's corner.
+    shotVolume: (() => { const v = shotVolume(state); return { rows: v.rows, medianPerGame: v.medianPerGame, leagueTs: v.leagueTs, corners: v.rows.map((r) => v.corner(r)) } })(),
     // Replay the game: every game's shots in order with the score after each.
     replay: Object.fromEntries(state.games.map((g: { id: string }) => [g.id, replaySteps(g as never)])),
     // Season Wrapped: every player with one, and their slides (the clip is picked by the caller, so none here).
