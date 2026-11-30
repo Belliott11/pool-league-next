@@ -37,6 +37,9 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { replaySteps } = await import("@/lib/replay")
   const { shotVolume } = await import("@/lib/shotVolume")
   const bt = await import("@/lib/bets")
+  const stm = await import("@/lib/seasonTeams")
+  const to = await import("@/lib/titleOdds")
+  const dl = await import("@/lib/draftLottery")
   const ri = await import("@/lib/ruleIdeas")
   const rt = await import("@/lib/ruleTrials")
   const { guardPlan } = await import("@/lib/guardPlan")
@@ -118,6 +121,16 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
       const trial = { id: "t1", name: "Test trial", detail: "x", dates: dates.slice(Math.floor(dates.length / 2)) }
       const withTrial = { ...state, ruleTrials: [trial] } as never
       return { gaps: ri.ruleGaps(state), ideas: ri.ruleIdeas(state), forAdam: ri.rulesForAdam(state), trial: rt.trialResult(withTrial, trial) }
+    })(),
+    // Season teams on a made-up set over the fixture: standings, title odds, team strength and a lottery's shown picks.
+    seasonTeams: (() => {
+      const ids = (state.players as { id: string }[]).map((p) => p.id)
+      const dates = [...new Set((state.games as { date: string }[]).map((g) => g.date))].sort()
+      const mk = (id: string, name: string, captain: string, members: string[]) => ({ id, name, color: "#2f7de1", captain, members })
+      const set = { id: "s1", from: dates[0], nights: 6, teams: [mk("a", "Aces", ids[0], ids.filter((_, i) => i % 3 === 0)), mk("b", "Bees", ids[1], ids.filter((_, i) => i % 3 === 1)), mk("c", "Cats", ids[2], ids.filter((_, i) => i % 3 === 2))], lottery: { mode: "even" as const, balls: { a: 1, b: 1, c: 1 }, order: ["b", "c", "a"], revealed: 2, at: "2027-01-01" } }
+      const withSet = { ...state, seasonTeamSets: [set] } as never
+      const strength = stm.teamStrength(set as never)
+      return { standings: stm.standings(withSet, set as never), odds: to.titleOdds(withSet, set as never), strength: strength ? [...strength] : null, shown: dl.shownPicks(set.lottery as never), current: stm.currentSet(withSet)?.id }
     })(),
     // Points against true shooting: every row, the league lines and each row's corner.
     shotVolume: (() => { const v = shotVolume(state); return { rows: v.rows, medianPerGame: v.medianPerGame, leagueTs: v.leagueTs, corners: v.rows.map((r) => v.corner(r)) } })(),
