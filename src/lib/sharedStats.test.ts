@@ -47,6 +47,12 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const wr = await import("@/lib/wrapped")
   const ms = await import("@/lib/milestones")
   const { fatigue } = await import("@/lib/fatigue")
+  const { evenLists } = await import("@/lib/evenTeams")
+  const { schedule } = await import("@/lib/schedule")
+  const sc = await import("@/lib/shotChoice")
+  const { weatherGame } = await import("@/lib/weatherGame")
+  const { ruleImpact } = await import("@/lib/ruleImpact")
+  const { fatigue: dayLoad } = await import("@/lib/dayLoad")
   const { realSeasonsInOrder } = await import("@/lib/real")
   const { nightGrades, nightsOf, nightReport } = await import("@/lib/nightReport")
   const { ballRates } = await import("@/lib/liveBall")
@@ -170,6 +176,19 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
       teams: champions(state),
       pastAwards: pastSeasonAwards(),
     },
+    // Stats page cards: Matchups (how even, schedule), Is a 3 worth it?, Trends (tire, weather, rule change)
+    tabs: (() => {
+      const league = sc.leagueShooter(state)
+      const rates = sc.tripRates(state)
+      return {
+        even: evenLists(state),
+        schedule: schedule(state),
+        three: { league, kinds: sc.shotKinds(state), rates, spots: sc.situations(21), players: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, sc.playerShooter(state, p.id, league)])) },
+        weather: weatherGame(state),
+        rule: ruleImpact(state),
+        dayLoad: dayLoad(state),
+      }
+    })(),
     // Stats overview: the leaderboard for every stat over all time, the form rating and who's improving
     overview: {
       seasons: rb.boardSeasons(state),
