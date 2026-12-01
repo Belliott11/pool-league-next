@@ -51,6 +51,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { callFor } = await import("@/lib/announcer")
   const { parseCall } = await import("@/lib/voiceScore")
   const goalMod = await import("@/lib/goalDefs")
+  const answers = await import("@/lib/statAnswers")
   const preview = await import("@/lib/gamePreview")
   const poty = await import("@/lib/playOfYearCore")
   const { schedule } = await import("@/lib/schedule")
@@ -227,6 +228,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
             return [g.id, { a: key(g.teamA), b: key(g.teamB), form: Object.fromEntries([...g.teamA, ...g.teamB].map((id) => [id, preview.recentForm(state, id, g as never)])), others: preview.otherGamesThatNight(state, g as never).map((o: { id: string }) => o.id) }]
           }))
         })(),
+        // Stat questions typed into search: each answered from the fixture league (the label, what it answers and where it goes).
+        answers: Object.fromEntries(["most points in a game", "assist record", "who has the most 3s", "career rebounds", "most wins", "most games", "longest win streak", "Ben's best game", "ben record", "ann average", "most steals in a game", "nonsense words"].map((q) => [q, answers.answer(state, q).map((a: { key: string; label: string; detail: string; target: unknown }) => ({ key: a.key, label: a.label, detail: a.detail, target: a.target }))])),
         // Summer goals: every kind's progress for every player at a target near their number, over the fixture league.
         goals: (() => {
           const season = goalMod.goalSeason(state, new Date("2026-06-01"))
