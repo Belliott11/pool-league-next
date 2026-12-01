@@ -49,6 +49,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { fatigue } = await import("@/lib/fatigue")
   const { evenLists } = await import("@/lib/evenTeams")
   const { callFor } = await import("@/lib/announcer")
+  const { parseCall } = await import("@/lib/voiceScore")
   const { schedule } = await import("@/lib/schedule")
   const sc = await import("@/lib/shotChoice")
   const { weatherGame } = await import("@/lib/weatherGame")
@@ -204,6 +205,11 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
         dayLoad: dayLoad(state),
         models: { calibration: calibration(state), formVsRead: formVsRead(state) },
         // The Announcer's calls: a made-up game stepped one basket at a time (to 11), a basket taken back, the end, and a game that is not live.
+        // Voice scoring: what people say at the pool turned into a basket, over a game with two Logans.
+        voice: (() => {
+          const who = [{ id: "zach", name: "Zach" }, { id: "ben", name: "Ben" }, { id: "reilly", name: "Reilly" }, { id: "lw", name: "Logan W" }, { id: "lh", name: "Logan H" }, { id: "adam", name: "Adam" }]
+          return ["Zach three", "two for Ben", "Riley from deep", "Logan W and one", "Logan double you two", "Logan two", "Ben two off Adam", "Adam", "banana", "", "Tree for Zack", "free throw Reilly", "Zach to"].map((s) => parseCall(s, who))
+        })(),
         announcer: (() => {
           const seq = [[2, "a"], [3, "b"], [2, "a"], [3, "a"], [2, "b"], [2, "a"], [3, "b"], [2, "a"], [2, "a"]] as [number, string][]
           const out: (string | null)[] = []
