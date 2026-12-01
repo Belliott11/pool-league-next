@@ -50,6 +50,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { evenLists } = await import("@/lib/evenTeams")
   const { callFor } = await import("@/lib/announcer")
   const { parseCall } = await import("@/lib/voiceScore")
+  const goalMod = await import("@/lib/goalDefs")
   const { schedule } = await import("@/lib/schedule")
   const sc = await import("@/lib/shotChoice")
   const { weatherGame } = await import("@/lib/weatherGame")
@@ -205,6 +206,15 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
         dayLoad: dayLoad(state),
         models: { calibration: calibration(state), formVsRead: formVsRead(state) },
         // The Announcer's calls: a made-up game stepped one basket at a time (to 11), a basket taken back, the end, and a game that is not live.
+        // Summer goals: every kind's progress for every player at a target near their number, over the fixture league.
+        goals: (() => {
+          const season = goalMod.goalSeason(state, new Date("2026-06-01"))
+          return {
+            season,
+            progress: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, goalMod.GOALS.map((d: { kind: string }) => { const base = goalMod.progress(state, { goal: d.kind as never, target: 1, player: p.id, season }); const target = base.value ? Math.max(1, Math.round(base.value)) : 3; return [d.kind, target, goalMod.progress(state, { goal: d.kind as never, target, player: p.id, season }), goalMod.lastSeason(state, d.kind as never, p.id, season)] })])),
+            labels: goalMod.GOALS.map((d: { kind: string; label: (t: number) => string }) => d.label(4)),
+          }
+        })(),
         // Voice scoring: what people say at the pool turned into a basket, over a game with two Logans.
         voice: (() => {
           const who = [{ id: "zach", name: "Zach" }, { id: "ben", name: "Ben" }, { id: "reilly", name: "Reilly" }, { id: "lw", name: "Logan W" }, { id: "lh", name: "Logan H" }, { id: "adam", name: "Adam" }]
