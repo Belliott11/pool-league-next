@@ -51,6 +51,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { callFor } = await import("@/lib/announcer")
   const { parseCall } = await import("@/lib/voiceScore")
   const goalMod = await import("@/lib/goalDefs")
+  const preview = await import("@/lib/gamePreview")
   const poty = await import("@/lib/playOfYearCore")
   const { schedule } = await import("@/lib/schedule")
   const sc = await import("@/lib/shotChoice")
@@ -217,6 +218,14 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
           const at = new Date("2026-06-05T12:00:00Z")
           const strip = (b: ReturnType<typeof poty.bracket>) => ({ rounds: b.rounds, champion: b.champion, current: b.current })
           return { seedOrder: [poty.seedOrder(8), poty.seedOrder(16)], live: strip(poty.bracket(live, vs, at)), days: strip(poty.bracket(days, vs, at)), later: strip(poty.bracket(days, vs, new Date("2026-06-20T00:00:00Z"))), names: [0, 1, 2, 3].map((r) => poty.roundName(r, 4)), winners: poty.potyWinners({ playOfYear: [days] } as never, vs, new Date("2026-06-20T00:00:00Z")) }
+        })(),
+        // The game page's Teams tab: each side's recent form, the key players with their numbers, and the other games that night.
+        teams: (() => {
+          const rows = preview.boardOf(state)
+          return Object.fromEntries(state.games.map((g: { id: string; teamA: string[]; teamB: string[] }) => {
+            const key = (ids: string[]) => { const k = preview.keyPlayer(rows, ids); return k ? { id: k.player.id, two: k.twoWayPer25, pts: k.ptsPer25, gp: k.gp, wins: k.wins, losses: k.losses } : null }
+            return [g.id, { a: key(g.teamA), b: key(g.teamB), form: Object.fromEntries([...g.teamA, ...g.teamB].map((id) => [id, preview.recentForm(state, id, g as never)])), others: preview.otherGamesThatNight(state, g as never).map((o: { id: string }) => o.id) }]
+          }))
         })(),
         // Summer goals: every kind's progress for every player at a target near their number, over the fixture league.
         goals: (() => {
