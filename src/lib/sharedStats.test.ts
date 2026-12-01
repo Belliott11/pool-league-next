@@ -51,6 +51,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { callFor } = await import("@/lib/announcer")
   const { parseCall } = await import("@/lib/voiceScore")
   const goalMod = await import("@/lib/goalDefs")
+  const poty = await import("@/lib/playOfYearCore")
   const { schedule } = await import("@/lib/schedule")
   const sc = await import("@/lib/shotChoice")
   const { weatherGame } = await import("@/lib/weatherGame")
@@ -206,6 +207,17 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
         dayLoad: dayLoad(state),
         models: { calibration: calibration(state), formVsRead: formVsRead(state) },
         // The Announcer's calls: a made-up game stepped one basket at a time (to 11), a basket taken back, the end, and a game that is not live.
+        // Play of the Year: a live 8-play bracket and an over-days one, voted on and closed, with the winners and the seeding.
+        poty: (() => {
+          const seeds = ["a1", "b2", "c3", "d4", "e5", "f6", "g7", "h8"]
+          const votes = (br: string, m: string, picks: string[]) => picks.map((pick, i) => ({ bracket: br, match: m, pick, owner: "o" + i }))
+          const live = { id: "pL", label: "Live", seeds, startAt: "2026-06-01T00:00:00Z", days: 3, live: true, openMatch: "r0m1", closed: ["r0m0"] } as never
+          const days = { id: "pD", label: "Days", seeds, startAt: "2026-06-01T00:00:00Z", days: 3 } as never
+          const vs = [...votes("pL", "r0m0", ["h8", "h8", "a1"]), ...votes("pL", "r0m1", ["d4", "e5", "e5", "d4", "d4"]), ...votes("pD", "r0m0", ["a1", "h8", "h8"]), ...votes("pD", "r1m0", ["a1", "d4"])]
+          const at = new Date("2026-06-05T12:00:00Z")
+          const strip = (b: ReturnType<typeof poty.bracket>) => ({ rounds: b.rounds, champion: b.champion, current: b.current })
+          return { seedOrder: [poty.seedOrder(8), poty.seedOrder(16)], live: strip(poty.bracket(live, vs, at)), days: strip(poty.bracket(days, vs, at)), later: strip(poty.bracket(days, vs, new Date("2026-06-20T00:00:00Z"))), names: [0, 1, 2, 3].map((r) => poty.roundName(r, 4)), winners: poty.potyWinners({ playOfYear: [days] } as never, vs, new Date("2026-06-20T00:00:00Z")) }
+        })(),
         // Summer goals: every kind's progress for every player at a target near their number, over the fixture league.
         goals: (() => {
           const season = goalMod.goalSeason(state, new Date("2026-06-01"))
