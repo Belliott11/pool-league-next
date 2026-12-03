@@ -1,3 +1,4 @@
+import type { Frame } from "@/lib/frameType"
 // A clip's still frame, kept on the device so the next visit shows it at once without touching the 150 to 280 MB recording. A frame can
 // only be read off a video the host allows the site to read (CORS, set on the video bucket), so a video is loaded with that on and, if
 // the host refuses, loaded again the plain way: the clip still plays, it just isn't saved.
@@ -32,9 +33,9 @@ export function writeStill(key: string, data: string) {
 // Auto framing. The action is in the pool, and the camera sits differently from game to game, so the crop is found from the water in a
 // saved frame (blue well above red): its bounding box, ignoring stray pixels, padded a little. Kept per recording as how far to zoom and
 // where on the picture to center. ponytail: finds water only; a recording with no pool in view keeps the plain centered crop.
-export interface Frame { z: number; x: number; y: number } // zoom, then the focus point as 0..1 of the picture
 const FRAME = "clipFrame:"
 const recordingOf = (url: string) => url.split(/[?#]/)[0].split("/").slice(-2).join("/")
+export type { Frame }
 export function readFrame(url: string): Frame | null {
   try {
     return JSON.parse(localStorage.getItem(FRAME + recordingOf(url)) ?? "null")

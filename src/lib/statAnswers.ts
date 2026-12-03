@@ -1,7 +1,6 @@
 import { formatDateDisplay } from "@/lib/format"
 import { careers, longestStreaks } from "@/lib/hallOfFame"
 import { playerLine, scoreOf } from "@/lib/nightRecap"
-import { playerName } from "@/lib/players"
 import { holders, recordBook, type RecordKey } from "@/lib/records"
 import type { Game, PooleanState } from "@/lib/types"
 
@@ -9,6 +8,9 @@ import type { Game, PooleanState } from "@/lib/types"
 // from numbers the site already works out: the record book (single games), career lines (wins and games from every result, old site
 // included; points and box-score stats from this site's games), streaks and each player's own games. Plain word matching, no guessing:
 // a question it does not recognise gets no answer, and search carries on as before.
+
+// A player's name, or their id when they are not on the roster.
+const playerName = (state: PooleanState, id: string) => state.players.find((p) => p.id === id)?.name ?? id
 
 export type Target = { kind: "game"; id: string } | { kind: "player"; id: string } | { kind: "page"; sub: string }
 

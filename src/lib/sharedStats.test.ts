@@ -47,6 +47,20 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const wr = await import("@/lib/wrapped")
   const ms = await import("@/lib/milestones")
   const { fatigue } = await import("@/lib/fatigue")
+  const { evenLists } = await import("@/lib/evenTeams")
+  const { callFor } = await import("@/lib/announcer")
+  const { parseCall } = await import("@/lib/voiceScore")
+  const goalMod = await import("@/lib/goalDefs")
+  const answers = await import("@/lib/statAnswers")
+  const preview = await import("@/lib/gamePreview")
+  const poty = await import("@/lib/playOfYearCore")
+  const { schedule } = await import("@/lib/schedule")
+  const sc = await import("@/lib/shotChoice")
+  const { weatherGame } = await import("@/lib/weatherGame")
+  const { ruleImpact } = await import("@/lib/ruleImpact")
+  const { fatigue: dayLoad } = await import("@/lib/dayLoad")
+  const { calibration } = await import("@/lib/calibration")
+  const { formVsRead } = await import("@/lib/formTeams")
   const { realSeasonsInOrder } = await import("@/lib/real")
   const { nightGrades, nightsOf, nightReport } = await import("@/lib/nightReport")
   const { ballRates } = await import("@/lib/liveBall")
@@ -72,6 +86,18 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const classicShown = (legacy.LEADERBOARD_COLUMNS as { key: string; accessor: (r: unknown) => unknown; display?: (r: unknown) => string }[]).map((c) => [c.key, legacy.computeLeaderboard().map((r: unknown) => (c.display ? c.display(r) : String(c.accessor(r))))])
   // The classic table panels (TABLE_PANELS), every row as shown, cell by cell.
   const tablesShown = Object.fromEntries((legacy.TABLE_PANELS as { title: string; columns: { accessor: (r: unknown) => unknown; display?: (r: unknown) => string }[]; rows: () => unknown[] }[]).map((p) => [p.title, (p.rows() ?? []).map((r) => p.columns.map((c) => (c.display ? c.display(r) : String(c.accessor(r)))))]))
+  // The classic chart panels (Comebacks, Assist connections, Passing chemistry, the SVG charts, Stat strengths, Win shares), as the screens draw them.
+  const charts = (() => {
+    const lc = legacy as unknown as Record<string, (...a: unknown[]) => unknown>
+    const grid = lc.computePassingChemistryGrid(lc.computeXptsCombos(), lc.computeLeagueZonePointsPerAttempt()) as { passers: { id: string }[]; scorers: { id: string }[]; cellFor: (a: string, b: string) => unknown }
+    const ids = (xs: { id: string }[]) => xs.map((x) => x.id)
+    return JSON.parse(JSON.stringify({
+      comebacks: lc.computeComebacks(), winners: lc.computeGameWinningBuckets(), assists: lc.computeAssistConnections(),
+      chemistry: { passers: ids(grid.passers), scorers: ids(grid.scorers), cells: grid.passers.map((p) => grid.scorers.map((q) => grid.cellFor(p.id, q.id))) },
+      quadrant: lc.computeQuadrantData(), tsOver: lc.computeLeagueTsOverTime(), tsZone: lc.computeLeagueTsByZone(), rank: lc.computeTwoWayRankOverSeason(),
+      strengths: lc.computePlayerStrengths(), winShares: lc.computeWinSharesWeights(),
+    }))
+  })()
   const out = {
     leaderboard: computeLeaderboard(state).map((r) => ({ ...r, player: r.player.id })),
     pointsAdded: pointsAdded(state).rows,
@@ -155,7 +181,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     preview: sp.seasonPreview(state).map((r) => ({ ...r, story: sp.storyline(r, (id: string) => state.players.find((p: { id: string }) => p.id === id)?.name ?? id) })),
     // Dream matchup: the chance, the read's factors and one seeded game, for an even and an uneven matchup and a replay.
     dream: [dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"]), dreamMatchup(state, ["p-ace", "p-two", "p-five"], ["p-three", "p-four"]), dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"], 2)],
-    classic: { rows: classicRows, shown: classicShown, tables: tablesShown },
+    classic: { rows: classicRows, shown: classicShown, tables: tablesShown, charts },
     glance: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, playerGlance(state, p.id)])),
     // Hall of fame boards
     hall: {
@@ -170,6 +196,72 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
       teams: champions(state),
       pastAwards: pastSeasonAwards(),
     },
+    // Stats page cards: Matchups (how even, schedule), Is a 3 worth it?, Trends (tire, weather, rule change)
+    tabs: (() => {
+      const league = sc.leagueShooter(state)
+      const rates = sc.tripRates(state)
+      return {
+        even: evenLists(state),
+        schedule: schedule(state),
+        three: { league, kinds: sc.shotKinds(state), rates, spots: sc.situations(21), players: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, sc.playerShooter(state, p.id, league)])) },
+        weather: weatherGame(state),
+        rule: ruleImpact(state),
+        dayLoad: dayLoad(state),
+        models: { calibration: calibration(state), formVsRead: formVsRead(state) },
+        // The Announcer's calls: a made-up game stepped one basket at a time (to 11), a basket taken back, the end, and a game that is not live.
+        // Play of the Year: a live 8-play bracket and an over-days one, voted on and closed, with the winners and the seeding.
+        poty: (() => {
+          const seeds = ["a1", "b2", "c3", "d4", "e5", "f6", "g7", "h8"]
+          const votes = (br: string, m: string, picks: string[]) => picks.map((pick, i) => ({ bracket: br, match: m, pick, owner: "o" + i }))
+          const live = { id: "pL", label: "Live", seeds, startAt: "2026-06-01T00:00:00Z", days: 3, live: true, openMatch: "r0m1", closed: ["r0m0"] } as never
+          const days = { id: "pD", label: "Days", seeds, startAt: "2026-06-01T00:00:00Z", days: 3 } as never
+          const vs = [...votes("pL", "r0m0", ["h8", "h8", "a1"]), ...votes("pL", "r0m1", ["d4", "e5", "e5", "d4", "d4"]), ...votes("pD", "r0m0", ["a1", "h8", "h8"]), ...votes("pD", "r1m0", ["a1", "d4"])]
+          const at = new Date("2026-06-05T12:00:00Z")
+          const strip = (b: ReturnType<typeof poty.bracket>) => ({ rounds: b.rounds, champion: b.champion, current: b.current })
+          return { seedOrder: [poty.seedOrder(8), poty.seedOrder(16)], live: strip(poty.bracket(live, vs, at)), days: strip(poty.bracket(days, vs, at)), later: strip(poty.bracket(days, vs, new Date("2026-06-20T00:00:00Z"))), names: [0, 1, 2, 3].map((r) => poty.roundName(r, 4)), winners: poty.potyWinners({ playOfYear: [days] } as never, vs, new Date("2026-06-20T00:00:00Z")) }
+        })(),
+        // The game page's Teams tab: each side's recent form, the key players with their numbers, and the other games that night.
+        teams: (() => {
+          const rows = preview.boardOf(state)
+          return Object.fromEntries(state.games.map((g: { id: string; teamA: string[]; teamB: string[] }) => {
+            const key = (ids: string[]) => { const k = preview.keyPlayer(rows, ids); return k ? { id: k.player.id, two: k.twoWayPer25, pts: k.ptsPer25, gp: k.gp, wins: k.wins, losses: k.losses } : null }
+            return [g.id, { a: key(g.teamA), b: key(g.teamB), form: Object.fromEntries([...g.teamA, ...g.teamB].map((id) => [id, preview.recentForm(state, id, g as never)])), others: preview.otherGamesThatNight(state, g as never).map((o: { id: string }) => o.id) }]
+          }))
+        })(),
+        // Stat questions typed into search: each answered from the fixture league (the label, what it answers and where it goes).
+        answers: Object.fromEntries(["most points in a game", "assist record", "who has the most 3s", "career rebounds", "most wins", "most games", "longest win streak", "Ben's best game", "ben record", "ann average", "most steals in a game", "nonsense words"].map((q) => [q, answers.answer(state, q).map((a: { key: string; label: string; detail: string; target: unknown }) => ({ key: a.key, label: a.label, detail: a.detail, target: a.target }))])),
+        // Summer goals: every kind's progress for every player at a target near their number, over the fixture league.
+        goals: (() => {
+          const season = goalMod.goalSeason(state, new Date("2026-06-01"))
+          return {
+            season,
+            progress: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, goalMod.GOALS.map((d: { kind: string }) => { const base = goalMod.progress(state, { goal: d.kind as never, target: 1, player: p.id, season }); const target = base.value ? Math.max(1, Math.round(base.value)) : 3; return [d.kind, target, goalMod.progress(state, { goal: d.kind as never, target, player: p.id, season }), goalMod.lastSeason(state, d.kind as never, p.id, season)] })])),
+            labels: goalMod.GOALS.map((d: { kind: string; label: (t: number) => string }) => d.label(4)),
+          }
+        })(),
+        // Voice scoring: what people say at the pool turned into a basket, over a game with two Logans.
+        voice: (() => {
+          const who = [{ id: "zach", name: "Zach" }, { id: "ben", name: "Ben" }, { id: "reilly", name: "Reilly" }, { id: "lw", name: "Logan W" }, { id: "lh", name: "Logan H" }, { id: "adam", name: "Adam" }]
+          return ["Zach three", "two for Ben", "Riley from deep", "Logan W and one", "Logan double you two", "Logan two", "Ben two off Adam", "Adam", "banana", "", "Tree for Zack", "free throw Reilly", "Zach to"].map((s) => parseCall(s, who))
+        })(),
+        announcer: (() => {
+          const seq = [[2, "a"], [3, "b"], [2, "a"], [3, "a"], [2, "b"], [2, "a"], [3, "b"], [2, "a"], [2, "a"]] as [number, string][]
+          const out: (string | null)[] = []
+          let prev = null as ReturnType<typeof mk> | null
+          function mk(n: number, live = true) {
+            const used = seq.slice(0, n)
+            const bs = used.map(([points, side], i) => ({ pid: side === "a" ? "ann" : "bo", points, at: i + 1 }))
+            const a = used.filter(([, s]) => s === "a").reduce((x, [p]) => x + p, 0), b = used.filter(([, s]) => s === "b").reduce((x, [p]) => x + p, 0)
+            return { id: "g", baskets: bs, a, b, target: 11, live }
+          }
+          for (let n = 0; n <= seq.length; n++) { const nx = mk(n); out.push(callFor(prev, nx, (p: string) => (p === "ann" ? "Ann" : "Bo"))); prev = nx }
+          out.push(callFor(mk(5), mk(4), (p: string) => p))
+          out.push(callFor(mk(3), mk(3, false), (p: string) => p))
+          out.push(callFor(null, mk(2), (p: string) => p))
+          return out
+        })(),
+      }
+    })(),
     // Stats overview: the leaderboard for every stat over all time, the form rating and who's improving
     overview: {
       seasons: rb.boardSeasons(state),

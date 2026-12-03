@@ -1,36 +1,17 @@
 import { coverStyle } from "@/lib/stillCache"
+import { atTime, smooth, sortTrack, type TrackPoint } from "@/lib/trackCore"
+
+export { atTime, smooth, sortTrack }
+export type { TrackPoint }
 
 // Following a ball or a player through a clip. The editor taps the thing on a frame, and the picture is followed forward by matching
 // that small patch of colour in each next frame near where it last was. What is saved is only the path (time and place, 0..1 of the
 // picture), so visitors just play it back. ponytail: plain patch matching, no model; it loses a target that is hidden or looks like its
 // surroundings, which is why the editor sees the path, can add taps, and clears it.
-export interface TrackPoint { t: number; x: number; y: number }
 export interface Img { data: Uint8ClampedArray; w: number; h: number }
 
 const R = 4 // the patch is (2R+1) square pixels, on a picture 480 wide
 
-export const sortTrack = (track: TrackPoint[]) => [...track].sort((a, b) => a.t - b.t)
-
-// Where the camera is at time t: straight lines between points, held at the ends.
-export function atTime(track: TrackPoint[], t: number): { x: number; y: number } | null {
-  if (!track.length) return null
-  if (t <= track[0].t) return track[0]
-  const last = track[track.length - 1]
-  if (t >= last.t) return last
-  let i = 1
-  while (track[i].t < t) i++
-  const a = track[i - 1], b = track[i]
-  const k = (t - a.t) / (b.t - a.t)
-  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }
-}
-
-// A few neighbours averaged, so a jittery path turns into a smooth camera.
-export function smooth(track: TrackPoint[]): TrackPoint[] {
-  return track.map((p, i) => {
-    const near = track.slice(Math.max(0, i - 2), i + 3)
-    return { t: p.t, x: near.reduce((s, q) => s + q.x, 0) / near.length, y: near.reduce((s, q) => s + q.y, 0) / near.length }
-  })
-}
 
 export function patchAt(img: Img, cx: number, cy: number): Uint8ClampedArray {
   const out = new Uint8ClampedArray((2 * R + 1) ** 2 * 3)

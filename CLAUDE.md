@@ -34,6 +34,23 @@ The classic layer itself (`legacy-core.ts` with site, nbaComps, scouting, newSea
 2026-11-29; the copy script also turns its four load-time `localStorage.getItem` reads into `globalThis.localStorage?.getItem` (a phone has
 none). Poolean syncs it like `syncLegacy` in its `src/lib/intelLeague.ts`. So any classic panel's math is available there to port.
 
+## The port merged (2026-12-03)
+
+Adam merged the Intel port into Poolean's `main` on 2026-12-03 (AdamMirmina/poolean#28 to #52 and the batch merge on top: Games tab and game page,
+film viewer with notes, Play all clips and the score on the game video, Pick'em, points lines, bets, goals, Play of the Year, voice scoring,
+headlines and injury report, Filters, search, the Stats page's Shooting, Matchups and History panels, the Player page's Overview, Winning,
+Matchups and History panels, Play search, review cards, and the accessibility fixes). `scripts/shared-stats.mjs` now also copies `scoreAt`
+and `playByPlay` (the score bug and play-by-play over the game video). Not ported on purpose: the classic Season recap, Season timeline, Party
+recap, Iron Man and Upset tracker (they read the old site's export as page globals, `POOLEAN_SEASONS`, which neither app loads), the shot arc and
+flake stats (film-tracing and RSVP history are not in the shared copy), the Look menu (Poolean has its own dark mode and accent colour) and the
+classic Play Style Clusters (replaced by Stat Strengths). Still waiting on a person: the clip sync (poolean#11), phone checks on build 17, and a
+decision on feeding the old site's season history in. Keep `scripts/shared-stats.mjs --check` and Poolean's `shared-stats-expected.json`
+level when a formula changes.
+
+## Stat entry stays on Intel (2026-11-30)
+
+Ben, 2026-11-30: "could we have stat entry stay on intel". Stat entry (and the other editor screens that write game data: clip review and follow, headline tones, new season, backups) is not carried into Poolean. It keeps running here on intel.poolean.net, which stays up for editors. Poolean's Settings has an Admin row "Stat entry" that opens this site. This replaces the "admin tools wait for the staging PocketBase" step of AdamMirmina/poolean#9 for stat entry; the other write features (Pick'em, points lines, bets, awards voting, RSVP, goals, Play of the Year, season teams, film notes) are still ported once the staging database exists.
+
 ## UI check (2026-11-29)
 
 `npm run ui-check` (`scripts/ui-check.mjs`, after `npm run build`) opens every main page and each of its tabs (Games home, Stats, Rules, Hall of

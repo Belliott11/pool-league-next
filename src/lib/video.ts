@@ -3,13 +3,13 @@
 // no issue. If that function is not set up, files under 50 MB go to Supabase Storage (bucket `game-videos`,
 // see supabase/storage.sql) instead. Both use XMLHttpRequest so the progress bar is real.
 import { getClient, loadCloudConfig } from "./cloud"
-import type { Game, MasterVideo, PooleanState } from "./types"
+import { BUCKET, videoPathFromUrl, isDirectVideoUrl, masterOf, gameVideoUrl } from "./videoUrl"
 
-const BUCKET = "game-videos"
+export { videoPathFromUrl, isDirectVideoUrl, masterOf, gameVideoUrl }
+
 const MAX_BYTES = 50 * 1024 * 1024 // Supabase free plan, per file
 const MAX_R2_BYTES = 4 * 1024 * 1024 * 1024
 const R2_PREFIX = "r2:"
-const PUBLIC_MARKER = `/storage/v1/object/public/${BUCKET}/`
 const MIME_BY_EXT: Record<string, string> = { mp4: "video/mp4", m4v: "video/x-m4v", mov: "video/quicktime", webm: "video/webm" }
 const ALLOWED_MIME = Object.values(MIME_BY_EXT)
 
@@ -28,17 +28,6 @@ export function checkVideoFile(file: { name: string; size: number; type: string 
   return null
 }
 
-export function videoPathFromUrl(url: string): string | null {
-  const i = url.indexOf(PUBLIC_MARKER)
-  if (i < 0) return null
-  const p = decodeURIComponent(url.slice(i + PUBLIC_MARKER.length).split(/[?#]/)[0])
-  return p || null
-}
-
-export function isDirectVideoUrl(url: string): boolean {
-  return /\.(mp4|webm|mov|m4v)$/i.test(url.split(/[?#]/)[0]) || videoPathFromUrl(url) !== null
-}
-
 // The 11-character id of a YouTube link (watch, short, embed, live or youtu.be), or null.
 export function youtubeId(url: string): string | null {
   try {
@@ -51,12 +40,6 @@ export function youtubeId(url: string): string | null {
   }
 }
 
-// The master (whole-night) recording a game belongs to, if any.
-export const masterOf = (state: PooleanState, game: Game): MasterVideo | undefined =>
-  game.masterVideoId ? state.masterVideos?.find((m) => m.id === game.masterVideoId) : undefined
-
-// The video a game plays: its own, or its master recording's.
-export const gameVideoUrl = (state: PooleanState, game: Game): string => game.videoUrl || masterOf(state, game)?.url || ""
 
 export function embedKind(url: string): "file" | "youtube" | "vimeo" | "other" {
   if (isDirectVideoUrl(url)) return "file"
