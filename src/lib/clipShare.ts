@@ -3,7 +3,7 @@ import shares from "@/data/clip-shares.json"
 import { gameClips, type Clip } from "@/lib/clips"
 import { cutKey, cutWindow } from "@/lib/clipCuts"
 import type { PooleanState } from "@/lib/types"
-import { gameVideoUrl, isDirectVideoUrl } from "@/lib/video"
+import { gameVideoUrl, isDirectVideoUrl } from "@/lib/videoUrl"
 
 // Links to one play, to send around. Each cut clip (clipCuts.ts) gets a short id from its cut key. `npm run cut-clips` also saves a
 // picture of the play and lists the clip in src/data/clip-shares.json, and the build turns each entry into a small page at

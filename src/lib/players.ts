@@ -1,8 +1,6 @@
 import type { PooleanState } from "./types"
 
-export function playerName(state: PooleanState, id: string): string {
-  return state.players.find((p) => p.id === id)?.name ?? "?"
-}
+export { playerName } from "./playerName"
 
 // The player a link means. Exact ids win; otherwise a name or the name part of an id ("ian" for "g-ian", "logan-hoskins"
 // or "logan hoskins" for the id with a surname) matches, as long as exactly one player does. Null when nothing or more

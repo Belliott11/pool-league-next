@@ -1,8 +1,8 @@
-import { playerName } from "@/lib/players"
+import { playerName } from "@/lib/playerName"
 import type { ClipReview, Game, PooleanState } from "@/lib/types"
-import type { Frame } from "@/lib/stillCache"
-import type { TrackPoint } from "@/lib/track"
-import { gameVideoUrl } from "@/lib/video"
+import type { Frame } from "@/lib/frameType"
+import type { TrackPoint } from "@/lib/trackCore"
+import { gameVideoUrl } from "@/lib/videoUrl"
 
 // Plays worth showing: logged moments (made shots, blocks, steals) in games that have a recording, ranked by how much they look like a
 // highlight. Nothing here is new data; it reads the shot log and the video times already tagged.

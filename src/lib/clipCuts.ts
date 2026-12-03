@@ -1,5 +1,5 @@
 import cuts from "@/data/clip-cuts.json"
-import { atTime, smooth, sortTrack, type TrackPoint } from "@/lib/track"
+import { atTime, smooth, sortTrack, type TrackPoint } from "@/lib/trackCore"
 
 // Short files cut from the game recordings, one per clip, so a clip loads a few hundred KB instead of a 150 to 280 MB recording.
 // `npm run cut-clips` makes them (scripts/cut-clips.mjs) and lists them in src/data/clip-cuts.json. A clip with no cut, or one an editor
