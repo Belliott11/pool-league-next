@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react"
 import { ArrowLeft, Lightbulb, Send, Trash2 } from "lucide-react"
-import { RulesLookup } from "@/components/RulesLookup"
 import { ReviewRecord } from "@/components/ReviewRecord"
 import { RuleTrials } from "@/components/RuleTrials"
 import { Button } from "@/components/ui/button"
@@ -64,7 +63,6 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
         </Button>
         <h2 className="font-display text-2xl font-bold">Rules</h2>
       </div>
-      <RulesLookup state={state} />
 
       {(gaps.length > 0 || ideas.length > 0) && (
         <Card>

@@ -420,10 +420,7 @@ colours), the score after it, play at 1x or 2x, step, a slider and a Watch link.
 
 ## Rules page (2026-11-28)
 
-`#/games/rules` (`src/pages/games/RulesPage.tsx`, an Explore tile and in search): a search box (`src/components/RulesLookup.tsx`,
-`searchRules` in `src/lib/rulesLookup.ts`: plain word matching over every line of the current rulebook plus the league's clarifications,
-with the words people say widened to the rulebook's, "oob" to out of bounds, "hug" to the cuddle bear rule, "and one" to fouls), the same
-box compact on both live screens (above "Review that", with "All the rules"), "Make the rules better" (`src/lib/ruleIdeas.ts`: `ruleGaps`,
+`#/games/rules` (`src/pages/games/RulesPage.tsx`, an Explore tile and in search; the rules search box was removed 2026-12-07, asked): "Make the rules better" (`src/lib/ruleIdeas.ts`: `ruleGaps`,
 questions the rulebook does not answer yet, game length, uneven teams, first possession, after free throws, held ball, stalling, each with
 what the games show and each dropping off by itself once the rulebook text matches its pattern; `ruleIdeas`, numbers with a suggestion:
 where missed 3s and 2s go, points a shot for 3s against 2s, replay verdicts, fouls and roughness free throws), then the whole rulebook with

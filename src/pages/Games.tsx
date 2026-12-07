@@ -187,7 +187,7 @@ export function GamesPage({
             state.players.length > 1 && { key: "h2h", Icon: Swords, title: "Settle it", text: "Any two players head to head: the record and the tale of the tape.", onClick: () => go("h2h") },
             state.players.length > 1 && { key: "dream", Icon: Dices, title: "Dream matchup", text: "Pick any two teams: who wins, and one game played out.", onClick: () => go("dream") },
             showHub(state) && { key: "preview", Icon: Newspaper, title: "Season preview", text: "Every regular's story going into opening night.", onClick: () => go("preview") },
-            { key: "rules", Icon: BookOpen, title: "Rules", text: "Look up a rule mid-argument, the league's rulings, and ideas to make them better.", onClick: () => go("rules") },
+            { key: "rules", Icon: BookOpen, title: "Rules", text: "The rulebook, the league's rulings, and ideas to make them better.", onClick: () => go("rules") },
             state.games.length > 0 && { key: "hall", Icon: Crown, title: "Hall of fame", text: "Records, champions and the best games ever played.", onClick: () => go("hall") },
             state.games.some((g) => g.scoringEvents.length > 0) && { key: "how", Icon: Calculator, title: "How the numbers work", text: "The odds, runs and Two-Way explained on real moments.", onClick: () => go("how") },
           ]}

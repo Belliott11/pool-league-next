@@ -199,7 +199,7 @@ export interface PooleanState {
   playOfYear?: PlayOfYear[]
   // Season awards voted by the players (awardVote.ts), newest last. Votes live in the award_votes table, never here.
   awardBallots?: AwardBallot[]
-  // The league's own rulings on Poolean's rules (rulesLookup.ts), each tied to a rulebook section by its title.
+  // The league's own rulings on Poolean's rules (ruleIdeas.ts), each tied to a rulebook section by its title.
   ruleNotes?: RuleNote[]
   // Rules tried for a night or more before asking for them in the rulebook (ruleTrials.ts).
   ruleTrials?: RuleTrial[]
