@@ -195,6 +195,11 @@ each play cut at 80% of the recording's height around the follow path or the edi
 covers). Uploaded as `clips/nights/<date>-<hash>.mp4` and `-v.mp4`, listed in `src/data/night-reels.json`, which the nightly workflow
 commits. The night recap shows "The night in 60 seconds" and "Story video" (`NightReelButton` in `src/components/ReelButton.tsx`).
 `npm run cut-clips -- --night-preview [date]` builds both into the work folder without uploading.
+Commentary (2026-12-07, `NIGHT_STYLE` 2): each play is called from its play-by-play line with the score after it (`playCall` in
+`src/lib/reelCalls.ts`, "That's the game" on the last make), plus an opening and closing line, spoken offline by Piper (`piper-tts` 1.8.0,
+voice en_US-ryan-high, installed and cached by cut-clips.yml; `PIPER` and `PIPER_VOICE`). Each line starts 0.8 s before the play's moment,
+sped up to 1.3x at most to fit. Without Piper the reels are made silent as before; `voice` in night-reels.json tells `NightReelButton` to
+start with sound.
 
 ## Score on the game video
 

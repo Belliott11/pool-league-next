@@ -28,10 +28,12 @@ export function MixtapeButton({ pid, name }: { pid: string; name: string }) {
   )
 }
 
-const nights = nightReels as Record<string, { file: string; vertical: string; seconds: number }>
+const nights = nightReels as Record<string, { file: string; vertical: string; seconds: number; voice?: boolean }>
 
 // The night in 60 seconds (the night's best plays, made by the nightly clip run, scripts/cut-clips.mjs), in a dialog, with its vertical
-// copy for Instagram stories handed to the share sheet as a file (else downloaded). Nothing shows for a night without one.
+// copy for Instagram stories handed to the share sheet as a file (else downloaded). Nothing shows for a night without one. A reel with
+// commentary (`voice`, spoken play-by-play from the clip run) opens with its sound on, since the tap that opened it allows it; a silent
+// one starts muted as before.
 export function NightReelButton({ date, label }: { date: string; label: string }) {
   const n = nights[date]
   const [busy, setBusy] = useState(false)
@@ -55,7 +57,8 @@ export function NightReelButton({ date, label }: { date: string; label: string }
         </DialogTrigger>
         <DialogContent className="sm:max-w-3xl">
           <DialogTitle>{label} in 60 seconds</DialogTitle>
-          <video src={`${VIDEO_HOST}/${n.file}`} controls autoPlay muted playsInline preload="auto" className="aspect-video w-full rounded-lg bg-black" aria-label={`The best plays of ${label}`} />
+          <video src={`${VIDEO_HOST}/${n.file}`} controls autoPlay muted={!n.voice} playsInline preload="auto" className="aspect-video w-full rounded-lg bg-black" aria-label={`The best plays of ${label}${n.voice ? ", with commentary" : ""}`} />
+          {n.voice && <p className="text-muted-foreground text-xs">With commentary from the play-by-play. Turn your sound up.</p>}
         </DialogContent>
       </Dialog>
       {n.vertical && (

@@ -34,7 +34,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      # The night reels' commentary (speak() in scripts/cut-clips.mjs): Piper, offline text to speech, and its "ryan" US English voice
+      # (about 120 MB, kept in the Actions cache). If either fails the reels are made silent and the run carries on.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q piper-tts==1.8.0 || echo "::warning::Piper did not install; night reels stay silent."
+      - uses: actions/cache@v4
+        with:
+          path: .piper
+          key: piper-voice-en_US-ryan-high-v1
+      - name: Fetch the commentary voice
+        run: |
+          mkdir -p .piper
+          for f in en_US-ryan-high.onnx en_US-ryan-high.onnx.json; do
+            [ -s ".piper/$f" ] || curl -sSfL --retry 3 -o ".piper/$f" "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/ryan/high/$f" || echo "::warning::No voice; night reels stay silent."
+          done
       - run: npm run cut-clips
+        env:
+          PIPER: python
+          PIPER_VOICE: ${{ github.workspace }}/.piper/en_US-ryan-high.onnx
       - name: Commit the list and deploy
         env:
           GH_TOKEN: ${{ github.token }}

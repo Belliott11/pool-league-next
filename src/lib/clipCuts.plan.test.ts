@@ -7,6 +7,7 @@ import { clipCutKey, cutKey, cutPath, cutWindow, reelWindow } from "@/lib/clipCu
 import { clipId } from "@/lib/clipShare"
 import { playerName } from "@/lib/players"
 import { nightOrder } from "@/lib/fatigue"
+import { nightClose, nightOpen, playCall } from "@/lib/reelCalls"
 import type { PooleanState } from "@/lib/types"
 import { gameVideoUrl, isDirectVideoUrl } from "@/lib/video"
 
@@ -45,7 +46,7 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
       // The reel's own stretch of the recording (reelWindow), with the follow camera over that stretch, so a tight trim on the clip
       // does not cut the play short in the reel. `key` stays the clip's cut, which says whether the play is ready.
       const rw = reelWindow(c)
-      return { key: clipCutKey(url, c), url: url.split("#")[0], reel: rw, reelFollow: cutPath(c, rw), x: c.frame && c.frame.z > 1.02 ? c.frame.x : null, at: Math.round((c.time - rw.start) * 100) / 100, label: c.kind === "marked" ? "Highlight" : c.label, player: playerName(state, c.playerId), date: c.date }
+      return { key: clipCutKey(url, c), url: url.split("#")[0], reel: rw, reelFollow: cutPath(c, rw), x: c.frame && c.frame.z > 1.02 ? c.frame.x : null, at: Math.round((c.time - rw.start) * 100) / 100, label: c.kind === "marked" ? "Highlight" : c.label, player: playerName(state, c.playerId), date: c.date, call: playCall(state, c) }
     }
     // The season trailer: the season's best plays (marked and kept highlights first), at most two from a game, none that goes badly for
     // anyone, in the order they happened.
@@ -88,7 +89,8 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
             .sort((x, y) => order.indexOf(x.gameId) - order.indexOf(y.gameId) || x.time - y.time)
             .map(toPlay)
             .filter((k) => !!k)
-          return { date, plays }
+          // What the commentary says over the title card and the end card (reelCalls.ts); each play carries its own `call`.
+          return { date, plays, open: nightOpen(date), close: nightClose }
         })
         .filter((n) => n.plays.length >= NIGHT_MIN)
       writeFileSync(process.env.CLIP_NIGHTS, JSON.stringify(nights))

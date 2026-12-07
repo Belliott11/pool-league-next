@@ -10,6 +10,8 @@
 // session's network proxy adds it instead). CLIP_SOURCES can name a folder that already holds the recordings, to skip downloading them,
 // and CLIP_WORK a folder to cut into, so a dry run's cuts are uploaded as they are.
 // Then commit src/data/clip-cuts.json and the site plays the cuts.
+// The night reels have spoken commentary when PIPER_VOICE names a Piper voice (.onnx) and PIPER the Python that has piper-tts
+// (default python3): see speak() below. Without it they are made silent, as before.
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
@@ -27,6 +29,22 @@ const auth = token ? ["-H", `Authorization: Bearer ${token}`] : []
 
 const curl = (args, opts = {}) => execFileSync("curl", ["-sS", "--fail-with-body", "--retry", "3", ...args], { maxBuffer: 1 << 26, ...opts })
 const api = (p, args = []) => JSON.parse(curl([...auth, ...args, `https://api.cloudflare.com/client/v4${p}`]).toString())
+
+// Commentary for the night reels: Piper (offline text to speech, github.com/rhasspy/piper), so nothing is sent anywhere and it costs
+// nothing. The words come from the site's own play-by-play (src/lib/reelCalls.ts, in the plan). VOICE is false when Piper or the voice
+// is missing, and the reels are made silent.
+const PIPER = process.env.PIPER || "python3"
+const PIPER_VOICE = process.env.PIPER_VOICE || ""
+const VOICE = (() => {
+  if (!PIPER_VOICE || !fs.existsSync(PIPER_VOICE)) return false
+  try { execFileSync(PIPER, ["-m", "piper", "--help"], { stdio: "ignore" }); return true } catch { return false }
+})()
+const probe = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim())
+/** Says `text` into `file` (a WAV), a touch quicker than Piper's default, like a broadcaster. Returns its length in seconds. */
+function speak(text, file) {
+  execFileSync(PIPER, ["-m", "piper", "-m", PIPER_VOICE, "-f", file, "--length-scale", "0.9", "--sentence-silence", "0.15"], { input: text, stdio: ["pipe", "ignore", "ignore"] })
+  return probe(file)
+}
 
 // 1. The league data, through the public read key, as the site reads it.
 const cfg = JSON.parse(fs.readFileSync(path.join(root, "public/cloud-config.json"), "utf8"))
@@ -154,8 +172,8 @@ if (process.argv.includes("--night-preview")) {
   if (!n) (console.log("no night has 3 good plays yet"), process.exit(0))
   for (const vertical of [false, true]) {
     const out = path.join(work, `night-${n.date}${vertical ? "-v" : ""}.mp4`)
-    const secs = makeTrailer(n.plays, () => "", out, { title: () => nightTitle(n.date), vertical })
-    console.log(`night preview ${n.date}${vertical ? " vertical" : ""}: ${n.plays.length} plays, ${secs} s, ${out}`)
+    const secs = makeTrailer(n.plays, () => "", out, { title: () => nightTitle(n.date), vertical, voice: VOICE && { open: n.open, close: n.close } })
+    console.log(`night preview ${n.date}${vertical ? " vertical" : ""}: ${n.plays.length} plays, ${secs} s${VOICE ? ", with commentary" : ", silent (no Piper voice)"}, ${out}`)
   }
   for (const f of reelSources) if (f.startsWith(work) && fs.existsSync(f)) fs.rmSync(f)
   process.exit(0)
@@ -284,9 +302,11 @@ if (!dry && tapes.length) {
 
 // 6. The night in 60 seconds: each filmed night's best plays (up to 6, two from a game at most, none rough, no stills) with the trailer's
 // look, the date on the title card, plus a vertical copy for Instagram stories (captions kept clear of the bottom 250 px Instagram covers).
-// Made again when a night's plays change or NIGHT_STYLE is bumped. Listed in src/data/night-reels.json; the night recap has the buttons.
+// Made again when a night's plays change, NIGHT_STYLE is bumped, or the commentary comes or goes (a run without the Piper voice keeps
+// reels that have it). With the voice each play is called over its own stretch (`call`, reelCalls.ts) and the cards say the date and
+// the address. Listed in src/data/night-reels.json (`voice` says whether it talks); the night recap has the buttons.
 const NIGHT_REELS = path.join(root, "src/data/night-reels.json")
-const NIGHT_STYLE = 1
+const NIGHT_STYLE = 2
 const hadNights = fs.existsSync(NIGHT_REELS) ? JSON.parse(fs.readFileSync(NIGHT_REELS, "utf8")) : {}
 if (!dry && nights.length) {
   const origin = new URL(plan[0].url).origin
@@ -294,16 +314,16 @@ if (!dry && nights.length) {
   for (const n of nights) {
     const keys = n.plays.map((p) => p.key)
     const old = hadNights[n.date]
-    if (old && old.style === NIGHT_STYLE && JSON.stringify(old.clips) === JSON.stringify(keys) && process.env.TRAILER_LOOK !== "1") {
+    if (old && old.style === NIGHT_STYLE && JSON.stringify(old.clips) === JSON.stringify(keys) && (old.voice || !VOICE) && process.env.TRAILER_LOOK !== "1") {
       next[n.date] = old
       continue
     }
     let h = 0x811c9dc5
     for (const ch of `${NIGHT_STYLE}|${keys.join(",")}`) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0
-    const entry = { file: "", vertical: "", seconds: 0, style: NIGHT_STYLE, clips: keys }
+    const entry = { file: "", vertical: "", seconds: 0, style: NIGHT_STYLE, voice: VOICE, clips: keys }
     for (const vertical of [false, true]) {
       const out = path.join(work, `night-${n.date}${vertical ? "-v" : ""}.mp4`)
-      const seconds = makeTrailer(n.plays, (k) => `${origin}/${manifest[k]}`, out, { title: () => nightTitle(n.date), vertical })
+      const seconds = makeTrailer(n.plays, (k) => `${origin}/${manifest[k]}`, out, { title: () => nightTitle(n.date), vertical, voice: VOICE && { open: n.open, close: n.close } })
       const key = `clips/nights/${n.date}-${h.toString(36)}${vertical ? "-v" : ""}.mp4`
       upload(out, key, "video/mp4")
       served(origin, key)
@@ -312,9 +332,30 @@ if (!dry && nights.length) {
       else (entry.file = key), (entry.seconds = seconds)
     }
     next[n.date] = entry
-    console.log(`\nnight reel for ${n.date}: ${keys.length} plays, ${entry.seconds} s`)
+    console.log(`\nnight reel for ${n.date}: ${keys.length} plays, ${entry.seconds} s${VOICE ? ", with commentary" : ""}`)
   }
   fs.writeFileSync(NIGHT_REELS, JSON.stringify(Object.fromEntries(Object.entries(next).sort()), null, 1) + "\n")
+}
+
+// Where each part's spoken line goes in the joined reel. Part k starts where the previous ones end, less a transition each (`X`). A play's
+// line starts 0.8 s before the logged moment (a call over the play, the way it is on television), moved earlier if it would run past
+// the part's end, and sped up (at most 1.3x) only when it cannot fit at all. Returns the lines with their WAV files.
+function voiceCues(parts, X, tmp) {
+  const out = []
+  let start = 0
+  parts.forEach((p, k) => {
+    if (k > 0) start += parts[k - 1].secs - X
+    if (!p.say) return
+    const file = path.join(tmp, `say${k}.wav`)
+    let dur
+    try { dur = speak(p.say, file) } catch (e) { console.log(`no commentary for part ${k}: ${String(e).slice(0, 120)}`); return }
+    const room = p.secs - X - 0.3 // keep the line inside its own part, clear of the next transition
+    const tempo = Math.min(1.3, Math.max(1, dur / Math.max(0.5, room - 0.2)))
+    const said = dur / tempo
+    const local = Math.max(0.2, Math.min(p.moment - 0.8, room - said))
+    out.push({ file, at: start + local, tempo, text: p.say })
+  })
+  return out
 }
 
 // Builds the trailer from the plays' cuts (fetched from `urlOf`) into `out`, and returns its length in whole seconds. Also run by
@@ -324,6 +365,8 @@ function makeTrailer(list, urlOf, out, style = {}) {
   // `style.vertical`: 720 by 1280 for Instagram stories, each play cut from the recording at 80% of its height around the play (the
   // follow path, else the editor's crop, else the middle), the captions above the bottom 250 px that Instagram covers.
   const V = !!style.vertical
+  // `style.voice`: { open, close } for the cards; each play says its own `call`. Spoken lines are mixed in at the end.
+  const voice = style.voice || null
   const W = V ? 720 : 1280, H = V ? 1280 : 720, FPS = 30, X = 0.5 // size, frame rate, transition length
   const ky = V ? H / 720 : 1, ks = V ? 0.7 : 1 // where card lines sit, and their size, on the vertical frame
   const capY = V ? 360 : 150, capW = V ? 0.94 : 0.62
@@ -350,10 +393,10 @@ function makeTrailer(list, urlOf, out, style = {}) {
   }
   const parts = []
   const [head, sub] = style.title ? style.title(year) : ["POOLEAN INTEL", `Top plays, summer ${year}`]
-  parts.push(card(path.join(tmp, "intro.mp4"), 3, [
+  parts.push({ ...card(path.join(tmp, "intro.mp4"), 3, [
     { font: display, text: head, size: head.length > 14 ? 72 : 92, y: 270 },
     { font: bold, text: sub, size: 44, y: 390 },
-  ]))
+  ]), say: voice?.open, moment: 0.6 })
   list.forEach((p, i) => {
     const src = path.join(tmp, `src${i}.mp4`)
     if (p.reel && p.url) {
@@ -387,14 +430,14 @@ function makeTrailer(list, urlOf, out, style = {}) {
     ff(["-i", src, "-filter_complex",
       `[0:v]${fit},trim=${a.toFixed(2)}:${c.toFixed(2)},setpts=PTS-STARTPTS,fps=${FPS},${look},${caption.join(",")}[v]`,
       "-map", "[v]", "-an", ...enc, file])
-    parts.push({ file, secs })
+    parts.push({ file, secs, say: voice ? p.call : null, moment: at - a })
     fs.rmSync(src)
   })
-  parts.push(card(path.join(tmp, "outro.mp4"), 3.4, [
+  parts.push({ ...card(path.join(tmp, "outro.mp4"), 3.4, [
     { font: display, text: "SEE YOU OUT THERE", size: 64, y: 280 },
     { font: bold, text: "intel.poolean.net", size: 40, y: 380 },
     { font: regular, text: "Every play, every stat", size: 28, y: 440 },
-  ]))
+  ]), say: voice?.close, moment: 0.4 })
   // Join them with a different transition into each part.
   const kinds = ["fadewhite", "slideleft", "circleopen", "smoothleft", "wipeleft", "radial", "zoomin", "dissolve", "slideup", "fadeblack"]
   const inputs = parts.flatMap((p) => ["-i", p.file])
@@ -408,7 +451,17 @@ function makeTrailer(list, urlOf, out, style = {}) {
     label = next
     t += parts[k].secs - X
   }
-  ff([...inputs, "-filter_complex", chain.join(";"), "-map", "[out]", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-maxrate", "2500k", "-bufsize", "5000k", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out])
+  const video = ["-c:v", "libx264", "-preset", "slow", "-crf", "23", "-maxrate", "2500k", "-bufsize", "5000k", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+  const cues = voice ? voiceCues(parts, X, tmp) : []
+  if (!cues.length) ff([...inputs, "-filter_complex", chain.join(";"), "-map", "[out]", "-an", ...video, out])
+  else {
+    // Each line starts at its moment (adelay), sped up a little when it would run past its part (atempo, at most 1.3x), all mixed onto
+    // one track as long as the video, levelled for phones (loudnorm), in stereo AAC.
+    const base = parts.length
+    const lanes = cues.map((c, i) => `[${base + i}:a]aresample=48000,${c.tempo > 1 ? `atempo=${c.tempo.toFixed(3)},` : ""}adelay=${Math.round(c.at * 1000)}:all=1[v${i}]`)
+    const mix = `${cues.map((_, i) => `[v${i}]`).join("")}amix=inputs=${cues.length}:normalize=0:dropout_transition=0,apad,atrim=0:${t.toFixed(2)},loudnorm=I=-16:TP=-1.5:LRA=11,aformat=sample_rates=48000:channel_layouts=stereo[aout]`
+    ff([...inputs, ...cues.flatMap((c) => ["-i", c.file]), "-filter_complex", [...chain, ...lanes, mix].join(";"), "-map", "[out]", "-map", "[aout]", ...video, "-c:a", "aac", "-b:a", "128k", "-shortest", out])
+  }
   fs.rmSync(tmp, { recursive: true })
   return Math.round(t)
 }
