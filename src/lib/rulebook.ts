@@ -14,6 +14,9 @@ export interface RuleVersion {
   from: string | null // first day it applies; null for the version in force before any change was tracked
   hash: string
   sections: RuleSection[]
+  // Set by hand when a version's scoring, possession or boundary lines only write down how the league already played (2026-12-07: game
+  // length, rock paper scissors for the first ball, last touch out of bounds), so the model rates keep pooling across it.
+  sameMath?: boolean
 }
 
 // What a change is about, from the section it touched. Only scoring, possession and boundaries change the math the models rest on
@@ -100,7 +103,7 @@ export function sameMathRules(gs: Game[], date: string | undefined, min = 8): Ga
   const key = (d: string | undefined) => {
     let k = 0
     ruleChanges().forEach((c, i) => {
-      if (c.kinds.some((x) => MATH_KINDS.includes(x)) && (d ?? "") >= (c.version.from ?? "")) k = i + 1
+      if (!c.version.sameMath && c.kinds.some((x) => MATH_KINDS.includes(x)) && (d ?? "") >= (c.version.from ?? "")) k = i + 1
     })
     return k
   }

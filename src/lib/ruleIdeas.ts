@@ -71,7 +71,7 @@ export function ruleGaps(state: PooleanState, text = rulesText()): Gap[] {
       topic: "After free throws",
       ask: "Whose ball is it after free throws, made or missed? Do they count toward the winning score?",
       why: fts ? `${fts} free ${fts === 1 ? "throw has" : "throws have"} been logged in filmed games.` : null,
-      covered: /after (a |the )?free throws?|free throws? (are|is) (live|dead)|possession after/,
+      covered: /after (a |the )?free throws?|free throws? (are|is) (live|dead)|possession after|free throws? retains? possession/,
     },
     {
       key: "held",
@@ -87,7 +87,7 @@ export function ruleGaps(state: PooleanState, text = rulesText()): Gap[] {
       topic: "Stalling",
       ask: "Is there any limit on holding the ball without shooting?",
       why: null,
-      covered: /shot clock|stall|seconds to shoot|count/,
+      covered: /shot clock|stall|seconds to shoot|(five|\d+).?(second )?count\b/,
     },
   ]
   // Answered either by the rulebook's own words or by a league clarification filed against the question.
@@ -165,10 +165,10 @@ export function ruleIdeas(state: PooleanState): Idea[] {
       key: "replay",
       title: "Calls that got looked at again",
       fact: `${decided.length} flagged calls were watched back: ${over} overturned, ${decided.length - over} stood.`,
-      idea: over / decided.length >= 0.3 ? "A lot of calls change on video. The rulebook's majority rule could name the replay as the tiebreaker when there is one." : "Most calls stand on video, so the majority rule is working.",
+      idea: over / decided.length >= 0.3 ? "A lot of calls change on video. The rulebook could name the replay as the way to settle a disputed call when there is one." : "Most calls stand on video, so the calls made on the court are holding up.",
     })
   }
-  // Roughness: free throws from the unnecessary roughness rule.
+  // Fouls: how often they come up, and the free throws from penalties.
   const fts = games.reduce((n, g) => n + g.scoringEvents.filter((e) => e.points === 1).length, 0)
   const fouls = games.reduce((n, g) => n + ((g.foulEvents as unknown[] | undefined)?.length ?? 0), 0)
   out.push({

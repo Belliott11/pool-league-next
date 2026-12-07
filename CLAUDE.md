@@ -447,7 +447,12 @@ Poolean's rulebook (Adam's app) is tracked in `src/data/rulebook.json` by `scrip
 `.github/workflows/rulebook.yml`: it reads `https://poolean.net/api/v1/rules` when that exists, else the published
 `https://poolean.net/data/rules.json` (a copy committed in Adam's repo, which does not follow edits made in the app until he publishes
 it), and adds a dated version when the text changes. A `from` date can be corrected by hand when a rule changed on a game day before
-play. `src/lib/rulebook.ts` matches each game to the version on its date, diffs versions line by line and sorts each change by section
+play. The 2026-12-07 version was typed in by hand from Ben's screenshots of the app's Rules screen (game length, rock paper scissors for the
+first ball, last touch out of bounds, loose balls, three fouls and you are out, one free throw per penalty and the shooting team keeps the
+ball; the Rough play section and the majority rule for disputed calls are gone) because rules.json was not republished; its hash is
+`hashOf` of that text, so a published copy with the same words is seen as unchanged. It carries `sameMath: true` (its scoring,
+possession and boundary lines only write down how games were already played), which keeps `sameMathRules` pooling across it. The
+league's clarifications the same day answered held ball (no jump balls, they grapple for it) and uneven teams (nothing changes). `src/lib/rulebook.ts` matches each game to the version on its date, diffs versions line by line and sorts each change by section
 (scoring, possession, boundaries, defense and contact, other). Only scoring, possession and boundaries split the model rates
 (`sameMathRules`, used by `epa.ts` and `shotChoice.ts`, leaning on every game until the new rules have 8); the expected changes are to
 defense and contact, which leave the math pooled. Once the rulebook has changed: the Filters menu offers "Only games under the current

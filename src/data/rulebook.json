@@ -165,6 +165,157 @@
           "subs": []
         }
       ]
+    },
+    {
+      "from": "2026-12-07",
+      "hash": "e28c41e7e8b0",
+      "source": "Poolean app, read from its Rules screen on 2026-12-07 (not yet in the published rules.json)",
+      "sameMath": true,
+      "sections": [
+        {
+          "n": 1,
+          "title": "Scoring",
+          "lines": [
+            "Baskets inside the three-point line are worth 2 points.",
+            "Baskets beyond the three-point line are worth 3 points.",
+            "The three-point line sits at about 60% of the pool's length from the basket.",
+            "Games are played to 16 or 21 decided before the game and the team must win by at least two"
+          ],
+          "subs": []
+        },
+        {
+          "n": 2,
+          "title": "Possession",
+          "lines": [
+            "Possession alternates after each score.",
+            "The team that is scored upon receives possession.",
+            "The scoring team may not touch the ball after a basket is made.",
+            "First possession is decided via rock paper scissors where winner gets ball and loser chooses direction of play for their team"
+          ],
+          "subs": []
+        },
+        {
+          "n": 3,
+          "title": "Boundaries",
+          "lines": [
+            "Touching the concrete outside the pool while in possession puts the ball out of bounds.",
+            "A ball that hits the coping (the white strip along the top edge of the pool walls) and bounces back in is still in play.",
+            "A ball that goes out of the pool any other way, including off the hoop pole, is out of bounds.",
+            "Whoever last touched the ball when it touches out of bounds losses possession."
+          ],
+          "subs": []
+        },
+        {
+          "n": 4,
+          "title": "Checking the ball",
+          "lines": [
+            "After a basket, the ball is checked before play resumes.",
+            "After the ball goes out of bounds, no check is needed, but the ball must touch the back wall of the pool before play resumes."
+          ],
+          "subs": []
+        },
+        {
+          "n": 5,
+          "title": "Goaltending",
+          "lines": [
+            "Goaltending is prohibited.",
+            "A shot on its downward path, or with a reasonable chance of going in, may not be interfered with.",
+            "If goaltending occurs, the basket is automatically awarded."
+          ],
+          "subs": []
+        },
+        {
+          "n": 6,
+          "title": "Contact",
+          "lines": [],
+          "subs": [
+            {
+              "title": "Cuddle bear rule",
+              "lines": [
+                "On-ball hugs are allowed.",
+                "Off-ball hugs are prohibited."
+              ]
+            },
+            {
+              "title": "What counts as a hug",
+              "lines": [
+                "Wrapping or placing arms or hands around another player in a way that restricts their movement."
+              ]
+            },
+            {
+              "title": "Off-ball contact",
+              "lines": [
+                "Boxing out, shoving, applying pressure, and using arms to hold position are all allowed off-ball.",
+                "The other player must always have an avenue to move away. No holding, grabbing, or trapping."
+              ]
+            },
+            {
+              "title": "Prohibited contact",
+              "lines": [
+                "Any contact involving a player's head, neck, or genitals.",
+                "Grabbing and yanking another player’s arm, leg, or other limb is prohibited."
+              ]
+            },
+            {
+              "title": "Loose balls",
+              "lines": [
+                "A loose ball, one not in either player’s possession, is treated as off-ball contact.",
+                "The same off-ball standards apply, including the prohibition on grabbing and yanking a limb."
+              ]
+            }
+          ]
+        },
+        {
+          "n": 7,
+          "title": "Fouls and penalties",
+          "lines": [],
+          "subs": [
+            {
+              "title": "Calling fouls",
+              "lines": [
+                "Players call their own fouls, without abusing the privilege.",
+                "A designated ref or third team, if present, may make the call.",
+                "If one player has fouled three times in a single game, that player is ejected for the remainder of the game."
+              ]
+            },
+            {
+              "title": "Free throws",
+              "lines": [
+                "Free throws are shot from the three-point line and are worth 1 point.",
+                "1 free throw occurs after each penalty and come only from penalties named in these rules.",
+                "Fouled player must take the free throw.",
+                "Team who shot the free throw retains possession."
+              ]
+            }
+          ]
+        },
+        {
+          "n": 8,
+          "title": "Basket and rim safety",
+          "lines": [
+            "Hanging on the rim is prohibited."
+          ],
+          "subs": []
+        },
+        {
+          "n": 9,
+          "title": "Timeouts",
+          "lines": [
+            "One timeout per team per game.",
+            "Timeouts may only be called between possessions."
+          ],
+          "subs": []
+        },
+        {
+          "n": 10,
+          "title": "General principle",
+          "lines": [
+            "These rules keep the game competitive, safe, and fun.",
+            "Common sense and good sportsmanship cover anything these rules don't."
+          ],
+          "subs": []
+        }
+      ]
     }
   ]
 }

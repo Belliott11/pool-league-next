@@ -65,6 +65,9 @@ describe("the rulebook over time", () => {
     setRulebook([v1, { ...v1, from: "2026-08-10", hash: "c", sections: [{ ...v1.sections[0], lines: ["2s are worth 2.", "Shots from the deep end are worth 4."] }, v1.sections[1]] }])
     expect(sameMathRules(gs, "2026-08-16", 3)).toHaveLength(5)
     expect(sameMathRules(gs, "2026-08-16", 6)).toHaveLength(10) // too few under the new rules yet
+    // A version marked sameMath only writes down how the league already played, so the rates stay pooled.
+    setRulebook([v1, { ...v1, from: "2026-08-10", hash: "d", sameMath: true, sections: [{ ...v1.sections[0], lines: ["2s are worth 2.", "Games are played to 21, win by two."] }, v1.sections[1]] }])
+    expect(sameMathRules(gs, "2026-08-16", 3)).toHaveLength(10)
   })
   it("compares the games before and after a change", () => {
     setRulebook([v1, v2])

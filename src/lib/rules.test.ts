@@ -7,13 +7,17 @@ const empty = { players: [], games: [] } as unknown as PooleanState
 describe("rule gaps", () => {
   it("drops a question once the rulebook answers it", () => {
     const text = rulesText()
-    expect(ruleGaps(empty, text).some((g) => g.key === "length")).toBe(true)
-    expect(ruleGaps(empty, text + " games are first to 21, win by 2.").some((g) => g.key === "length")).toBe(false)
+    expect(ruleGaps(empty, text).some((g) => g.key === "stall")).toBe(true)
+    expect(ruleGaps(empty, text + " there is a 10 second shot clock.").some((g) => g.key === "stall")).toBe(false)
+  })
+  it("knows the 2026-12-07 rulebook answers game length, the first ball and the ball after free throws", () => {
+    const keys = ruleGaps(empty).map((g) => g.key)
+    for (const k of ["length", "first-ball", "after-ft"]) expect(keys).not.toContain(k)
   })
   it("drops a question the league answered with a clarification", () => {
-    const answered = { ...empty, ruleNotes: [{ id: "n", section: "Possession", text: "Shoot for it from the line.", date: "2026-11-28", gap: "first-ball" }] }
-    expect(ruleGaps(empty).some((g) => g.key === "first-ball")).toBe(true)
-    expect(ruleGaps(answered).some((g) => g.key === "first-ball")).toBe(false)
+    const answered = { ...empty, ruleNotes: [{ id: "n", section: "Possession", text: "No jump balls: they grapple for it.", date: "2026-12-07", gap: "held" }] }
+    expect(ruleGaps(empty).some((g) => g.key === "held")).toBe(true)
+    expect(ruleGaps(answered).some((g) => g.key === "held")).toBe(false)
   })
 })
 
