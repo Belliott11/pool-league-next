@@ -40,11 +40,11 @@ Adam merged the Intel port into Poolean's `main` on 2026-12-03 (AdamMirmina/pool
 film viewer with notes, Play all clips and the score on the game video, Pick'em, points lines, bets, goals, Play of the Year, voice scoring,
 headlines and injury report, Filters, search, the Stats page's Shooting, Matchups and History panels, the Player page's Overview, Winning,
 Matchups and History panels, Play search, review cards, and the accessibility fixes). `scripts/shared-stats.mjs` now also copies `scoreAt`
-and `playByPlay` (the score bug and play-by-play over the game video). Not ported on purpose: the classic Season recap, Season timeline, Party
-recap, Iron Man and Upset tracker (they read the old site's export as page globals, `POOLEAN_SEASONS`, which neither app loads), the shot arc and
+and `playByPlay` (the score bug and play-by-play over the game video). The classic Season recap, Season timeline, Party recap, Iron Man and Upset tracker are ported too: the "old site" history they read is
+Poolean's own season history (power rankings and parties), installed for the classic layer by Poolean's `src/lib/pooleanHistory.ts` (Ben,
+2026-12-08: "the old site history is poolean"). Not ported on purpose: the shot arc and
 flake stats (film-tracing and RSVP history are not in the shared copy), the Look menu (Poolean has its own dark mode and accent colour) and the
-classic Play Style Clusters (replaced by Stat Strengths). Still waiting on a person: the clip sync (poolean#11), phone checks on build 17, and a
-decision on feeding the old site's season history in. Keep `scripts/shared-stats.mjs --check` and Poolean's `shared-stats-expected.json`
+classic Play Style Clusters (replaced by Stat Strengths). Still waiting on a person: phone checks on build 17 and releasing 1.0.3. Keep `scripts/shared-stats.mjs --check` and Poolean's `shared-stats-expected.json`
 level when a formula changes.
 
 ## Stat entry stays on Intel (2026-11-30)
@@ -428,7 +428,9 @@ the league's clarifications under each section (`state.ruleNotes`, type `RuleNot
 removes them on the page). Each open question has "Answer it" for the editor: the answer is added under the question's section
 (`Gap.section`) with `gap` set to its key, which takes it off the list. Since 2026-12-08 (asked: "auto added to the rules not just a little blurb")
 every `ruleNotes` entry shows as a rule line of its section (`LeagueRule`; a section with sub-sections gets a "League rulings" sub-section),
-not a clarification box, and Poolean's Rules tab merges the same lines into its rulebook by section title. Suggestions only: the rulebook itself is Poolean's. This site cannot write to it (2026-11-28: Adam's
+not a clarification box, and Poolean's Rules tab merges the same lines into its rulebook by section title (`withLeagueRules` in its `src/lib/leagueRules.ts`), and the first time
+an admin opens that screen it writes the missing ones into Poolean's stored rulebook through `/poolean/save-rules` (asked 2026-12-08: added
+to the rulebook in Poolean as well). A note whose text is already in a section's lines is not shown again here (`normRule`). Suggestions only: the rulebook itself is Poolean's. This site cannot write to it (2026-11-28: Adam's
 `/poolean/save-rules` is admin-only on his PocketBase and replaces the whole rulebook), so the editor gets "Send these to Adam"
 (`rulesForAdam`: every clarification grouped by section in rulebook order, through the share sheet or clipboard) to paste into his rules
 editor; once he publishes, scripts/rulebook.mjs picks it up within the hour. A real suggestion inbox would need an endpoint in his app. On 2026-11-28: 3s are worth 0.50 points a shot against

@@ -13,9 +13,11 @@ import type { Update } from "@/lib/store"
 import type { PooleanState } from "@/lib/types"
 
 // The Rules page at #/games/rules: for the editor, the questions the rulebook leaves open and ideas from the numbers (ruleIdeas.ts, editor
-// only since 2026-12-08); then the whole rulebook with the league's own rules added into each section (state.ruleNotes, shown as rule lines,
+// only since 2026-12-08); then the whole rulebook with the league's own rules added into each section (Poolean's Rules screen also writes them into its stored rulebook for an admin) (state.ruleNotes, shown as rule lines,
 // not notes, since 2026-12-08: an answered question becomes part of the rule). Poolean's Rules tab merges the same lines into its rulebook.
 // The rulebook itself is Poolean's (Adam's app), copied hourly by scripts/rulebook.mjs.
+
+const normRule = (t: string) => t.trim().replace(/\s+/g, " ").replace(/[.\s]+$/, "").toLowerCase()
 
 function AddNote({ section, update, gap, label = "Add a rule here", placeholder }: { section: string; update: Update; gap?: string; label?: string; placeholder?: string }) {
   const [text, setText] = useState("")
@@ -152,7 +154,10 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
           <CardContent className="flex flex-col gap-4 text-sm">
             {rules.from && <p className="text-xs text-muted-foreground">This version since {formatDateDisplay(rules.from)}.</p>}
             {rules.sections.map((s) => {
-              const mine = notes.filter((n) => n.section === s.title)
+              // A rule Poolean has already written into its rulebook (its Rules screen does that for an admin) is in the text itself, so it
+              // is not shown a second time once the copy here catches up.
+              const inBook = new Set([...s.lines, ...s.subs.flatMap((x) => x.lines)].map(normRule))
+              const mine = notes.filter((n) => n.section.toLowerCase() === s.title.toLowerCase() && !inBook.has(normRule(n.text)))
               return (
                 <section key={s.n} aria-label={s.title} className="flex flex-col gap-1.5">
                   <h3 className="font-semibold">
