@@ -420,13 +420,15 @@ colours), the score after it, play at 1x or 2x, step, a slider and a Watch link.
 
 ## Rules page (2026-11-28)
 
-`#/games/rules` (`src/pages/games/RulesPage.tsx`, an Explore tile and in search; the rules search box was removed 2026-12-07, asked): "Make the rules better" (`src/lib/ruleIdeas.ts`: `ruleGaps`,
+`#/games/rules` (`src/pages/games/RulesPage.tsx`, an Explore tile and in search; the rules search box was removed 2026-12-07, asked): "Make the rules better" (editor only since 2026-12-08, asked; Poolean no longer shows it) (`src/lib/ruleIdeas.ts`: `ruleGaps`,
 questions the rulebook does not answer yet, game length, uneven teams, first possession, after free throws, held ball, stalling, each with
 what the games show and each dropping off by itself once the rulebook text matches its pattern; `ruleIdeas`, numbers with a suggestion:
 where missed 3s and 2s go, points a shot for 3s against 2s, replay verdicts, fouls and roughness free throws), then the whole rulebook with
 the league's clarifications under each section (`state.ruleNotes`, type `RuleNote`, tied to a section by title; the editor adds and
-removes them on the page). Each open question has "Answer it" for the editor: the answer is filed as a clarification under the
-question's section (`Gap.section`) with `gap` set to its key, which takes it off the list. Suggestions only: the rulebook itself is Poolean's. This site cannot write to it (2026-11-28: Adam's
+removes them on the page). Each open question has "Answer it" for the editor: the answer is added under the question's section
+(`Gap.section`) with `gap` set to its key, which takes it off the list. Since 2026-12-08 (asked: "auto added to the rules not just a little blurb")
+every `ruleNotes` entry shows as a rule line of its section (`LeagueRule`; a section with sub-sections gets a "League rulings" sub-section),
+not a clarification box, and Poolean's Rules tab merges the same lines into its rulebook by section title. Suggestions only: the rulebook itself is Poolean's. This site cannot write to it (2026-11-28: Adam's
 `/poolean/save-rules` is admin-only on his PocketBase and replaces the whole rulebook), so the editor gets "Send these to Adam"
 (`rulesForAdam`: every clarification grouped by section in rulebook order, through the share sheet or clipboard) to paste into his rules
 editor; once he publishes, scripts/rulebook.mjs picks it up within the hour. A real suggestion inbox would need an endpoint in his app. On 2026-11-28: 3s are worth 0.50 points a shot against

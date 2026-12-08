@@ -4,13 +4,13 @@ import { joinNames } from "@/lib/format"
 import { currentRules } from "@/lib/rulebook"
 import type { PooleanState } from "@/lib/types"
 
-// "Make the rules better" on the Rules page: questions the rulebook does not answer yet (each is checked against the current text, so it
+// "Make the rules better" on the Rules page (editor only since 2026-12-08): questions the rulebook does not answer yet (each is checked against the current text, so it
 // drops off by itself once Poolean's rulebook covers it), and ideas from the league's own numbers. Suggestions for the group to talk about;
 // nothing here changes a rule.
 
 export interface Gap {
   key: string
-  section: string // where an answer is filed as a league clarification
+  section: string // where an answer is added as a league rule
   topic: string
   ask: string
   why: string | null // what the games show, when they show anything

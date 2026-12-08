@@ -12,11 +12,12 @@ import { shareText } from "@/lib/shareText"
 import type { Update } from "@/lib/store"
 import type { PooleanState } from "@/lib/types"
 
-// The Rules page at #/games/rules: search, the questions the rulebook leaves open and ideas from the numbers (ruleIdeas.ts), then the whole
-// rulebook with the league's own clarifications under each section (state.ruleNotes; the editor adds and removes them here). The rulebook
-// itself is Poolean's (Adam's app), copied hourly by scripts/rulebook.mjs, so a change to the rules is made there.
+// The Rules page at #/games/rules: for the editor, the questions the rulebook leaves open and ideas from the numbers (ruleIdeas.ts, editor
+// only since 2026-12-08); then the whole rulebook with the league's own rules added into each section (state.ruleNotes, shown as rule lines,
+// not notes, since 2026-12-08: an answered question becomes part of the rule). Poolean's Rules tab merges the same lines into its rulebook.
+// The rulebook itself is Poolean's (Adam's app), copied hourly by scripts/rulebook.mjs.
 
-function AddNote({ section, update, gap, label = "Add a clarification", placeholder }: { section: string; update: Update; gap?: string; label?: string; placeholder?: string }) {
+function AddNote({ section, update, gap, label = "Add a rule here", placeholder }: { section: string; update: Update; gap?: string; label?: string; placeholder?: string }) {
   const [text, setText] = useState("")
   const [open, setOpen] = useState(false)
   if (!open)
@@ -34,7 +35,7 @@ function AddNote({ section, update, gap, label = "Add a clarification", placehol
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={400} rows={2} className="rounded-md border bg-background p-2 text-sm" placeholder={placeholder ?? `How the league reads ${section.toLowerCase()}, such as a ruling from a game`} aria-label={`Clarification for ${section}`} />
+      <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={400} rows={2} className="rounded-md border bg-background p-2 text-sm" placeholder={placeholder ?? `A rule for ${section.toLowerCase()}, such as a ruling from a game. It shows as part of this section.`} aria-label={`New rule for ${section}`} />
       <div className="flex gap-2">
         <Button size="sm" onClick={save} disabled={!text.trim()}>
           Save
@@ -44,6 +45,20 @@ function AddNote({ section, update, gap, label = "Add a clarification", placehol
         </Button>
       </div>
     </div>
+  )
+}
+
+/** A rule the league added (an answered question or the editor's own), shown as a line of its section. The editor can take it out. */
+function LeagueRule({ note, editor, update }: { note: NonNullable<PooleanState["ruleNotes"]>[number]; editor: boolean; update?: Update }) {
+  return (
+    <li>
+      {note.text}
+      {editor && (
+        <button type="button" aria-label="Remove this rule" title={`Added ${formatDateDisplay(note.date)}`} className="ml-1.5 inline-flex size-6 items-center justify-center align-middle text-muted-foreground hover:text-foreground" onClick={() => update!((st) => ({ ...st, ruleNotes: (st.ruleNotes ?? []).filter((x) => x.id !== note.id) }))}>
+          <Trash2 className="size-3.5" />
+        </button>
+      )}
+    </li>
   )
 }
 
@@ -64,7 +79,7 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
         <h2 className="font-display text-2xl font-bold">Rules</h2>
       </div>
 
-      {(gaps.length > 0 || ideas.length > 0) && (
+      {editor && (gaps.length > 0 || ideas.length > 0) && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -72,7 +87,7 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4 text-sm">
-            <p className="text-muted-foreground">Things to talk over as a group. Nothing here changes a rule: the rulebook lives in Poolean, Adam's app.</p>
+            <p className="text-muted-foreground">Only you see this. Answer a question and the answer goes into the rulebook below as a rule in its section, here and in the Poolean app.</p>
             {gaps.length > 0 && (
               <section aria-label="Not in the rulebook yet" className="flex flex-col gap-2">
                 <h3 className="font-semibold">Not in the rulebook yet</h3>
@@ -82,11 +97,11 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
                       <span className="font-medium">{g.topic}</span>
                       <span>{g.ask}</span>
                       {g.why && <span className="text-xs text-muted-foreground">{g.why}</span>}
-                      {editor && <div className="mt-1"><AddNote section={g.section} update={update!} gap={g.key} label="Answer it" placeholder={`The league's answer. It is filed under ${g.section}.`} /></div>}
+                      {editor && <div className="mt-1"><AddNote section={g.section} update={update!} gap={g.key} label="Answer it" placeholder={`The rule, as it should read. It is added to ${g.section}.`} /></div>}
                     </li>
                   ))}
                 </ul>
-                <p className="text-xs text-muted-foreground">Each one drops off this list once the rulebook answers it{editor ? ", or once you answer it here (filed as a league clarification under its section)" : ""}.</p>
+                <p className="text-xs text-muted-foreground">Each one drops off this list once you answer it here or the rulebook answers it.</p>
               </section>
             )}
             {ideas.length > 0 && (
@@ -113,8 +128,8 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
       {editor && forAdam && (
         <div className="flex flex-col gap-1.5 rounded-xl border p-3 text-sm">
           <p>
-            {notes.length} league {notes.length === 1 ? "clarification" : "clarifications"} so far. The official rulebook only changes in Adam's Poolean app, so send them to him to
-            add there. Once he publishes, the site picks up the new rulebook within the hour, and any open question it answers leaves the list.
+            {notes.length} league {notes.length === 1 ? "rule" : "rules"} added here. They already show in the rulebook on this site and in the Poolean app. To write them into
+            the rulebook text Adam keeps in Poolean, send them to him; once he publishes, the copy here is matched up within the hour.
           </p>
           <Button
             variant="outline"
@@ -143,11 +158,12 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
                   <h3 className="font-semibold">
                     {s.n}. {s.title}
                   </h3>
-                  {s.lines.length > 0 && (
+                  {(s.lines.length > 0 || (mine.length > 0 && s.subs.length === 0)) && (
                     <ul className="flex list-disc flex-col gap-0.5 pl-5">
                       {s.lines.map((l, i) => (
                         <li key={i}>{l}</li>
                       ))}
+                      {s.subs.length === 0 && mine.map((n) => <LeagueRule key={n.id} note={n} editor={editor} update={update} />)}
                     </ul>
                   )}
                   {s.subs.map((sub) => (
@@ -160,22 +176,13 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
                       </ul>
                     </div>
                   ))}
-                  {mine.length > 0 && (
-                    <ul className="flex flex-col gap-1">
-                      {mine.map((n) => (
-                        <li key={n.id} className="flex items-start gap-2 rounded-md bg-muted p-2">
-                          <span className="min-w-0 flex-1">
-                            <span className="text-xs font-medium text-muted-foreground">League clarification, {formatDateDisplay(n.date)}: </span>
-                            <span className="italic">{n.text}</span>
-                          </span>
-                          {editor && (
-                            <button type="button" aria-label="Remove this clarification" className="shrink-0 text-muted-foreground hover:text-foreground" onClick={() => update!((st) => ({ ...st, ruleNotes: (st.ruleNotes ?? []).filter((x) => x.id !== n.id) }))}>
-                              <Trash2 className="size-4" />
-                            </button>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+                  {s.subs.length > 0 && mine.length > 0 && (
+                    <div className="flex flex-col gap-0.5">
+                      <p className="font-medium">League rulings</p>
+                      <ul className="flex list-disc flex-col gap-0.5 pl-5">
+                        {mine.map((n) => <LeagueRule key={n.id} note={n} editor={editor} update={update} />)}
+                      </ul>
+                    </div>
                   )}
                   {editor && <AddNote section={s.title} update={update!} />}
                 </section>
