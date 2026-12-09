@@ -1,4 +1,4 @@
-import { bestClips, clipKey, words, type Clip } from "@/lib/clips"
+import { bestClips, clipKey, likeness, noteTerms, type Clip } from "@/lib/clips"
 import TONES from "@/data/headline-tones.json"
 import type { PooleanState } from "@/lib/types"
 
@@ -38,8 +38,8 @@ function choose(top: Clip[], text: string): Clip | undefined {
   if (top.length < 2) return top[0]
   // A clip described with the headline's words wins. Otherwise the headline picks among the player's best few, so five headlines about
   // one player do not all show the same play.
-  const said = words(text)
-  const overlap = (c: Clip) => words(`${c.label} ${c.note ?? ""}`).filter((w) => said.includes(w)).length
+  const said = noteTerms(text)
+  const overlap = (c: Clip) => likeness(c, said)
   const best = top.reduce((m, c) => Math.max(m, overlap(c)), 0)
   if (best > 0) return top.find((c) => overlap(c) === best)
   let h = 0

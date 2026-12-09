@@ -124,8 +124,13 @@ filters. Lines are only saved for visitors (`publishedStories`) at the default f
 ## Clips
 
 - `src/lib/clips.ts` finds clip candidates from the shot log and applies the editor's reviews (`game.clipReviews`, type `ClipReview`):
-  keep or skip, note (never shown, only matched to headlines), crop, trim, who, looks (good or bad per player), follow path, hand-picked
+  keep or skip, note (never shown; it decides where a clip goes: `noteTerms` and `likeness` match it to headlines, five times the label's weight, reading variants and synonyms as one, and `notePlayers` puts each player it names on the clip, rough for anyone on the wrong end, "dunks on Lukas", "zach airs a 3", unless their look is marked good), crop, trim, who, looks (good or bad per player), follow path, hand-picked
   stills (keys prefixed `still|`). A "bad" look makes a clip rough for that player: only shown with bad news about them.
+- Captions (asked 2026-12-09: notes stay private, only a tidied version is shown): `src/data/clip-captions.json`, keyed `<gameId>|<review key>`, each a
+  hand-written line from the note (deadpan, specific, never harsher than the note) with `of`, the note's FNV hash. `captionFor` shows it only
+  while the note reads the same, so an edited or new note shows the plain label until "rewrite the captions" (on request: write a line for
+  every kept review whose note has no matching caption). Shown on tiles, the clip dialog, headline pictures, share titles, vertical videos and
+  reel captions (`fitCaption` in cut-clips wraps long ones).
 - Editor screens: `src/pages/games/ReviewClips.tsx`, `PlayerClipsPanel` on the Players page, `src/components/CutPreview.tsx`.
 - Following (`src/lib/track.ts`): players are followed automatically from one tap; the ball by hand, a tap every half second. Automatic
   ball finding failed on this footage, so do not retry it. "Follow whoever has the ball" chains players: the editor taps the carrier at

@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { headlineClip, namedIn, toneOf } from "@/lib/headlineClips"
+import { clipTitle } from "@/lib/clips"
 import { useUpdate } from "@/lib/mode"
 import { guessTone } from "@/lib/toneGuess"
 import { playerName } from "@/lib/players"
@@ -95,7 +96,7 @@ export function HeadlineTone({ state, text, gameIds }: { state: PooleanState; te
           <p className="text-muted-foreground" aria-live="polite">
             {tone
               ? shows
-                ? `Shows: ${shows.label}, ${playerName(state, shows.playerId)}.`
+                ? `Shows: ${clipTitle(state, shows)}.`
                 : tone[1] === "bad"
                   ? `No clip yet: bad news needs a play marked rough for ${playerName(state, tone[0])}.`
                   : `No clip of ${playerName(state, tone[0])} to show yet.`
