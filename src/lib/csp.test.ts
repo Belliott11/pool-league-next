@@ -9,12 +9,16 @@ const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8")
 const config = read("vite.config.ts")
 
 describe("the security policy", () => {
-  it("allows the league data host and the video bucket", () => {
+  it("allows the league data host, the video bucket and its edge cache", () => {
     const cfg = JSON.parse(read("public/cloud-config.json")) as { url: string }
     expect(config).toContain(cfg.url)
-    const video = read("src/lib/clipShare.ts").match(/https:\/\/pub-[a-z0-9]+\.r2\.dev/)?.[0]
+    const src = read("src/lib/clipCuts.ts")
+    const video = src.match(/https:\/\/pub-[a-z0-9]+\.r2\.dev/)?.[0]
     expect(video).toBeTruthy()
     expect(config).toContain(video!)
+    const cached = src.match(/VIDEO_CACHED = "(https:\/\/[^/"]+)/)?.[1]
+    expect(cached).toBe("https://poolean.net")
+    expect(config).toContain(cached!)
   })
   it("allows YouTube's player script and the weather API", () => {
     expect(read("src/components/YouTubePlayer.tsx")).toContain("https://www.youtube.com/iframe_api")

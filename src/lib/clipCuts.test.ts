@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { clipCutKey, clipSource, cutKey, cutPath, cutWindow } from "@/lib/clipCuts"
+import { clipCutKey, clipSource, cutKey, cutPath, cutWindow, viaCache, VIDEO_BUCKET } from "@/lib/clipCuts"
 
 describe("clip cuts", () => {
   it("cuts from 5 seconds before to 6 after, or the editor's trim", () => {
@@ -25,5 +25,12 @@ describe("clip cuts", () => {
     // The cut starts at 95, before the path: held at its first point, smoothed as the browser camera is (two points smooth to their average).
     expect(p.path[0]).toEqual({ t: 0, x: 0.4, y: 0.5 })
     expect(p.path.at(-1)!.t).toBe(11)
+  })
+})
+
+describe("viaCache", () => {
+  it("plays the bucket's files through the edge cache and leaves other addresses alone", () => {
+    expect(viaCache(`${VIDEO_BUCKET}/clips/a/b.mp4`)).toBe("https://poolean.net/v/clips/a/b.mp4")
+    expect(viaCache("https://x.r2.dev/videos/g1/none.mp4")).toBe("https://x.r2.dev/videos/g1/none.mp4")
   })
 })

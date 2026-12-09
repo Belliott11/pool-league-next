@@ -71,6 +71,15 @@ export const reelWindow = (c: { time: number; from?: number; to?: number }) => {
 
 const table = cuts as Record<string, string>
 
+// The video bucket's own public address (r2.dev: rate-limited, never cached) and the same files through poolean.net/v/, which Adam's Worker
+// keeps in Cloudflare's edge cache (AdamMirmina/poolean#100, 2026-12-09). Anything played is asked for through the cache; keys and the
+// addresses saved in the league data keep the bucket's own address.
+export const VIDEO_BUCKET = "https://pub-fe959ca0159c462e9b4e69082ac20db5.r2.dev"
+export const VIDEO_CACHED = "https://poolean.net/v"
+export function viaCache(url: string): string {
+  return url.startsWith(VIDEO_BUCKET + "/") ? VIDEO_CACHED + url.slice(VIDEO_BUCKET.length) : url
+}
+
 // Where to play a clip from: its cut when there is one (with `offset`, the recording time the cut's first frame is at), else the recording.
 // Times in the recording become times in the cut by taking away `offset` (callers keep the result at 0 or more: the stretch is rounded).
 // `followed`: the cut already has the follow camera in it, so nothing should crop or pan it again.
@@ -79,10 +88,10 @@ export function clipSource(url: string, clip: { time: number; from?: number; to?
   const w = cutWindow(clip)
   const key = clipCutKey(url, clip)
   const path = table[key]
-  if (!path) return { src: bare, offset: 0, cut: false, followed: false }
+  if (!path) return { src: viaCache(bare), offset: 0, cut: false, followed: false }
   try {
-    return { src: `${new URL(bare).origin}/${path}`, offset: w.start, cut: true, followed: key.includes("|f") }
+    return { src: viaCache(`${new URL(bare).origin}/${path}`), offset: w.start, cut: true, followed: key.includes("|f") }
   } catch {
-    return { src: bare, offset: 0, cut: false, followed: false }
+    return { src: viaCache(bare), offset: 0, cut: false, followed: false }
   }
 }

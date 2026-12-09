@@ -6,7 +6,8 @@ import { defineConfig, type Plugin } from "vite"
 
 const BASE = "/pool-league-next/"
 const SITE = "https://intel.poolean.net/" // the public address links and previews use (src/lib/site.ts)
-const VIDEO_HOST = "https://pub-fe959ca0159c462e9b4e69082ac20db5.r2.dev" // the video bucket's public address (see src/lib/clipCuts.ts)
+const VIDEO_HOST = "https://poolean.net/v" // the video bucket through Adam's edge cache (VIDEO_CACHED in src/lib/clipCuts.ts)
+const VIDEO_BUCKET = "https://pub-fe959ca0159c462e9b4e69082ac20db5.r2.dev" // the bucket's own address, still in saved league data
 
 // One small page per shareable clip (src/data/clip-shares.json, written by npm run cut-clips), at clip/<id>.html. It carries the title
 // and picture a group chat shows for the link, and sends a visitor straight on to the clip on the site.
@@ -132,7 +133,7 @@ export const CSP = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
-  `connect-src 'self' ${SUPABASE} ${SUPABASE.replace("https:", "wss:")} ${VIDEO_HOST} https://*.r2.cloudflarestorage.com https://api.open-meteo.com https://cloudflareinsights.com`,
+  `connect-src 'self' ${SUPABASE} ${SUPABASE.replace("https:", "wss:")} https://poolean.net ${VIDEO_BUCKET} https://*.r2.cloudflarestorage.com https://api.open-meteo.com https://cloudflareinsights.com`,
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
   "worker-src 'self'",
   "manifest-src 'self'",

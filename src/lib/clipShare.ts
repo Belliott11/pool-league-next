@@ -1,7 +1,7 @@
 import { SITE } from "@/lib/site"
 import shares from "@/data/clip-shares.json"
 import { gameClips, type Clip } from "@/lib/clips"
-import { cutKey, cutWindow } from "@/lib/clipCuts"
+import { cutKey, cutWindow, VIDEO_CACHED } from "@/lib/clipCuts"
 import type { PooleanState } from "@/lib/types"
 import { gameVideoUrl, isDirectVideoUrl } from "@/lib/videoUrl"
 
@@ -48,7 +48,7 @@ export function shareLink(id: string): string {
 
 // The picture of the play that npm run cut-clips saved (about 80 KB), for a clip that has one: shown in place of loading the clip itself
 // just to grab a frame, which costs a large part of the 1.2 MB file. Same moment and framing as that frame.
-export const VIDEO_HOST = "https://pub-fe959ca0159c462e9b4e69082ac20db5.r2.dev" // the video bucket (see vite.config.ts)
+export const VIDEO_HOST = VIDEO_CACHED // the video bucket through the edge cache (clipCuts.ts; see vite.config.ts)
 export function posterOf(state: PooleanState, c: Clip): string | null {
   const id = clipIdOf(state, c)
   const p = id ? table[id]?.poster : null
