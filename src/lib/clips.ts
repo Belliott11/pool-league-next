@@ -17,7 +17,7 @@ export interface Clip {
   to?: number
   label: string // "Dunk", "Block on Ben"
   score: number
-  note?: string // the editor's description: never shown, only matched against headlines
+  note?: string // the editor's description: shown as the clip's title (clipTitle) and matched against headlines
   reviewed?: boolean // an editor looked at it and kept it
   frame?: Frame // the crop the editor set
   track?: TrackPoint[] // the path of what to follow; the zoom is frame.z
@@ -30,6 +30,19 @@ const SCORE = { marked: 20, winner: 14, still: 18, contested: 5, lowlight: 8, du
 
 const STEAL_SCORE_WITHIN = 10 // seconds
 const hasVideo = (state: PooleanState, g: Game) => !!gameVideoUrl(state, g)
+
+// What a clip shows, in words. The editor's description when there is one (it names who is in it, so no name is added), with the first
+// letter and the players' names capitalised and a final full stop dropped; else the label and the player, "Dunk, Ben".
+export function clipWhat(state: PooleanState, c: Pick<Clip, "note" | "label">): string {
+  if (!c.note) return c.label
+  let t = c.note.trim().replace(/[.\s]+$/, "")
+  for (const p of state.players) {
+    const first = p.name.split(" ")[0]
+    if (first.length > 1) t = t.replace(new RegExp(`\\b${first.replace(/[^A-Za-z]/g, "")}(?=s?\\b|'s\\b)`, "gi"), first)
+  }
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+export const clipTitle = (state: PooleanState, c: Pick<Clip, "note" | "label" | "playerId">): string => (c.note ? clipWhat(state, c) : `${c.label}, ${playerName(state, c.playerId)}`)
 
 // The meaningful words in a line, for matching a headline to what a clip shows.
 const STOP = new Set(["the", "and", "with", "from", "that", "this", "for", "his", "her", "their", "was", "were", "has", "have", "had", "over", "after", "into"])

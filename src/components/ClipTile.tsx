@@ -4,7 +4,7 @@ import { InlineClip } from "@/components/InlineClip"
 import { ClipBackdrop } from "@/components/ClipBackdrop"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import type { Clip } from "@/lib/clips"
+import { clipTitle, clipWhat, type Clip } from "@/lib/clips"
 import { clipSource } from "@/lib/clipCuts"
 import { clipIdOf, posterOf, shareLink, verticalOf } from "@/lib/clipShare"
 import { formatDateDisplay } from "@/lib/format"
@@ -46,6 +46,7 @@ export function ClipTile({ state, clip, className, caption = true }: { state: Po
     void v.play().catch(() => {})
   }
   const name = playerName(state, clip.playerId)
+  const title = clipTitle(state, clip)
   // A link to this play, for any clip that is not rough on someone (those are only shown with that news, never passed around).
   const id = clip.rough?.length ? null : clipIdOf(state, clip)
   return (
@@ -57,11 +58,11 @@ export function ClipTile({ state, clip, className, caption = true }: { state: Po
           <>
             {!playing && <ClipBackdrop state={state} clip={clip} scrim="" poster={poster} className="absolute inset-0" />}
             {/* The tile's own player, for a tap: whole picture, sound and controls. Hidden and empty until then. */}
-            <video ref={video} muted playsInline preload="none" className={playing ? "size-full object-cover" : "hidden"} aria-label={`${clip.label}, ${name}`} />
+            <video ref={video} muted playsInline preload="none" className={playing ? "size-full object-cover" : "hidden"} aria-label={title} />
           </>
         ) : null}
         {!playing && clip.kind !== "still" && (
-          <button type="button" onClick={file ? play : () => setPlaying(true)} className="absolute inset-0 grid place-items-center bg-black/10 text-white transition-colors hover:bg-black/25 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary" aria-label={`Play: ${clip.label}, ${name}`}>
+          <button type="button" onClick={file ? play : () => setPlaying(true)} className="absolute inset-0 grid place-items-center bg-black/10 text-white transition-colors hover:bg-black/25 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary" aria-label={`Play: ${title}`}>
             <span className="grid size-12 place-items-center rounded-full bg-black/55 backdrop-blur-sm">
               <Play className="size-5 translate-x-px fill-current" />
             </span>
@@ -72,11 +73,11 @@ export function ClipTile({ state, clip, className, caption = true }: { state: Po
         <figcaption className="flex min-w-0 items-center gap-2 text-sm">
           <PlayerAvatar id={clip.playerId} name={name} size="sm" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-medium">{clip.label}</span>
+            <span className={cn("block font-medium", clip.note ? "line-clamp-2" : "truncate")}>{clipWhat(state, clip)}</span>
             <span className="block truncate text-xs text-muted-foreground">{name}, {formatDateDisplay(clip.date)}</span>
           </span>
-          {id && clip.kind !== "still" && verticalOf(id) && <VerticalClip url={verticalOf(id)!} title={`${clip.label}, ${name}`} />}
-          {id && <ShareClip id={id} title={`${clip.label}, ${name}`} />}
+          {id && clip.kind !== "still" && verticalOf(id) && <VerticalClip url={verticalOf(id)!} title={title} />}
+          {id && <ShareClip id={id} title={title} />}
         </figcaption>
       )}
     </figure>
@@ -136,7 +137,7 @@ export function ClipButton({ state, clip, label = "Watch the play", compact = fa
         <Film className={compact ? "size-3.5" : "size-4"} />
       </DialogTrigger>
       <DialogContent className="sm:max-w-xl">
-        <DialogTitle>{clip.label}</DialogTitle>
+        <DialogTitle>{clipWhat(state, clip)}</DialogTitle>
         <ClipTile state={state} clip={clip} />
       </DialogContent>
     </Dialog>

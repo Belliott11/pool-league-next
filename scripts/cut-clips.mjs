@@ -81,7 +81,7 @@ for (const c of plan) if (!c.shareable && shares[c.id]) delete shares[c.id]
 const needPoster = plan.filter((c) => c.shareable && (!shares[c.id] || shares[c.id].key !== c.key) && (manifest[c.key] || todo.includes(c)))
 // A shareable clip that knows where the play is (a follow path, or the editor's crop) also gets a vertical video for Instagram stories and
 // reels: 9:16, following the play across, with sound and a caption. Made again when the cut changes or VERTICAL_STYLE is bumped.
-const VERTICAL_STYLE = 2
+const VERTICAL_STYLE = 3
 const canVertical = (c) => c.shareable && !c.still && (c.follow || c.frameX !== null) // a still is a picture, never a video
 const needVertical = plan.filter((c) => canVertical(c) && (manifest[c.key] || todo.includes(c)) && (!shares[c.id]?.vertical || shares[c.id].key !== c.key || shares[c.id].vstyle !== VERTICAL_STYLE))
 if (!dry && (todo.length || needPoster.length || needVertical.length) && !account) {
@@ -132,6 +132,8 @@ function makeVertical(c, local, out) {
   const x = c.follow ? along(c.follow.path, "x") : String(c.frameX)
   const y = c.follow ? along(c.follow.path, "y") : "0.5"
   const day = new Date(`${c.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
+  // The title (the editor's description when there is one) wrapped to the frame; a longer one grows the bar upward.
+  const title = fitCaption(c.title, 640, 48, 3), extra = (title.lines - 1) * title.step
   const vf = [
     // 80% of the height, so the players are bigger than in the whole-height strip, following the play up and down as well as across.
     `crop=w=trunc(ih*0.8*9/16/2)*2:h=trunc(ih*0.8/2)*2:x='clip(iw*(${x})-ow/2,0,iw-ow)':y='clip(ih*(${y})-oh/2,0,ih-oh)'`,
@@ -139,9 +141,9 @@ function makeVertical(c, local, out) {
     "eq=contrast=1.05:saturation=1.15",
     `drawbox=x=0:y=0:w=iw:h=110:color=black@0.35:t=fill`,
     `drawtext=fontfile=${path.join(fonts, "Anybody-Display.ttf")}:textfile=${text("brand.txt", "POOLEAN INTEL")}:fontcolor=white:fontsize=38:x=(w-text_w)/2:y=40`,
-    `drawbox=x=0:y=ih-230:w=iw:h=170:color=black@0.5:t=fill`,
-    `drawbox=x=0:y=ih-230:w=10:h=170:color=0x2f7de1:t=fill`,
-    `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Bold.ttf")}:textfile=${text("title.txt", c.title)}:fontcolor=white:fontsize=48:x=40:y=h-205`,
+    `drawbox=x=0:y=ih-${230 + extra}:w=iw:h=${170 + extra}:color=black@0.5:t=fill`,
+    `drawbox=x=0:y=ih-${230 + extra}:w=10:h=${170 + extra}:color=0x2f7de1:t=fill`,
+    `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Bold.ttf")}:textfile=${text("title.txt", title.text)}:fontcolor=white:fontsize=${title.size}:line_spacing=${title.step - title.size}:x=40:y=h-${205 + extra}`,
     `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Regular.ttf")}:textfile=${text("date.txt", `${day}   intel.poolean.net`)}:fontcolor=white@0.85:fontsize=30:x=42:y=h-135`,
   ].join(",")
   execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(c.start), "-i", local, "-t", String(Math.max(0.5, c.end - c.start)), "-vf", vf,
@@ -247,7 +249,7 @@ if (!dry) save(SHARES, shares)
 // and which play of how many), a different transition into each one, and an end card with the site's address. No sound. Listed in
 // src/data/trailer.json for the site. TRAILER_LOOK=1 makes it again with the same plays (to try a new look).
 const TRAILER = path.join(root, "src/data/trailer.json")
-const TRAILER_STYLE = 5 // bump when the look changes, so the next run makes it again
+const TRAILER_STYLE = 6 // bump when the look changes, so the next run makes it again
 const plays = (fs.existsSync(trailerFile) ? JSON.parse(fs.readFileSync(trailerFile, "utf8")) : []).filter((p) => manifest[p.key])
 const wanted = plays.map((p) => p.key)
 const had = fs.existsSync(TRAILER) ? JSON.parse(fs.readFileSync(TRAILER, "utf8")) : null
@@ -270,7 +272,7 @@ if (!dry && plays.length >= 3 && stale) {
 // anyone with at least three good plays. Made again when a player's plays change or MIXTAPE_STYLE is bumped. Listed in
 // src/data/mixtapes.json; the Player page has the button.
 const MIXTAPES = path.join(root, "src/data/mixtapes.json")
-const MIXTAPE_STYLE = 2
+const MIXTAPE_STYLE = 3
 const tapes = (fs.existsSync(mixtapeFile) ? JSON.parse(fs.readFileSync(mixtapeFile, "utf8")) : []).map((t) => ({ ...t, plays: t.plays.filter((p) => manifest[p.key]) })).filter((t) => t.plays.length >= 3)
 const hadTapes = fs.existsSync(MIXTAPES) ? JSON.parse(fs.readFileSync(MIXTAPES, "utf8")) : {}
 if (!dry && tapes.length) {
@@ -306,7 +308,7 @@ if (!dry && tapes.length) {
 // reels that have it). With the voice each play is called over its own stretch (`call`, reelCalls.ts) and the cards say the date and
 // the address. Listed in src/data/night-reels.json (`voice` says whether it talks); the night recap has the buttons.
 const NIGHT_REELS = path.join(root, "src/data/night-reels.json")
-const NIGHT_STYLE = 2
+const NIGHT_STYLE = 3
 const hadNights = fs.existsSync(NIGHT_REELS) ? JSON.parse(fs.readFileSync(NIGHT_REELS, "utf8")) : {}
 if (!dry && nights.length) {
   const origin = new URL(plan[0].url).origin
@@ -356,6 +358,27 @@ function voiceCues(parts, X, tmp) {
     out.push({ file, at: start + local, tempo, text: p.say })
   })
   return out
+}
+
+// A caption that fits a width: one line at `size` when it can, else smaller and wrapped over up to `max` lines (cut with "..." past
+// that). Hanken Grotesk Bold averages about 0.52 of its size a character. The editor's descriptions can run to a long sentence.
+function fitCaption(s, width, size, max) {
+  const wrap = (sz) => {
+    const per = Math.max(8, Math.floor(width / (0.52 * sz)))
+    const lines = [""]
+    for (const w of s.split(/\s+/)) {
+      const cur = lines[lines.length - 1]
+      if (!cur) lines[lines.length - 1] = w
+      else if ((cur + " " + w).length <= per) lines[lines.length - 1] = cur + " " + w
+      else lines.push(w)
+    }
+    return { lines, per }
+  }
+  let sz = size
+  let { lines, per } = wrap(sz)
+  while (lines.length > 1 && sz > size * 0.72) ({ lines, per } = wrap((sz = Math.round(sz * 0.9))))
+  if (lines.length > max) lines = [...lines.slice(0, max - 1), (lines[max - 1].slice(0, per - 3) + "...")]
+  return { text: lines.join("\n"), size: sz, lines: lines.length, step: Math.round(sz * 1.18) }
 }
 
 // Builds the trailer from the plays' cuts (fetched from `urlOf`) into `out`, and returns its length in whole seconds. Also run by
@@ -418,11 +441,14 @@ function makeTrailer(list, urlOf, out, style = {}) {
     const a = p.reel ? 0 : Math.max(0, at - 3.5), c = dur
     const secs = c - a
     const fadeAt = secs - 1.1
+    // What happened (the editor's description, else what and who), wrapped to fit the bar; a longer one grows the bar upward.
+    const what = fitCaption(style.caption ? style.caption(p) : p.described ? p.label : `${p.label}, ${p.player}`, W * capW - 60, V ? 36 : 42, 3)
+    const extra = (what.lines - 1) * what.step, top = capY + extra, barH = 110 + extra
     const caption = [
       // The bar slides in, and goes with its words (it used to stay up, empty, after the words faded).
-      `drawbox=x=0:y=ih-${capY}:w='min(iw*${capW},iw*${capW}*(t-0.3)/0.35)':h=110:color=black@0.55:t=fill:enable='between(t,0.3,${(fadeAt + 0.15).toFixed(2)})'`,
-      `drawbox=x=0:y=ih-${capY}:w=8:h=110:color=0x2f7de1:t=fill:enable='between(t,0.3,${(fadeAt + 0.15).toFixed(2)})'`,
-      `drawtext=fontfile=${bold}:textfile=${text(style.caption ? style.caption(p) : `${p.label}, ${p.player}`)}:fontcolor=white:fontsize=${V ? 36 : 42}:x=36:y=h-${capY - 14}:alpha='min(1,max(0,(t-0.5)/0.3))*min(1,max(0,(${fadeAt}-t)/0.3))'`,
+      `drawbox=x=0:y=ih-${top}:w='min(iw*${capW},iw*${capW}*(t-0.3)/0.35)':h=${barH}:color=black@0.55:t=fill:enable='between(t,0.3,${(fadeAt + 0.15).toFixed(2)})'`,
+      `drawbox=x=0:y=ih-${top}:w=8:h=${barH}:color=0x2f7de1:t=fill:enable='between(t,0.3,${(fadeAt + 0.15).toFixed(2)})'`,
+      `drawtext=fontfile=${bold}:textfile=${text(what.text)}:fontcolor=white:fontsize=${what.size}:line_spacing=${what.step - what.size}:x=36:y=h-${top - 14}:alpha='min(1,max(0,(t-0.5)/0.3))*min(1,max(0,(${fadeAt}-t)/0.3))'`,
       `drawtext=fontfile=${regular}:textfile=${text(`${month(p.date)}   Play ${i + 1} of ${list.length}`)}:fontcolor=white@0.85:fontsize=26:x=38:y=h-${capY - 70}:alpha='min(1,max(0,(t-0.65)/0.3))*min(1,max(0,(${fadeAt}-t)/0.3))'`,
     ]
     const fit = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1`

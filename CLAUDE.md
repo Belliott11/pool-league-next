@@ -124,7 +124,7 @@ filters. Lines are only saved for visitors (`publishedStories`) at the default f
 ## Clips
 
 - `src/lib/clips.ts` finds clip candidates from the shot log and applies the editor's reviews (`game.clipReviews`, type `ClipReview`):
-  keep or skip, note (never shown, only matched to headlines), crop, trim, who, looks (good or bad per player), follow path, hand-picked
+  keep or skip, note (the editor's description: shown as the clip's title everywhere, tiles, share pages, vertical videos and reel captions, through `clipWhat`/`clipTitle` in clips.ts, which capitalise the first letter and players' names; also matched to headlines), crop, trim, who, looks (good or bad per player), follow path, hand-picked
   stills (keys prefixed `still|`). A "bad" look makes a clip rough for that player: only shown with bad news about them.
 - Editor screens: `src/pages/games/ReviewClips.tsx`, `PlayerClipsPanel` on the Players page, `src/components/CutPreview.tsx`.
 - Following (`src/lib/track.ts`): players are followed automatically from one tap; the ball by hand, a tap every half second. Automatic
