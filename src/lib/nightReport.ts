@@ -1,4 +1,4 @@
-import { describe } from "@/lib/filmRoom"
+import { describe, isCloseMiss } from "@/lib/filmRoom"
 import { playValues, pointsAdded, type PlayValue } from "@/lib/epa"
 import { currentForm } from "@/lib/form"
 import { dramaRanking } from "@/lib/drama"
@@ -56,6 +56,7 @@ export interface NightReport {
   nights: number // their filmed nights so far
   best: PlayValue | null
   fix: PlayValue | null
+  closeMiss: PlayValue | null // their costliest missed close shot that night, when the play to fix is something else
   formBefore: number | null
   formAfter: number | null
   gameOfNight: string | null // the night's most dramatic game, when they played in it
@@ -171,12 +172,14 @@ export function nightReport(state: PooleanState, pid: string, on?: string): Nigh
   const plays = playValues(state, tonight.map((g) => g.id)).filter((p) => p.t !== null)
   const best = plays.filter((p) => (p.player === pid || p.passer === pid) && p.value > 0).sort((x, y) => y.value - x.value)[0] ?? null
   const fix = plays.filter((p) => p.player === pid && p.value < 0).sort((x, y) => x.value - y.value)[0] ?? null
+  const miss = plays.filter((p) => p.player === pid && isCloseMiss(p)).sort((x, y) => x.value - y.value)[0] ?? null
+  const closeMiss = miss && miss !== fix ? miss : null
   // The form rating just before this night and after it.
   const before = prior?.mean ?? (row ? 0 : null)
   const after = row?.history.filter((h) => h.date <= date).at(-1)?.mean ?? null
   const ofNight = dramaRanking(state, date)
   const gameOfNight = ofNight.length > 1 && tonight.some((g) => g.id === ofNight[0].gameId) ? ofNight[0].gameId : null
-  return { pid, date, games: tonight.map((g) => g.id), wins, losses, points, added, twoWay, twoUsual, twoBar, usual: prior?.mean ?? null, bar: prior ? bar : null, beat, grade: prior ? gradeFor(beat) : null, nights, best, fix, formBefore: before, formAfter: after, gameOfNight }
+  return { pid, date, games: tonight.map((g) => g.id), wins, losses, points, added, twoWay, twoUsual, twoBar, usual: prior?.mean ?? null, bar: prior ? bar : null, beat, grade: prior ? gradeFor(beat) : null, nights, best, fix, closeMiss, formBefore: before, formAfter: after, gameOfNight }
 }
 
 export const playLine = (p: PlayValue, name: Name) => describe(p, name)

@@ -54,4 +54,17 @@ describe("scouting card", () => {
   it("returns nothing for a player with no games", () => {
     expect(scoutCard(league, "nobody")).toBeNull()
   })
+  it("puts missed close shots in Work on once a player misses a few and finishes below the league's rate", () => {
+    const others = [m("a", { closeMade: 8, closeAtt: 10 }), m("b", { closeMade: 6, closeAtt: 9 }), m("c", { closeMade: 5, closeAtt: 7 })]
+    const me = m("me", { closeMade: 7, closeAtt: 12, pts: 2, liveTov: 6, stl: 0, ast: 0 })
+    const c = scoutCard([...others, me], "me")!
+    expect(c.workOn.length).toBeLessThanOrEqual(3)
+    const close = c.workOn.find((l) => l.label === "Finishing close shots")!
+    expect(close.text).toBe("7 of 12 close shots made, 5 missed")
+    expect(close.vs).toBe("league: 68%")
+    const few = scoutCard([...others, m("me", { closeMade: 1, closeAtt: 3 })], "me")! // two misses is too few to say
+    expect(few.workOn.map((l) => l.label)).not.toContain("Finishing close shots")
+    const above = scoutCard([...others, m("me", { closeMade: 16, closeAtt: 20 })], "me")!
+    expect(above.workOn.map((l) => l.label)).not.toContain("Finishing close shots")
+  })
 })

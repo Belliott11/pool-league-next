@@ -777,6 +777,14 @@ the phone's "Who are you?", owned by the phone (`add_film_note`, `delete_film_no
 data), shown to everyone, backed up nightly. "Film before you play" (`src/components/PregameFilm.tsx`, `scoutGame`) on both live screens
 until the first basket: each player's go-to kind of shot (5+ shots, not 2s/3s/open/contested) with two of their makes of it to watch.
 
+Close misses (asked 2026-12-09: "areas and clips to work should include close missed buckets"): Points added barely charges a missed
+layup, so lists sorted by value were all turnovers. `isCloseMiss` (filmRoom.ts: a missed 2 within `CLOSE_RANGE` 30 of the basket, or a
+missed dunk) keeps the costliest watchable one in every plays-to-fix list (`withCloseMiss`, game and player film), the night report adds
+"Close one to finish" beside its one to fix (`closeMiss`), the takeaways have a "close shots" kind, and the scouting card's Work on gets
+"Finishing close shots" (made, taken and missed, from the shot log at the same 30) once a player has `MIN_CLOSE_MISSES` (3) and finishes
+below the league's pooled rate, in place of the rim line or the smallest gap; At a glance shows it as "And:" when it is not first. The
+leaderboard's calibrated close band is narrower and left most players under 5 close shots, which is why it is not used here.
+
 ## Season awards voted by the players (2026-11-27)
 
 `src/lib/awardVote.ts`, page `#/games/awards` (`src/pages/games/AwardVote.tsx`: `AwardsPage`, the Games home `AwardsCard`, an Explore

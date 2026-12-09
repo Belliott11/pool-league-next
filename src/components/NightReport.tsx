@@ -77,6 +77,15 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
             <PlaysToWatch state={state} plays={[r.fix]} label="Watch it" />
           </div>
         )}
+        {r.closeMiss && (
+          <div className="flex flex-col gap-1">
+            <p>
+              <span className="text-muted-foreground">Close one to finish: </span>
+              {playLine(r.closeMiss, name)}
+            </p>
+            <PlaysToWatch state={state} plays={[r.closeMiss]} label="Watch it" />
+          </div>
+        )}
         {r.formBefore !== null && r.formAfter !== null && (
           <p>
             <span className="text-muted-foreground">Form rating: </span>

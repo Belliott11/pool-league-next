@@ -64,6 +64,11 @@ export function PlayerGlance({ state, pid }: { state: PooleanState; pid: string 
                 <span className="font-semibold">Work on:</span> {work.label} ({work.text}; {work.vs})
               </li>
             )}
+            {g.close && (
+              <li>
+                <span className="font-semibold">And:</span> {g.close.label} ({g.close.text}; {g.close.vs})
+              </li>
+            )}
           </ul>
         )}
         <MixtapeButton pid={pid} name={playerName(state, pid)} />
