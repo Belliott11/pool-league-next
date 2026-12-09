@@ -319,8 +319,8 @@
     },
     {
       "from": "2026-12-08",
-      "hash": "0fb5c6f4b22d",
-      "source": "Merged by hand on 2026-12-09 (asked): the app's 2026-12-07 rules plus the league rulings and the fuller sections of poolean.net/data/rules.json, keeping whichever version of each part had more",
+      "hash": "c19c88841151",
+      "source": "Merged by hand on 2026-12-09 (asked): the app's 2026-12-07 rules plus the league rulings and the fuller sections of poolean.net/data/rules.json, keeping whichever version of each part had more; Unnecessary roughness made one free throw, to match Free throws (asked 2026-12-09)",
       "sameMath": true,
       "sections": [
         {
@@ -464,7 +464,7 @@
             {
               "title": "Unnecessary roughness",
               "lines": [
-                "A prohibited-contact violation or other unnecessarily rough conduct is two free throws from the three-point line."
+                "A prohibited-contact violation or other unnecessarily rough conduct is one free throw from the three-point line."
               ]
             }
           ]
