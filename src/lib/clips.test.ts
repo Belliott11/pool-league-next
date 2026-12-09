@@ -19,7 +19,7 @@ test("clips rank dunks and blocks over plain buckets, skip games with no video, 
   expect(all[0]).toMatchObject({ kind: "dunk", time: 20, label: "Dunk" })
   expect(all.find((c) => c.kind === "block")).toMatchObject({ playerId: "b", label: "Block on A" })
   expect(bestClips(s, { limit: 10, perGame: 2 })).toHaveLength(2)
-  expect(bestClips(s, { pid: "b", limit: 5 }).map((c) => c.kind).sort()).toEqual(["block"]) // the steal at 90 has no score after it, so it is not a clip
+  expect(bestClips(s, { pid: "b", limit: 5 }).map((c) => c.kind).sort()).toEqual(["block", "steal"]) // the steal at 90 has no score after it, so it is a plain steal
 })
 
 test("a strip mixes kinds of play instead of taking the top three of one", () => {
@@ -96,14 +96,25 @@ test("the editor's mark on a headline wins over the data file, and marking it no
 const full = (events: object[], extra: object = {}) => ({ ...game("w1", "2026-10-01", events), ...extra })
 const st = (g: object) => ({ players: [{ id: "a", name: "A" }, { id: "b", name: "B" }], games: [g] }) as unknown as PooleanState
 
-test("a steal is a clip only when the thief's team scores within ten seconds", () => {
+test("a steal followed by a basket within ten seconds says so; any other steal is a plain one", () => {
   const steal = { id: "s", playerId: "b", opponentId: "a", videoTime: 100 }
   const yes = full([ev("1", "b", 106)], { stealEvents: [steal] })
   const late = full([ev("1", "b", 130)], { stealEvents: [steal] })
   const other = full([ev("1", "a", 106)], { stealEvents: [steal] })
   expect(gameClips(st(yes), yes as never).find((c) => c.kind === "steal")?.label).toBe("Steal from A, then B scores")
-  expect(gameClips(st(late), late as never).some((c) => c.kind === "steal")).toBe(false)
-  expect(gameClips(st(other), other as never).some((c) => c.kind === "steal")).toBe(false)
+  expect(gameClips(st(late), late as never).find((c) => c.kind === "steal")?.label).toBe("Steal from A")
+  expect(gameClips(st(other), other as never).find((c) => c.kind === "steal")?.label).toBe("Steal from A")
+})
+
+test("passes, stops and offensive rebounds are clips too, and one moment shows once in a strip", () => {
+  const g = { ...full([ev("1", "b", 20, { assistId: "c", points: 3 }), ev("2", "a", 40, { made: false, contestLevel: "heavy", defenderIds: ["b"] }), ev("3", "a", 60, { made: false, rebounderId: "d" })], { stealEvents: [] }), teamA: ["a", "d"], teamB: ["b", "c"] }
+  const s = { players: ["a", "b", "c", "d"].map((id) => ({ id, name: id.toUpperCase() })), games: [g] } as unknown as PooleanState
+  const clips = gameClips(s, g as never)
+  expect(clips.find((c) => c.kind === "assist")).toMatchObject({ playerId: "c", label: "Assist to B for 3", who: ["b"] })
+  expect(clips.find((c) => c.kind === "stop")).toMatchObject({ playerId: "b", label: "Stop on A" })
+  expect(clips.find((c) => c.kind === "board")).toMatchObject({ playerId: "d", label: "Offensive rebound off A's miss" })
+  const strip = bestClips(s, { limit: 6 })
+  expect(strip.filter((c) => c.time === 20)).toHaveLength(1)
 })
 
 test("the last basket of a close game that put the winners ahead is the game winner", () => {

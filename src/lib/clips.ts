@@ -12,7 +12,7 @@ export interface Clip {
   date: string
   time: number // seconds into the game's video
   playerId: string
-  kind: "marked" | "winner" | "still" | "lowlight" | "contested" | "dunk" | "three" | "block" | "steal" | "beat" | "shot"
+  kind: "marked" | "winner" | "still" | "lowlight" | "contested" | "dunk" | "three" | "block" | "steal" | "beat" | "shot" | "assist" | "stop" | "board"
   marked?: boolean // an editor flagged it as a good clip (a highlight on the game's reel)
   from?: number // for a marked clip, the stretch the editor cut, in seconds
   to?: number
@@ -28,7 +28,7 @@ export interface Clip {
   rough?: string[] // players it goes badly for: shown with stories about that, never on their highlights
 }
 
-const SCORE = { marked: 20, winner: 14, still: 18, contested: 5, lowlight: 8, dunk: 6, block: 5, three: 4, beat: 4, steal: 3, shot: 1 } as const
+const SCORE = { marked: 20, winner: 14, still: 18, contested: 5, lowlight: 8, dunk: 6, block: 5, three: 4, beat: 4, steal: 3, shot: 1, assist: 3, stop: 2, board: 2 } as const
 
 const STEAL_SCORE_WITHIN = 10 // seconds
 const hasVideo = (state: PooleanState, g: Game) => !!gameVideoUrl(state, g)
@@ -172,12 +172,29 @@ export function rawClips(state: PooleanState, g: Game): Clip[] {
     const label = e.id === winnerId ? "Game winner" : e.dunk ? "Dunk" : e.points === 3 ? (heavy ? "Contested three" : "Three") : e.contestLevel === "beat" ? "Beat the defender and finished" : heavy ? "Contested bucket" : "Bucket"
     out.push({ ...base, time: e.videoTime, playerId: e.scorerId, kind, label, score: SCORE[kind] + (heavy ? 3 : 0) + (e.assistId ? 0.5 : 0) })
   }
+  // The rest of the game, so a player whose baskets are all ordinary shots still has other kinds of play on film: the pass that set up a
+  // basket (the passer's clip; a pass into a dunk or a 3 counts for more), a heavily or medium contested miss (each defender's stop), and
+  // an offensive rebound (a moment after the miss). Same moment as a basket's clip, so bestClips never shows both in one strip.
+  for (const e of g.scoringEvents) {
+    if (typeof e.videoTime !== "number" || e.points === 1) continue
+    const made = e.made !== false
+    if (made && e.assistId && teamOf(e.assistId) && !taken(e.videoTime, e.assistId))
+      out.push({ ...base, time: e.videoTime, playerId: e.assistId, kind: "assist", label: `Assist to ${playerName(state, e.scorerId)}${e.dunk ? " for the dunk" : e.points === 3 ? " for 3" : ""}`, score: SCORE.assist + (e.dunk || e.points === 3 ? 2 : 0) + (e.contestLevel === "heavy" ? 1 : 0), who: [e.scorerId] })
+    if (!made && !e.blockerId && (e.contestLevel === "heavy" || e.contestLevel === "medium"))
+      for (const d of e.defenderIds ?? []) if (teamOf(d) && teamOf(d) !== teamOf(e.scorerId) && !taken(e.videoTime, d))
+        out.push({ ...base, time: e.videoTime, playerId: d, kind: "stop", label: `Stop on ${playerName(state, e.scorerId)}`, score: SCORE.stop + (e.contestLevel === "heavy" ? 1 : 0) + (e.points === 3 ? 0 : 0.5) })
+    if (!made && e.rebounderId && teamOf(e.rebounderId) && teamOf(e.rebounderId) === teamOf(e.scorerId) && !taken(e.videoTime, e.rebounderId))
+      out.push({ ...base, time: e.videoTime + 1.5, playerId: e.rebounderId, kind: "board", label: e.rebounderId === e.scorerId ? "Grabs their own miss" : `Offensive rebound off ${playerName(state, e.scorerId)}'s miss`, score: SCORE.board })
+  }
   // A steal is only a clip when the thief's team scores right after it.
   for (const s of g.stealEvents) {
     if (typeof s.videoTime !== "number" || taken(s.videoTime, s.playerId)) continue
     const t = teamOf(s.playerId)
     const goal = made.find((e) => teamOf(e.scorerId) === t && e.videoTime! > s.videoTime! && e.videoTime! - s.videoTime! <= STEAL_SCORE_WITHIN)
-    if (!goal) continue
+    if (!goal) {
+      out.push({ ...base, time: s.videoTime, playerId: s.playerId, kind: "steal", label: `Steal from ${playerName(state, s.opponentId)}`, score: SCORE.steal - 1 })
+      continue
+    }
     out.push({ ...base, time: s.videoTime, playerId: s.playerId, kind: "steal", label: `Steal from ${playerName(state, s.opponentId)}, then ${playerName(state, goal.scorerId)} scores`, score: SCORE.steal + 2 })
   }
   // A couple of bad ones: a shot that missed and went out of bounds, for stories about things going badly.
@@ -206,11 +223,12 @@ export function bestClips(state: PooleanState, opts: { pid?: string; mood?: "bad
   const out: Clip[] = []
   const count = (f: (c: Clip) => boolean) => out.filter(f).length
   while (out.length < limit && pool.length) {
-    const open = pool.filter((c) => count((o) => o.gameId === c.gameId) < perGame)
+    // One moment once: the pass and the basket it set up are the same few seconds of video.
+    const open = pool.filter((c) => count((o) => o.gameId === c.gameId) < perGame && !out.some((o) => o.gameId === c.gameId && Math.abs(o.time - c.time) <= 3))
     if (!open.length) break
     // Earlier in the sorted pool wins a tie, so the order above still decides between equals.
     const said = about ? noteTerms(about) : null
-    const worth = (c: Clip) => (said ? 6 * likeness(c, said) : 0) + c.score + (c.marked ? 100 : c.reviewed ? 60 : 0) + (pid && c.good?.includes(pid) ? 8 : 0) - 2 * count((o) => o.kind === c.kind) - 1.5 * count((o) => o.playerId === c.playerId)
+    const worth = (c: Clip) => (said ? 6 * likeness(c, said) : 0) + c.score + (c.marked ? 100 : c.reviewed ? 60 : 0) + (pid && c.good?.includes(pid) ? 8 : 0) - (pid ? 5 : 2) * count((o) => o.kind === c.kind) - 1.5 * count((o) => o.playerId === c.playerId)
     const pick = open.reduce((best, c) => (worth(c) > worth(best) ? c : best))
     out.push(pick)
     pool = pool.filter((c) => c !== pick)

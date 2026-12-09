@@ -131,6 +131,11 @@ filters. Lines are only saved for visitors (`publishedStories`) at the default f
   while the note reads the same, so an edited or new note shows the plain label until "rewrite the captions" (on request: write a line for
   every kept review whose note has no matching caption). Shown on tiles, the clip dialog, headline pictures, share titles, vertical videos and
   reel captions (`fitCaption` in cut-clips wraps long ones).
+- Kinds of play (asked 2026-12-09: most players' clips were all their own shots): besides makes, blocks and steals, `rawClips` offers the
+  passer's assist (`assist`, the scorer in `who`), each defender's stop on a medium or heavily contested miss (`stop`), offensive rebounds
+  (`board`, 1.5 s after the miss) and every steal (with "then X scores" when a basket follows within 10 s). `bestClips` never shows one
+  moment twice in a strip (3 s apart in the same game) and, for one player's strip, costs a repeated kind 5 instead of 2. On 2026-12-09 Adam
+  had 16 assists and 22 stops on film and no clip of either.
 - Editor screens: `src/pages/games/ReviewClips.tsx`, `PlayerClipsPanel` on the Players page, `src/components/CutPreview.tsx`.
 - Following (`src/lib/track.ts`): players are followed automatically from one tap; the ball by hand, a tap every half second. Automatic
   ball finding failed on this footage, so do not retry it. "Follow whoever has the ball" chains players: the editor taps the carrier at
