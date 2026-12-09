@@ -201,6 +201,14 @@ voice en_US-ryan-high, installed and cached by cut-clips.yml; `PIPER` and `PIPER
 sped up to 1.3x at most to fit. Without Piper the reels are made silent as before; `voice` in night-reels.json tells `NightReelButton` to
 start with sound.
 
+## Clips through the edge cache (2026-12-09)
+
+Everything played from the bucket goes through `https://poolean.net/v/<key>`, a route on Adam's Worker (`web/src/videos.ts` in
+AdamMirmina/poolean#100) that keeps each file in Cloudflare's edge cache (a year for `clips/`, a day for the rest), answers byte ranges and
+sends CORS for both site addresses. `VIDEO_CACHED`, `VIDEO_BUCKET` and `viaCache` in `src/lib/clipCuts.ts`; `clipSource` and `VIDEO_HOST`
+use it. Saved addresses and cut keys keep the bucket's r2.dev address, and cut-clips still uploads to the bucket. Poolean also keeps each
+short clip on the phone after its first play (`videoSource` in its `src/lib/video.ts`).
+
 ## Score on the game video
 
 `src/components/ScoreOverlay.tsx` (around `GameVideo` in `GameVideoPanel.tsx`), `src/lib/scoreAt.ts`: a score bug in the corner of the
@@ -456,7 +464,11 @@ first ball, last touch out of bounds, loose balls, three fouls and you are out, 
 ball; the Rough play section and the majority rule for disputed calls are gone) because rules.json was not republished; its hash is
 `hashOf` of that text, so a published copy with the same words is seen as unchanged. It carries `sameMath: true` (its scoring,
 possession and boundary lines only write down how games were already played), which keeps `sameMathRules` pooling across it. The
-league's clarifications the same day answered held ball (no jump balls, they grapple for it) and uneven teams (nothing changes). `src/lib/rulebook.ts` matches each game to the version on its date, diffs versions line by line and sorts each change by section
+league's clarifications the same day answered held ball (no jump balls, they grapple for it) and uneven teams (nothing changes). The
+2026-12-08 version is merged by hand (asked 2026-12-09): Adam's republished rules.json was his 2026-11-14 file plus those two rulings, so
+it lacked the app's 2026-12-07 edits; Ben chose, part by part, whichever version had more (the three 2026-12-07 lines, Loose balls, three
+fouls, the 2026-12-07 free throws; the file's Rough play, majority rule, Unnecessary roughness and fuller Contact). The stale file's hash is in
+`book.ignored`, which scripts/rulebook.mjs skips, and AdamMirmina/poolean has the merged text for his rules.json. `src/lib/rulebook.ts` matches each game to the version on its date, diffs versions line by line and sorts each change by section
 (scoring, possession, boundaries, defense and contact, other). Only scoring, possession and boundaries split the model rates
 (`sameMathRules`, used by `epa.ts` and `shotChoice.ts`, leaning on every game until the new rules have 8); the expected changes are to
 defense and contact, which leave the math pooled. Once the rulebook has changed: the Filters menu offers "Only games under the current
@@ -1064,4 +1076,4 @@ failed contrast once the table led Overview). Poolean's ported screens follow th
 
 ## Ideas not built
 
-- A custom domain on the R2 bucket, for caching and no rate limit (`r2.dev` is rate-limited). Needs a domain on Cloudflare.
+- Faster clips beyond the edge cache: a lighter copy of each clip for the silent loops.
