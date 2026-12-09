@@ -21,6 +21,7 @@ export interface Glance {
   ts: number | null // true shooting, whole percent
   best: Line | null
   work: Line | null
+  close: Line | null // the close-shot line from Work on, when it is not already the first
   comp: Comp | null
 }
 
@@ -42,6 +43,7 @@ export function playerGlance(state: PooleanState, pid: string): Glance | null {
     ts: tsa > 0 ? Math.round((row.totals.pts / (2 * tsa)) * 100) : null,
     best: card?.strengths[0] ?? null,
     work: card?.workOn[0] ?? null,
+    close: card?.workOn.slice(1).find((l) => l.label === "Finishing close shots") ?? null,
     comp: nbaComps(metrics).get(pid) ?? null,
   }
 }

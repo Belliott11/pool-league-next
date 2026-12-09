@@ -14,6 +14,16 @@ export const MIN_PLAYER = 5 // across a player's games
 
 export type { Name }
 
+// A missed close shot: a 2 from inside the close band (the shot charts' 30, measured from the basket) or a missed dunk. These cost a
+// trip only a little in Points added, so a list sorted by value alone filled up with turnovers and never showed them; plays to fix
+// always keep a spot for the costliest one (`withCloseMiss`), and the night report shows one beside its play to fix (asked 2026-12-09).
+export const CLOSE_RANGE = 30
+export function isCloseMiss(p: PlayValue): boolean {
+  if (p.kind !== "shot" || p.made || p.points !== 2) return false
+  if (p.shotType === "dunk") return true
+  return !!p.spot && Math.hypot(p.spot.x - 50, p.spot.y) <= CLOSE_RANGE
+}
+
 
 // One play in a sentence (playWords.ts): "Zach hits a 3 off Ben's pass after getting past Ian."
 export function describe(p: PlayValue, name: Name): string {
@@ -34,6 +44,7 @@ const KINDS: Kind[] = [
   { key: "heave", label: "deep heaves", test: (p) => p.shotType === "deepHeave" },
   { key: "open", label: "open shots", test: (p) => p.contest === "none" || p.contest === "beat" },
   { key: "heavy", label: "heavily contested shots", test: (p) => p.contest === "heavy" },
+  { key: "close", label: "close shots", test: (p) => p.points === 2 && (p.shotType === "dunk" || (!!p.spot && Math.hypot(p.spot.x - 50, p.spot.y) <= CLOSE_RANGE)) },
   { key: "two", label: "2s", test: (p) => p.points === 2 },
   { key: "three", label: "3s", test: (p) => p.points === 3 },
 ]
@@ -81,6 +92,16 @@ const top = (ps: PlayValue[], dir: 1 | -1, cut: number) =>
       .sort((a, b) => dir * (b.value - a.value) || (a.t ?? 0) - (b.t ?? 0)),
   )
 
+// Plays to fix with the costliest watchable close miss among `ps` kept in: added in place of the last play when the list has none.
+export function withCloseMiss(list: PlayValue[], ps: PlayValue[]): PlayValue[] {
+  if (list.some(isCloseMiss)) return list
+  const miss = watchable(ps)
+    .filter(isCloseMiss)
+    .sort((a, b) => a.value - b.value || (a.t ?? 0) - (b.t ?? 0))[0]
+  if (!miss) return list
+  return [...(list.length >= SHOW ? list.slice(0, SHOW - 1) : list), miss]
+}
+
 export interface TeamFilm {
   side: 0 | 1
   worked: PlayValue[]
@@ -94,7 +115,7 @@ export function gameFilm(state: PooleanState, gameId: string): TeamFilm[] {
   return ([0, 1] as const).map((s) => {
     const ours = plays.filter((p) => p.side === s)
     const theirs = plays.filter((p) => p.side !== s)
-    return { side: s, worked: top(ours, 1, 0.3), didnt: top(ours, -1, 0.3), mine: takeaways(ours, MIN_GAME), hurt: takeaways(theirs, MIN_GAME).best }
+    return { side: s, worked: top(ours, 1, 0.3), didnt: withCloseMiss(top(ours, -1, 0.3), ours), mine: takeaways(ours, MIN_GAME), hurt: takeaways(theirs, MIN_GAME).best }
   })
 }
 
@@ -132,10 +153,13 @@ export function playerFilm(state: PooleanState, pid: string, vs: string | null =
   }
   return {
     worked: top(mine, 1, 0.3),
-    didnt: top(
+    didnt: withCloseMiss(
+      top(
+        mine.filter((p) => p.player === pid),
+        -1,
+        0.3,
+      ),
       mine.filter((p) => p.player === pid),
-      -1,
-      0.3,
     ),
     stops,
     scoredOn,

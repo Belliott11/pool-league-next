@@ -1,6 +1,6 @@
 import { describe as group, expect, it } from "vitest"
 import type { PlayValue } from "./epa"
-import { describe, takeaways } from "./filmRoom"
+import { describe, isCloseMiss, SHOW, takeaways, withCloseMiss } from "./filmRoom"
 
 const play = (o: Partial<PlayValue>): PlayValue => ({
   gameId: "g", date: "2027-06-01", id: Math.random().toString(36), kind: "shot", t: 10, side: 0, player: "z", passer: null, defenders: [], forcer: null,
@@ -41,5 +41,21 @@ group("play sentences", () => {
 group("no doubled words", () => {
   it("drops 'off the catch' when the pass is named", () => {
     expect(describe(play({ shotType: "catchAndShoot", passer: "b" }), name)).toBe("Zach hits a 2 off Ben's pass.")
+  })
+  it("reads a missed 2 near the basket or a missed dunk as a close miss", () => {
+    expect(isCloseMiss(play({ made: false, end: "lost", spot: { x: 50, y: 10 } }))).toBe(true)
+    expect(isCloseMiss(play({ made: false, end: "lost", shotType: "dunk" }))).toBe(true)
+    expect(isCloseMiss(play({ made: false, end: "lost", spot: { x: 50, y: 50 } }))).toBe(false) // mid range
+    expect(isCloseMiss(play({ made: true, spot: { x: 50, y: 10 } }))).toBe(false)
+    expect(isCloseMiss(play({ made: false, points: 3, end: "out", spot: { x: 50, y: 10 } }))).toBe(false)
+  })
+  it("keeps a spot in plays to fix for the costliest close miss", () => {
+    const tos = Array.from({ length: SHOW }, (_, i) => play({ kind: "turnover", value: -0.6 - i / 10, end: null }))
+    const miss = play({ made: false, end: "lost", value: -0.2, spot: { x: 48, y: 6 } })
+    const out = withCloseMiss(tos, [...tos, miss])
+    expect(out).toHaveLength(SHOW)
+    expect(out.at(-1)).toBe(miss)
+    expect(withCloseMiss(tos, tos)).toBe(tos)
+    expect(withCloseMiss(tos, [...tos, { ...miss, t: null }])).toBe(tos) // no video, nothing to watch
   })
 })

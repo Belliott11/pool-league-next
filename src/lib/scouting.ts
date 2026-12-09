@@ -8,6 +8,10 @@ export const EARLY_SHOTS = 20
 const MIN_ZONE_SHOTS = 5 // a zone percentage needs this many shots to be compared at all
 const MIN_GAP = 0.5 // standard deviations from the league's middle before a gap is worth a line
 const MIN_SHARE_GAP = 0.15 // a shot-mix share this far from the league's middle is a tendency
+// Close shots for Work on: a 2 within CLOSE_RANGE of the basket (the shot charts' band, insight.ts `shotZone`, filmRoom.ts) or a dunk.
+// The leaderboard's calibrated close band is narrower and left most players under MIN_ZONE_SHOTS, so missed close shots never showed.
+const CLOSE_RANGE = 30
+export const MIN_CLOSE_MISSES = 3
 
 // The leaderboard row fields this needs, so the card can be built (and tested) without the classic compute layer.
 export interface BoardRow {
@@ -37,6 +41,8 @@ export interface Metrics {
   liveTov: number
   fg: number | null
   rimFg: number | null
+  closeMade?: number // 2s inside CLOSE_RANGE (or dunks) made and taken, from the shot log, for the close-shot line in Work on
+  closeAtt?: number
   lineFg: number | null
   deepFg: number | null
   rimShare: number | null
@@ -80,12 +86,16 @@ const zone = (m: number, a: number) => (a >= MIN_ZONE_SHOTS ? m / a : null)
 // Every player's numbers, from the board rows plus the shot log (beat shots, who got beat).
 export function metricsFor(state: PooleanState, rows: BoardRow[]): Metrics[] {
   const beat = new Map(beatRates(state).map((r) => [r.id, r]))
-  const shots = new Map<string, { att: number; made: number; beat: number; nbAtt: number; nbMade: number }>()
+  const shots = new Map<string, { att: number; made: number; beat: number; nbAtt: number; nbMade: number; closeAtt: number; closeMade: number }>()
   for (const g of state.games.filter(countsForBeatRate)) {
     for (const e of g.scoringEvents) {
       if (e.points !== 2 && e.points !== 3) continue
-      const s = shots.get(e.scorerId) ?? shots.set(e.scorerId, { att: 0, made: 0, beat: 0, nbAtt: 0, nbMade: 0 }).get(e.scorerId)!
+      const s = shots.get(e.scorerId) ?? shots.set(e.scorerId, { att: 0, made: 0, beat: 0, nbAtt: 0, nbMade: 0, closeAtt: 0, closeMade: 0 }).get(e.scorerId)!
       s.att++
+      if (e.points === 2 && (e.dunk === true || e.shotType === "dunk" || (e.shotLocation && Math.hypot(e.shotLocation.x - 50, e.shotLocation.y) <= CLOSE_RANGE))) {
+        s.closeAtt++
+        if (e.made !== false) s.closeMade++
+      }
       if (e.contestLevel === "beat") s.beat++
       else {
         s.nbAtt++
@@ -111,6 +121,8 @@ export function metricsFor(state: PooleanState, rows: BoardRow[]): Metrics[] {
         liveTov: r.liveTovPer25,
         fg: zone(sh.fgm, sh.fga),
         rimFg: zone(sh.closeM, sh.closeA),
+        closeMade: s?.closeMade ?? 0,
+        closeAtt: s?.closeAtt ?? 0,
         lineFg: zone(sh.tpArcM, sh.tpArcA),
         deepFg: zone(sh.tpDeepM, sh.tpDeepA),
         rimShare: share(sh.closeA, sh.fga),
@@ -138,6 +150,15 @@ export interface Card {
 
 const TOP = 3
 
+function closeLine(all: Metrics[], me: Metrics): Line | null {
+  const att = me.closeAtt ?? 0
+  const made = me.closeMade ?? 0
+  const lAtt = all.reduce((n, m) => n + (m.closeAtt ?? 0), 0)
+  const lMade = all.reduce((n, m) => n + (m.closeMade ?? 0), 0)
+  if (att - made < MIN_CLOSE_MISSES || lAtt === 0 || made / att >= lMade / lAtt) return null
+  return { label: "Finishing close shots", text: `${made} of ${att} close shots made, ${att - made} missed`, vs: `league: ${pc(lMade / lAtt)}` }
+}
+
 export function scoutCard(all: Metrics[], id: string): Card | null {
   const me = all.find((m) => m.id === id)
   if (!me) return null
@@ -157,6 +178,15 @@ export function scoutCard(all: Metrics[], id: string): Card | null {
   const line = (g: (typeof gaps)[number]): Line => ({ label: g.stat.label, text: g.stat.text(g.v), vs: `league middle: ${g.stat.text(g.mid)}` })
   const strengths = gaps.filter((g) => g.z >= MIN_GAP).sort((a, b) => b.z - a.z).slice(0, TOP).map(line)
   const workOn = gaps.filter((g) => g.z <= -MIN_GAP).sort((a, b) => a.z - b.z).slice(0, TOP).map(line)
+  // Missed close shots always get a line in Work on (asked 2026-12-09), with the count, once a player has missed MIN_CLOSE_MISSES and
+  // finishes below the league's rate (pooled, since close shots are few): in place of the rim line if it is there, else of the smallest gap.
+  const close = closeLine(all, me)
+  if (close) {
+    const rim = workOn.findIndex((l) => l.label === "Finishing at the rim")
+    if (rim >= 0) workOn.splice(rim, 1)
+    else if (workOn.length >= TOP) workOn.pop()
+    workOn.push(close)
+  }
 
   const tendency = (key: "rimShare" | "lineShare" | "deepShare", name: string, pctKey: "rimFg" | "lineFg" | "deepFg") => {
     const v = me[key]
