@@ -201,6 +201,14 @@ voice en_US-ryan-high, installed and cached by cut-clips.yml; `PIPER` and `PIPER
 sped up to 1.3x at most to fit. Without Piper the reels are made silent as before; `voice` in night-reels.json tells `NightReelButton` to
 start with sound.
 
+## Clips through the edge cache (2026-12-09)
+
+Everything played from the bucket goes through `https://poolean.net/v/<key>`, a route on Adam's Worker (`web/src/videos.ts` in
+AdamMirmina/poolean#100) that keeps each file in Cloudflare's edge cache (a year for `clips/`, a day for the rest), answers byte ranges and
+sends CORS for both site addresses. `VIDEO_CACHED`, `VIDEO_BUCKET` and `viaCache` in `src/lib/clipCuts.ts`; `clipSource` and `VIDEO_HOST`
+use it. Saved addresses and cut keys keep the bucket's r2.dev address, and cut-clips still uploads to the bucket. Poolean also keeps each
+short clip on the phone after its first play (`videoSource` in its `src/lib/video.ts`).
+
 ## Score on the game video
 
 `src/components/ScoreOverlay.tsx` (around `GameVideo` in `GameVideoPanel.tsx`), `src/lib/scoreAt.ts`: a score bug in the corner of the
@@ -1064,4 +1072,4 @@ failed contrast once the table led Overview). Poolean's ported screens follow th
 
 ## Ideas not built
 
-- A custom domain on the R2 bucket, for caching and no rate limit (`r2.dev` is rate-limited). Needs a domain on Cloudflare.
+- Faster clips beyond the edge cache: a lighter copy of each clip for the silent loops.
