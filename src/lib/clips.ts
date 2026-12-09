@@ -3,6 +3,7 @@ import type { ClipReview, Game, PooleanState } from "@/lib/types"
 import type { Frame } from "@/lib/frameType"
 import type { TrackPoint } from "@/lib/trackCore"
 import { gameVideoUrl } from "@/lib/videoUrl"
+import CAPTIONS from "@/data/clip-captions.json"
 
 // Plays worth showing: logged moments (made shots, blocks, steals) in games that have a recording, ranked by how much they look like a
 // highlight. Nothing here is new data; it reads the shot log and the video times already tagged.
@@ -17,7 +18,8 @@ export interface Clip {
   to?: number
   label: string // "Dunk", "Block on Ben"
   score: number
-  note?: string // the editor's description: never shown, only matched against headlines
+  note?: string // the editor's description: never shown; it decides where the clip goes (noteTerms, notePlayers)
+  caption?: string // the shown line, tidied from the note by hand (src/data/clip-captions.json); only while the note is unchanged
   reviewed?: boolean // an editor looked at it and kept it
   frame?: Frame // the crop the editor set
   track?: TrackPoint[] // the path of what to follow; the zoom is frame.z
@@ -35,6 +37,80 @@ const hasVideo = (state: PooleanState, g: Game) => !!gameVideoUrl(state, g)
 const STOP = new Set(["the", "and", "with", "from", "that", "this", "for", "his", "her", "their", "was", "were", "has", "have", "had", "over", "after", "into"])
 export const words = (t: string) => [...new Set((t.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w)))]
 
+// The editor's descriptions are never shown; they decide where a clip goes. noteTerms reads a line as the things a clip can show, so
+// "slams", "dunked" and "posterizes" all match a headline's "dunk", and "3", "three" and "deep" are one thing.
+const SAME: [RegExp, string][] = [
+  [/^(dunk|slam|jam|poster|posteriz|stuffs?it)/, "dunk"],
+  [/^(three|3|deep|trey|sniper|downtown|heave)$/, "three"],
+  [/^(threes|deeps|heaves|treys)$/, "three"],
+  [/^(two|2|mid|midrange)$/, "two"],
+  [/^(assist|pass|dime|feed|dish|inbound)/, "pass"],
+  [/^(block|stuff|swat|reject|denied)/, "block"],
+  [/^(steal|stole|strip|swipe)/, "steal"],
+  [/^(miss|airball|airs?$|brick|clank)/, "miss"],
+  [/^(rebound|putback|board|mebound|tip)/, "putback"],
+  [/^(lay|layup|finger)/, "layup"],
+  [/^(hook|skyhook)/, "hook"],
+  [/^(contest|defender|tough|heavily|hanging)/, "contested"],
+  [/^(drive|drives|past|beat|blow)/, "drive"],
+  [/^(win|winner|game)$/, "winner"],
+  [/^(fall|falling|water|pool)/, "falling"],
+]
+const NOTE_STOP = new Set([...STOP, "him", "his", "gets", "got", "then", "right", "way", "out", "all", "one", "off", "for", "but", "the", "and", "who", "its"])
+export function noteTerms(t: string): string[] {
+  const out = new Set<string>()
+  for (const raw of t.toLowerCase().replace(/\bput\s*backs?\b/g, "putback").match(/[a-z]+|\d+/g) ?? []) {
+    if (NOTE_STOP.has(raw) || (raw.length < 3 && !/\d/.test(raw))) continue
+    const syn = SAME.find(([re]) => re.test(raw))
+    out.add(syn ? syn[1] : raw.replace(/(ing|ed|es|s)$/, "") || raw)
+  }
+  return [...out]
+}
+// How much a clip looks like a line: what the editor wrote counts five times what the shot log calls it.
+export const likeness = (c: Pick<Clip, "label" | "note">, said: string[]) =>
+  5 * (c.note ? noteTerms(c.note).filter((w) => said.includes(w)).length : 0) + noteTerms(c.label).filter((w) => said.includes(w)).length
+
+// Who a note puts in the clip besides its player, and who it goes badly for: named on the wrong end of the play ("dunks on Lukas",
+// "posterizes Sean", "past a beat Alex") or missing it ("Zach airs a 3"). The editor's own good or bad marks always win.
+const AGAINST = /\b(on|posteriz\w*|past|over|beat|beats)\s+(?:a\s+)?(?:beat\s+|defeated\s+)?$/
+const ROUGH_AFTER = /^\s*(miss\w*|airball\w*|airs|loses|lost|throws it off|puts it into his own|almost scores on himself|thinks he)/
+export function notePlayers(state: PooleanState, c: Pick<Clip, "note" | "playerId">, looks: Record<string, string> = {}): { who: string[]; rough: string[] } {
+  const who: string[] = [], rough: string[] = []
+  if (!c.note) return { who, rough }
+  const t = c.note.toLowerCase()
+  for (const p of state.players) {
+    const first = p.name.split(" ")[0].toLowerCase().replace(/[^a-z]/g, "")
+    if (first.length < 2) continue
+    const re = new RegExp(`\\b${first}(?:'?s)?\\b`, "g")
+    let m: RegExpExecArray | null
+    let named = false, bad = false
+    while ((m = re.exec(t))) {
+      named = true
+      if (AGAINST.test(t.slice(0, m.index)) || ROUGH_AFTER.test(t.slice(m.index + m[0].length))) bad = true
+    }
+    if (!named) continue
+    if (p.id !== c.playerId) who.push(p.id)
+    if (bad && looks[p.id] !== "good") rough.push(p.id)
+  }
+  return { who, rough }
+}
+
+// The shown line for a reviewed clip: written from the editor's note in src/data/clip-captions.json, kept only while the note still reads
+// the same (`of` is the note's hash), so an edited note goes back to the plain label until its caption is written again.
+const noteHash = (s: string) => {
+  let h = 0x811c9dc5
+  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0
+  return h.toString(36)
+}
+export function captionFor(gameId: string, key: string, note?: string): string | undefined {
+  const c = (CAPTIONS as Record<string, { of: string; text: string }>)[`${gameId}|${key}`]
+  return c && note?.trim() && c.of === noteHash(note.trim()) ? c.text : undefined
+}
+// What a clip shows, in words: its caption, else the label ("Dunk"). clipTitle adds the player to a label ("Dunk, Ben"); a caption
+// already names who is in it.
+export const clipWhat = (c: Pick<Clip, "caption" | "label">): string => c.caption ?? c.label
+export const clipTitle = (state: PooleanState, c: Pick<Clip, "caption" | "label" | "playerId">): string => c.caption ?? `${c.label}, ${playerName(state, c.playerId)}`
+
 // A still has its own keys, so one made from a clip's frame never overwrites that clip's review.
 export const reviewKey = (c: { time: number; playerId: string; kind?: string }) => `${c.kind === "still" ? "still|" : ""}${Math.round(c.time)}|${c.playerId}`
 
@@ -43,18 +119,20 @@ export function gameClips(state: PooleanState, g: Game): Clip[] {
   if (!hasVideo(state, g) || g.liveInProgress) return []
   const reviews = new Map((g.clipReviews ?? []).filter((r) => !r.still).map((r) => [r.key, r]))
   // A frame an editor picked by hand is a clip in its own right, held as a still.
-  const stills: Clip[] = (g.clipReviews ?? []).filter((r) => r.still && r.verdict === "keep").map((r) => reviewed({ gameId: g.id, date: g.date, time: r.still!.time, playerId: r.still!.playerId, kind: "still", label: "Still", score: SCORE.still }, r))
+  const stills: Clip[] = (g.clipReviews ?? []).filter((r) => r.still && r.verdict === "keep").map((r) => reviewed({ gameId: g.id, date: g.date, time: r.still!.time, playerId: r.still!.playerId, kind: "still", label: "Still", score: SCORE.still }, r, state))
   return [...stills, ...rawClips(state, g).flatMap((c) => {
     const r = reviews.get(reviewKey(c))
     if (!r) return [c]
     if (r.verdict === "skip") return []
-    return [reviewed(c, r)]
+    return [reviewed(c, r, state)]
   })]
 }
 
-const reviewed = (c: Clip, r: ClipReview): Clip => {
+const reviewed = (c: Clip, r: ClipReview, state?: PooleanState): Clip => {
   const looks = Object.entries(r.looks ?? {})
-  return { ...c, ...(r.note?.trim() ? { note: r.note.trim() } : {}), reviewed: true, frame: r.frame, ...(r.track?.length && !r.still ? { track: r.track } : {}) /* a still is one frame: never followed, even if made from a followed clip */, ...(r.from !== undefined && r.to !== undefined && r.to > r.from ? { from: r.from, to: r.to } : {}), who: r.who, good: looks.filter(([, v]) => v === "good").map(([id]) => id), rough: [...new Set([...(c.rough ?? []).filter((id) => r.looks?.[id] !== "good"), ...looks.filter(([, v]) => v === "bad").map(([id]) => id)])] }
+  const said = state ? notePlayers(state, { note: r.note?.trim(), playerId: c.playerId }, r.looks) : { who: [], rough: [] }
+  const caption = captionFor(c.gameId, r.key, r.note)
+  return { ...c, ...(r.note?.trim() ? { note: r.note.trim() } : {}), ...(caption ? { caption } : {}), reviewed: true, frame: r.frame, ...(r.track?.length && !r.still ? { track: r.track } : {}) /* a still is one frame: never followed, even if made from a followed clip */, ...(r.from !== undefined && r.to !== undefined && r.to > r.from ? { from: r.from, to: r.to } : {}), who: [...new Set([...(r.who ?? []), ...said.who])], good: looks.filter(([, v]) => v === "good").map(([id]) => id), rough: [...new Set([...(c.rough ?? []).filter((id) => r.looks?.[id] !== "good"), ...looks.filter(([, v]) => v === "bad").map(([id]) => id), ...said.rough])] }
 }
 
 // Every candidate in one game before any review: the scorer, the blocker or the thief.
@@ -131,8 +209,8 @@ export function bestClips(state: PooleanState, opts: { pid?: string; mood?: "bad
     const open = pool.filter((c) => count((o) => o.gameId === c.gameId) < perGame)
     if (!open.length) break
     // Earlier in the sorted pool wins a tie, so the order above still decides between equals.
-    const said = about ? words(about) : null
-    const worth = (c: Clip) => (said ? 5 * words(`${c.label} ${c.note ?? ""}`).filter((w) => said.includes(w)).length : 0) + c.score + (c.marked ? 100 : c.reviewed ? 60 : 0) + (pid && c.good?.includes(pid) ? 8 : 0) - 2 * count((o) => o.kind === c.kind) - 1.5 * count((o) => o.playerId === c.playerId)
+    const said = about ? noteTerms(about) : null
+    const worth = (c: Clip) => (said ? 6 * likeness(c, said) : 0) + c.score + (c.marked ? 100 : c.reviewed ? 60 : 0) + (pid && c.good?.includes(pid) ? 8 : 0) - 2 * count((o) => o.kind === c.kind) - 1.5 * count((o) => o.playerId === c.playerId)
     const pick = open.reduce((best, c) => (worth(c) > worth(best) ? c : best))
     out.push(pick)
     pool = pool.filter((c) => c !== pick)

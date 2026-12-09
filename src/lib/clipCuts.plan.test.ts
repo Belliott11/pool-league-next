@@ -34,7 +34,7 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
         const id = clipId(cutKey(url, w)) // share links stay the same whether or not a clip is followed
         // The picture for a share link is the moment of the play; where two clips share a cut, the better one names it.
         const prev = plan.get(key)
-        if (!prev || c.score > prev.score) plan.set(key, { key, url: url.split("#")[0], ...w, id, follow: cutPath(c), date: c.date, frameX: c.frame && c.frame.z > 1.02 ? c.frame.x : null, still: c.kind === "still", time: c.time, title: `${c.kind === "marked" ? "Highlight" : c.kind === "still" ? "Moment" : c.label}, ${playerName(state, c.playerId)}`, score: c.score, shareable: !c.rough?.length })
+        if (!prev || c.score > prev.score) plan.set(key, { key, url: url.split("#")[0], ...w, id, follow: cutPath(c), date: c.date, frameX: c.frame && c.frame.z > 1.02 ? c.frame.x : null, still: c.kind === "still", time: c.time, title: c.caption ?? `${c.kind === "marked" ? "Highlight" : c.kind === "still" ? "Moment" : c.label}, ${playerName(state, c.playerId)}`, score: c.score, shareable: !c.rough?.length })
       }
     }
     writeFileSync(planFile!, JSON.stringify([...plan.values()], null, 1))
@@ -46,7 +46,7 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
       // The reel's own stretch of the recording (reelWindow), with the follow camera over that stretch, so a tight trim on the clip
       // does not cut the play short in the reel. `key` stays the clip's cut, which says whether the play is ready.
       const rw = reelWindow(c)
-      return { key: clipCutKey(url, c), url: url.split("#")[0], reel: rw, reelFollow: cutPath(c, rw), x: c.frame && c.frame.z > 1.02 ? c.frame.x : null, at: Math.round((c.time - rw.start) * 100) / 100, label: c.kind === "marked" ? "Highlight" : c.label, player: playerName(state, c.playerId), date: c.date, call: playCall(state, c) }
+      return { key: clipCutKey(url, c), url: url.split("#")[0], reel: rw, reelFollow: cutPath(c, rw), x: c.frame && c.frame.z > 1.02 ? c.frame.x : null, at: Math.round((c.time - rw.start) * 100) / 100, label: c.caption ?? (c.kind === "marked" ? "Highlight" : c.label), player: playerName(state, c.playerId), described: !!c.caption, date: c.date, call: playCall(state, c) }
     }
     // The season trailer: the season's best plays (marked and kept highlights first), at most two from a game, none that goes badly for
     // anyone, in the order they happened.
