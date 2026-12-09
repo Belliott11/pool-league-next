@@ -467,7 +467,7 @@ possession and boundary lines only write down how games were already played), wh
 league's clarifications the same day answered held ball (no jump balls, they grapple for it) and uneven teams (nothing changes). The
 2026-12-08 version is merged by hand (asked 2026-12-09): Adam's republished rules.json was his 2026-11-14 file plus those two rulings, so
 it lacked the app's 2026-12-07 edits; Ben chose, part by part, whichever version had more (the three 2026-12-07 lines, Loose balls, three
-fouls, the 2026-12-07 free throws; the file's Rough play, majority rule, Unnecessary roughness and fuller Contact). The stale file's hash is in
+fouls, the 2026-12-07 free throws; the file's Rough play, majority rule, Unnecessary roughness (made one free throw, asked) and fuller Contact). The stale file's hash is in
 `book.ignored`, which scripts/rulebook.mjs skips, and AdamMirmina/poolean has the merged text for his rules.json. `src/lib/rulebook.ts` matches each game to the version on its date, diffs versions line by line and sorts each change by section
 (scoring, possession, boundaries, defense and contact, other). Only scoring, possession and boundaries split the model rates
 (`sameMathRules`, used by `epa.ts` and `shotChoice.ts`, leaning on every game until the new rules have 8); the expected changes are to
