@@ -319,8 +319,9 @@
     },
     {
       "from": "2026-12-08",
-      "hash": "b2e124bac675",
-      "source": "https://poolean.net/data/rules.json",
+      "hash": "0fb5c6f4b22d",
+      "source": "Merged by hand on 2026-12-09 (asked): the app's 2026-12-07 rules plus the league rulings and the fuller sections of poolean.net/data/rules.json, keeping whichever version of each part had more",
+      "sameMath": true,
       "sections": [
         {
           "n": 1,
@@ -328,7 +329,8 @@
           "lines": [
             "Baskets inside the three-point line are worth 2 points.",
             "Baskets beyond the three-point line are worth 3 points.",
-            "The three-point line sits at about 60% of the pool's length from the basket."
+            "The three-point line sits at about 60% of the pool's length from the basket.",
+            "Games are played to 16 or 21 decided before the game and the team must win by at least two"
           ],
           "subs": []
         },
@@ -339,6 +341,7 @@
             "Possession alternates after each score.",
             "The team that is scored upon receives possession.",
             "The scoring team may not touch the ball after a basket is made.",
+            "First possession is decided via rock paper scissors where winner gets ball and loser chooses direction of play for their team",
             "There are no jump balls. When two players both hold the ball, they grapple for it."
           ],
           "subs": []
@@ -349,7 +352,8 @@
           "lines": [
             "Touching the concrete outside the pool while in possession puts the ball out of bounds.",
             "A ball that hits the coping (the white strip along the top edge of the pool walls) and bounces back in is still in play.",
-            "A ball that goes out of the pool any other way, including off the hoop pole, is out of bounds."
+            "A ball that goes out of the pool any other way, including off the hoop pole, is out of bounds.",
+            "Whoever last touched the ball when it touches out of bounds losses possession."
           ],
           "subs": []
         },
@@ -406,6 +410,13 @@
                 "Any contact involving a player's head or neck.",
                 "Grabbing and forcefully yanking an opposing player's arm, leg, or other limb."
               ]
+            },
+            {
+              "title": "Loose balls",
+              "lines": [
+                "A loose ball, one not in either player’s possession, is treated as off-ball contact.",
+                "The same off-ball standards apply, including the prohibition on grabbing and yanking a limb."
+              ]
             }
           ]
         },
@@ -428,7 +439,8 @@
               "title": "Calling fouls",
               "lines": [
                 "Players call their own fouls, without abusing the privilege.",
-                "A designated ref or third team, if present, may make the call."
+                "A designated ref or third team, if present, may make the call.",
+                "If one player has fouled three times in a single game, that player is ejected for the remainder of the game."
               ]
             },
             {
@@ -443,8 +455,10 @@
             {
               "title": "Free throws",
               "lines": [
-                "No free throws for regular shooting fouls.",
-                "Free throws come only from penalties named in these rules."
+                "Free throws are shot from the three-point line and are worth 1 point.",
+                "1 free throw occurs after each penalty and come only from penalties named in these rules.",
+                "Fouled player must take the free throw.",
+                "Team who shot the free throw retains possession."
               ]
             },
             {
@@ -484,5 +498,8 @@
         }
       ]
     }
+  ],
+  "ignored": [
+    "b2e124bac675"
   ]
 }

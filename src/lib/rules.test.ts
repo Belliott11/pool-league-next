@@ -15,9 +15,11 @@ describe("rule gaps", () => {
     for (const k of ["length", "first-ball", "after-ft"]) expect(keys).not.toContain(k)
   })
   it("drops a question the league answered with a clarification", () => {
+    // The rulebook itself answers held ball since 2026-12-08, so ask with its text minus that line.
+    const text = rulesText().replace(/there are no jump balls[^.]*\.[^.]*\./i, "")
     const answered = { ...empty, ruleNotes: [{ id: "n", section: "Possession", text: "No jump balls: they grapple for it.", date: "2026-12-07", gap: "held" }] }
-    expect(ruleGaps(empty).some((g) => g.key === "held")).toBe(true)
-    expect(ruleGaps(answered).some((g) => g.key === "held")).toBe(false)
+    expect(ruleGaps(empty, text).some((g) => g.key === "held")).toBe(true)
+    expect(ruleGaps(answered, text).some((g) => g.key === "held")).toBe(false)
   })
 })
 

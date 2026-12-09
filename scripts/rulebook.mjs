@@ -48,7 +48,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const book = JSON.parse(readFileSync(FILE, "utf8"))
   const hash = hashOf(got.sections)
   const last = book.versions.at(-1)
-  if (last?.hash === hash) {
+  // A published copy known to be out of date (book.ignored: Adam's rules.json of 2026-12-08, older than the app) is not a new version.
+  if (last?.hash === hash || (book.ignored ?? []).includes(hash)) {
     console.log(`Rulebook unchanged (${hash}, from ${got.url}).`)
     process.exit(0)
   }
