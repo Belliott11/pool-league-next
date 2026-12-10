@@ -142,8 +142,9 @@ filters. Lines are only saved for visitors (`publishedStories`) at the default f
   the start and at each change of hands that `src/lib/ballCarrier.ts` lists from the shot log (pass and rebound times are estimated
   around the logged shot). Players cannot be told apart automatically: caps vary and are not recorded.
 - The followed version is the one shown everywhere: a clip with a follow path is cut with the follow camera baked in (below), and until
-  its cut exists `ClipBackdrop` follows it in the browser at every size. The static crop onto the pool still applies only to backdrops
-  narrower than 640px (`SMALL`). Tiles show the play's 1200px picture before the 400px frame saved in the browser (that one blurred
+  its cut exists `ClipBackdrop` follows it in the browser at every size. Since 2026-12-10 an editor's crop with no follow path is cut in the same way, held still
+  (`cameraOf` in clipCuts.ts; asked: "make sure all my proper zooms occur, especially on vertical videos"), so it shows zoomed at every size
+  once cut; before its cut the static crop applies only to backdrops narrower than 640px (`SMALL`). Tiles show the play's 1200px picture before the 400px frame saved in the browser (that one blurred
   when zoomed). A still (picked by hand, or made from a clip's frame with "Start a still from this frame") shows as a picture: no play button, never
   played as video, no vertical video, and never a follow path, even when made from a followed clip (`reviewed` in clips.ts drops it).
 - Video frames can only be read (stills, following) on the live origin: the R2 bucket's CORS allows only belliott11.github.io and
@@ -169,7 +170,7 @@ api.cloudflare.com.
 `src/data/clip-shares.json` (never one that goes badly for someone). Every other clip and still gets a picture too, listed apart in `src/data/clip-posters.json` (asked 2026-12-10: "take a picture of every clip and still, also bad ones should still show"), which `posterOf` reads after clip-shares and nothing offers for sharing; `npm run cut-clips -- --pictures` makes only the missing pictures (no cuts or reels, so it is safe where Piper is missing). The build writes `clip/<id>.html` for each (the `clipPages` plugin
 in `vite.config.ts`): the preview title and picture, then a redirect to `#/games/clip/<id>` (`src/pages/games/ClipPage.tsx`). Ids come
 from `clipId` in `src/lib/clipShare.ts`. Clip tiles have a Share button. A shareable clip that knows where the play is (a follow path or the
-editor's crop) also gets a vertical video for Instagram stories and reels (`makeVertical` in cut-clips: 80% of the height, 9:16, following
+editor's crop) also gets a vertical video for Instagram stories and reels (`makeVertical` in cut-clips: the editor's zoom of the height, `vShare`, between 40% and 80%, 9:16, following
 the play across and down, 720x1280, "POOLEAN INTEL" at the top, what, who, the date and the address at the bottom; `vertical` and
 `vstyle` in clip-shares.json, `VERTICAL_STYLE` to remake them); the tile's phone button hands it to the share sheet as a file, else
 downloads it (`VerticalClip` in ClipTile.tsx). The recordings have no sound, so neither do the clips. Every link that is sent (share buttons, link previews) uses the public
