@@ -2,14 +2,15 @@ import { playerLine } from "@/lib/nightRecap"
 import { realSeasonsInOrder } from "@/lib/real"
 import { count } from "@/lib/beatRate"
 import { pointsAdded } from "@/lib/epa"
-import { defensiveRating, gameDefenseStats, getGameStats, offensiveRating, shootingStats } from "@/lib/stats"
+import { countsForPlayer, defensiveRating, gameDefenseStats, getGameStats, offensiveRating, outlierGames, shootingStats } from "@/lib/stats"
+import { filters } from "@/lib/filters"
 import { winChancePlays } from "@/lib/wpaPlays"
 import type { Game, PooleanState } from "@/lib/types"
 
 // The leaderboard (asked 2026-11-29, a friend's note: "filter by season and by thing ranked"): pick a season (the league plays in
 // summer, so a season is a year) or all time, pick a stat, see everyone ranked. Wins, games and win rate count every result (the old
 // site's list, then this site's games after it); the box-score stats come from filmed games. Rates need a few games or shots to rank,
-// and the rest are listed under the line. Every game counts here whatever the filters, so it is plain to read.
+// and the rest are listed under the line. Every stat follows the Filters menu (since 2026-12-10; before, only the models did).
 
 export type StatKey =
   | "wins" | "winPct" | "games"
@@ -77,10 +78,8 @@ export function minWords(def: StatDef): string {
 export function boardNote(def: StatDef): string {
   const min = def.min ? `Ranked from ${def.min.n}+ ${minWords(def)}. ` : ""
   const from = def.key === "wins" || def.key === "winPct" || def.key === "games"
-    ? "Every result counts."
-    : def.filtered
-      ? "From filmed games, following the Filters menu like its own card."
-      : "From filmed games."
+    ? "Every result on record, following the Filters menu."
+    : "From filmed games, following the Filters menu."
   return min + from + (def.low ? " Lower is better." : "")
 }
 
@@ -125,23 +124,29 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
   // Results: the old site's list, then this site's games after its last date (each game once).
   const old = realSeasonsInOrder().flatMap((s) => s.games)
   const cutoff = old.reduce((d, r) => (r.date > d ? r.date : d), "")
+  // The Filters menu applies (asked 2026-12-10: "the leaderboard should change with filters"): uneven games count only when they are
+  // included, and each player's outlier games are left out of that player's numbers when outliers are off.
+  const uneven = filters().imbalanced
+  const skips = new Map<string, Set<string> | null>()
+  const skipOf = (id: string) => (skips.has(id) ? skips.get(id)! : skips.set(id, outlierGames(state, id)).get(id)!)
+  const counts = (g: Game, id: string) => countsForPlayer(g, skipOf(id))
   for (const r of old) {
-    if (!inSeason(r.date)) continue
+    if (!inSeason(r.date) || (!uneven && r.a.length !== r.b.length)) continue
     for (const id of r.a) r.w === "A" ? get(id).w++ : get(id).l++
     for (const id of r.b) r.w === "B" ? get(id).w++ : get(id).l++
   }
   const finished = (g: Game) => !g.test && !g.liveInProgress && !!g.date && inSeason(g.date)
   for (const g of state.games) {
     if (!finished(g) || g.date <= cutoff || (g.winner !== "A" && g.winner !== "B")) continue
-    for (const id of g.teamA) g.winner === "A" ? get(id).w++ : get(id).l++
-    for (const id of g.teamB) g.winner === "B" ? get(id).w++ : get(id).l++
+    for (const id of g.teamA) if (counts(g, id)) g.winner === "A" ? get(id).w++ : get(id).l++
+    for (const id of g.teamB) if (counts(g, id)) g.winner === "B" ? get(id).w++ : get(id).l++
   }
   // Box scores: filmed games.
   for (const g of state.games) {
     if (!finished(g) || g.scoringEvents.length === 0) continue
     for (const id of [...g.teamA, ...g.teamB]) {
       const line = playerLine(g, id)
-      if (!line.box) continue
+      if (!line.box || !counts(g, id)) continue
       const sh = shootingStats(g, id)
       const box = getGameStats(g, id)
       const d = gameDefenseStats(g, id)

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { ListOrdered } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { filters } from "@/lib/filters"
 import { playerName } from "@/lib/players"
 import { boardNote, boardSeasons, formatStat, minWords, rankBoard, STAT_GROUPS, STATS, type StatKey } from "@/lib/rankBoard"
 import type { PooleanState } from "@/lib/types"
@@ -22,7 +23,9 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
   const saved = load()
   const [stat, setStat] = useState<StatKey>(saved && STATS.some((s) => s.key === saved.stat) ? saved.stat : "wins")
   const [season, setSeason] = useState<string>(saved && (saved.season === "all" || seasons.includes(saved.season)) ? saved.season : (seasons[0] ?? "all"))
-  const rows = useMemo(() => rankBoard(state, stat, season), [state, stat, season])
+  // The Filters can change without a new copy of the league data, so the board is worked out again when they do.
+  const f = JSON.stringify(filters())
+  const rows = useMemo(() => rankBoard(state, stat, season), [state, stat, season, f])
   const def = STATS.find((s) => s.key === stat)!
   const pick = (next: { stat?: StatKey; season?: string }) => {
     const v = { stat: next.stat ?? stat, season: next.season ?? season }

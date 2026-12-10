@@ -166,7 +166,7 @@ api.cloudflare.com.
 ### Share links and pictures
 
 `npm run cut-clips` also saves a picture of each play (`clips/.../<name>.jpg`) and lists shareable clips in
-`src/data/clip-shares.json` (never one that goes badly for someone). The build writes `clip/<id>.html` for each (the `clipPages` plugin
+`src/data/clip-shares.json` (never one that goes badly for someone). Every other clip and still gets a picture too, listed apart in `src/data/clip-posters.json` (asked 2026-12-10: "take a picture of every clip and still, also bad ones should still show"), which `posterOf` reads after clip-shares and nothing offers for sharing; `npm run cut-clips -- --pictures` makes only the missing pictures (no cuts or reels, so it is safe where Piper is missing). The build writes `clip/<id>.html` for each (the `clipPages` plugin
 in `vite.config.ts`): the preview title and picture, then a redirect to `#/games/clip/<id>` (`src/pages/games/ClipPage.tsx`). Ids come
 from `clipId` in `src/lib/clipShare.ts`. Clip tiles have a Share button. A shareable clip that knows where the play is (a follow path or the
 editor's crop) also gets a vertical video for Instagram stories and reels (`makeVertical` in cut-clips: 80% of the height, 9:16, following
@@ -1085,7 +1085,7 @@ failed contrast once the table led Overview). Poolean's ported screens follow th
   picker (each summer a year, from the old site's results and this site's games, plus All time) and a "Ranked by" picker (games won, win
   rate, games, points a game, points, shots, shooting %, 3s, 3-point %, assists, rebounds, steals and blocks, Two-Way a game). Wins, win
   rate and games count every result; the rest come from filmed games. Rates need a minimum (`STATS[].min`: 5 games for win rate, 3 filmed
-  games, 20 shots, 10 3s taken); anyone short is listed in a fold under the ranking. Every game counts whatever the filters. The phone
+  games, 20 shots, 10 3s taken); anyone short is listed in a fold under the ranking. Every stat follows the Filters menu since 2026-12-10 (asked: "the leaderboard should change with filters"): uneven games only when included, old-site results too, and each player's outlier games left out when outliers are off (`countsForPlayer`). The phone
   remembers the last pick (localStorage `pooleanRankBoard`). Since 2026-12-10 (asked: "more comprehensive... better stats and more
   advanced ones") 30 stats in groups (`STAT_GROUPS`: Winning, Scoring, Passing, Rebounding, Defense, Advanced), adding effective and true
   shooting, 2-point %, share of shots that are 3s, assists per turnover, fewest turnovers, offensive rebounds, steals, blocks, stops (no

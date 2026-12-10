@@ -50,3 +50,16 @@ it("ranks the shooting, passing and defense stats from the film, smaller-is-bett
   expect(formatStat(STATS.find((s) => s.key === "winChance")!, 58.3)).toBe("+58")
   expect(formatStat(STATS.find((s) => s.key === "twoWay")!, -0.44)).toBe("-0.4")
 })
+
+// Asked 2026-12-10: the leaderboard follows the Filters menu.
+it("leaves uneven games out unless the filters include them", async () => {
+  const { rankBoard } = await import("@/lib/rankBoard")
+  const { setFilters } = await import("@/lib/filters")
+  const uneven = { ...game("u", "2027-06-01", "A"), teamA: ["x", "z"] } as Game
+  const state = { players: [{ id: "x", name: "X" }, { id: "y", name: "Y" }, { id: "z", name: "Z" }], games: [game("a", "2027-06-01", "B"), uneven] } as PooleanState
+  setFilters({ imbalanced: false })
+  expect(rankBoard(state, "wins", "2027").map((r) => [r.id, r.sample])).toEqual([["y", "1-0"]])
+  setFilters({ imbalanced: true })
+  expect(rankBoard(state, "wins", "2027").map((r) => [r.id, r.sample])).toEqual([["x", "1-1"], ["y", "1-1"], ["z", "1-0"]])
+  setFilters({ imbalanced: false })
+})
