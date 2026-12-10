@@ -28,6 +28,10 @@ export interface Clip {
   rough?: string[] // players it goes badly for: shown with stories about that, never on their highlights
 }
 
+/** The kinds of play worth an editor's review: the review list shows only these unless "ordinary plays" is on, and Poolean's
+ *  Clips and stills counts its "Not reviewed" from the same set (Ben, 2026-12-10: "should also only have 55 unreviewed clips"). */
+export const WORTH_REVIEW: ReadonlySet<Clip["kind"]> = new Set<Clip["kind"]>(["marked", "winner", "dunk", "contested", "block", "three", "beat", "steal", "lowlight"])
+
 const SCORE = { marked: 20, winner: 14, still: 18, contested: 5, lowlight: 8, dunk: 6, block: 5, three: 4, beat: 4, steal: 3, shot: 1, assist: 3, stop: 2, board: 2 } as const
 
 const STEAL_SCORE_WITHIN = 10 // seconds

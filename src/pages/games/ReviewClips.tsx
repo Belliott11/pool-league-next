@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react"
 import { CutPreview } from "@/components/CutPreview"
 import { Button } from "@/components/ui/button"
-import { gameClips, rawClips, reviewKey, type Clip } from "@/lib/clips"
+import { WORTH_REVIEW, gameClips, rawClips, reviewKey, type Clip } from "@/lib/clips"
 import { formatDateDisplay } from "@/lib/format"
 import { playerName } from "@/lib/players"
 import { readFrame, type Frame } from "@/lib/stillCache"
@@ -14,7 +14,6 @@ import { Chip } from "@/pages/statentry/parts"
 // Editors only: the plays that could make a good clip, game by game, newest first, the ones nobody has looked at on top. For each one: keep it
 // or skip it, crop the picture, say who is in it and whether anyone looks good or rough. Kept clips rank first on the site, skipped ones
 // are gone, and a clip marked rough for a player is kept off their own highlights and used only with stories about something going badly for them.
-const WORTH = new Set<Clip["kind"]>(["marked", "winner", "dunk", "contested", "block", "three", "beat", "steal", "lowlight"])
 
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`
 
@@ -192,7 +191,7 @@ function ReviewList({ state, update }: { state: PooleanState; update: Update }) 
   const [drafts, setDrafts] = useState<Clip[]>([])
   const [showReviewed, setShowReviewed] = useState(false)
   const games = useMemo(
-    () => state.games.filter((g) => gameVideoUrl(state, g) && !g.liveInProgress).map((g) => ({ g, all: rawClips(state, g).filter((c) => ordinary || WORTH.has(c.kind)) })).filter((x) => x.all.length).sort((a, b) => b.g.date.localeCompare(a.g.date)),
+    () => state.games.filter((g) => gameVideoUrl(state, g) && !g.liveInProgress).map((g) => ({ g, all: rawClips(state, g).filter((c) => ordinary || WORTH_REVIEW.has(c.kind)) })).filter((x) => x.all.length).sort((a, b) => b.g.date.localeCompare(a.g.date)),
     [state, ordinary],
   )
   if (games.length === 0) return <p className="text-sm text-muted-foreground">No filmed game has a play worth reviewing yet.</p>
