@@ -1,5 +1,6 @@
 import { SITE } from "@/lib/site"
 import shares from "@/data/clip-shares.json"
+import posters from "@/data/clip-posters.json"
 import { gameClips, type Clip } from "@/lib/clips"
 import { cutKey, cutWindow, VIDEO_CACHED } from "@/lib/clipCuts"
 import type { PooleanState } from "@/lib/types"
@@ -51,7 +52,8 @@ export function shareLink(id: string): string {
 export const VIDEO_HOST = VIDEO_CACHED // the video bucket through the edge cache (clipCuts.ts; see vite.config.ts)
 export function posterOf(state: PooleanState, c: Clip): string | null {
   const id = clipIdOf(state, c)
-  const p = id ? table[id]?.poster : null
+  // A clip that is not shared (a still, or one that goes badly for someone) still has its picture, in clip-posters.json.
+  const p = id ? table[id]?.poster ?? (posters as Record<string, { poster: string }>)[id]?.poster : null
   return p ? `${VIDEO_HOST}/${p}` : null
 }
 

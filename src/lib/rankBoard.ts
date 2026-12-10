@@ -1,38 +1,96 @@
 import { playerLine } from "@/lib/nightRecap"
 import { realSeasonsInOrder } from "@/lib/real"
-import { shootingStats } from "@/lib/stats"
+import { count } from "@/lib/beatRate"
+import { pointsAdded } from "@/lib/epa"
+import { countsForPlayer, defensiveRating, gameDefenseStats, getGameStats, offensiveRating, outlierGames, shootingStats } from "@/lib/stats"
+import { filters } from "@/lib/filters"
+import { winChancePlays } from "@/lib/wpaPlays"
 import type { Game, PooleanState } from "@/lib/types"
 
 // The leaderboard (asked 2026-11-29, a friend's note: "filter by season and by thing ranked"): pick a season (the league plays in
 // summer, so a season is a year) or all time, pick a stat, see everyone ranked. Wins, games and win rate count every result (the old
 // site's list, then this site's games after it); the box-score stats come from filmed games. Rates need a few games or shots to rank,
-// and the rest are listed under the line. Every game counts here whatever the filters, so it is plain to read.
+// and the rest are listed under the line. Every stat follows the Filters menu (since 2026-12-10; before, only the models did).
 
-export type StatKey = "wins" | "winPct" | "games" | "ppg" | "pts" | "fga" | "fgPct" | "tpm" | "tpPct" | "apg" | "rpg" | "stocks" | "twoWay"
+export type StatKey =
+  | "wins" | "winPct" | "games"
+  | "ppg" | "pts" | "fga" | "fgPct" | "efg" | "ts" | "twoPct" | "tpm" | "tpPct" | "threeShare"
+  | "apg" | "astTov" | "tovpg"
+  | "rpg" | "orpg"
+  | "spg" | "bpg" | "stocks" | "stopsPg" | "allowedPerShot"
+  | "twoWay" | "offPg" | "defPg" | "pointsAdded" | "winChance" | "clutch2"
 
 export interface StatDef {
   key: StatKey
   label: string
   short: string // the column heading
-  kind: "count" | "pct" | "rate"
-  min?: { of: "games" | "filmed" | "fga" | "tpa"; n: number }
+  group: string // the heading it sits under in the picker
+  kind: "count" | "pct" | "rate" | "ratio" | "signed"
+  min?: { of: "games" | "filmed" | "fga" | "tpa" | "twoA" | "guarded"; n: number }
+  dp?: number // decimals for a signed number, 1 unless set
+  low?: true // a smaller number is better (turnovers, points allowed)
+  filtered?: true // a model that follows the Filters menu, like its own card (Points added, Win chance added)
 }
 
+// Asked 2026-12-10 (Ben): "make the ranked by options more comprehensive and include better stats and more advanced ones".
 export const STATS: StatDef[] = [
-  { key: "wins", label: "Games won", short: "Wins", kind: "count" },
-  { key: "winPct", label: "Win rate", short: "Win %", kind: "pct", min: { of: "games", n: 5 } },
-  { key: "games", label: "Games played", short: "Games", kind: "count" },
-  { key: "ppg", label: "Points a game", short: "Pts/G", kind: "rate", min: { of: "filmed", n: 3 } },
-  { key: "pts", label: "Points", short: "Pts", kind: "count" },
-  { key: "fga", label: "Shots", short: "Shots", kind: "count" },
-  { key: "fgPct", label: "Shooting %", short: "FG %", kind: "pct", min: { of: "fga", n: 20 } },
-  { key: "tpm", label: "3s made", short: "3s", kind: "count" },
-  { key: "tpPct", label: "3-point %", short: "3P %", kind: "pct", min: { of: "tpa", n: 10 } },
-  { key: "apg", label: "Assists a game", short: "Ast/G", kind: "rate", min: { of: "filmed", n: 3 } },
-  { key: "rpg", label: "Rebounds a game", short: "Reb/G", kind: "rate", min: { of: "filmed", n: 3 } },
-  { key: "stocks", label: "Steals and blocks a game", short: "Stl+Blk/G", kind: "rate", min: { of: "filmed", n: 3 } },
-  { key: "twoWay", label: "Two-Way a game", short: "Two-Way/G", kind: "rate", min: { of: "filmed", n: 3 } },
+  { key: "wins", label: "Games won", short: "Wins", group: "Winning", kind: "count" },
+  { key: "winPct", label: "Win rate", short: "Win %", group: "Winning", kind: "pct", min: { of: "games", n: 5 } },
+  { key: "games", label: "Games played", short: "Games", group: "Winning", kind: "count" },
+  { key: "ppg", label: "Points a game", short: "Pts/G", group: "Scoring", kind: "rate", min: { of: "filmed", n: 3 } },
+  { key: "pts", label: "Points", short: "Pts", group: "Scoring", kind: "count" },
+  { key: "fga", label: "Shots", short: "Shots", group: "Scoring", kind: "count" },
+  { key: "fgPct", label: "Shooting %", short: "FG %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
+  { key: "efg", label: "Effective shooting % (3s count 1.5)", short: "eFG %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
+  { key: "ts", label: "True shooting % (with free throws)", short: "TS %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
+  { key: "twoPct", label: "2-point %", short: "2P %", group: "Scoring", kind: "pct", min: { of: "twoA", n: 15 } },
+  { key: "tpm", label: "3s made", short: "3s", group: "Scoring", kind: "count" },
+  { key: "tpPct", label: "3-point %", short: "3P %", group: "Scoring", kind: "pct", min: { of: "tpa", n: 10 } },
+  { key: "threeShare", label: "Share of shots that are 3s", short: "3s of shots", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
+  { key: "apg", label: "Assists a game", short: "Ast/G", group: "Passing", kind: "rate", min: { of: "filmed", n: 3 } },
+  { key: "astTov", label: "Assists per turnover", short: "Ast/TO", group: "Passing", kind: "ratio", min: { of: "filmed", n: 3 } },
+  { key: "tovpg", label: "Fewest turnovers a game", short: "TO/G", group: "Passing", kind: "rate", min: { of: "filmed", n: 3 }, low: true },
+  { key: "rpg", label: "Rebounds a game", short: "Reb/G", group: "Rebounding", kind: "rate", min: { of: "filmed", n: 3 } },
+  { key: "orpg", label: "Offensive rebounds a game", short: "OReb/G", group: "Rebounding", kind: "rate", min: { of: "filmed", n: 3 } },
+  { key: "spg", label: "Steals a game", short: "Stl/G", group: "Defense", kind: "rate", min: { of: "filmed", n: 3 } },
+  { key: "bpg", label: "Blocks a game", short: "Blk/G", group: "Defense", kind: "rate", min: { of: "filmed", n: 3 } },
+  { key: "stocks", label: "Steals and blocks a game", short: "Stl+Blk/G", group: "Defense", kind: "rate", min: { of: "filmed", n: 3 } },
+  { key: "stopsPg", label: "Stops a game (misses forced)", short: "Stops/G", group: "Defense", kind: "rate", min: { of: "filmed", n: 3 } },
+  { key: "allowedPerShot", label: "Fewest points allowed a shot guarded", short: "Pts/shot", group: "Defense", kind: "ratio", min: { of: "guarded", n: 10 }, low: true },
+  { key: "twoWay", label: "Two-Way a game", short: "Two-Way/G", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 } },
+  { key: "offPg", label: "Offense a game (Two-Way's attack half)", short: "Off/G", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 } },
+  { key: "defPg", label: "Defense a game (Two-Way's defensive half)", short: "Def/G", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 } },
+  { key: "pointsAdded", label: "Points added a game", short: "Pts added/G", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 }, filtered: true },
+  { key: "winChance", label: "Win chance added (points of a win)", short: "Win chance", group: "Advanced", kind: "signed", dp: 0, min: { of: "filmed", n: 3 }, filtered: true },
+  { key: "clutch2", label: "Clutch squared (big moments)", short: "Clutch²", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 }, filtered: true },
 ]
+
+// The groups in picker order.
+export const STAT_GROUPS = [...new Set(STATS.map((s) => s.group))]
+
+// What a stat's minimum counts, in words ("Ranked from 20+ shots").
+export function minWords(def: StatDef): string {
+  const of = def.min?.of
+  return of === "fga" ? "shots" : of === "tpa" ? "3s taken" : of === "twoA" ? "2s taken" : of === "guarded" ? "shots guarded" : of === "filmed" ? "filmed games" : "games"
+}
+
+// The line under the board: what it is ranked from and what counts.
+export function boardNote(def: StatDef): string {
+  const min = def.min ? `Ranked from ${def.min.n}+ ${minWords(def)}. ` : ""
+  const from = def.key === "wins" || def.key === "winPct" || def.key === "games"
+    ? "Every result on record, following the Filters menu."
+    : "From filmed games, following the Filters menu."
+  return min + from + (def.low ? " Lower is better." : "")
+}
+
+// How a value reads on the board.
+export function formatStat(def: StatDef, v: number): string {
+  if (def.kind === "pct") return `${Math.round(v * 100)}%`
+  if (def.kind === "count") return String(Math.round(v))
+  if (def.kind === "ratio") return v.toFixed(2)
+  if (def.kind === "signed") return `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(def.dp ?? 1)}`
+  return v.toFixed(1)
+}
 
 export interface BoardRow {
   id: string
@@ -41,7 +99,12 @@ export interface BoardRow {
   qualified: boolean
 }
 
-type Acc = { w: number; l: number; filmed: number; pts: number; fgm: number; fga: number; tpm: number; tpa: number; ast: number; reb: number; stocks: number; two: number; twoN: number }
+type Acc = {
+  w: number; l: number; filmed: number; pts: number; fgm: number; fga: number; tpm: number; tpa: number; ftm: number; fta: number
+  ast: number; tov: number; reb: number; oreb: number; stl: number; blk: number; two: number; twoN: number; off: number; def: number
+  stops: number; guarded: number; allowed: number
+}
+const blank = (): Acc => ({ w: 0, l: 0, filmed: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, ast: 0, tov: 0, reb: 0, oreb: 0, stl: 0, blk: 0, two: 0, twoN: 0, off: 0, def: 0, stops: 0, guarded: 0, allowed: 0 })
 
 const yearOf = (date: string) => date.slice(0, 4)
 
@@ -56,29 +119,37 @@ export function boardSeasons(state: PooleanState): string[] {
 export function rankBoard(state: PooleanState, stat: StatKey, season: string | "all"): BoardRow[] {
   const inSeason = (date: string) => season === "all" || yearOf(date) === season
   const acc = new Map<string, Acc>()
-  const get = (id: string) => acc.get(id) ?? acc.set(id, { w: 0, l: 0, filmed: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ast: 0, reb: 0, stocks: 0, two: 0, twoN: 0 }).get(id)!
+  const get = (id: string) => acc.get(id) ?? acc.set(id, blank()).get(id)!
 
   // Results: the old site's list, then this site's games after its last date (each game once).
   const old = realSeasonsInOrder().flatMap((s) => s.games)
   const cutoff = old.reduce((d, r) => (r.date > d ? r.date : d), "")
+  // The Filters menu applies (asked 2026-12-10: "the leaderboard should change with filters"): uneven games count only when they are
+  // included, and each player's outlier games are left out of that player's numbers when outliers are off.
+  const uneven = filters().imbalanced
+  const skips = new Map<string, Set<string> | null>()
+  const skipOf = (id: string) => (skips.has(id) ? skips.get(id)! : skips.set(id, outlierGames(state, id)).get(id)!)
+  const counts = (g: Game, id: string) => countsForPlayer(g, skipOf(id))
   for (const r of old) {
-    if (!inSeason(r.date)) continue
+    if (!inSeason(r.date) || (!uneven && r.a.length !== r.b.length)) continue
     for (const id of r.a) r.w === "A" ? get(id).w++ : get(id).l++
     for (const id of r.b) r.w === "B" ? get(id).w++ : get(id).l++
   }
   const finished = (g: Game) => !g.test && !g.liveInProgress && !!g.date && inSeason(g.date)
   for (const g of state.games) {
     if (!finished(g) || g.date <= cutoff || (g.winner !== "A" && g.winner !== "B")) continue
-    for (const id of g.teamA) g.winner === "A" ? get(id).w++ : get(id).l++
-    for (const id of g.teamB) g.winner === "B" ? get(id).w++ : get(id).l++
+    for (const id of g.teamA) if (counts(g, id)) g.winner === "A" ? get(id).w++ : get(id).l++
+    for (const id of g.teamB) if (counts(g, id)) g.winner === "B" ? get(id).w++ : get(id).l++
   }
   // Box scores: filmed games.
   for (const g of state.games) {
     if (!finished(g) || g.scoringEvents.length === 0) continue
     for (const id of [...g.teamA, ...g.teamB]) {
       const line = playerLine(g, id)
-      if (!line.box) continue
+      if (!line.box || !counts(g, id)) continue
       const sh = shootingStats(g, id)
+      const box = getGameStats(g, id)
+      const d = gameDefenseStats(g, id)
       const a = get(id)
       a.filmed++
       a.pts += line.pts
@@ -86,15 +157,34 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
       a.fga += sh.fga
       a.tpm += sh.tpm
       a.tpa += sh.tpa
+      a.ftm += sh.ftm
+      a.fta += sh.fta
       a.ast += line.ast
+      a.tov += line.tov
       a.reb += line.reb
-      a.stocks += line.stl + line.blk
+      a.oreb += box.oreb
+      a.stl += line.stl
+      a.blk += line.blk
+      // Stops as Two-Way counts them: a miss after the shooter got past the defender is not one (stats.ts defensiveRating).
+      a.stops += d.stops - d.beatMisses
+      a.guarded += d.timesBeaten + d.stops
+      a.allowed += d.ptsAllowed
       if (line.twoWay !== null) (a.two += line.twoWay), a.twoN++
+      a.off += offensiveRating(box, sh)
+      a.def += defensiveRating(box, d)
     }
   }
 
   const def = STATS.find((s) => s.key === stat)!
   const ids = new Set(state.players.map((p) => p.id))
+  // The models (Points added, win chance added) over the season's games only, worked out only when one of them is picked.
+  const model = new Map<string, number>()
+  const modelGames = new Map<string, number>() // the games the model counted for them (even teams unless the filters say otherwise)
+  if (def.filtered) {
+    const seasonState = season === "all" ? state : { ...state, games: state.games.filter((g) => !!g.date && inSeason(g.date)) }
+    if (stat === "pointsAdded") for (const r of pointsAdded(seasonState).rows) model.set(r.id, r.perGame), modelGames.set(r.id, r.games)
+    else for (const r of winChancePlays(seasonState).rows) model.set(r.id, stat === "winChance" ? r.total * 100 : r.clutch2), modelGames.set(r.id, r.games)
+  }
   const rows: BoardRow[] = []
   for (const [id, a] of acc) {
     if (!ids.has(id)) continue
@@ -110,15 +200,33 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
       fgPct: a.fga ? a.fgm / a.fga : NaN,
       tpm: a.tpm,
       tpPct: a.tpa ? a.tpm / a.tpa : NaN,
+      efg: a.fga ? (a.fgm + 0.5 * a.tpm) / a.fga : NaN,
+      ts: a.fga + a.fta ? a.pts / (2 * (a.fga + 0.44 * a.fta)) : NaN,
+      twoPct: a.fga - a.tpa ? (a.fgm - a.tpm) / (a.fga - a.tpa) : NaN,
+      threeShare: a.fga ? a.tpa / a.fga : NaN,
       apg: per(a.ast),
+      astTov: a.filmed ? (a.tov ? a.ast / a.tov : a.ast) : NaN,
+      tovpg: per(a.tov),
       rpg: per(a.reb),
-      stocks: per(a.stocks),
+      orpg: per(a.oreb),
+      spg: per(a.stl),
+      bpg: per(a.blk),
+      stocks: per(a.stl + a.blk),
+      stopsPg: per(a.stops),
+      allowedPerShot: a.guarded ? a.allowed / a.guarded : NaN,
       twoWay: a.twoN ? a.two / a.twoN : NaN,
+      offPg: per(a.off),
+      defPg: per(a.def),
+      pointsAdded: model.get(id) ?? NaN,
+      winChance: model.get(id) ?? NaN,
+      clutch2: model.get(id) ?? NaN,
     }
     const v = value[stat]
     if (!Number.isFinite(v)) continue
     if (def.kind === "count" && v === 0) continue
-    const base = { games, filmed: a.filmed, fga: a.fga, tpa: a.tpa }
+    // A model leaves a player out when none of their games counts under the filters; nothing to rank then.
+    const filmed = def.filtered ? (modelGames.get(id) ?? 0) : a.filmed
+    const base = { games, filmed, fga: a.fga, tpa: a.tpa, twoA: a.fga - a.tpa, guarded: a.guarded }
     const qualified = !def.min || base[def.min.of] >= def.min.n
     const sample =
       stat === "wins" || stat === "winPct" || stat === "games"
@@ -127,8 +235,17 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
           ? `${a.fgm} of ${a.fga}`
           : stat === "tpPct"
             ? `${a.tpm} of ${a.tpa}`
-            : `${a.filmed} filmed ${a.filmed === 1 ? "game" : "games"}`
+            : stat === "twoPct"
+              ? `${a.fgm - a.tpm} of ${a.fga - a.tpa}`
+              : stat === "efg" || stat === "ts" || stat === "threeShare"
+                  ? `${a.fga} shots`
+                  : stat === "allowedPerShot"
+                    ? `${count(a.guarded)} shots guarded`
+                    : stat === "astTov"
+                      ? `${a.ast} to ${a.tov}`
+                      : `${filmed} filmed ${filmed === 1 ? "game" : "games"}`
     rows.push({ id, value: v, sample, qualified })
   }
-  return rows.sort((x, y) => Number(y.qualified) - Number(x.qualified) || y.value - x.value || x.id.localeCompare(y.id))
+  const sign = def.low ? -1 : 1
+  return rows.sort((x, y) => Number(y.qualified) - Number(x.qualified) || sign * (y.value - x.value) || x.id.localeCompare(y.id))
 }

@@ -2,6 +2,7 @@
 // instead of a 150 to 280 MB game recording. Run it again after reviewing clips or logging new games: cuts already made are kept.
 //
 //   npm run cut-clips                  cut, upload, and list them in src/data/clip-cuts.json
+//   npm run cut-clips -- --pictures    only the missing pictures of plays and stills
 //   npm run cut-clips -- --dry         cut only, into the work folder, to look at them first
 //   npm run cut-clips -- --trailer-preview   make the season trailer from the cuts already uploaded, into the work folder, and stop
 //   npm run cut-clips -- --night-preview [date]   make a night's reel (the latest by default), wide and vertical, into the work folder
@@ -78,7 +79,14 @@ const shares = fs.existsSync(SHARES) ? JSON.parse(fs.readFileSync(SHARES, "utf8"
 // Every cut clip also gets a picture of the play, for the preview of its share link (src/lib/clipShare.ts).
 // A clip that goes badly for someone is never offered for sharing. A picture is made again when the cut changes (a follow added or moved).
 for (const c of plan) if (!c.shareable && shares[c.id]) delete shares[c.id]
-const needPoster = plan.filter((c) => c.shareable && (!shares[c.id] || shares[c.id].key !== c.key) && (manifest[c.key] || todo.includes(c)))
+// Every other clip and still gets a picture too (asked 2026-12-10: "take a picture of every clip and still, also bad ones should still show"),
+// listed apart in src/data/clip-posters.json so it is never offered for sharing. A clip that becomes shareable moves to clip-shares.json.
+const POSTERS = path.join(root, "src/data/clip-posters.json")
+const posters = fs.existsSync(POSTERS) ? JSON.parse(fs.readFileSync(POSTERS, "utf8")) : {}
+const planIds = new Set(plan.map((c) => c.id))
+for (const id of Object.keys(posters)) if (!planIds.has(id) || shares[id]) delete posters[id]
+const hasPicture = (c) => (c.shareable ? shares[c.id] : posters[c.id])?.key === c.key
+const needPoster = plan.filter((c) => !hasPicture(c) && (manifest[c.key] || todo.includes(c)))
 // A shareable clip that knows where the play is (a follow path, or the editor's crop) also gets a vertical video for Instagram stories and
 // reels: 9:16, following the play across, with sound and a caption. Made again when the cut changes or VERTICAL_STYLE is bumped.
 const VERTICAL_STYLE = 3
@@ -90,9 +98,19 @@ if (!dry && (todo.length || needPoster.length || needVertical.length) && !accoun
   account = list[0].id
 }
 
+// Cloudflare's API answers 429 when uploads come fast (many pictures in a row), so each upload waits and tries again on its own,
+// without curl's --retry, which runs the bodies of every try together.
+const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
 const upload = (file, key, type) => {
-  const res = api(`/accounts/${account}/r2/buckets/${BUCKET}/objects/${key.split("/").map(encodeURIComponent).join("/")}`, ["-X", "PUT", "-H", `Content-Type: ${type}`, "--data-binary", `@${file}`])
-  if (!res.success) throw new Error(`upload of ${key} failed: ${JSON.stringify(res.errors)}`)
+  const p = `/accounts/${account}/r2/buckets/${BUCKET}/objects/${key.split("/").map(encodeURIComponent).join("/")}`
+  for (let i = 0; ; i++) {
+    const out = (() => { try { return execFileSync("curl", ["-sS", ...auth, "-X", "PUT", "-H", `Content-Type: ${type}`, "--data-binary", `@${file}`, `https://api.cloudflare.com/client/v4${p}`], { maxBuffer: 1 << 26 }).toString() } catch (e) { return String(e.stdout ?? "") } })()
+    let res = null
+    try { res = JSON.parse(out) } catch { /* cut off: try again */ }
+    if (res?.success) return
+    if (i >= 6) throw new Error(`upload of ${key} failed: ${out.slice(0, 300)}`)
+    pause(2000 * 2 ** i)
+  }
 }
 // It counts once the public link serves it.
 const served = (origin, key) => {
@@ -182,13 +200,15 @@ if (process.argv.includes("--night-preview")) {
 }
 
 // 3. One recording at a time: fetch it, cut its clips and pictures, upload them, let it go.
-const byRec = Map.groupBy([...new Set([...todo, ...needPoster, ...needVertical])], (c) => c.url)
+// --pictures: only the missing pictures (no cuts, vertical videos or reels), then stop. Safe to run where Piper is missing.
+const picturesOnly = process.argv.includes("--pictures")
+const byRec = Map.groupBy([...new Set(picturesOnly ? needPoster : [...todo, ...needPoster, ...needVertical])], (c) => c.url)
 let done = 0
 for (const [url, clips] of byRec) {
   const { file, local, dir, origin } = sourceOf(url)
   for (const c of clips) {
     const name = `${file.replace(/\.[^.]+$/, "")}_${c.start}-${c.end}${c.follow ? `_f${c.key.split("|f")[1]}` : ""}` // a followed cut has its own name
-    if (todo.includes(c)) {
+    if (!picturesOnly && todo.includes(c)) {
       const out = path.join(work, `${name}.mp4`)
       // About 1 MB for 10 seconds: capped near the recordings' own bitrate, a keyframe every second so a tap seeks at once.
       // A followed clip has the follow camera cut into it (1280 by 720 after the zoom, from recordings of 1080 lines or more).
@@ -206,7 +226,7 @@ for (const [url, clips] of byRec) {
       }
       done++
     }
-    if (c.shareable && (!shares[c.id] || shares[c.id].key !== c.key)) {
+    if (needPoster.includes(c) && !hasPicture(c)) {
       const pic = path.join(work, `${name}.jpg`)
       const crop = c.follow ? `${followCrop(c.follow, c.time - c.start)},` : ""
       execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(c.time), "-i", local, "-frames:v", "1", "-vf", `${crop}scale=1200:-2`, "-q:v", "4", pic])
@@ -214,12 +234,17 @@ for (const [url, clips] of byRec) {
       if (!dry) {
         upload(pic, key, "image/jpeg")
         served(origin, key)
-        shares[c.id] = { key: c.key, title: c.title, poster: key }
-        save(SHARES, shares)
+        if (c.shareable) {
+          shares[c.id] = { key: c.key, title: c.title, poster: key }
+          save(SHARES, shares)
+        } else {
+          posters[c.id] = { key: c.key, poster: key }
+          save(POSTERS, posters)
+        }
         fs.rmSync(pic)
       }
     }
-    if (needVertical.includes(c) && shares[c.id]) {
+    if (!picturesOnly && needVertical.includes(c) && shares[c.id]) {
       const out = path.join(work, `${name}_v.mp4`)
       makeVertical(c, local, out)
       const key = `clips/${dir}/${name}_v.mp4`
@@ -244,6 +269,8 @@ for (const c of plan) {
   }
 }
 if (!dry) save(SHARES, shares)
+if (!dry) save(POSTERS, posters)
+if (picturesOnly) (console.log(`\n${needPoster.length} pictures; commit src/data/clip-shares.json and src/data/clip-posters.json`), process.exit(0))
 // 4. The season trailer: the season's best plays (followed where the clip has a follow) as a short edit, made again when the plays or the
 // look change. A title card, then each play at normal speed from its run-up to the end of its cut, with a caption (what, who, when,
 // and which play of how many), a different transition into each one, and an end card with the site's address. No sound. Listed in
@@ -493,4 +520,4 @@ function makeTrailer(list, urlOf, out, style = {}) {
 }
 
 for (const f of reelSources) if (f.startsWith(work) && fs.existsSync(f)) fs.rmSync(f)
-console.log(dry ? `\ncut ${done} into ${work}` : `\nuploaded ${done} cuts, ${needPoster.length} pictures and ${needVertical.length} vertical videos; commit src/data/clip-cuts.json, src/data/clip-shares.json, src/data/trailer.json, src/data/mixtapes.json and src/data/night-reels.json`)
+console.log(dry ? `\ncut ${done} into ${work}` : `\nuploaded ${done} cuts, ${needPoster.length} pictures and ${needVertical.length} vertical videos; commit src/data/clip-cuts.json, src/data/clip-shares.json, src/data/clip-posters.json, src/data/trailer.json, src/data/mixtapes.json and src/data/night-reels.json`)

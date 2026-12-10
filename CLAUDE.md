@@ -44,7 +44,7 @@ and `playByPlay` (the score bug and play-by-play over the game video). The class
 Poolean's own season history (power rankings and parties), installed for the classic layer by Poolean's `src/lib/pooleanHistory.ts` (Ben,
 2026-12-08: "the old site history is poolean"). Not ported on purpose: the shot arc and
 flake stats (film-tracing and RSVP history are not in the shared copy), the Look menu (Poolean has its own dark mode and accent colour) and the
-classic Play Style Clusters (replaced by Stat Strengths). Still waiting on a person: phone checks on build 17 and releasing 1.0.3. Keep `scripts/shared-stats.mjs --check` and Poolean's `shared-stats-expected.json`
+classic Play Style Clusters (replaced by Stat Strengths). 1.0.3 (build 17) was released on 2026-12-10; 1.0.4 (build 18, the widget and Live Activity) could not be sent for review while 1.0.3 waited, so sending it is Adam's next store step. Keep `scripts/shared-stats.mjs --check` and Poolean's `shared-stats-expected.json`
 level when a formula changes.
 
 ## Stat entry stays on Intel (2026-11-30)
@@ -166,7 +166,7 @@ api.cloudflare.com.
 ### Share links and pictures
 
 `npm run cut-clips` also saves a picture of each play (`clips/.../<name>.jpg`) and lists shareable clips in
-`src/data/clip-shares.json` (never one that goes badly for someone). The build writes `clip/<id>.html` for each (the `clipPages` plugin
+`src/data/clip-shares.json` (never one that goes badly for someone). Every other clip and still gets a picture too, listed apart in `src/data/clip-posters.json` (asked 2026-12-10: "take a picture of every clip and still, also bad ones should still show"), which `posterOf` reads after clip-shares and nothing offers for sharing; `npm run cut-clips -- --pictures` makes only the missing pictures (no cuts or reels, so it is safe where Piper is missing). The build writes `clip/<id>.html` for each (the `clipPages` plugin
 in `vite.config.ts`): the preview title and picture, then a redirect to `#/games/clip/<id>` (`src/pages/games/ClipPage.tsx`). Ids come
 from `clipId` in `src/lib/clipShare.ts`. Clip tiles have a Share button. A shareable clip that knows where the play is (a follow path or the
 editor's crop) also gets a vertical video for Instagram stories and reels (`makeVertical` in cut-clips: 80% of the height, 9:16, following
@@ -1085,8 +1085,13 @@ failed contrast once the table led Overview). Poolean's ported screens follow th
   picker (each summer a year, from the old site's results and this site's games, plus All time) and a "Ranked by" picker (games won, win
   rate, games, points a game, points, shots, shooting %, 3s, 3-point %, assists, rebounds, steals and blocks, Two-Way a game). Wins, win
   rate and games count every result; the rest come from filmed games. Rates need a minimum (`STATS[].min`: 5 games for win rate, 3 filmed
-  games, 20 shots, 10 3s taken); anyone short is listed in a fold under the ranking. Every game counts whatever the filters. The phone
-  remembers the last pick (localStorage `pooleanRankBoard`).
+  games, 20 shots, 10 3s taken); anyone short is listed in a fold under the ranking. Every stat follows the Filters menu since 2026-12-10 (asked: "the leaderboard should change with filters"): uneven games only when included, old-site results too, and each player's outlier games left out when outliers are off (`countsForPlayer`). The phone
+  remembers the last pick (localStorage `pooleanRankBoard`). Since 2026-12-10 (asked: "more comprehensive... better stats and more
+  advanced ones") 30 stats in groups (`STAT_GROUPS`: Winning, Scoring, Passing, Rebounding, Defense, Advanced), adding effective and true
+  shooting, 2-point %, share of shots that are 3s, assists per turnover, fewest turnovers, offensive rebounds, steals, blocks, stops (no
+  stop after getting beat), fewest points allowed a shot guarded (`low` sorts ascending), Two-Way's offense and defense halves, and the
+  models Points added a game, Win chance added and Clutch squared (`filtered`: these follow the Filters menu like their own cards, over
+  the season's games only). `formatStat` and `boardNote` are shared with Poolean's card. Free throw % was left out: no free throws are logged.
 - Less text: `Hint` (src/components/Hint.tsx) now shows two lines of any note, plain or with links and numbers, with "More" only when it is
   really cut off (it measures), and 38 visitor-facing explanation paragraphs over 160 characters became Hints (card intros and footnotes
   on the Stats, Player, Games, Season teams, Awards, Dream matchup and head-to-head pages). Editor-only status lines were left as they are.
