@@ -34,3 +34,20 @@ describe("viaCache", () => {
     expect(viaCache("https://x.r2.dev/videos/g1/none.mp4")).toBe("https://x.r2.dev/videos/g1/none.mp4")
   })
 })
+
+describe("a crop without a follow path", () => {
+  const c = { time: 100, frame: { z: 2.5, x: 0.3, y: 0.6 } }
+  it("is cut in like a follow camera held still", async () => {
+    const { cameraOf, cutPath, clipCutKey } = await import("./clipCuts")
+    expect(cameraOf(c)).toEqual({ track: [{ t: 100, x: 0.3, y: 0.6 }], zoom: 2.5 })
+    const p = cutPath(c)!
+    expect(p.zoom).toBe(2.5)
+    expect(p.path.every((q) => Math.abs(q.x - 0.3) < 1e-9 && Math.abs(q.y - 0.6) < 1e-9)).toBe(true)
+    expect(clipCutKey("https://x/v.mp4", c)).toMatch(/\|f/)
+  })
+  it("is left alone with no real zoom", async () => {
+    const { cameraOf, clipCutKey } = await import("./clipCuts")
+    expect(cameraOf({ time: 5, frame: { z: 1, x: 0.5 } })).toBeNull()
+    expect(clipCutKey("https://x/v.mp4", { time: 5, frame: { z: 1, x: 0.5 } })).not.toMatch(/\|f/)
+  })
+})

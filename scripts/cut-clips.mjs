@@ -89,7 +89,7 @@ const hasPicture = (c) => (c.shareable ? shares[c.id] : posters[c.id])?.key === 
 const needPoster = plan.filter((c) => !hasPicture(c) && (manifest[c.key] || todo.includes(c)))
 // A shareable clip that knows where the play is (a follow path, or the editor's crop) also gets a vertical video for Instagram stories and
 // reels: 9:16, following the play across, with sound and a caption. Made again when the cut changes or VERTICAL_STYLE is bumped.
-const VERTICAL_STYLE = 3
+const VERTICAL_STYLE = 4 // 4 (2026-12-10): the editor's zoom, not a fixed 80% of the height
 const canVertical = (c) => c.shareable && !c.still && (c.follow || c.frameX !== null) // a still is a picture, never a video
 const needVertical = plan.filter((c) => canVertical(c) && (manifest[c.key] || todo.includes(c)) && (!shares[c.id]?.vertical || shares[c.id].key !== c.key || shares[c.id].vstyle !== VERTICAL_STYLE))
 if (!dry && (todo.length || needPoster.length || needVertical.length) && !account) {
@@ -141,8 +141,12 @@ const followCrop = (f, at) => {
   const y = p ? String(p.y) : along(f.path, "y")
   return `crop=w=trunc(iw/${f.zoom}/2)*2:h=trunc(ih/${f.zoom}/2)*2:x='clip(iw*(${x})-ow/2,0,iw-ow)':y='clip(ih*(${y})-oh/2,0,ih-oh)'`
 }
-// The vertical video: 80% of the recording's height, 9/16 of that wide, centred on the play (the follow path across, else the editor's
-// crop), 720 by 1280, with the site's name at the top and what, who and when at the bottom. Keeps the sound.
+// The vertical frame's height as a share of the recording's: the editor's zoom (the same player size they framed), never wider than 80%
+// of the height, and not tighter than 40% so the picture is not blown up past about three times.
+const vShare = (zoom) => Math.min(0.8, Math.max(0.4, 1 / (zoom || 1.25)))
+const vCrop = (x, y, zoom) => `crop=w=trunc(ih*${vShare(zoom).toFixed(3)}*9/16/2)*2:h=trunc(ih*${vShare(zoom).toFixed(3)}/2)*2:x='clip(iw*(${x})-ow/2,0,iw-ow)':y='clip(ih*(${y})-oh/2,0,ih-oh)'`
+// The vertical video: the editor's zoom of the recording's height (vShare), 9/16 of that wide, centred on the play (the follow path, or
+// the editor's crop held still), 720 by 1280, with the site's name at the top and what, who and when at the bottom. Keeps the sound.
 function makeVertical(c, local, out) {
   const fonts = path.join(root, "scripts/og-fonts")
   const tmp = fs.mkdtempSync(path.join(work, "v-"))
@@ -153,8 +157,8 @@ function makeVertical(c, local, out) {
   // The title (a hand-written caption when there is one) wrapped to the frame; a longer one grows the bar upward.
   const title = fitCaption(c.title, 640, 48, 3), extra = (title.lines - 1) * title.step
   const vf = [
-    // 80% of the height, so the players are bigger than in the whole-height strip, following the play up and down as well as across.
-    `crop=w=trunc(ih*0.8*9/16/2)*2:h=trunc(ih*0.8/2)*2:x='clip(iw*(${x})-ow/2,0,iw-ow)':y='clip(ih*(${y})-oh/2,0,ih-oh)'`,
+    // At the editor's zoom (vShare), following the play up and down as well as across.
+    vCrop(x, y, c.follow?.zoom),
     "scale=720:1280:flags=lanczos,setsar=1",
     "eq=contrast=1.05:saturation=1.15",
     `drawbox=x=0:y=0:w=iw:h=110:color=black@0.35:t=fill`,
@@ -335,7 +339,7 @@ if (!dry && tapes.length) {
 // reels that have it). With the voice each play is called over its own stretch (`call`, reelCalls.ts) and the cards say the date and
 // the address. Listed in src/data/night-reels.json (`voice` says whether it talks); the night recap has the buttons.
 const NIGHT_REELS = path.join(root, "src/data/night-reels.json")
-const NIGHT_STYLE = 3
+const NIGHT_STYLE = 4 // 4 (2026-12-10): the vertical copy at the editor's zoom
 const hadNights = fs.existsSync(NIGHT_REELS) ? JSON.parse(fs.readFileSync(NIGHT_REELS, "utf8")) : {}
 if (!dry && nights.length) {
   const origin = new URL(plan[0].url).origin
@@ -412,7 +416,7 @@ function fitCaption(s, width, size, max) {
 // itself to look at first: node scripts/cut-clips.mjs --trailer-preview (uses the cuts already uploaded).
 // `style`: the title card's lines (given the year) and each play's caption line; the season trailer's by default.
 function makeTrailer(list, urlOf, out, style = {}) {
-  // `style.vertical`: 720 by 1280 for Instagram stories, each play cut from the recording at 80% of its height around the play (the
+  // `style.vertical`: 720 by 1280 for Instagram stories, each play cut from the recording at the editor's zoom (vShare) around the play (the
   // follow path, else the editor's crop, else the middle), the captions above the bottom 250 px that Instagram covers.
   const V = !!style.vertical
   // `style.voice`: { open, close } for the cards; each play says its own `call`. Spoken lines are mixed in at the end.
@@ -457,7 +461,7 @@ function makeTrailer(list, urlOf, out, style = {}) {
       const vx = p.reelFollow ? along(p.reelFollow.path, "x") : String(p.x ?? 0.5)
       const vy = p.reelFollow ? along(p.reelFollow.path, "y") : "0.5"
       const vf = V
-        ? ["-vf", `crop=w=trunc(ih*0.8*9/16/2)*2:h=trunc(ih*0.8/2)*2:x='clip(iw*(${vx})-ow/2,0,iw-ow)':y='clip(ih*(${vy})-oh/2,0,ih-oh)',scale=720:1280:flags=lanczos,setsar=1`]
+        ? ["-vf", `${vCrop(vx, vy, p.reelFollow?.zoom)},scale=720:1280:flags=lanczos,setsar=1`]
         : p.reelFollow ? ["-vf", `${followCrop(p.reelFollow)},scale=1280:720:flags=lanczos,setsar=1`] : []
       ff(["-ss", String(p.reel.start), "-i", rec, "-t", String(Math.max(0.5, p.reel.end - p.reel.start)), ...vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", src])
     } else curl(["-o", src, urlOf(p.key)])

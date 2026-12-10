@@ -30,6 +30,19 @@ export function followOf(c: { track?: TrackPoint[]; frame?: { z: number } }): { 
   return zoom >= 1.05 ? { track: sortTrack(c.track), zoom } : null
 }
 
+// The camera a clip is cut with: its follow path, else the editor's crop held still (a one-point path), or null. Before 2026-12-10 a crop
+// without a follow was never cut into the file: the site zoomed it only on tiles under 640 px, Poolean never did, and the vertical videos
+// used a fixed 80% of the height (Ben: "make sure all my proper zooms occur especially on vertical videos"). With a camera the crop is in
+// the cut, its picture, its vertical video and the reels, and `followed` tells every player not to crop it again.
+export function cameraOf(c: { time: number; track?: TrackPoint[]; frame?: { z: number; x?: number; y?: number } }): { track: TrackPoint[]; zoom: number } | null {
+  const f = followOf(c)
+  if (f) return f
+  const fr = c.frame
+  if (!fr || typeof fr.x !== "number") return null
+  const zoom = Math.round(fr.z * 100) / 100
+  return zoom >= 1.05 ? { track: [{ t: c.time, x: fr.x, y: typeof fr.y === "number" ? fr.y : 0.5 }], zoom } : null
+}
+
 // A short tag for a follow path and zoom, so a cut is made again when either changes.
 export function followTag(f: { track: TrackPoint[]; zoom: number }): string {
   let h = 0x811c9dc5
@@ -39,15 +52,15 @@ export function followTag(f: { track: TrackPoint[]; zoom: number }): string {
 }
 
 // The key a clip's cut is listed under: the recording and stretch, plus the follow tag for a followed clip.
-export function clipCutKey(url: string, c: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number } }): string {
-  const f = followOf(c)
+export function clipCutKey(url: string, c: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number; x?: number; y?: number } }): string {
+  const f = cameraOf(c)
   return cutKey(url, cutWindow(c)) + (f ? `|f${followTag(f)}` : "")
 }
 
 // The camera's path through a cut, for scripts/cut-clips.mjs: cut time (0 at the cut's start) and place (0..1 of the picture), every
 // 0.2 s, smoothed the same way as the camera in the browser.
-export function cutPath(c: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number } }, w = cutWindow(c)): { zoom: number; path: TrackPoint[] } | null {
-  const f = followOf(c)
+export function cutPath(c: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number; x?: number; y?: number } }, w = cutWindow(c)): { zoom: number; path: TrackPoint[] } | null {
+  const f = cameraOf(c)
   if (!f) return null
   const sm = smooth(f.track)
   const path: TrackPoint[] = []
@@ -83,7 +96,7 @@ export function viaCache(url: string): string {
 // Where to play a clip from: its cut when there is one (with `offset`, the recording time the cut's first frame is at), else the recording.
 // Times in the recording become times in the cut by taking away `offset` (callers keep the result at 0 or more: the stretch is rounded).
 // `followed`: the cut already has the follow camera in it, so nothing should crop or pan it again.
-export function clipSource(url: string, clip: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number } }): { src: string; offset: number; cut: boolean; followed: boolean } {
+export function clipSource(url: string, clip: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number; x?: number; y?: number } }): { src: string; offset: number; cut: boolean; followed: boolean } {
   const bare = url.split("#")[0]
   const w = cutWindow(clip)
   const key = clipCutKey(url, clip)
