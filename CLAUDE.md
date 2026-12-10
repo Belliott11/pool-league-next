@@ -44,7 +44,7 @@ and `playByPlay` (the score bug and play-by-play over the game video). The class
 Poolean's own season history (power rankings and parties), installed for the classic layer by Poolean's `src/lib/pooleanHistory.ts` (Ben,
 2026-12-08: "the old site history is poolean"). Not ported on purpose: the shot arc and
 flake stats (film-tracing and RSVP history are not in the shared copy), the Look menu (Poolean has its own dark mode and accent colour) and the
-classic Play Style Clusters (replaced by Stat Strengths). Still waiting on a person: phone checks on build 17 and releasing 1.0.3. Keep `scripts/shared-stats.mjs --check` and Poolean's `shared-stats-expected.json`
+classic Play Style Clusters (replaced by Stat Strengths). 1.0.3 (build 17) was released on 2026-12-10; 1.0.4 (build 18, the widget and Live Activity) could not be sent for review while 1.0.3 waited, so sending it is Adam's next store step. Keep `scripts/shared-stats.mjs --check` and Poolean's `shared-stats-expected.json`
 level when a formula changes.
 
 ## Stat entry stays on Intel (2026-11-30)
