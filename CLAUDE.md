@@ -1086,7 +1086,12 @@ failed contrast once the table led Overview). Poolean's ported screens follow th
   rate, games, points a game, points, shots, shooting %, 3s, 3-point %, assists, rebounds, steals and blocks, Two-Way a game). Wins, win
   rate and games count every result; the rest come from filmed games. Rates need a minimum (`STATS[].min`: 5 games for win rate, 3 filmed
   games, 20 shots, 10 3s taken); anyone short is listed in a fold under the ranking. Every game counts whatever the filters. The phone
-  remembers the last pick (localStorage `pooleanRankBoard`).
+  remembers the last pick (localStorage `pooleanRankBoard`). Since 2026-12-10 (asked: "more comprehensive... better stats and more
+  advanced ones") 30 stats in groups (`STAT_GROUPS`: Winning, Scoring, Passing, Rebounding, Defense, Advanced), adding effective and true
+  shooting, 2-point %, share of shots that are 3s, assists per turnover, fewest turnovers, offensive rebounds, steals, blocks, stops (no
+  stop after getting beat), fewest points allowed a shot guarded (`low` sorts ascending), Two-Way's offense and defense halves, and the
+  models Points added a game, Win chance added and Clutch squared (`filtered`: these follow the Filters menu like their own cards, over
+  the season's games only). `formatStat` and `boardNote` are shared with Poolean's card. Free throw % was left out: no free throws are logged.
 - Less text: `Hint` (src/components/Hint.tsx) now shows two lines of any note, plain or with links and numbers, with "More" only when it is
   really cut off (it measures), and 38 visitor-facing explanation paragraphs over 160 characters became Hints (card intros and footnotes
   on the Stats, Player, Games, Season teams, Awards, Dream matchup and head-to-head pages). Editor-only status lines were left as they are.

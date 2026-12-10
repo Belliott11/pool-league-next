@@ -2,13 +2,12 @@ import { useMemo, useState } from "react"
 import { ListOrdered } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { playerName } from "@/lib/players"
-import { boardSeasons, rankBoard, STATS, type StatKey } from "@/lib/rankBoard"
+import { boardNote, boardSeasons, formatStat, minWords, rankBoard, STAT_GROUPS, STATS, type StatKey } from "@/lib/rankBoard"
 import type { PooleanState } from "@/lib/types"
 
 // The leaderboard: pick a season and a stat, see everyone ranked (rankBoard.ts). The phone remembers the last pick.
 
 const KEY = "pooleanRankBoard"
-const fmt = (kind: string, v: number) => (kind === "pct" ? `${Math.round(v * 100)}%` : kind === "rate" ? v.toFixed(1) : String(Math.round(v)))
 
 function load(): { stat: StatKey; season: string } | null {
   try {
@@ -61,10 +60,14 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
           <label className="flex min-w-0 flex-[1.4] flex-col gap-1 text-xs text-muted-foreground">
             Ranked by
             <select className={select} value={stat} onChange={(e) => pick({ stat: e.target.value as StatKey })}>
-              {STATS.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
+              {STAT_GROUPS.map((g) => (
+                <optgroup key={g} label={g}>
+                  {STATS.filter((s) => s.group === g).map((s) => (
+                    <option key={s.key} value={s.key}>
+                      {s.label}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </label>
@@ -80,7 +83,7 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
                   {playerName(state, r.id)}
                 </button>
                 <span className="hidden text-xs text-muted-foreground sm:inline">{r.sample}</span>
-                <span className="w-16 text-right font-display text-base font-bold tabular-nums">{fmt(def.kind, r.value)}</span>
+                <span className="w-16 text-right font-display text-base font-bold tabular-nums">{formatStat(def, r.value)}</span>
               </li>
             ))}
           </ol>
@@ -88,14 +91,14 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
         {rest.length > 0 && (
           <details className="text-xs text-muted-foreground">
             <summary className="cursor-pointer">
-              {rest.length} more with too few {def.min?.of === "fga" ? "shots" : def.min?.of === "tpa" ? "3s taken" : "games"} to rank
+              {rest.length} more with too few {minWords(def)} to rank
             </summary>
             <ul className="mt-1 flex flex-col">
               {rest.map((r) => (
                 <li key={r.id} className="flex justify-between gap-3 py-0.5 italic">
                   <span>{playerName(state, r.id)}</span>
                   <span className="tabular-nums">
-                    {fmt(def.kind, r.value)} ({r.sample})
+                    {formatStat(def, r.value)} ({r.sample})
                   </span>
                 </li>
               ))}
@@ -103,8 +106,7 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
           </details>
         )}
         <p className="text-xs text-muted-foreground">
-          {def.min ? `Ranked from ${def.min.n}+ ${def.min.of === "fga" ? "shots" : def.min.of === "tpa" ? "3s taken" : def.min.of === "filmed" ? "filmed games" : "games"}. ` : ""}
-          {stat === "wins" || stat === "winPct" || stat === "games" ? "Every result counts." : "From filmed games."}
+          {boardNote(def)}
         </p>
       </CardContent>
     </Card>
