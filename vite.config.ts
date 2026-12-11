@@ -52,6 +52,22 @@ function clipPages(): Plugin {
   }
 }
 
+// Every clip list in one file at clip-data.json, for the Poolean app: it reads this when it opens, so new cuts, pictures, vertical videos,
+// reels and captions reach phones the night they are made, without a new copy of shared/stats (its bundled copy is the fallback).
+// The keys match the file names in src/data. GitHub Pages sends it with CORS open, so Poolean's web build can read it too.
+const CLIP_DATA = ["clip-cuts", "clip-shares", "clip-posters", "mixtapes", "night-reels", "trailer", "clip-captions"]
+function clipData(): Plugin {
+  return {
+    name: "clip-data",
+    apply: "build",
+    generateBundle() {
+      const out: Record<string, unknown> = { v: 1, at: new Date().toISOString() }
+      for (const f of CLIP_DATA) out[f] = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, `src/data/${f}.json`), "utf8"))
+      this.emitFile({ type: "asset", fileName: "clip-data.json", source: JSON.stringify(out) })
+    },
+  }
+}
+
 // The link preview picture (scripts/og-image.mjs), made from the current league data on each build and saved as og/<date>.png, so chat apps
 // that cache by address pick up a new one each day. If the data cannot be fetched, the page keeps the plain icon.
 // The live league data, fetched once per build for the plugins that draw from it (the link preview picture, the calendar feed).
@@ -159,7 +175,7 @@ function securityHeaders(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   base: BASE,
-  plugins: [react(), tailwindcss(), clipPages(), ogImage(), nightsFeed(), securityHeaders()],
+  plugins: [react(), tailwindcss(), clipPages(), clipData(), ogImage(), nightsFeed(), securityHeaders()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
