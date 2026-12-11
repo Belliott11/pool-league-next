@@ -30,7 +30,7 @@ function Trailer() {
 // The season's best few plays on the home page, each with its own Share button: marked and kept highlights first (see bestClips), one per
 // game, never one that goes badly for anyone.
 export function TopPlays({ state }: { state: PooleanState }) {
-  const clips = useMemo(() => bestClips(seasonState(state), { limit: 12, perGame: 1 }).filter((c) => !c.rough?.length).slice(0, 3), [state])
+  const clips = useMemo(() => bestClips(seasonState(state), { limit: 3, perGame: 1 }), [state])
   if (clips.length === 0) return null
   return (
     <Card>

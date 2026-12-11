@@ -167,7 +167,7 @@ api.cloudflare.com.
 ### Share links and pictures
 
 `npm run cut-clips` also saves a picture of each play (`clips/.../<name>.jpg`) and lists shareable clips in
-`src/data/clip-shares.json` (never one that goes badly for someone). Every other clip and still gets a picture too, listed apart in `src/data/clip-posters.json` (asked 2026-12-10: "take a picture of every clip and still, also bad ones should still show"), which `posterOf` reads after clip-shares and nothing offers for sharing; `npm run cut-clips -- --pictures` makes only the missing pictures (no cuts or reels, so it is safe where Piper is missing). The build writes `clip/<id>.html` for each (the `clipPages` plugin
+`src/data/clip-shares.json` (bad looks and rough plays too since 2026-12-11, asked: "many times they are funny"). Every other clip and still gets a picture too, listed apart in `src/data/clip-posters.json` (asked 2026-12-10: "take a picture of every clip and still, also bad ones should still show"), which `posterOf` reads after clip-shares and nothing offers for sharing; `npm run cut-clips -- --pictures` makes only the missing pictures (no cuts or reels, so it is safe where Piper is missing). The build writes `clip/<id>.html` for each (the `clipPages` plugin
 in `vite.config.ts`): the preview title and picture, then a redirect to `#/games/clip/<id>` (`src/pages/games/ClipPage.tsx`). Ids come
 from `clipId` in `src/lib/clipShare.ts`. Clip tiles have a Share button. A shareable clip that knows where the play is (a follow path or the
 editor's crop) also gets a vertical video for Instagram stories and reels (`makeVertical` in cut-clips: the editor's zoom of the height, `vShare`, between 40% and 80%, 9:16, following
@@ -178,7 +178,7 @@ address in `src/lib/site.ts` (`https://intel.poolean.net/`; the clip pages' copy
 
 ### Season trailer
 
-The same script joins the season's 8 best plays (two per game at most, none rough, followed where set) into
+The same script joins the season's 8 best plays (two per game at most, rough ones included since 2026-12-11, followed where set) into
 `clips/trailer/season-<hash>.mp4` (`makeTrailer`): a title card ("POOLEAN INTEL, Top plays, summer <year>"), then each play at normal
 speed from 3.5 s before its logged moment to the end of its cut (no slow motion: the logged moment is often the release or a late tap,
 so the old slowed stretch around it cut plays off before the basket; removed 2026-11-26), a caption bar (what and who, the date, "Play n of 8"), a
@@ -191,7 +191,7 @@ without uploading. Listed in `src/data/trailer.json`. The Top plays card on the 
 
 ### Player mixtapes
 
-The same script makes each player's mixtape: their own best plays of the season (up to 6, two from a game at most, none rough, no stills,
+The same script makes each player's mixtape: their own best plays of the season (up to 6, two from a game at most, rough ones included since 2026-12-11, no stills,
 followed where set) with the trailer's look and their name on the title card ("<NAME>, Mixtape, summer <year>"), for anyone with at
 least 3 (`CLIP_MIXTAPES` in the cut plan, `MIXTAPE_STYLE`). Uploaded as `clips/mixtapes/<pid>-<hash>.mp4` and listed in
 `src/data/mixtapes.json`, which the nightly workflow commits. The Player page's At a glance card has "Watch <name>'s mixtape"
@@ -199,7 +199,7 @@ least 3 (`CLIP_MIXTAPES` in the cut plan, `MIXTAPE_STYLE`). Uploaded as `clips/m
 
 ### The night in 60 seconds (2026-11-27)
 
-The same script makes each filmed night's reel: its best plays (up to 6, two from a game at most, none rough, no stills, followed where
+The same script makes each filmed night's reel: its best plays (up to 6, two from a game at most, rough ones included since 2026-12-11, no stills, followed where
 set, games in the order they were played by `nightOrder`), for any night with at least 3 (`CLIP_NIGHTS` in the cut plan, `NIGHT_STYLE`),
 with the trailer's look and "<Month day> in 60 seconds" on the title card, plus a vertical copy (`style.vertical` in `makeTrailer`: 720x1280,
 each play cut at 80% of the recording's height around the follow path or the editor's crop, captions above the bottom 250 px Instagram
