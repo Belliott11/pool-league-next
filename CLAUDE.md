@@ -212,6 +212,14 @@ voice en_US-ryan-high, installed and cached by cut-clips.yml; `PIPER` and `PIPER
 sped up to 1.3x at most to fit. Without Piper the reels are made silent as before; `voice` in night-reels.json tells `NightReelButton` to
 start with sound.
 
+## Clip lists for the Poolean app (2026-12-11)
+
+Each build also writes `clip-data.json` at the site root (the `clipData` plugin in `vite.config.ts`, `CLIP_DATA`): clip-cuts, clip-shares,
+clip-posters, mixtapes, night-reels, trailer and clip-captions in one file with `v: 1`. Poolean reads it when the app opens
+(`src/lib/clipData.ts` there) and writes each list into its bundled shared/stats copy in place, so the nightly clip run reaches phones with
+no Poolean pull request (asked 2026-12-11). Renaming a list or changing a list's shape needs `v` bumped and Poolean's `VERSION` with it;
+an older file is ignored there. cut-clips.yml starts the deploy after it commits, so the file follows each run.
+
 ## Clips through the edge cache (2026-12-09)
 
 Everything played from the bucket goes through `https://poolean.net/v/<key>`, a route on Adam's Worker (`web/src/videos.ts` in
