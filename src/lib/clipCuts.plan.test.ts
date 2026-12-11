@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { readFileSync, writeFileSync } from "node:fs"
 import { describe, it } from "vitest"
-import { bestClips, gameClips, type Clip } from "@/lib/clips"
+import { gameClips, type Clip } from "@/lib/clips"
 import { seasonState } from "@/lib/offseason"
 import { clipCutKey, cutKey, cutPath, cutWindow, reelWindow } from "@/lib/clipCuts"
 import { clipId } from "@/lib/clipShare"
@@ -18,6 +18,29 @@ const MIXTAPE_PLAYS = 6
 const MIXTAPE_MIN = 3
 const NIGHT_PLAYS = 6
 const NIGHT_MIN = 3
+// Every play, bad looks and rough ones included (asked 2026-12-11: "forget my previous directive about not showing bad ones because many
+// times they are funny"): bestClips' ranking without its rough filter, for the trailer, mixtapes and night reels. bestClips itself is in
+// Poolean's shared copy, so it stays as it is.
+function anyClips(state: PooleanState, opts: { pid?: string; gameIds?: string[]; limit?: number; perGame?: number }): Clip[] {
+  const { pid, gameIds, limit = 3, perGame = 2 } = opts
+  let pool = state.games
+    .filter((g) => !gameIds || gameIds.includes(g.id))
+    .flatMap((g) => gameClips(state, g))
+    .filter((c) => !pid || c.playerId === pid || !!c.who?.includes(pid))
+    .sort((a, b) => b.score - a.score || b.date.localeCompare(a.date) || a.time - b.time)
+  const out: Clip[] = []
+  const count = (f: (c: Clip) => boolean) => out.filter(f).length
+  while (out.length < limit && pool.length) {
+    const open = pool.filter((c) => count((o) => o.gameId === c.gameId) < perGame && !out.some((o) => o.gameId === c.gameId && Math.abs(o.time - c.time) <= 3))
+    if (!open.length) break
+    const worth = (c: Clip) => c.score + (c.marked ? 100 : c.reviewed ? 60 : 0) - (pid ? 5 : 2) * count((o) => o.kind === c.kind) - 1.5 * count((o) => o.playerId === c.playerId)
+    const pick = open.reduce((best, c) => (worth(c) > worth(best) ? c : best))
+    out.push(pick)
+    pool = pool.filter((c) => c !== pick)
+  }
+  return out
+}
+
 const stateFile = process.env.CLIP_STATE
 const planFile = process.env.CLIP_PLAN
 describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
@@ -34,7 +57,7 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
         const id = clipId(cutKey(url, w)) // share links stay the same whether or not a clip is followed
         // The picture for a share link is the moment of the play; where two clips share a cut, the better one names it.
         const prev = plan.get(key)
-        if (!prev || c.score > prev.score) plan.set(key, { key, url: url.split("#")[0], ...w, id, follow: cutPath(c), date: c.date, frameX: c.frame && c.frame.z > 1.02 ? c.frame.x : null, still: c.kind === "still", time: c.time, title: c.caption ?? `${c.kind === "marked" ? "Highlight" : c.kind === "still" ? "Moment" : c.label}, ${playerName(state, c.playerId)}`, score: c.score, shareable: !c.rough?.length })
+        if (!prev || c.score > prev.score) plan.set(key, { key, url: url.split("#")[0], ...w, id, follow: cutPath(c), date: c.date, frameX: c.frame && c.frame.z > 1.02 ? c.frame.x : null, still: c.kind === "still", time: c.time, title: c.caption ?? `${c.kind === "marked" ? "Highlight" : c.kind === "still" ? "Moment" : c.label}, ${playerName(state, c.playerId)}`, score: c.score, shareable: true })
       }
     }
     writeFileSync(planFile!, JSON.stringify([...plan.values()], null, 1))
@@ -48,10 +71,10 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
       const rw = reelWindow(c)
       return { key: clipCutKey(url, c), url: url.split("#")[0], reel: rw, reelFollow: cutPath(c, rw), x: c.frame && c.frame.z > 1.02 ? c.frame.x : null, at: Math.round((c.time - rw.start) * 100) / 100, label: c.caption ?? (c.kind === "marked" ? "Highlight" : c.label), player: playerName(state, c.playerId), described: !!c.caption, date: c.date, call: playCall(state, c) }
     }
-    // The season trailer: the season's best plays (marked and kept highlights first), at most two from a game, none that goes badly for
-    // anyone, in the order they happened.
+    // The season trailer: the season's best plays (marked and kept highlights first), at most two from a game, bad looks and rough plays
+    // included (asked 2026-12-11), in the order they happened.
     if (process.env.CLIP_TRAILER) {
-      const top = bestClips(seasonState(state), { limit: 20, perGame: 2 }).filter((c) => !c.rough?.length && c.kind !== "still").slice(0, TRAILER_PLAYS)
+      const top = anyClips(seasonState(state), { limit: 20, perGame: 2 }).filter((c) => c.kind !== "still").slice(0, TRAILER_PLAYS)
       // Each with what the trailer's caption needs: the moment of the play in the cut, who and what, and the date.
       const plays = top
         .sort((x, y) => x.date.localeCompare(y.date) || x.time - y.time)
@@ -65,8 +88,8 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
       const season = seasonState(state)
       const tapes = state.players
         .map((pl) => {
-          const plays = bestClips(season, { pid: pl.id, limit: 40, perGame: 2 })
-            .filter((c) => c.playerId === pl.id && !c.rough?.length && c.kind !== "still")
+          const plays = anyClips(season, { pid: pl.id, limit: 40, perGame: 2 })
+            .filter((c) => c.playerId === pl.id && c.kind !== "still")
             .slice(0, MIXTAPE_PLAYS)
             .sort((x, y) => x.date.localeCompare(y.date) || x.time - y.time)
             .map(toPlay)
@@ -83,8 +106,8 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
       const nights = dates
         .map((date) => {
           const order = nightOrder(state, date).map((g) => g.id) // the games in the order they were played
-          const plays = bestClips(state, { gameIds: order, limit: 30, perGame: 2 })
-            .filter((c) => !c.rough?.length && c.kind !== "still")
+          const plays = anyClips(state, { gameIds: order, limit: 30, perGame: 2 })
+            .filter((c) => c.kind !== "still")
             .slice(0, NIGHT_PLAYS)
             .sort((x, y) => order.indexOf(x.gameId) - order.indexOf(y.gameId) || x.time - y.time)
             .map(toPlay)
