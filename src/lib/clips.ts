@@ -19,6 +19,7 @@ export interface Clip {
   label: string // "Dunk", "Block on Ben"
   score: number
   note?: string // the editor's description: never shown; it decides where the clip goes (noteTerms, notePlayers)
+  rule?: string // the rulebook section the editor tagged it with (ClipReview.rule)
   caption?: string // the shown line, tidied from the note by hand (src/data/clip-captions.json); only while the note is unchanged
   reviewed?: boolean // an editor looked at it and kept it
   frame?: Frame // the crop the editor set
@@ -136,7 +137,7 @@ const reviewed = (c: Clip, r: ClipReview, state?: PooleanState): Clip => {
   const looks = Object.entries(r.looks ?? {})
   const said = state ? notePlayers(state, { note: r.note?.trim(), playerId: c.playerId }, r.looks) : { who: [], rough: [] }
   const caption = captionFor(c.gameId, r.key, r.note)
-  return { ...c, ...(r.note?.trim() ? { note: r.note.trim() } : {}), ...(caption ? { caption } : {}), reviewed: true, frame: r.frame, ...(r.track?.length && !r.still ? { track: r.track } : {}) /* a still is one frame: never followed, even if made from a followed clip */, ...(r.from !== undefined && r.to !== undefined && r.to > r.from ? { from: r.from, to: r.to } : {}), who: [...new Set([...(r.who ?? []), ...said.who])], good: looks.filter(([, v]) => v === "good").map(([id]) => id), rough: [...new Set([...(c.rough ?? []).filter((id) => r.looks?.[id] !== "good"), ...looks.filter(([, v]) => v === "bad").map(([id]) => id), ...said.rough])] }
+  return { ...c, ...(r.note?.trim() ? { note: r.note.trim() } : {}), ...(r.rule ? { rule: r.rule } : {}), ...(caption ? { caption } : {}), reviewed: true, frame: r.frame, ...(r.track?.length && !r.still ? { track: r.track } : {}) /* a still is one frame: never followed, even if made from a followed clip */, ...(r.from !== undefined && r.to !== undefined && r.to > r.from ? { from: r.from, to: r.to } : {}), who: [...new Set([...(r.who ?? []), ...said.who])], good: looks.filter(([, v]) => v === "good").map(([id]) => id), rough: [...new Set([...(c.rough ?? []).filter((id) => r.looks?.[id] !== "good"), ...looks.filter(([, v]) => v === "bad").map(([id]) => id), ...said.rough])] }
 }
 
 // Every candidate in one game before any review: the scorer, the blocker or the thief.

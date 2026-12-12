@@ -136,6 +136,8 @@ filters. Lines are only saved for visitors (`publishedStories`) at the default f
   (`board`, 1.5 s after the miss) and every steal (with "then X scores" when a basket follows within 10 s). `bestClips` never shows one
   moment twice in a strip (3 s apart in the same game) and, for one player's strip, costs a repeated kind 5 instead of 2. On 2026-12-09 Adam
   had 16 assists and 22 stops on film and no clip of either.
+- Rule tags (asked 2026-12-12, for rulebook sections no note describes): "Shows a rule" in clip review saves `ClipReview.rule`, a section title of the
+  current rulebook, carried onto the clip as `rule`. Poolean's Rules tab shows a tagged play under that section ahead of plays matched by their note.
 - Editor screens: `src/pages/games/ReviewClips.tsx`, `PlayerClipsPanel` on the Players page, `src/components/CutPreview.tsx`.
 - Following (`src/lib/track.ts`): players are followed automatically from one tap; the ball by hand, a tap every half second. Automatic
   ball finding failed on this footage, so do not retry it. "Follow whoever has the ball" chains players: the editor taps the carrier at

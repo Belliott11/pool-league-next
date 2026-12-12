@@ -3,6 +3,7 @@ import { CutPreview } from "@/components/CutPreview"
 import { Button } from "@/components/ui/button"
 import { WORTH_REVIEW, gameClips, rawClips, reviewKey, type Clip } from "@/lib/clips"
 import { formatDateDisplay } from "@/lib/format"
+import { currentRules } from "@/lib/rulebook"
 import { playerName } from "@/lib/players"
 import { readFrame, type Frame } from "@/lib/stillCache"
 import type { TrackPoint } from "@/lib/track"
@@ -40,6 +41,8 @@ function Card({ state, game, clip, review, save, makeStill, followMode }: { stat
   const [at, setAt] = useState(clip.time) // a still's moment, once moved
   const key = clip.kind === "still" ? reviewKey({ time: at, playerId: clip.playerId, kind: "still" }) : was
   const [note, setNote] = useState(review?.note ?? "")
+  const [rule, setRule] = useState(review?.rule ?? "")
+  const sections = currentRules()?.sections.map((s) => s.title) ?? []
   const [who, setWho] = useState<string[]>(review?.who ?? [clip.playerId])
   const [looks, setLooks] = useState<Record<string, "good" | "bad">>(review?.looks ?? {})
   const start = frame ?? readFrame(url) ?? { z: track.length ? 2 : 1.5, x: 0.5, y: 0.5 } // zoomed a little to start, because Across and Down move nothing at zoom 1
@@ -61,6 +64,16 @@ function Card({ state, game, clip, review, save, makeStill, followMode }: { stat
             <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Two-handed dunk over Ben, everyone reacts" className="h-9 rounded-md border bg-background px-2 text-sm font-normal" />
             <span className="font-normal text-muted-foreground">Not shown on the site. Headlines that use the same words pick this clip.</span>
           </label>
+          {sections.length ? (
+            <label className="flex flex-col gap-1 text-xs font-medium">
+              Shows a rule
+              <select value={rule} onChange={(e) => setRule(e.target.value)} className="h-9 rounded-md border bg-background px-2 text-sm font-normal">
+                <option value="">None</option>
+                {sections.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <span className="font-normal text-muted-foreground">Shows this play under that rule on the Poolean app&apos;s Rules tab, ahead of plays matched by their note.</span>
+            </label>
+          ) : null}
           <fieldset className="flex flex-col gap-1">
             <legend className="text-xs font-medium">Crop</legend>
             {([["z", "Zoom", 1, 2.5], ["x", "Across", 0, 1], ["y", "Down", 0, 1]] as const).filter(([k]) => k === "z" || !track.length).map(([k, label, min, max]) => (
@@ -91,7 +104,7 @@ function Card({ state, game, clip, review, save, makeStill, followMode }: { stat
             </fieldset>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => save({ key, verdict: "keep", ...(clip.kind === "still" ? { still: { time: at, playerId: clip.playerId } } : { from, to }), ...(note.trim() ? { note: note.trim() } : {}), ...(frame || track.length ? { frame: frame ?? { z: 2, x: 0.5, y: 0.5 } } : {}), ...(clip.kind !== "still" && (track.length || followMode) ? { track } : {}), who, looks }, was)}>{clip.kind === "still" ? "Save this still" : followMode ? "Save and mark done" : "Keep this clip"}</Button>
+            <Button size="sm" onClick={() => save({ key, verdict: "keep", ...(clip.kind === "still" ? { still: { time: at, playerId: clip.playerId } } : { from, to }), ...(note.trim() ? { note: note.trim() } : {}), ...(rule ? { rule } : {}), ...(frame || track.length ? { frame: frame ?? { z: 2, x: 0.5, y: 0.5 } } : {}), ...(clip.kind !== "still" && (track.length || followMode) ? { track } : {}), who, looks }, was)}>{clip.kind === "still" ? "Save this still" : followMode ? "Save and mark done" : "Keep this clip"}</Button>
             <Button size="sm" variant="outline" onClick={() => save({ key: was, verdict: "skip", ...(clip.kind === "still" ? { still: { time: clip.time, playerId: clip.playerId } } : {}) })}>{clip.kind === "still" ? "Remove" : "Skip"}</Button>
           </div>
         </div>
