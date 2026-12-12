@@ -164,3 +164,9 @@ test("a still made from a followed clip is one frame: it keeps its crop but neve
   expect(still).toMatchObject({ kind: "still", label: "Still", frame: { z: 2, x: 0.3, y: 0.5 } })
   expect(still.track).toBeUndefined()
 })
+
+test("a play tagged with a rulebook section carries it, an untagged one has none (2026-12-12)", () => {
+  const key = reviewKey(dunk(reviewed([])))
+  expect(dunk(reviewed([{ key, verdict: "keep", rule: "Goaltending" }])).rule).toBe("Goaltending")
+  expect(dunk(reviewed([{ key, verdict: "keep" }])).rule).toBeUndefined()
+})

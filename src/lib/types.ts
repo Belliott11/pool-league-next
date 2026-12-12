@@ -72,6 +72,7 @@ export interface ClipReview {
   note?: string // what happens in it, in the editor's words: the caption, and what a headline is matched against
   who?: string[] // everyone in the shot
   looks?: Record<string, "good" | "bad"> // how a player comes across in it; "bad" keeps it off that player's own pages
+  rule?: string // the rulebook section this play shows (its title), picked by the editor; Poolean's Rules tab shows it there (2026-12-12)
 }
 
 export interface Game {
