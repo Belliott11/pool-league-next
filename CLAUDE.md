@@ -505,6 +505,17 @@ ring and italics under `THIN_SHOTS` (25) shots. Dashed lines at the median point
 shown name the four corners (`CORNER_TEXT`). A table with the same numbers sits under it; the Player page picks out its player. In
 Poolean's shared copy (`shared/stats/shotVolume.ts`, `ShotVolumeChart` there) and checked exactly by its shared-stats test.
 
+## Scoring when guarded (2026-12-12)
+
+`src/lib/guardedShooting.ts`, card `GuardedShootingCard` (`src/components/GuardedShooting.tsx`) on the Stats page's and the Player page's
+Shooting tabs after Points against true shooting (asked: "new stats or insights", then "do all but some are definitely redundant": of five
+ideas, second chances, lead safety, heaves and passing chemistry were already answered by Second-Chance Conversion, the live odds and
+Comeback Tracker, Deep Shot Check and the Passing Chemistry grid, so only this one was built). Each player's points a shot open (no contest,
+light, or the defender beaten) against guarded (medium or heavy), 2s and 3s, over `qualifyingGamesForPlayer`, `MIN_SIDE` (5) shots each way,
+ranked by guarded points a shot leaned on the league's by `LEAN` (8), italics under `THIN` (12) guarded. The classic "Shot Types: Open vs.
+Contested" splits the league by shot type, not by player. On 2026-12-12 the league made 0.85 open and 0.61 guarded; Ben led guarded (0.80 on
+15), Adam dropped most (1.05 to 0.45).
+
 ## Is a 3 worth it?
 
 `src/lib/shotChoice.ts` and the card `src/components/ThreeWorth.tsx` (Leaderboard and Player Shooting tabs): how often a 3 has to go in

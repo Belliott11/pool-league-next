@@ -1,6 +1,7 @@
 import { myPlayerId, useWho } from "@/lib/identity"
 import { SITE } from "@/lib/site"
 import { ShotVolumeCard } from "@/components/ShotVolume"
+import { GuardedShootingCard } from "@/components/GuardedShooting"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { PlayerPointsAdded } from "@/components/PointsAdded"
 import { PlayerFormCard } from "@/components/FormRating"
@@ -334,6 +335,7 @@ export function PlayerDetailPage({
               <Panels section={k} pid={pid} version={version} />
               {/* Grouped by topic with the classic panels first and the newer cards after them (asked 2026-11-29). */}
               {k === "shooting" && <ShotVolumeCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "shooting" && <GuardedShootingCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ThreeWorth state={state} pid={pid} />}
               {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
               {k === "defense" && <PlayerDefense state={season} pid={pid} />}
