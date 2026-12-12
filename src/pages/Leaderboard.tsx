@@ -27,6 +27,7 @@ import { DecidedCard, PassingInsightCard } from "./leaderboard/InsightCard"
 import { DeepDiveCard } from "./leaderboard/DeepDiveCard"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { ShotVolumeCard } from "@/components/ShotVolume"
+import { GuardedShootingCard } from "@/components/GuardedShooting"
 import { PointsAddedCard } from "@/components/PointsAdded"
 import { WinChancePlaysCard } from "@/components/WinChancePlays"
 import { FormRatingCard } from "@/components/FormRating"
@@ -134,6 +135,7 @@ export function LeaderboardPage({
       <TabGroup key={k} id={`lb-section-${k}`} title={groups.length > 1 ? sectionTitle(k) : null} icon={sectionIcon(k)} teaser={k === "defense" ? DEFENSE_TEASER : (TEASERS[k] ?? teasers[k] ?? "")}>
         <LegacyPanels state={season} section={k} onOpenPlayer={onOpenPlayer} version={version} />
         {k === "shooting" && <ShotVolumeCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "shooting" && <GuardedShootingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <PassingInsightCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />}
