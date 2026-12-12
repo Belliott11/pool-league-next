@@ -1,39 +1,42 @@
 {
  "2026-07-29": {
-  "file": "clips/nights/2026-07-29-134sbkj.mp4",
-  "vertical": "clips/nights/2026-07-29-134sbkj-v.mp4",
-  "seconds": 54,
+  "file": "clips/nights/2026-07-29-r3iwyz.mp4",
+  "vertical": "clips/nights/2026-07-29-r3iwyz-v.mp4",
+  "seconds": 51,
   "style": 4,
   "voice": true,
   "clips": [
-   "1791220310036-IMG_2482_1_.mp4|280.91|291.91",
-   "1791220310036-IMG_2482_1_.mp4|288|299",
+   "1791220310036-IMG_2482_1_.mp4|425.4|436.4",
+   "1791220310036-IMG_2482_1_.mp4|654.31|660.51|fbsjd6h",
    "1791220232138-IMG_2483_2_.mp4|361.67|372.67",
    "1791220232138-IMG_2483_2_.mp4|699.23|710.23"
   ]
  },
  "2026-08-10": {
-  "file": "clips/nights/2026-08-10-14zxdhb.mp4",
-  "vertical": "clips/nights/2026-08-10-14zxdhb-v.mp4",
-  "seconds": 33,
+  "file": "clips/nights/2026-08-10-suxeqw.mp4",
+  "vertical": "clips/nights/2026-08-10-suxeqw-v.mp4",
+  "seconds": 53,
   "style": 4,
   "voice": true,
   "clips": [
    "1791220098199-IMG_2769_2_.mp4|475.53|481.03|fdzhk5m",
+   "1791220098199-IMG_2769_2_.mp4|497.1|508.5|flt7mho",
    "1791220098199-IMG_2769_2_.mp4|995.67|1000.17|fsncles",
+   "1791220098199-IMG_2769_2_.mp4|1730.77|1736.27|f1s78w39",
    "1791220425551-IMG_2770_1_.mp4|459.5|465|f1pv67h9"
   ]
  },
  "2026-08-16": {
-  "file": "clips/nights/2026-08-16-10lb9dt.mp4",
-  "vertical": "clips/nights/2026-08-16-10lb9dt-v.mp4",
-  "seconds": 34,
+  "file": "clips/nights/2026-08-16-1difcr6.mp4",
+  "vertical": "clips/nights/2026-08-16-1difcr6-v.mp4",
+  "seconds": 38,
   "style": 4,
   "voice": true,
   "clips": [
    "1791219070864-IMG_2932_1_.mp4|877.41|881.21|fvb84x8",
-   "1791219070864-IMG_2932_1_.mp4|1353.04|1364.04",
-   "1791219070864-IMG_2932_1_.mp4|1604.41|1610.41|f1lxakk"
+   "1791219070864-IMG_2932_1_.mp4|1166.74|1172.74|fi0mfro",
+   "1791219070864-IMG_2932_1_.mp4|1557.88|1563.88|f166hhux",
+   "1791219070864-IMG_2932_1_.mp4|2202.43|2207.48|f1tz4so8"
   ]
  }
 }
