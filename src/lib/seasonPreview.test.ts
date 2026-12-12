@@ -5,10 +5,9 @@ const row = (over: Partial<PreviewRow>): PreviewRow => ({ id: "a", parties: 5, r
 const name = (id: string) => id.toUpperCase()
 
 describe("season preview storylines", () => {
-  it("leads with awards and power-ranking nights", () => {
-    expect(storyline(row({ awards: ["MVP"], crowns: 6, parties: 15, powerRank: 2, powerPct: 73 }), name)).toBe("Voted MVP last summer, and 2nd in last summer's power rankings, ranked first on 6 of 15 nights.")
-    expect(storyline(row({ crowns: 1, parties: 7, powerRank: 2, powerPct: 73, powerTied: true }), name)).toBe("Tied for 2nd in last summer's power rankings, ranked first on 1 of 7 nights.")
-    expect(storyline(row({ crowns: 4, parties: 4, powerRank: 1, powerPct: 100 }), name)).toBe("#1 in last summer's power rankings, ranked first on 4 of 4 nights.")
+  it("leads with awards, never a power-ranking place or nights ranked first", () => {
+    expect(storyline(row({ awards: ["MVP"], crowns: 6, parties: 15, powerRank: 2, powerPct: 73, record: [12, 6] }), name)).toBe("Voted MVP last summer, and won 67% of their games.")
+    expect(storyline(row({ crowns: 4, parties: 4, powerRank: 1, powerPct: 100 }), name)).toBe("4 parties last summer.")
   })
   it("uses the record, the trend, picks and goals", () => {
     expect(storyline(row({ record: [7, 12] }), name)).toBe("A 7-12 summer to turn around.")

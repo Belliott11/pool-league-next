@@ -116,7 +116,7 @@ export function SeasonPreviewPage({ state, onBack, onOpenPlayer }: { state: Pool
         <Share2 aria-hidden /> {sent === "copied" ? "Copied" : sent === "failed" ? "Could not share" : "Share the preview"}
       </Button>
       <Hint className="text-xs" text={<>
-        Last summer's record, parties and power-ranking nights come from Adam's Poolean results; points, form and partners from the filmed games.
+        Last summer's record and parties come from Adam's Poolean results; points, form and partners from the filmed games.
         Form is Points added a game going in. Jump picks and goals are what people set on their own phones.
       </>} />
     </div>
