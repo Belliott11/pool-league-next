@@ -94,18 +94,13 @@ export function seasonPreview(state: PooleanState): PreviewRow[] {
   return out.sort((a, b) => b.parties - a.parties || (b.record ? b.record[0] : 0) - (a.record ? a.record[0] : 0))
 }
 
-const ordinal = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"}`
 
-// The one or two facts that make a player's story, strongest first: awards, last summer's power ranking, a strong or rough record, the trend at the end,
+// The one or two facts that make a player's story, strongest first: awards, a strong or rough record, the trend at the end,
 // the group's jump picks, a goal set for the summer.
 export function storyline(r: PreviewRow, name: (id: string) => string, extra: { jumpVotes?: number; goal?: string } = {}): string {
   const facts: string[] = []
   if (r.awards.length) facts.push(`Voted ${r.awards.slice(0, 2).join(" and ")} last summer`)
-  // The season's power ranking first; nights ranked first only as a count out of their parties, so it never reads as the season's #1.
-  const firsts = r.crowns ? `, ranked first on ${r.crowns} of ${r.parties} ${r.parties === 1 ? "night" : "nights"}` : ""
-  const place = (n: number) => (r.powerTied ? `tied for ${n === 1 ? "#1" : ordinal(n)}` : n === 1 ? "#1" : ordinal(n))
-  if (r.powerRank !== null && r.powerRank <= 3) facts.push(`${place(r.powerRank)} in last summer's power rankings${firsts}`)
-  else if (r.crowns >= 2) facts.push(`ranked first on ${r.crowns} of ${r.parties} party nights`)
+  // No power-ranking place or nights ranked first (asked 2026-12-12: the league ranks people overall as little as it can).
   if (r.record) {
     const [w, l] = r.record
     const share = w / Math.max(1, w + l)
