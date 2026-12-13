@@ -1,3 +1,4 @@
+import { GradeStamp } from "@/components/GradeStamp"
 import { useMemo, useState } from "react"
 import { Hint } from "@/components/Hint"
 import { ChevronRight } from "lucide-react"
@@ -57,7 +58,7 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
           </label>
         )}
         <div className="flex items-center gap-4">
-          {r.grade && <span className={cn("font-display text-5xl font-bold", r.grade.startsWith("A") ? "text-pos" : "")}>{r.grade}</span>}
+          {r.grade && <GradeStamp key={r.date} grade={r.grade} className="font-display text-5xl font-bold" />}
           <p>
             {record} with {r.points} {r.points === 1 ? "point" : "points"}, and {signed(r.added)} points added a game
             {r.usual !== null ? (

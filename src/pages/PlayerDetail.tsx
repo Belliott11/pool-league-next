@@ -343,7 +343,7 @@ export function PlayerDetailPage({
               {k === "matchups" && <PlayerTeammates state={season} pid={pid} />}
               {k === "trends" && (
                 <>
-                  <PlayerMilestones state={state} pid={pid} />
+                  <PlayerMilestones key={pid} state={state} pid={pid} />
                   <PlayerFormCard state={season} pid={pid} />
                   <PlayerFatigue state={season} pid={pid} />
                   <PlayerReviews state={state} pid={pid} />

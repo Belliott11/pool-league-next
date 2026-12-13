@@ -1,7 +1,10 @@
-import { useMemo } from "react"
+import { useMemo, useRef, useState } from "react"
 import { Award } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDateDisplay } from "@/lib/format"
+import { useWho } from "@/lib/identity"
+import { useSeenOnce } from "@/lib/seenOnce"
+import { cn } from "@/lib/utils"
 import { milestoneBook, nextUp, type MGame, type MilestoneBook } from "@/lib/milestones"
 import { realSeasonsInOrder } from "@/lib/real"
 import type { PooleanState } from "@/lib/types"
@@ -13,10 +16,35 @@ export function bookOf(state: PooleanState): MilestoneBook {
   return milestoneBook(state.games as unknown as MGame[], old)
 }
 
+// Milestones reached since this phone last opened its owner's page flip in and catch the light once, marked "New". The phone keeps the
+// marks it has shown per player (localStorage SEEN); the first visit only takes note, so nothing old is ever shown as new.
+const SEEN = "pooleanMilestonesSeen"
+const keyOf = (m: { kind: string; value: number; date: string }) => `${m.kind}${m.value}${m.date}`
+
+function useFresh(pid: string, keys: string[], own: boolean): Set<string> {
+  const [fresh] = useState(() => {
+    if (!own) return new Set<string>()
+    try {
+      const all = JSON.parse(localStorage.getItem(SEEN) ?? "{}") as Record<string, string[]>
+      const before = all[pid]
+      all[pid] = keys
+      localStorage.setItem(SEEN, JSON.stringify(all))
+      return before ? new Set(keys.filter((k) => !before.includes(k))) : new Set<string>()
+    } catch {
+      return new Set<string>()
+    }
+  })
+  return fresh
+}
+
 export function PlayerMilestones({ state, pid }: { state: PooleanState; pid: string }) {
   const book = useMemo(() => bookOf(state), [state])
   const got = [...(book.byPlayer.get(pid) ?? [])].reverse()
   const ahead = nextUp(book, pid)
+  const own = useWho() === pid
+  const fresh = useFresh(pid, got.map(keyOf), own)
+  const list = useRef<HTMLUListElement>(null)
+  const { armed, seen } = useSeenOnce(list, 0.2)
   if (!got.length && !ahead.length) return null
   return (
     <Card>
@@ -46,12 +74,21 @@ export function PlayerMilestones({ state, pid }: { state: PooleanState; pid: str
         {got.length > 0 && (
           <div className="flex flex-col gap-2">
             <h4 className="text-sm font-semibold text-muted-foreground">Reached ({got.length})</h4>
-            <ul className="flex flex-wrap gap-1.5">
-              {got.map((m) => (
-                <li key={`${m.kind}${m.value}${m.date}`} className="rounded-md border px-2.5 py-1 text-xs">
+            <ul ref={list} className="flex flex-wrap gap-1.5">
+              {got.map((m) => {
+                const isNew = fresh.has(keyOf(m))
+                const order = [...fresh].indexOf(keyOf(m))
+                return (
+                <li
+                  key={keyOf(m)}
+                  className={cn("rounded-md border px-2.5 py-1 text-xs", isNew && "border-primary", isNew && armed && !seen && "opacity-0", isNew && seen && "anim-badge anim-sheen")}
+                  style={isNew ? ({ "--i": order } as React.CSSProperties) : undefined}
+                >
+                  {isNew && <span className="mr-1 rounded bg-primary px-1 font-semibold text-primary-foreground">New</span>}
                   <span className="font-semibold">{m.label}</span> <span className="text-muted-foreground">{formatDateDisplay(m.date)}</span>
                 </li>
-              ))}
+                )
+              })}
             </ul>
           </div>
         )}

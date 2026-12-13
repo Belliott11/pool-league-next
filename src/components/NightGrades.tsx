@@ -1,3 +1,4 @@
+import { GradeStamp } from "@/components/GradeStamp"
 import { useMemo } from "react"
 import { Hint } from "@/components/Hint"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -5,7 +6,6 @@ import { signed } from "@/lib/format"
 import { nightGrades } from "@/lib/nightReport"
 import { playerName } from "@/lib/players"
 import type { PooleanState } from "@/lib/types"
-import { cn } from "@/lib/utils"
 
 // Every player's grade for one filmed night (nightGrades in nightReport.ts), on the night recap. Each is against that player's own level,
 // so the list is who had a good night for them, not who is best. A tap opens the player's page.
@@ -29,7 +29,7 @@ export function NightGrades({ state, date, onOpenPlayer }: { state: PooleanState
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map((r) => (
+            {rows.map((r, i) => (
               <TableRow key={r.pid}>
                 <TableCell>
                   <button type="button" className="hover:underline" onClick={() => onOpenPlayer(r.pid)}>
@@ -39,7 +39,7 @@ export function NightGrades({ state, date, onOpenPlayer }: { state: PooleanState
                     {r.wins}-{r.losses}, {r.points} pts
                   </span>
                 </TableCell>
-                <TableCell className={cn("text-right font-display text-base font-bold", r.grade?.startsWith("A") && "text-pos")}>{r.grade ?? <span className="text-xs font-normal italic text-muted-foreground">first</span>}</TableCell>
+                <TableCell className="text-right font-display text-base font-bold">{r.grade ? <GradeStamp grade={r.grade} i={i} /> : <span className="text-xs font-normal italic text-muted-foreground">first</span>}</TableCell>
                 <TableCell className="hidden text-right tabular-nums sm:table-cell">{r.wins}-{r.losses}</TableCell>
                 <TableCell className="hidden text-right tabular-nums sm:table-cell">{r.points}</TableCell>
                 <TableCell className="text-right tabular-nums">

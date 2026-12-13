@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { ListOrdered } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { filters } from "@/lib/filters"
+import { useFlip } from "@/lib/flip"
 import { playerName } from "@/lib/players"
 import { boardNote, boardSeasons, formatStat, minWords, rankBoard, STAT_GROUPS, STATS, type StatKey } from "@/lib/rankBoard"
 import type { PooleanState } from "@/lib/types"
@@ -37,6 +38,8 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
       /* private mode: just not remembered */
     }
   }
+  const list = useRef<HTMLOListElement>(null)
+  useFlip(list, rows)
   const ranked = rows.filter((r) => r.qualified)
   const rest = rows.filter((r) => !r.qualified)
   const select = "h-10 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm"
@@ -78,9 +81,9 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
         {ranked.length === 0 && rest.length === 0 ? (
           <p className="text-muted-foreground">Nothing to rank yet for this season.</p>
         ) : (
-          <ol className="flex flex-col">
+          <ol ref={list} className="flex flex-col">
             {ranked.map((r, i) => (
-              <li key={r.id} className="flex items-center gap-3 border-t py-1.5 first:border-t-0">
+              <li key={r.id} data-flip={r.id} className="flex items-center gap-3 border-t py-1.5 first:border-t-0">
                 <span className="w-6 text-right tabular-nums text-muted-foreground">{i + 1}</span>
                 <button type="button" className="min-w-0 flex-1 truncate text-left font-medium hover:underline" onClick={() => onOpenPlayer(r.id)}>
                   {playerName(state, r.id)}

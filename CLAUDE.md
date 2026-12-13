@@ -423,6 +423,20 @@ data), base-ui's tab row measuring the page on mount (the layout only moves), an
 Avatars use 160px WebP copies (`public/photos/sm`, `playerThumbUrl`); run `scripts/photo-thumbs.sh` after adding a photo. The league
 data is fetched with a plain request (`fetchPublic` in `src/lib/cloud.ts`) while the database library loads.
 
+## Animations (2026-12-13)
+
+Asked "any more animations to add?", then "I like all". Each plays once and stays still with Reduce Motion (or no IntersectionObserver):
+- The replay ball (`src/components/ReplayBall.tsx` in GameReplay): flies from the spot to the team's rim when the replay moves on by one shot
+  (playing or the forward arrow, not the slider), higher for longer shots, then drops through on a make, bounces off on a miss, and rolls over
+  the sideline on a miss that went out of bounds (a turnover's `missEventId`).
+- Leaderboard rows glide to their new places when Ranked by or the season changes (`useFlip` in `src/lib/flip.ts`, rows marked `data-flip`).
+- Night grades land like a stamp the first time they are on screen, in turn down the night recap's column, and an A catches the light
+  (`GradeStamp`, `useSeenOnce` in `src/lib/seenOnce.ts`).
+- The Odds tab's chart draws itself from the tip to the final and the three biggest swings pulse as the line reaches them (`Chart` in
+  OddsTimeline.tsx, `DRAW` 1.6 s).
+- Milestones reached since the phone last opened its owner's page flip in with a "New" tag (localStorage `pooleanMilestonesSeen`; the first
+  visit only takes note).
+
 ## Saving over the cloud
 
 "Overwrite the cloud with mine" and the live-game save that takes friends' baskets both keep clip reviews (by key) and replay flags

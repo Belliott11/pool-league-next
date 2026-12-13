@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Hint } from "@/components/Hint"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useHeaderHeight } from "@/components/PageTabs"
 import { WatchTime } from "@/components/WatchTime"
+import { useSeenOnce } from "@/lib/seenOnce"
 import { bigSwings, biggestWhatIfs, timelineOf, type OddsStep, type OddsTimeline, type WhatIf } from "@/lib/oddsTimeline"
 import { playerName } from "@/lib/players"
 import { TEAM } from "@/lib/teamColors"
@@ -18,22 +19,69 @@ const W = 360
 const H = 120
 const PAD = 8
 
-function Chart({ start, steps, at, teamA, teamB }: { start: number; steps: OddsStep[]; at: number; teamA: string; teamB: string }) {
+// The first time the chart is on screen the line draws itself from the tip to the final in DRAW ms, and the game's biggest swings pulse as
+// the line passes them. After that, or with motion turned down, it is the chart at rest.
+const DRAW = 1600
+
+function Chart({ start, steps, at, teamA, teamB, big }: { start: number; steps: OddsStep[]; at: number; teamA: string; teamB: string; big: Set<number> }) {
+  const box = useRef<SVGSVGElement>(null)
+  const { armed, seen } = useSeenOnce(box)
+  const [drawn, setDrawn] = useState(false)
+  const drawing = armed && !drawn
+  // In case the animation's end never arrives (a style missing, the page hidden), the chart settles anyway.
+  useEffect(() => {
+    if (!seen || drawn) return
+    const t = setTimeout(() => setDrawn(true), DRAW + 600)
+    return () => clearTimeout(t)
+  }, [seen, drawn])
   const pts = [start, ...steps.map((s) => s.after)]
   const x = (i: number) => PAD + (i * (W - 2 * PAD)) / Math.max(1, pts.length - 1)
   const y = (p: number) => PAD + (1 - p) * (H - 2 * PAD)
   const cur = at + 1 // the point after the active basket (0 is the tip)
   const line = pts.map((p, i) => `${x(i)},${y(p)}`).join(" ")
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-24 w-full sm:h-32" role="img" aria-label={`Team A's win chance through the game, from ${pct(start)} at the tip. Basket ${at + 1} of ${steps.length} is marked: ${pct(pts[cur])} after it.`}>
+    <svg ref={box} viewBox={`0 0 ${W} ${H}`} className="h-24 w-full sm:h-32" role="img" aria-label={`Team A's win chance through the game, from ${pct(start)} at the tip. Basket ${at + 1} of ${steps.length} is marked: ${pct(pts[cur])} after it.`}>
       <text x={PAD} y={PAD + 8} fontSize="9" fill="currentColor" fillOpacity="0.75">Team A ({teamA})</text>
       <text x={PAD} y={H - PAD - 2} fontSize="9" fill="currentColor" fillOpacity="0.75">Team B ({teamB})</text>
       <line x1={PAD} x2={W - PAD} y1={y(0.5)} y2={y(0.5)} stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
       <polyline points={line} fill="none" stroke="var(--color-team-a)" strokeWidth="2" strokeLinejoin="round" strokeOpacity="0.35" />
-      {/* The game so far, up to the marked basket, drawn solid. */}
-      <polyline points={pts.slice(0, cur + 1).map((p, i) => `${x(i)},${y(p)}`).join(" ")} fill="none" stroke="var(--color-team-a)" strokeWidth="2.5" strokeLinejoin="round" />
-      <line x1={x(cur)} x2={x(cur)} y1={PAD} y2={H - PAD} stroke="currentColor" strokeOpacity="0.3" />
-      <circle cx={x(cur)} cy={y(pts[cur])} r="5" fill="currentColor" />
+      {drawing ? (
+        seen && (
+          <>
+            <polyline
+              points={line}
+              pathLength={1}
+              fill="none"
+              stroke="var(--color-team-a)"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+              className="odds-draw"
+              style={{ animationDuration: `${DRAW}ms` }}
+              onAnimationEnd={() => setDrawn(true)}
+            />
+            {[...big].map((i) => (
+              <circle
+                key={i}
+                cx={x(i + 1)}
+                cy={y(pts[i + 1])}
+                r="5"
+                fill="none"
+                stroke="var(--color-team-a)"
+                strokeWidth="2"
+                className="odds-pulse"
+                style={{ animationDelay: `${Math.round((DRAW * (i + 1)) / Math.max(1, pts.length - 1))}ms`, transformOrigin: `${x(i + 1)}px ${y(pts[i + 1])}px` }}
+              />
+            ))}
+          </>
+        )
+      ) : (
+        <>
+          {/* The game so far, up to the marked basket, drawn solid. */}
+          <polyline points={pts.slice(0, cur + 1).map((p, i) => `${x(i)},${y(p)}`).join(" ")} fill="none" stroke="var(--color-team-a)" strokeWidth="2.5" strokeLinejoin="round" />
+          <line x1={x(cur)} x2={x(cur)} y1={PAD} y2={H - PAD} stroke="currentColor" strokeOpacity="0.3" />
+          <circle cx={x(cur)} cy={y(pts[cur])} r="5" fill="currentColor" />
+        </>
+      )}
     </svg>
   )
 }
@@ -107,7 +155,7 @@ export function OddsTimelineCard({ state, game }: { state: PooleanState; game: G
             </Button>
           </span>
         </div>
-        <Chart start={t.start} steps={t.steps} at={at} teamA={names(game.teamA)} teamB={names(game.teamB)} />
+        <Chart start={t.start} steps={t.steps} at={at} teamA={names(game.teamA)} teamB={names(game.teamB)} big={big} />
       </div>
       <ol ref={list} className="flex flex-col gap-1">
         {t.steps.map((step) => (

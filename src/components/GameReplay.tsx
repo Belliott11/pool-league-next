@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { ReplayBall } from "@/components/ReplayBall"
 import { Hint } from "@/components/Hint"
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -27,6 +28,7 @@ const color = (side: "A" | "B" | null) => (side === "B" ? "var(--color-team-b)" 
 
 export function GameReplay({ state, game }: { state: PooleanState; game: Game }) {
   const steps = useMemo(() => replaySteps(game), [game])
+  const outOfBounds = useMemo(() => new Set(game.turnoverEvents.map((t) => t.missEventId).filter(Boolean) as string[]), [game])
   const [at, setAt] = useState(0) // how many shots are shown
   const [playing, setPlaying] = useState(false)
   const [fast, setFast] = useState(false)
@@ -39,6 +41,14 @@ export function GameReplay({ state, game }: { state: PooleanState; game: Game })
     const t = setTimeout(() => setAt((n) => n + 1), fast ? 450 : 1000)
     return () => clearTimeout(t)
   }, [playing, at, steps.length, fast])
+  // The ball flies only when the replay moves on by one shot (playing or the forward arrow), not when the slider jumps.
+  const prev = useRef(0)
+  const [fly, setFly] = useState<string | null>(null)
+  useEffect(() => {
+    setFly(at === prev.current + 1 ? (steps[at - 1]?.id ?? null) : null)
+    prev.current = at
+  }, [at, steps])
+  const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
   if (!steps.length) return null
   const last = at > 0 ? steps[at - 1] : null
   const shown = steps.slice(0, at)
@@ -76,6 +86,16 @@ export function GameReplay({ state, game }: { state: PooleanState; game: Game })
                 strokeWidth={s.made ? 1 : 2}
               />
             ) : null,
+          )}
+          {last?.at && fly === last.id && !still && last.side && (
+            <ReplayBall
+              key={last.id}
+              from={spot(last.side, last.at)}
+              rim={{ cx: W / 2, cy: last.side === "B" ? P + 13 : H - P - 13 }}
+              end={last.made ? "make" : outOfBounds.has(last.id) ? "out" : "miss"}
+              ms={fast ? 380 : 800}
+              color={color(last.side)}
+            />
           )}
           {last?.at && (() => {
             const p = spot(last.side, last.at)
