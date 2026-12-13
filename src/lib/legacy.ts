@@ -1,7 +1,8 @@
 // Bridge between the new app's React state and the extracted classic-site compute layer
 // (legacy-core.ts, generated from dashboard/app.js). That module keeps its own copy of the state in
 // module scope, so it has to be told whenever the state or a toggle changes.
-import { normalizeLegacyState, setLegacyState, setHeatmapRenderer, setLegacyToggles, setStatsFrom, setTrendRenderer } from "./legacy-core"
+import { normalizeLegacyState, setLegacyState, setHeatmapRenderer, setLegacyToggles, setStatsFrom, setTrendRenderer, setWinSharesFitSeed } from "./legacy-core"
+import shippedFit from "virtual:win-shares-fit"
 import { carryOver } from "./season"
 import { heatmapHtml } from "./heatmapChart"
 import { trendChartHtml } from "./trendChart"
@@ -30,3 +31,5 @@ export function syncLegacyFor(state: PooleanState, toggles: Toggles) {
 // The classic trend panels hand their points to this instead of drawing their own chart.
 setTrendRenderer(trendChartHtml)
 setHeatmapRenderer(heatmapHtml)
+// The build's win-share fit, used while it matches this page's rows (see legacy-core).
+setWinSharesFitSeed(shippedFit)

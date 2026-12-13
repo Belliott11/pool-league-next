@@ -83,6 +83,53 @@ function fetchLeague(): Promise<unknown> {
   return leagueData
 }
 
+// The classic win-share fit for the published league data (src/lib/winSharesFitBuild.ts), worked out once here so a first visit does
+// not spend about half a second of a phone's time on it. The page imports it as `virtual:win-shares-fit` and uses it only while it
+// was made from the same rows; without the league data (or outside a build) it is null and the page fits as before.
+function winSharesFit(): Plugin {
+  const ID = "virtual:win-shares-fit"
+  let build = false
+  return {
+    name: "win-shares-fit",
+    configResolved(c) {
+      build = c.command === "build" && !process.env.VITEST
+    },
+    resolveId: (id) => (id === ID ? "\0" + ID : null),
+    async load(id) {
+      if (id !== "\0" + ID) return null
+      if (!build) return "export default null"
+      try {
+        const data = await fetchLeague()
+        const { createServer } = await import("vite")
+        const store = new Map<string, string>()
+        const g = globalThis as { localStorage?: unknown }
+        const had = g.localStorage
+        g.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
+        const server = await createServer({
+          configFile: false,
+          root: import.meta.dirname,
+          logLevel: "silent",
+          appType: "custom",
+          server: { middlewareMode: true, hmr: false, ws: false },
+          optimizeDeps: { noDiscovery: true, include: [] },
+          resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+          plugins: [{ name: "no-fit-yet", resolveId: (i) => (i === ID ? "\0" + ID : null), load: (i) => (i === "\0" + ID ? "export default null" : null) }],
+        })
+        try {
+          const mod = (await server.ssrLoadModule("/src/lib/winSharesFitBuild.ts")) as { fitFor: (d: unknown) => unknown }
+          return `export default ${JSON.stringify(mod.fitFor(data))}`
+        } finally {
+          await server.close()
+          g.localStorage = had
+        }
+      } catch (e) {
+        this.warn(`Win-share fit not shipped: ${e instanceof Error ? e.message : e}`)
+        return "export default null"
+      }
+    },
+  }
+}
+
 // nights.ics: every upcoming game night as a calendar feed (src/lib/calendar.ts), so a subscribed phone picks up new nights. Rebuilt on every
 // deploy, which also runs daily. Without the league data it writes an empty calendar rather than leave the address broken.
 function nightsFeed(): Plugin {
@@ -175,7 +222,7 @@ function securityHeaders(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   base: BASE,
-  plugins: [react(), tailwindcss(), clipPages(), clipData(), ogImage(), nightsFeed(), securityHeaders()],
+  plugins: [react(), tailwindcss(), clipPages(), clipData(), ogImage(), nightsFeed(), winSharesFit(), securityHeaders()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),

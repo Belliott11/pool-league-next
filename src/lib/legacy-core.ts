@@ -6462,14 +6462,31 @@ function winSharesRowsKey(rows) {
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
   return `${rows.length}:${text.length}:${h.toString(36)}`;
 }
+// The build works out the fit for the published league data and ships it (`virtual:win-shares-fit`, vite.config.ts), so a first
+// visit does not have to: used only while it was made from the same rows (2026-12-13).
+let winSharesFitSeed = null;
+export function setWinSharesFitSeed(seed) { winSharesFitSeed = seed && seed.key && seed.fit ? seed : null; }
+export function winSharesFitRecord() {
+  const rows = winSharesRegressionRows();
+  return { key: winSharesRowsKey(rows), fit: computeWinSharesWeightsUncached(rows) };
+}
+function keptWinSharesFit(key) {
+  try {
+    const kept = JSON.parse(localStorage.getItem(WIN_SHARES_FIT_KEY) || "null");
+    if (kept && kept.key === key && kept.fit) return kept.fit;
+  } catch { /* no storage: fit as usual */ }
+  return winSharesFitSeed && winSharesFitSeed.key === key ? winSharesFitSeed.fit : null;
+}
+// Whether the fit is at hand without fitting (kept on the phone or shipped for these rows).
+export function winSharesFitKept() {
+  return winSharesWeightsCache !== null || keptWinSharesFit(winSharesRowsKey(winSharesRegressionRows())) !== null;
+}
 function computeWinSharesWeights() {
   if (winSharesWeightsCache !== null) return winSharesWeightsCache;
   const rows = winSharesRegressionRows();
   const key = winSharesRowsKey(rows);
-  try {
-    const kept = JSON.parse(localStorage.getItem(WIN_SHARES_FIT_KEY) || "null");
-    if (kept && kept.key === key && kept.fit) return (winSharesWeightsCache = kept.fit);
-  } catch { /* no storage: fit as usual */ }
+  const kept = keptWinSharesFit(key);
+  if (kept) return (winSharesWeightsCache = kept);
   winSharesWeightsCache = computeWinSharesWeightsUncached(rows);
   try {
     const fit = winSharesWeightsCache;

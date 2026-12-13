@@ -1,6 +1,6 @@
 import { EmptyState } from "@/components/EmptyState"
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { fitIsQuick, quickRanks } from "@/lib/leagueRank"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import {
@@ -267,7 +267,8 @@ export function PassingChemistryPair({ state }: { state: PooleanState }) {
 export function LeagueRank({ pid }: { pid: string }) {
   // The board's identity changes with every new copy of the league data or filters, so it keys the late rank too.
   const board = computeLeaderboard()
-  const quick = fitIsQuick()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const quick = useMemo(() => fitIsQuick(), [board])
   const [late, setLate] = useState<{ pid: string; board: unknown; ranks: any[] } | null>(null)
   useEffect(() => {
     if (quick) return

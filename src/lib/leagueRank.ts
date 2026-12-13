@@ -20,11 +20,11 @@ export function quickRanks(playerId: string): any[] {
     .filter(Boolean)
 }
 
-// True when the fit is already worked out or kept on this phone, so asking for it now costs next to nothing.
+// True when the fit is already worked out, kept on this phone or shipped with the build for these rows (winSharesFitKept in
+// legacy-core), so asking for it now costs next to nothing.
 export function fitIsQuick(): boolean {
-  if ((core as any).winSharesWeightsCache !== null) return true
   try {
-    return !!globalThis.localStorage?.getItem("pooleanWinSharesFit")
+    return !!(core as any).winSharesFitKept()
   } catch {
     return false
   }
