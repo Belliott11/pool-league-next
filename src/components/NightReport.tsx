@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PlaysToWatch } from "@/components/FilmRoom"
 import { formatDateDisplay, signed } from "@/lib/format"
 import { myPlayerId, useWho } from "@/lib/identity"
-import { nightReport, nightsOf, playLine } from "@/lib/nightReport"
+import { nightGrade, nightReport, nightsOf, playLine } from "@/lib/nightReport"
 import { playerName } from "@/lib/players"
 import { cn } from "@/lib/utils"
 import type { PooleanState } from "@/lib/types"
@@ -18,10 +18,27 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
   const nights = useMemo(() => nightsOf(state, pid), [state, pid])
   const [picked, setPicked] = useState<{ pid: string; date: string } | null>(null)
   const date = picked?.pid === pid && nights.includes(picked.date) ? picked.date : nights[0]
-  const r = useMemo(() => (date ? nightReport(state, pid, date) : null), [state, pid, date])
-  if (!r) return null
-  const name = (id: string) => playerName(state, id)
   const own = me === pid
+  // On someone else's page the card starts folded with only the grade showing, so the rest (the plays, the film, the form line) is worked
+  // out and drawn the first time it is opened (2026-12-13).
+  const [opened, setOpened] = useState<string | null>(null)
+  const full = own || opened === pid
+  const r = useMemo(() => (date && full ? nightReport(state, pid, date) : null), [state, pid, date, full])
+  const quick = useMemo(() => (date && !full ? nightGrade(state, pid, date) : null), [state, pid, date, full])
+  const name = (id: string) => playerName(state, id)
+  if (!full) {
+    if (!quick) return null
+    return (
+      <details className="group rounded-xl border bg-card" data-night-report onToggle={(e) => e.currentTarget.open && setOpened(pid)}>
+        <summary className="flex cursor-pointer list-none items-center gap-2 p-4 [&::-webkit-details-marker]:hidden">
+          <ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
+          <span className="chyron flex-1 font-display text-base font-bold">{`${name(pid)}'s ${quick.date === nights[0] ? "last " : ""}night: ${formatDateDisplay(quick.date)}`}</span>
+          {quick.grade && <span className={cn("font-display text-xl font-bold group-open:hidden", quick.grade.startsWith("A") ? "text-pos" : "")}>{quick.grade}</span>}
+        </summary>
+      </details>
+    )
+  }
+  if (!r) return null
   const record = `${r.wins}-${r.losses}`
   const title = `${own ? "Your night" : `${name(pid)}'s ${r.date === nights[0] ? "last " : ""}night`}: ${formatDateDisplay(r.date)}`
   const body = (
@@ -112,8 +129,9 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
   // Open on your own page; folded on everyone else's, with the grade on the folded line, so it does not push each tab down.
   if (!own)
     return (
-      <details className="group rounded-xl border bg-card" data-night-report>
-        <summary className="flex cursor-pointer list-none items-center gap-2 p-4 [&::-webkit-details-marker]:hidden">
+      <details open className="group rounded-xl border bg-card" data-night-report>
+        {/* Keeps the keyboard where it was: the folded card is swapped for this one on the first open. */}
+        <summary ref={(el) => void (el && document.activeElement === document.body && opened === pid && el.focus({ preventScroll: true }))} className="flex cursor-pointer list-none items-center gap-2 p-4 [&::-webkit-details-marker]:hidden">
           <ChevronRight aria-hidden className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
           <span className="chyron flex-1 font-display text-base font-bold">{title}</span>
           {r.grade && <span className={cn("font-display text-xl font-bold group-open:hidden", r.grade.startsWith("A") ? "text-pos" : "")}>{r.grade}</span>}

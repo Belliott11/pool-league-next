@@ -159,9 +159,9 @@ function graded(state: PooleanState, pid: string, on?: string) {
   return { mine, date, tonight, added, row, prior, bar, twoWay, twoUsual, twoBar, beat }
 }
 
-// A player's last filmed night's grade and date, for the Games home's "Next up for you".
-export function nightGrade(state: PooleanState, pid: string): { grade: string | null; date: string } | null {
-  const g = graded(state, pid)
+// A player's last filmed night's grade and date (or the night named), for the Games home's "Next up for you" and a folded night report.
+export function nightGrade(state: PooleanState, pid: string, on?: string): { grade: string | null; date: string } | null {
+  const g = graded(state, pid, on)
   return g ? { grade: g.prior ? gradeFor(g.beat) : null, date: g.date } : null
 }
 
