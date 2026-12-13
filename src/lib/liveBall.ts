@@ -70,8 +70,26 @@ export function ballOdds(target: number, pA: number, pB: number, share3: number)
     for (let a = size - 1; a >= corner; a--) for (let b = size - 1; b >= corner; b--) moved = Math.max(moved, update(a, b))
     if (moved < 1e-12) break
   }
-  for (let a = size - 1; a >= 0; a--) for (let b = size - 1; b >= 0; b--) update(a, b)
-  const f = (a: number, b: number, ballA: boolean) => at(a, b, ballA ? 1 : 0)
+  // Below the corner, a score needs only the scores above it, so the pass from the top is run only as far down as a question needs: a
+  // table is usually asked once, at the score of one play, and late in a game that is a small corner of it (2026-12-13). A later
+  // question further down extends it in the same top-down order, so every value is the one the full pass gives.
+  let lowA = size
+  let lowB = size
+  const fill = (a: number, b: number) => {
+    if (a >= lowA && b >= lowB) return
+    const na = Math.max(0, Math.min(a, lowA))
+    const nb = Math.max(0, Math.min(b, lowB))
+    for (let x = size - 1; x >= na; x--) for (let y = size - 1; y >= nb; y--) if (x < lowA || y < lowB) update(x, y)
+    lowA = na
+    lowB = nb
+  }
+  const f = (a: number, b: number, ballA: boolean) => {
+    if (!gameOver(a, b, target)) {
+      const k = shift(a, b)
+      fill(a - k, b - k)
+    }
+    return at(a, b, ballA ? 1 : 0)
+  }
   if (tables.size > 3000) tables.clear()
   tables.set(key, f)
   return f

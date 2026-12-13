@@ -96,3 +96,25 @@ describe("the odds with the ball", () => {
     expect(bkBall / n).toBeLessThan(bkScore / n)
   }, 600000)
 })
+
+// The table is solved only as far down as a question needs (2026-12-13); asked in any order it must give the full table's values exactly.
+it("an odds table asked late scores first gives the same values as one solved in full", async () => {
+  const every = (W: (a: number, b: number, ballA: boolean) => number) => {
+    const out: number[] = []
+    for (let a = 0; a <= 24; a++) for (let b = 0; b <= 24; b++) out.push(W(a, b, true), W(a, b, false))
+    return out
+  }
+  const fresh = async () => {
+    vi.resetModules()
+    return (await import("@/lib/liveBall")).ballOdds(21, 0.41, 0.37, 0.2)
+  }
+  const full = await fresh()
+  full(0, 0, true) // the whole table at once
+  const whole = every(full)
+  const lazy = await fresh()
+  for (const [a, b] of [[19, 17], [12, 20], [20, 20], [5, 16], [16, 3], [0, 0]]) lazy(a, b, a % 2 === 0)
+  expect(every(lazy)).toEqual(whole)
+  const upward = await fresh()
+  for (let a = 24; a >= 0; a--) for (let b = 24; b >= 0; b--) upward(a, b, true)
+  expect(every(upward)).toEqual(whole)
+})
