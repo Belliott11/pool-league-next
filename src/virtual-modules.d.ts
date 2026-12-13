@@ -4,3 +4,9 @@ declare module "virtual:win-shares-fit" {
   const fit: { key: string; fit: unknown } | null
   export default fit
 }
+
+// Every game's drama rating for the published league data (drama.ts, `setDramaSeed`), from the same plugin.
+declare module "virtual:drama-seed" {
+  const seed: import("@/lib/drama").DramaSeed | null
+  export default seed
+}

@@ -55,7 +55,7 @@ function clipPages(): Plugin {
 // Every clip list in one file at clip-data.json, for the Poolean app: it reads this when it opens, so new cuts, pictures, vertical videos,
 // reels and captions reach phones the night they are made, without a new copy of shared/stats (its bundled copy is the fallback).
 // The keys match the file names in src/data. GitHub Pages sends it with CORS open, so Poolean's web build can read it too.
-const CLIP_DATA = ["clip-cuts", "clip-shares", "clip-posters", "mixtapes", "night-reels", "trailer", "clip-captions"]
+const CLIP_DATA = ["clip-cuts", "clip-loops", "clip-shares", "clip-posters", "mixtapes", "night-reels", "trailer", "clip-captions"]
 function clipData(): Plugin {
   return {
     name: "clip-data",
@@ -83,49 +83,58 @@ function fetchLeague(): Promise<unknown> {
   return leagueData
 }
 
-// The classic win-share fit for the published league data (src/lib/winSharesFitBuild.ts), worked out once here so a first visit does
-// not spend about half a second of a phone's time on it. The page imports it as `virtual:win-shares-fit` and uses it only while it
-// was made from the same rows; without the league data (or outside a build) it is null and the page fits as before.
-function winSharesFit(): Plugin {
-  const ID = "virtual:win-shares-fit"
+// The classic win-share fit and every game's drama rating for the published league data (src/lib/buildSeeds.ts), worked out once here
+// so a first visit does not spend a phone's time on them (about half a second for the fit, up to a tenth for the dramas). The page
+// imports them as `virtual:win-shares-fit` and `virtual:drama-seed` and uses each only while it was made from the same data; without
+// the league data (or outside a build) both are null and the page works them out as before.
+function buildSeeds(): Plugin {
+  // What the build works out once for the published league data (src/lib/buildSeeds.ts) and the page module that ships each part.
+  const PARTS: Record<string, "fit" | "drama"> = { "virtual:win-shares-fit": "fit", "virtual:drama-seed": "drama" }
   let build = false
+  let seeds: Promise<{ fit: unknown; drama: unknown } | null> | null = null
+  const work = async (warn: (m: string) => void) => {
+    try {
+      const data = await fetchLeague()
+      const { createServer } = await import("vite")
+      const store = new Map<string, string>()
+      const g = globalThis as { localStorage?: unknown }
+      const had = g.localStorage
+      g.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
+      const server = await createServer({
+        configFile: false,
+        root: import.meta.dirname,
+        logLevel: "silent",
+        appType: "custom",
+        server: { middlewareMode: true, hmr: false, ws: false },
+        optimizeDeps: { noDiscovery: true, include: [] },
+        resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
+        plugins: [{ name: "no-seeds-yet", resolveId: (i) => (i in PARTS ? "\0" + i : null), load: (i) => (i.slice(1) in PARTS ? "export default null" : null) }],
+      })
+      try {
+        const mod = (await server.ssrLoadModule("/src/lib/buildSeeds.ts")) as { seedsFor: (d: unknown) => { fit: unknown; drama: unknown } }
+        return mod.seedsFor(data)
+      } finally {
+        await server.close()
+        g.localStorage = had
+      }
+    } catch (e) {
+      warn(`Win-share fit and drama not shipped: ${e instanceof Error ? e.message : e}`)
+      return null
+    }
+  }
   return {
-    name: "win-shares-fit",
+    name: "build-seeds",
     configResolved(c) {
       build = c.command === "build" && !process.env.VITEST
     },
-    resolveId: (id) => (id === ID ? "\0" + ID : null),
+    resolveId: (id) => (id in PARTS ? "\0" + id : null),
     async load(id) {
-      if (id !== "\0" + ID) return null
+      const part = id.startsWith("\0") ? PARTS[id.slice(1)] : undefined
+      if (!part) return null
       if (!build) return "export default null"
-      try {
-        const data = await fetchLeague()
-        const { createServer } = await import("vite")
-        const store = new Map<string, string>()
-        const g = globalThis as { localStorage?: unknown }
-        const had = g.localStorage
-        g.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }
-        const server = await createServer({
-          configFile: false,
-          root: import.meta.dirname,
-          logLevel: "silent",
-          appType: "custom",
-          server: { middlewareMode: true, hmr: false, ws: false },
-          optimizeDeps: { noDiscovery: true, include: [] },
-          resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
-          plugins: [{ name: "no-fit-yet", resolveId: (i) => (i === ID ? "\0" + ID : null), load: (i) => (i === "\0" + ID ? "export default null" : null) }],
-        })
-        try {
-          const mod = (await server.ssrLoadModule("/src/lib/winSharesFitBuild.ts")) as { fitFor: (d: unknown) => unknown }
-          return `export default ${JSON.stringify(mod.fitFor(data))}`
-        } finally {
-          await server.close()
-          g.localStorage = had
-        }
-      } catch (e) {
-        this.warn(`Win-share fit not shipped: ${e instanceof Error ? e.message : e}`)
-        return "export default null"
-      }
+      seeds ??= work((m) => this.warn(m))
+      const s = await seeds
+      return `export default ${JSON.stringify(s?.[part] ?? null)}`
     },
   }
 }
@@ -222,7 +231,7 @@ function securityHeaders(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   base: BASE,
-  plugins: [react(), tailwindcss(), clipPages(), clipData(), ogImage(), nightsFeed(), winSharesFit(), securityHeaders()],
+  plugins: [react(), tailwindcss(), clipPages(), clipData(), ogImage(), nightsFeed(), buildSeeds(), securityHeaders()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),

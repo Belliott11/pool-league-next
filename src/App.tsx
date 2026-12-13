@@ -3,6 +3,8 @@ import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { lazyPage } from "@/lib/lazyPage"
 import { setAppGames, setSeasonStart } from "@/lib/matchup"
 import { setPaceGames } from "@/lib/per"
+import { setDramaSeed } from "@/lib/drama"
+import shippedDrama from "virtual:drama-seed"
 import { AccountMenu } from "@/components/AccountMenu"
 import { PullToRefresh } from "@/components/PullToRefresh"
 import { SyncChip } from "@/components/SyncChip"
@@ -45,6 +47,9 @@ import type { Update } from "@/lib/store"
 import { underCurrentRules } from "@/lib/rulebook"
 import type { PooleanState } from "@/lib/types"
 import { GamesPage } from "@/pages/Games"
+
+// Every game's drama for the published data, worked out by the build; used only while the games read the same (drama.ts).
+setDramaSeed(shippedDrama)
 
 // The editor's headline publisher (it writes every headline, so its code is large) loads only for the editor.
 const StoryPublisher = lazyPage(() => import("@/components/StoryPublisher").then((m) => ({ default: m.StoryPublisher })))

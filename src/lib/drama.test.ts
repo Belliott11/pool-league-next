@@ -26,3 +26,27 @@ describe("game drama", () => {
     expect(dramaWords(r[1])).toEqual([])
   })
 })
+
+// The build works out every game's drama for the published data and ships it (`virtual:drama-seed`); the page uses it only while its
+// own games read exactly the same (2026-12-13), so a new basket or another copy of the data is worked out as before.
+describe("drama shipped with the build", () => {
+  const g1 = game("s1", ["b", "b", "b", "a", "a", "a", "a"])
+  const g2 = game("s2", ["a", "a", "a", "a"])
+  const state = { players: [{ id: "a", name: "A" }, { id: "b", name: "B" }], games: [g1, g2] } as unknown as PooleanState
+
+  it("is used for the same games and ignored for any change", async () => {
+    const { dramaSeedFor, setDramaSeed, dramaRanking } = await import("@/lib/drama")
+    const seed = dramaSeedFor(state)
+    expect(Object.keys(seed.games).sort()).toEqual(["s1", "s2"])
+    // A planted answer shows the seed is read for a copy with the same games, and only then.
+    const planted = { ...seed, games: { ...seed.games, s2: { ...seed.games.s2!, score: 99 } } }
+    setDramaSeed(planted)
+    const same = JSON.parse(JSON.stringify(state)) as PooleanState
+    expect(dramaRanking(same)[0]).toMatchObject({ gameId: "s2", score: 99 })
+    const changed = JSON.parse(JSON.stringify(state)) as PooleanState
+    changed.games[1].scoringEvents.push({ id: "x", scorerId: "b", points: 2, made: true } as never)
+    expect(dramaRanking(changed).find((d) => d.gameId === "s2")!.score).not.toBe(99)
+    setDramaSeed(null)
+    expect(dramaRanking(JSON.parse(JSON.stringify(state)))[0].gameId).toBe("s1")
+  })
+})

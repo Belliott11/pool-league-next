@@ -45,8 +45,40 @@ export function gameDrama(game: Game, state: PooleanState): Drama | null {
 const cache = new WeakMap<PooleanState, Map<string, Drama | null>>()
 const dramaOf = (g: Game, state: PooleanState) => {
   const kept = cache.get(state) ?? cache.set(state, new Map()).get(state)!
-  if (!kept.has(g.id)) kept.set(g.id, gameDrama(g, state))
+  if (!kept.has(g.id)) {
+    const s = seedFor(state)
+    kept.set(g.id, s && Object.hasOwn(s, g.id) ? s[g.id] : gameDrama(g, state))
+  }
   return kept.get(g.id)!
+}
+
+// The build works out every game's drama for the published league data and ships it (2026-12-13; Intel's `virtual:drama-seed`), so
+// a page does not solve every game's odds on a phone. A game's drama depends on the game and on every other game (the league's trip
+// rates and the pre-game read learn from them all), so the seed is used only while the games read exactly as they did at the build.
+export interface DramaSeed {
+  key: string
+  games: Record<string, Drama | null>
+}
+let seed: DramaSeed | null = null
+export function setDramaSeed(s: DramaSeed | null | undefined) {
+  seed = s && s.key && s.games ? s : null
+}
+export function dramaKey(state: PooleanState): string {
+  const text = JSON.stringify([state.currentSeasonStartedAt ?? null, state.games])
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0
+  return `${text.length}:${h.toString(36)}`
+}
+const seedChecked = new WeakMap<PooleanState, Record<string, Drama | null> | null>()
+function seedFor(state: PooleanState): Record<string, Drama | null> | null {
+  if (!seed) return null
+  if (!seedChecked.has(state)) seedChecked.set(state, dramaKey(state) === seed.key ? seed.games : null)
+  return seedChecked.get(state)!
+}
+export function dramaSeedFor(state: PooleanState): DramaSeed {
+  const games: Record<string, Drama | null> = {}
+  for (const g of state.games) if (!g.liveInProgress && !g.test) games[g.id] = gameDrama(g, state)
+  return { key: dramaKey(state), games }
 }
 
 // Every finished game with enough baskets (or only one night's, with `date`), most dramatic first.
