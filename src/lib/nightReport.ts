@@ -126,8 +126,9 @@ export function nightGrades(state: PooleanState, date: string): NightReport[] {
     .map((x) => x.r)
 }
 
-// A player's night, graded: their last filmed night, or the one named.
-export function nightReport(state: PooleanState, pid: string, on?: string): NightReport | null {
+// The grading half of a night report: the night, the grade's inputs and the grade, without the plays or the night's drama (the Games home
+// only needs the grade, and the drama ranking is most of a report's cost on a phone; 2026-12-13).
+function graded(state: PooleanState, pid: string, on?: string) {
   const mine = filmedGames(state).filter((g) => g.teamA.includes(pid) || g.teamB.includes(pid))
   const date = on ?? mine.map((g) => g.date).sort().at(-1)
   if (!date || !mine.some((g) => g.date === date)) return null
@@ -155,6 +156,20 @@ export function nightReport(state: PooleanState, pid: string, on?: string): Nigh
   // Two scores that move together are averaged and rescaled so the blend swings as much as one score does.
   const z = zTw === null ? zPa : (zPa + zTw) / Math.sqrt(2 + 2 * tw.rho)
   const beat = prior ? normalCdf(z) : 0.5
+  return { mine, date, tonight, added, row, prior, bar, twoWay, twoUsual, twoBar, beat }
+}
+
+// A player's last filmed night's grade and date, for the Games home's "Next up for you".
+export function nightGrade(state: PooleanState, pid: string): { grade: string | null; date: string } | null {
+  const g = graded(state, pid)
+  return g ? { grade: g.prior ? gradeFor(g.beat) : null, date: g.date } : null
+}
+
+// A player's night, graded: their last filmed night, or the one named.
+export function nightReport(state: PooleanState, pid: string, on?: string): NightReport | null {
+  const g = graded(state, pid, on)
+  if (!g) return null
+  const { mine, date, tonight, added, row, prior, bar, twoWay, twoUsual, twoBar, beat } = g
   const nights = new Set(mine.filter((g) => g.date <= date).map((g) => g.date)).size
   let wins = 0
   let losses = 0

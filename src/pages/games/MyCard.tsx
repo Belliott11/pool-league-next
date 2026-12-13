@@ -16,7 +16,7 @@ import type { PooleanState } from "@/lib/types"
 import mixtapes from "@/data/mixtapes.json"
 import { openPageTab } from "@/lib/jump"
 import { nextSteps, type Step } from "@/lib/nextSteps"
-import { nightReport } from "@/lib/nightReport"
+import { nightGrade } from "@/lib/nightReport"
 import { ChevronRight } from "lucide-react"
 
 // The top of the Games page for someone who has said who they are: where they stand, what they are close to, who their rival is
@@ -29,7 +29,7 @@ export function MyCard({ state, onOpenPlayer, go }: { state: PooleanState; onOpe
     const row = board.find((r) => r.player.id === me)
     const season = projectSeason(state, 20, 2000, { votes: false }) // only the totals and milestones are shown here
     const rival = rivalries(state, 200).find((r) => r.a === me || r.b === me)
-    const report = nightReport(state, me)
+    const report = nightGrade(state, me) // the grade only: the full report also ranks the night's drama
     return {
       row,
       rank: row ? board.filter((r) => r.twoWayPer25 > row.twoWayPer25).length + 1 : null,

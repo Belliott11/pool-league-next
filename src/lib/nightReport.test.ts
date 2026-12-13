@@ -41,4 +41,15 @@ describe("night report", () => {
     expect(normalCdf(0)).toBeCloseTo(0.5, 6)
     expect(normalCdf(1.2816)).toBeCloseTo(0.9, 3)
   })
+
+  it("the brief grade for the Games home is the full report's grade and date, for every player", async () => {
+    const fs = await import("node:fs")
+    if (!fs.existsSync("public/test-data.json")) return
+    const state = JSON.parse(fs.readFileSync("public/test-data.json", "utf8")) as PooleanState
+    const { nightReport, nightGrade } = await import("@/lib/nightReport")
+    for (const p of state.players) {
+      const r = nightReport(state, p.id)
+      expect(nightGrade(state, p.id)).toEqual(r ? { grade: r.grade, date: r.date } : null)
+    }
+  })
 })
