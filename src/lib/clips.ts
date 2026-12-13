@@ -256,14 +256,19 @@ export function bestClips(state: PooleanState, opts: { pid?: string; mood?: "bad
     .sort((a, b) => b.score - a.score || b.date.localeCompare(a.date) || a.time - b.time)
   const out: Clip[] = []
   const count = (f: (c: Clip) => boolean) => out.filter(f).length
+  const said = about ? noteTerms(about) : null
   while (out.length < limit && pool.length) {
     // One moment once: the pass and the basket it set up are the same few seconds of video.
     const open = pool.filter((c) => count((o) => o.gameId === c.gameId) < perGame && !out.some((o) => o.gameId === c.gameId && Math.abs(o.time - c.time) <= 3))
     if (!open.length) break
-    // Earlier in the sorted pool wins a tie, so the order above still decides between equals.
-    const said = about ? noteTerms(about) : null
+    // Earlier in the sorted pool wins a tie, so the order above still decides between equals. Each clip is scored once a round.
     const worth = (c: Clip) => (said ? 6 * likeness(c, said) : 0) + c.score + (c.marked ? 100 : c.reviewed ? 60 : 0) + (pid && c.good?.includes(pid) ? 8 : 0) - (pid ? 5 : 2) * count((o) => o.kind === c.kind) - 1.5 * count((o) => o.playerId === c.playerId)
-    const pick = open.reduce((best, c) => (worth(c) > worth(best) ? c : best))
+    let pick = open[0]
+    let top = worth(pick)
+    for (let i = 1; i < open.length; i++) {
+      const w = worth(open[i])
+      if (w > top) (pick = open[i]), (top = w)
+    }
     out.push(pick)
     pool = pool.filter((c) => c !== pick)
   }
