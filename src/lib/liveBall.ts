@@ -31,17 +31,19 @@ export function ballOdds(target: number, pA: number, pB: number, share3: number)
   const kept = tables.get(key)
   if (kept) return kept
   const floor = target - WIN_BY + 1
-  const fold = (a: number, b: number): [number, number] => {
-    const m = Math.min(a, b)
-    return m > floor ? [a - (m - floor), b - (m - floor)] : [a, b]
+  // Folding is a shift of both scores by the same amount, worked out in place: this runs millions of times for a night's drama, and
+  // returning a new pair each time was most of the cost (same answers to the last digit, checked 2026-12-13).
+  const shift = (a: number, b: number) => {
+    const m = a < b ? a : b
+    return m > floor ? m - floor : 0
   }
   const size = target + 4
   const idx = (a: number, b: number, o: number) => (a * size + b) * 2 + o
   const v = new Float64Array(size * size * 2).fill(0.5)
   const at = (x: number, y: number, o: number): number => {
     if (gameOver(x, y, target)) return x > y ? 1 : 0
-    const [a, b] = fold(x, y)
-    return v[idx(a, b, o)]
+    const k = shift(x, y)
+    return v[idx(x - k, y - k, o)]
   }
   const a2 = ra * (1 - share3), a3 = ra * share3, a0 = 1 - ra
   const b2 = rb * (1 - share3), b3 = rb * share3, b0 = 1 - rb
@@ -49,8 +51,7 @@ export function ballOdds(target: number, pA: number, pB: number, share3: number)
   // until they settle; every other score only depends on higher scores, so after that corner settles one pass from the top is exact.
   const update = (a: number, b: number): number => {
     if (gameOver(a, b, target)) return 0
-    const [fa, fb] = fold(a, b)
-    if (fa !== a || fb !== b) return 0
+    if (shift(a, b) !== 0) return 0
     // o = 1: A has the ball. After A's trip the ball is B's (o = 0), and the other way round. An empty trip hands the ball over at
     // the same score, so the two values at this score feed each other: x = sA + a0 y and y = sB + b0 x, solved together here rather
     // than by repeating (that loop was most of the work: drama for every game took about 5 s, 2026-11-28). The answers are unchanged.
