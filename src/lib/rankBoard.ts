@@ -14,7 +14,7 @@ import type { Game, PooleanState } from "@/lib/types"
 
 export type StatKey =
   | "wins" | "winPct" | "games"
-  | "ppg" | "pts" | "fga" | "fgPct" | "efg" | "ts" | "twoPct" | "tpm" | "tpPct" | "threeShare"
+  | "ppg" | "pts" | "fga" | "fgPct" | "efg" | "ts" | "ptsOver" | "twoPct" | "tpm" | "tpPct" | "threeShare"
   | "apg" | "astTov" | "tovpg"
   | "rpg" | "orpg"
   | "spg" | "bpg" | "stocks" | "stopsPg" | "allowedPerShot"
@@ -43,6 +43,7 @@ export const STATS: StatDef[] = [
   { key: "fgPct", label: "Shooting %", short: "FG %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
   { key: "efg", label: "Effective shooting % (3s count 1.5)", short: "eFG %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
   { key: "ts", label: "True shooting % (with free throws)", short: "TS %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
+  { key: "ptsOver", label: "Points over average (against the league's points a shot)", short: "Pts over avg", group: "Scoring", kind: "signed" },
   { key: "twoPct", label: "2-point %", short: "2P %", group: "Scoring", kind: "pct", min: { of: "twoA", n: 15 } },
   { key: "tpm", label: "3s made", short: "3s", group: "Scoring", kind: "count" },
   { key: "tpPct", label: "3-point %", short: "3P %", group: "Scoring", kind: "pct", min: { of: "tpa", n: 10 } },
@@ -175,6 +176,14 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
     }
   }
 
+  // Points over average (asked 2026-12-13, "a number for points against true shooting"): points less what the same shots would
+  // score at the league's points a shot, over the same games (season and filters), free throws at 0.44 of a shot as true shooting has
+  // them. The same as 2 x shots x (true shooting less the league's).
+  let lp = 0
+  let ls = 0
+  for (const a of acc.values()) (lp += a.pts), (ls += a.fga + 0.44 * a.fta)
+  const leagueRate = ls ? lp / ls : 0
+
   const def = STATS.find((s) => s.key === stat)!
   const ids = new Set(state.players.map((p) => p.id))
   // The models (Points added, win chance added) over the season's games only, worked out only when one of them is picked.
@@ -202,6 +211,7 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
       tpPct: a.tpa ? a.tpm / a.tpa : NaN,
       efg: a.fga ? (a.fgm + 0.5 * a.tpm) / a.fga : NaN,
       ts: a.fga + a.fta ? a.pts / (2 * (a.fga + 0.44 * a.fta)) : NaN,
+      ptsOver: a.fga + a.fta ? a.pts - (a.fga + 0.44 * a.fta) * leagueRate : NaN,
       twoPct: a.fga - a.tpa ? (a.fgm - a.tpm) / (a.fga - a.tpa) : NaN,
       threeShare: a.fga ? a.tpa / a.fga : NaN,
       apg: per(a.ast),
@@ -237,6 +247,8 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
             ? `${a.tpm} of ${a.tpa}`
             : stat === "twoPct"
               ? `${a.fgm - a.tpm} of ${a.fga - a.tpa}`
+              : stat === "ptsOver"
+                ? `${a.pts} on ${a.fga} ${a.fga === 1 ? "shot" : "shots"}`
               : stat === "efg" || stat === "ts" || stat === "threeShare"
                   ? `${a.fga} shots`
                   : stat === "allowedPerShot"
