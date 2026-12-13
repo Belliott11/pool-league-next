@@ -3,6 +3,7 @@
 //
 //   npm run cut-clips                  cut, upload, and list them in src/data/clip-cuts.json
 //   npm run cut-clips -- --pictures    only the missing pictures of plays and stills
+//   npm run cut-clips -- --loops       only the missing light loop copies of cuts already made (src/data/clip-loops.json)
 //   npm run cut-clips -- --dry         cut only, into the work folder, to look at them first
 //   npm run cut-clips -- --trailer-preview   make the season trailer from the cuts already uploaded, into the work folder, and stop
 //   npm run cut-clips -- --night-preview [date]   make a night's reel (the latest by default), wide and vertical, into the work folder
@@ -92,11 +93,13 @@ const needPoster = plan.filter((c) => !hasPicture(c) && (manifest[c.key] || todo
 const VERTICAL_STYLE = 4 // 4 (2026-12-10): the editor's zoom, not a fixed 80% of the height
 const canVertical = (c) => c.shareable && !c.still && (c.follow || c.frameX !== null) // a still is a picture, never a video
 const needVertical = plan.filter((c) => canVertical(c) && (manifest[c.key] || todo.includes(c)) && (!shares[c.id]?.vertical || shares[c.id].key !== c.key || shares[c.id].vstyle !== VERTICAL_STYLE))
-if (!dry && (todo.length || needPoster.length || needVertical.length) && !account) {
+const findAccount = () => {
+  if (account) return
   const list = api("/accounts").result
   if (list.length !== 1) throw new Error(`Set CLOUDFLARE_ACCOUNT_ID: the token sees ${list.length} accounts`)
   account = list[0].id
 }
+if (!dry && (todo.length || needPoster.length || needVertical.length)) findAccount()
 
 // Cloudflare's API answers 429 when uploads come fast (many pictures in a row), so each upload waits and tries again on its own,
 // without curl's --retry, which runs the bodies of every try together.
@@ -117,6 +120,17 @@ const served = (origin, key) => {
   const head = curl(["-I", "-o", "/dev/null", "-w", "%{http_code}", `${origin}/${key}`]).toString()
   if (head !== "200") throw new Error(`${key} uploaded but the public link answered ${head}`)
 }
+// The light copy of a cut that a tile or a header loops silently (2026-12-13): 480 lines at a lower bitrate, no sound (the recordings
+// have none), a keyframe every second like the cut. About a third of the cut's size and hard to tell apart at a tile's size; a tap
+// still plays the cut. Same length and start as the cut, so every time on the site holds for both. Listed in src/data/clip-loops.json
+// by the cut's key; LOOP_STYLE bumps when the look changes, so the next run makes them all again.
+const LOOPS = path.join(root, "src/data/clip-loops.json")
+const LOOP_STYLE = 1
+const loops = fs.existsSync(LOOPS) ? JSON.parse(fs.readFileSync(LOOPS, "utf8")) : {}
+const loopPath = (cut) => cut.replace(/\.mp4$/, `-loop${LOOP_STYLE}.mp4`)
+const makeLoop = (cut, out) =>
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", cut, "-vf", "scale=-2:480:flags=lanczos,setsar=1", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "30",
+    "-maxrate", "500k", "-bufsize", "1000k", "-pix_fmt", "yuv420p", "-g", "30", "-movflags", "+faststart", out])
 // The follow camera as ffmpeg filters: crop to 1/zoom of the picture, centred on the path (straight lines between its points, a point every
 // 0.2 s of cut time) and kept inside the picture, then scaled back up. `at` gives a still crop at one moment instead (the picture of the play).
 const along = (path, k) => {
@@ -206,7 +220,8 @@ if (process.argv.includes("--night-preview")) {
 // 3. One recording at a time: fetch it, cut its clips and pictures, upload them, let it go.
 // --pictures: only the missing pictures (no cuts, vertical videos or reels), then stop. Safe to run where Piper is missing.
 const picturesOnly = process.argv.includes("--pictures")
-const byRec = Map.groupBy([...new Set(picturesOnly ? needPoster : [...todo, ...needPoster, ...needVertical])], (c) => c.url)
+const loopsOnly = process.argv.includes("--loops")
+const byRec = Map.groupBy([...new Set(loopsOnly ? [] : picturesOnly ? needPoster : [...todo, ...needPoster, ...needVertical])], (c) => c.url)
 let done = 0
 for (const [url, clips] of byRec) {
   const { file, local, dir, origin } = sourceOf(url)
@@ -226,6 +241,13 @@ for (const [url, clips] of byRec) {
         served(origin, key)
         manifest[c.key] = key
         save(MANIFEST, manifest)
+        const loop = path.join(work, `${name}-loop.mp4`)
+        makeLoop(out, loop)
+        upload(loop, loopPath(key), "video/mp4")
+        served(origin, loopPath(key))
+        loops[c.key] = loopPath(key)
+        save(LOOPS, loops)
+        fs.rmSync(loop)
         fs.rmSync(out)
       }
       done++
@@ -274,6 +296,30 @@ for (const c of plan) {
 }
 if (!dry) save(SHARES, shares)
 if (!dry) save(POSTERS, posters)
+// 3b. The light loop copy of every cut that has none yet (cuts from before 2026-12-13, or a new LOOP_STYLE), made from the uploaded cut
+// (about 1 MB) rather than the recording. A loop whose cut is gone is dropped from the list.
+if (!dry && !picturesOnly) {
+  for (const k of Object.keys(loops)) if (!manifest[k]) delete loops[k]
+  const missing = Object.keys(manifest).filter((k) => loops[k] !== loopPath(manifest[k]))
+  const origin = new URL(plan[0].url).origin
+  if (missing.length) findAccount()
+  let made = 0
+  for (const k of missing) {
+    const cut = path.join(work, "loop-src.mp4")
+    const loop = path.join(work, "loop.mp4")
+    curl(["-o", cut, `${origin}/${manifest[k]}`])
+    makeLoop(cut, loop)
+    upload(loop, loopPath(manifest[k]), "video/mp4")
+    served(origin, loopPath(manifest[k]))
+    loops[k] = loopPath(manifest[k])
+    save(LOOPS, loops)
+    fs.rmSync(cut)
+    fs.rmSync(loop)
+    process.stdout.write(`\r${++made}/${missing.length} loops`)
+  }
+  save(LOOPS, loops)
+}
+if (loopsOnly) (console.log("\ncommit src/data/clip-loops.json"), process.exit(0))
 if (picturesOnly) (console.log(`\n${needPoster.length} pictures; commit src/data/clip-shares.json and src/data/clip-posters.json`), process.exit(0))
 // 4. The season trailer: the season's best plays (followed where the clip has a follow) as a short edit, made again when the plays or the
 // look change. A title card, then each play at normal speed from its run-up to the end of its cut, with a caption (what, who, when,
@@ -524,4 +570,4 @@ function makeTrailer(list, urlOf, out, style = {}) {
 }
 
 for (const f of reelSources) if (f.startsWith(work) && fs.existsSync(f)) fs.rmSync(f)
-console.log(dry ? `\ncut ${done} into ${work}` : `\nuploaded ${done} cuts, ${needPoster.length} pictures and ${needVertical.length} vertical videos; commit src/data/clip-cuts.json, src/data/clip-shares.json, src/data/clip-posters.json, src/data/trailer.json, src/data/mixtapes.json and src/data/night-reels.json`)
+console.log(dry ? `\ncut ${done} into ${work}` : `\nuploaded ${done} cuts, ${needPoster.length} pictures and ${needVertical.length} vertical videos; commit src/data/clip-cuts.json, src/data/clip-loops.json, src/data/clip-shares.json, src/data/clip-posters.json, src/data/trailer.json, src/data/mixtapes.json and src/data/night-reels.json`)

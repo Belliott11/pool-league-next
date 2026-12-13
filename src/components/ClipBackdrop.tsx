@@ -17,6 +17,9 @@ export const clipSpan = (c: Clip) => (c.to ?? c.time + AFTER) - Math.max(0, c.fr
 // A backdrop narrower than this is shrunk (a phone, a small window): the crop onto the pool zooms in so the play is not tiny. Wider than this
 // the whole picture is large enough as it is. A clip with a follow path is followed at every size.
 const SMALL = 640
+// A backdrop narrower than this loops the cut's light copy (480 lines) when there is one: a phone's tiles and header look the same, and
+// a large backdrop (a wide screen's headline window, Wrapped on a tablet) keeps the full cut.
+const LOOP_MAX = 640
 const MAX_PLAYING = 2 // backdrops playing at once on a page; the rest hold their still frame
 
 const playing = new Set<HTMLVideoElement>()
@@ -54,6 +57,8 @@ export function ClipBackdrop({ state, clip, className, scrim = "bg-background/65
   const [shown, setShown] = useState(false) // the video has a frame up: it fades in over the saved still (or the plain background)
   const [size, setSize] = useState({ w: typeof window !== "undefined" ? window.innerWidth : 1280, h: 0 }) // the box, to lay the crop out for its shape
   const small = size.w < SMALL
+  const width = useRef(size.w)
+  width.current = size.w
   useEffect(() => {
     const el = box.current
     if (!el || typeof ResizeObserver === "undefined") return
@@ -89,8 +94,10 @@ export function ClipBackdrop({ state, clip, className, scrim = "bg-background/65
       if (v.getAttribute("src")) return
       preconnect(source.src)
       if (calm) v.preload = "auto" // a backdrop that holds still never plays, so load its frame now (a playing one loads when it plays)
-      // A clip fetched ahead of time (Season Wrapped's next slides) plays from memory, at once.
-      loadWithStill(v, `${prefetched(source.src) ?? source.src}#t=${Math.max(0, start - offset)}`, stillKey(url, start), Math.max(0, start - offset), () => setFrame(readFrame(url)), url)
+      // A clip fetched ahead of time (Season Wrapped's next slides) plays from memory, at once. Otherwise a backdrop narrower than
+      // LOOP_MAX plays the cut's light copy when it has one (same times, about a third of the download; 2026-12-13).
+      const src = prefetched(source.src) ?? (source.loop && width.current < LOOP_MAX ? source.loop : source.src)
+      loadWithStill(v, `${src}#t=${Math.max(0, start - offset)}`, stillKey(url, start), Math.max(0, start - offset), () => setFrame(readFrame(url)), url)
     }
     const sync = () => {
       if (visible && !document.hidden && !calm && (cellularOk || !onMobileData()) && (playing.has(v) || [...playing].filter((o) => !o.paused).length < MAX_PLAYING)) {
@@ -131,7 +138,7 @@ export function ClipBackdrop({ state, clip, className, scrim = "bg-background/65
       v.pause()
       if (playing.delete(v)) window.dispatchEvent(new Event(FREED))
     }
-  }, [url, source.src, offset, file, start, end, cellularOk, still, forced, poster])
+  }, [url, source.src, source.loop, offset, file, start, end, cellularOk, still, forced, poster])
   return (
     <div ref={box} className={cn("relative overflow-hidden", className)}>
       {file && (

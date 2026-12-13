@@ -165,6 +165,11 @@ play from the full recording, so a new or re-trimmed clip works before it is cut
 and commits the list; it needs the `CLOUDFLARE_API_TOKEN` repository secret (an R2 token with Admin Read & Write, since bucket-scoped
 tokens only work with the S3 API). In a cloud session the same token is saved on the "pool-league-next" environment for
 api.cloudflare.com.
+Light loop copies (2026-12-13): each cut also gets a 480-line copy with no sound (`makeLoop`, `-loop<LOOP_STYLE>.mp4` beside the cut,
+listed by the cut's key in `src/data/clip-loops.json`, also in clip-data.json), about a third of the cut's size (an 11 s cut 1.2 MB to
+0.4 MB) and hard to tell apart at a tile's size. `clipSource(...).loop` gives it; `ClipBackdrop` plays it when the backdrop is narrower
+than `LOOP_MAX` (640 px), so a phone's tiles and header download a third as much, and a tap still plays the cut with controls.
+New cuts get theirs as they are cut; `npm run cut-clips -- --loops` makes only the missing ones, from the uploaded cuts.
 
 ### Share links and pictures
 
@@ -401,11 +406,20 @@ Player pages re-copy the league data into the classic layer and drop its stat ta
 `syncLegacyFor` (legacy.ts), which skips a sync of the same data under the same filters; `syncLegacy` itself always syncs. The
 baskets-only win chance on the Player page's Winning tab is worked out only for a player with no play-by-play games. `loadsFor`
 (dayLoad.ts) works out the night order once per copy of the data. legacy-core's `formatDateDisplay` hands off to format.ts. The build
-ships the classic win-share fit (`winSharesFit` plugin in vite.config.ts runs `src/lib/winSharesFitBuild.ts` through Vite's module
+ships the classic win-share fit (`buildSeeds` plugin in vite.config.ts runs `src/lib/buildSeeds.ts` through Vite's module
 loader on the fetched league data; the page imports `virtual:win-shares-fit`); legacy-core uses it only while it came from the same
 rows (`winSharesFitKept`, which the Player page's rank card asks), so after a new game or with other filters the phone fits as before.
 At 4x CPU: You page first visit 1.7 to 0.9 s of script, its tabs History 296 to about 184 ms and Winning 277 to 96 ms, Stats History
 480 to 245 ms. Poolean's copies of dayLoad and legacy-core can take these too (legacy.ts is not in the shared copy, so the virtual module stays here).
+Second pass the same day (asked "anywhere else to speed things up", then "go with all of that"): the build also ships every game's drama
+rating (`virtual:drama-seed`, `dramaSeedFor` in drama.ts, set by App with `setDramaSeed`), used only while `dramaKey` (a hash of every
+game and the season start, about 12 ms at 4x CPU once per copy of the data) matches, since each game's drama learns from all the others;
+the ticker works out a headline's clip when the bar first reaches it (in order, so the same clips and none twice); `bestClips` scores each
+clip once a round. At 4x CPU: Hall of Fame 567 to 426 ms of script, night recap 915 to 678, Games home 1037 to 950, You page 802 to 775.
+Every game page, night recap, the Games home, Hall of Fame, Stats and three Player pages read the same as main. Left on purpose: the
+classic layer's deep copy (about 32 ms; its normaliser rewrites every event in place, so a shallow copy would change the page's own
+data), base-ui's tab row measuring the page on mount (the layout only moves), and the first date formatter and string comparison
+(the browser loading its locale data once).
 Avatars use 160px WebP copies (`public/photos/sm`, `playerThumbUrl`); run `scripts/photo-thumbs.sh` after adding a photo. The league
 data is fetched with a plain request (`fetchPublic` in `src/lib/cloud.ts`) while the database library loads.
 
@@ -1140,7 +1154,3 @@ failed contrast once the table led Overview). Poolean's ported screens follow th
   really cut off (it measures), and 38 visitor-facing explanation paragraphs over 160 characters became Hints (card intros and footnotes
   on the Stats, Player, Games, Season teams, Awards, Dream matchup and head-to-head pages). Editor-only status lines were left as they are.
   Write new card explanations as a `Hint`, and keep the first sentence the one that matters.
-
-## Ideas not built
-
-- Faster clips beyond the edge cache: a lighter copy of each clip for the silent loops.

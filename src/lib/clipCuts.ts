@@ -1,4 +1,5 @@
 import cuts from "@/data/clip-cuts.json"
+import loops from "@/data/clip-loops.json"
 import { atTime, smooth, sortTrack, type TrackPoint } from "@/lib/trackCore"
 
 // Short files cut from the game recordings, one per clip, so a clip loads a few hundred KB instead of a 150 to 280 MB recording.
@@ -96,15 +97,23 @@ export function viaCache(url: string): string {
 // Where to play a clip from: its cut when there is one (with `offset`, the recording time the cut's first frame is at), else the recording.
 // Times in the recording become times in the cut by taking away `offset` (callers keep the result at 0 or more: the stretch is rounded).
 // `followed`: the cut already has the follow camera in it, so nothing should crop or pan it again.
-export function clipSource(url: string, clip: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number; x?: number; y?: number } }): { src: string; offset: number; cut: boolean; followed: boolean } {
+// `loop`: the cut's light copy (480 lines, about a third of the size, src/data/clip-loops.json; 2026-12-13) for a small silent loop,
+// with the same times as the cut; null when it has none yet.
+export function clipSource(
+  url: string,
+  clip: { time: number; from?: number; to?: number; track?: TrackPoint[]; frame?: { z: number; x?: number; y?: number } },
+  loopTable: Record<string, string> = loops as Record<string, string>,
+): { src: string; offset: number; cut: boolean; followed: boolean; loop: string | null } {
   const bare = url.split("#")[0]
   const w = cutWindow(clip)
   const key = clipCutKey(url, clip)
   const path = table[key]
-  if (!path) return { src: viaCache(bare), offset: 0, cut: false, followed: false }
+  if (!path) return { src: viaCache(bare), offset: 0, cut: false, followed: false, loop: null }
   try {
-    return { src: viaCache(`${new URL(bare).origin}/${path}`), offset: w.start, cut: true, followed: key.includes("|f") }
+    const origin = new URL(bare).origin
+    const loop = loopTable[key]
+    return { src: viaCache(`${origin}/${path}`), offset: w.start, cut: true, followed: key.includes("|f"), loop: loop ? viaCache(`${origin}/${loop}`) : null }
   } catch {
-    return { src: viaCache(bare), offset: 0, cut: false, followed: false }
+    return { src: viaCache(bare), offset: 0, cut: false, followed: false, loop: null }
   }
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import cuts from "@/data/clip-cuts.json"
 import { clipCutKey, clipSource, cutKey, cutPath, cutWindow, viaCache, VIDEO_BUCKET } from "@/lib/clipCuts"
 
 describe("clip cuts", () => {
@@ -11,7 +12,7 @@ describe("clip cuts", () => {
     expect(cutKey("https://x.r2.dev/videos/g1/rec.mp4#t=4", { start: 95, end: 106 })).toBe("rec.mp4|95|106")
   })
   it("plays the full recording when there is no cut", () => {
-    expect(clipSource("https://x.r2.dev/videos/g1/none.mp4", { time: 100 })).toEqual({ src: "https://x.r2.dev/videos/g1/none.mp4", offset: 0, cut: false, followed: false })
+    expect(clipSource("https://x.r2.dev/videos/g1/none.mp4", { time: 100 })).toEqual({ src: "https://x.r2.dev/videos/g1/none.mp4", offset: 0, cut: false, followed: false, loop: null })
   })
   it("gives a followed clip its own key, which changes with the path or the zoom, and a path in cut time", () => {
     const track = [{ t: 100, x: 0.2, y: 0.5 }, { t: 102, x: 0.6, y: 0.5 }]
@@ -25,6 +26,24 @@ describe("clip cuts", () => {
     // The cut starts at 95, before the path: held at its first point, smoothed as the browser camera is (two points smooth to their average).
     expect(p.path[0]).toEqual({ t: 0, x: 0.4, y: 0.5 })
     expect(p.path.at(-1)!.t).toBe(11)
+  })
+})
+
+describe("light loop copies", () => {
+  // The cut listed for a real clip, and a light copy of it listed by the same key (src/data/clip-loops.json, cut-clips.mjs).
+  const [key, path] = Object.entries(cuts as Record<string, string>).find(([k]) => !k.includes("|f"))!
+  const [file, from, to] = key.split("|")
+  const url = `${VIDEO_BUCKET}/videos/g/${file}`
+  const clip = { time: Number(from) + 5, from: Number(from), to: Number(to) }
+  it("gives a cut's loop copy through the edge cache, at the cut's times", () => {
+    const s = clipSource(url, clip, { [key]: path.replace(".mp4", "-loop1.mp4") })
+    expect(s.cut).toBe(true)
+    expect(s.loop).toBe(viaCache(`${VIDEO_BUCKET}/${path.replace(".mp4", "-loop1.mp4")}`))
+    expect(s.offset).toBe(Number(from))
+  })
+  it("has none for a cut without one, or a clip without a cut", () => {
+    expect(clipSource(url, clip, {}).loop).toBeNull()
+    expect(clipSource(`${VIDEO_BUCKET}/videos/g/none.mp4`, { time: 100 }, { [key]: "x.mp4" }).loop).toBeNull()
   })
 })
 
