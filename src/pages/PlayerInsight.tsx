@@ -78,13 +78,15 @@ function DeepDive({ state, pid }: { state: PooleanState; pid: string }) {
 export function PlayerInsight({ state, pid }: { state: PooleanState; pid: string }) {
   const b = useMemo(() => marginBreakdown(state, pid), [state, pid])
   const c = useMemo(() => shotsCreated(state), [state])
-  const w = useMemo(() => winProbAdded(state), [state])
   const t = useMemo(() => turnoverCost(state), [state])
   const wp = useMemo(() => winChancePlays(state), [state])
   const mp = wp.rows.find((r) => r.id === pid)
+  // Baskets only is the fallback for a player with no play-by-play games, so it is worked out only for them.
+  const needBaskets = !mp
+  const w = useMemo(() => (needBaskets ? winProbAdded(state) : null), [state, needBaskets])
   if (b.games === 0) return null
   const mc = c.rows.find((r) => r.id === pid)
-  const mw = w.rows.find((r) => r.id === pid)
+  const mw = w?.rows.find((r) => r.id === pid)
   const mt = t.rows.find((r) => r.id === pid)
   return (
     <Section id="player-insight" title="What decided their games" icon={Lightbulb} teaser={`How their team's games were won or lost, shots set up, win chance and turnovers. ${b.games} games.`}>
