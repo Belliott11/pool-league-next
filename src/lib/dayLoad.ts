@@ -57,11 +57,22 @@ export function slots(state: PooleanState, old: RealGame[] = oldGames()): Slot[]
 }
 
 // The loads for one app game: the slot with its teams on its night, taking the n-th one when the same teams played again.
+// A game log asks for every game, so the night order is worked out once per copy of the data and list of old results (the same
+// results in a fresh array count as the same list).
+const slotCache = new WeakMap<PooleanState, { old: RealGame[]; slots: Slot[] }>()
+function slotsOnce(state: PooleanState, old: RealGame[]): Slot[] {
+  const hit = slotCache.get(state)
+  if (hit && hit.old.length === old.length && hit.old.every((g, i) => g === old[i])) return hit.slots
+  const out = slots(state, old)
+  slotCache.set(state, { old: [...old], slots: out })
+  return out
+}
+
 export function loadsFor(state: PooleanState, game: Game, old: RealGame[] = oldGames()): Map<string, Load> | null {
   const key = gameKey(game.date, game.teamA, game.teamB)
   const same = state.games.filter((g) => gameKey(g.date, g.teamA, g.teamB) === key)
   const nth = Math.max(0, same.findIndex((g) => g.id === game.id))
-  const hits = slots(state, old).filter((s) => gameKey(s.result.night, s.result.a, s.result.b) === key)
+  const hits = slotsOnce(state, old).filter((s) => gameKey(s.result.night, s.result.a, s.result.b) === key)
   return (hits[Math.min(nth, hits.length - 1)] ?? null)?.loads ?? null
 }
 

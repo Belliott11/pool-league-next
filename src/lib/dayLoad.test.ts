@@ -32,6 +32,16 @@ describe("games played that day", () => {
     expect(loadsFor(st, a, [])?.get("x")?.before).toBe(0)
     expect(loadsFor(st, b, [])?.get("x")?.before).toBe(1)
   })
+  it("works out a night's order once per copy of the data, and again when the data or the old results change", () => {
+    const a: Game = { ...base, id: "a", date: "2026-08-10", teamA: ["x"], teamB: ["q"], winner: "A" }
+    const b: Game = { ...a, id: "b" }
+    const st = state([a, b])
+    const g = [old(1, "2026-08-09", ["x"], ["q"])]
+    expect(loadsFor(st, a, g)).toBe(loadsFor(st, a, [...g])) // same results in a fresh array: kept
+    expect(loadsFor(st, b, g)?.get("x")?.before).toBe(1)
+    expect(loadsFor(state([a, b]), a, g)).not.toBe(loadsFor(st, a, g)) // a new copy of the data
+    expect(loadsFor(st, a, [...g, old(2, "2026-08-09", ["x"], ["q"])])).not.toBe(loadsFor(st, a, g)) // other old results
+  })
   it("groups results by games already played that day, for each player and the league", () => {
     const f = fatigue(state(), games)
     const league = f.find((r) => r.id === "")!

@@ -7,6 +7,7 @@ import { startNewSeason, suggestSeasonName } from "@/lib/newSeason"
 // classic site exactly. It started as generated output; the generator is gone, so edit this file directly.
 import { PER, gamePace } from "@/lib/per";
 import { loadsFor, loadText } from "@/lib/dayLoad";
+import { formatDateDisplay as formatDateShort } from "@/lib/format";
 import { count as fmtCount, defenderShare, isTransition } from "@/lib/beatRate";
 import { facedSample, fgaSample, gamesSample, shotSample } from "@/lib/sampleSize";
 import { realPlayerIds } from "@/lib/real";
@@ -413,12 +414,9 @@ function invalidateComputedCaches() {
   calibrationCache = null;
 }
 
+// The same text from format.ts, which keeps one formatter instead of building one for every date (2026-12-13).
 function formatDateDisplay(dateStr) {
-  if (!dateStr) return "No date";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const date = new Date(y, m - 1, d);
-  return date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  return formatDateShort(dateStr);
 }
 
 function renderStandingsSidebar(containerId) {
