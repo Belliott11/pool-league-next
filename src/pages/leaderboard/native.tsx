@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/EmptyState"
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
+import { fitIsQuick, quickRanks } from "@/lib/leagueRank"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import {
   COMPARISON_LOWER_IS_BETTER_KEYS,
@@ -264,7 +265,24 @@ export function PassingChemistryPair({ state }: { state: PooleanState }) {
 
 /* ---------- League Rank (player page): a podium tile per stat ---------- */
 export function LeagueRank({ pid }: { pid: string }) {
-  const ranks = computeLeagueRanks(pid) as any[]
+  // The board's identity changes with every new copy of the league data or filters, so it keys the late rank too.
+  const board = computeLeaderboard()
+  const quick = fitIsQuick()
+  const [late, setLate] = useState<{ pid: string; board: unknown; ranks: any[] } | null>(null)
+  useEffect(() => {
+    if (quick) return
+    const run = () => setLate({ pid, board, ranks: computeLeagueRanks(pid) as any[] })
+    const ric = (globalThis as any).requestIdleCallback as ((f: () => void, o?: { timeout: number }) => number) | undefined
+    if (ric) {
+      const id = ric(run, { timeout: 1500 })
+      return () => (globalThis as any).cancelIdleCallback?.(id)
+    }
+    const id = setTimeout(run, 200)
+    return () => clearTimeout(id)
+  }, [pid, board, quick])
+  const ready = quick ? (computeLeagueRanks(pid) as any[]) : late && late.pid === pid && late.board === board ? late.ranks : null
+  const ranks = ready ?? quickRanks(pid)
+  const waiting = !ready && ranks.length > 0
   if (ranks.length === 0) return <p className="text-sm text-muted-foreground">Needs at least {LEAGUE_RANK_MIN_GP} games played to show a league rank.</p>
   const tone = (r: number) => (r === 1 ? "text-gold" : r <= 3 ? "text-pos" : "text-foreground")
   return (
@@ -276,6 +294,13 @@ export function LeagueRank({ pid }: { pid: string }) {
           <div className="text-xs text-muted-foreground">of {r.of}</div>
         </div>
       ))}
+      {waiting && (
+        <div className="tile rounded-xl border p-2 text-center" aria-busy="true">
+          <div className="font-display text-2xl font-extrabold tabular-nums text-muted-foreground">…</div>
+          <div className="text-xs font-medium">Win Shares</div>
+          <div className="text-xs text-muted-foreground">working out</div>
+        </div>
+      )}
     </div>
   )
 }
