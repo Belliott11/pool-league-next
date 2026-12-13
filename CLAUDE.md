@@ -385,6 +385,17 @@ First-load script trimmed 2026-11-28 (977 KB to 875 KB): search (`SiteSearch`, l
 editor's `StoryPublisher`, and the Games home's award, Play of the Year, going-in, night preview and season headlines cards load lazily.
 The headline code (`storylines.ts`, 83 KB) stays off the first load: `upcomingRsvp` lives in `src/lib/upcomingNight.ts` and
 `RecordsCard` in its own file, so nothing eager imports `nightPreview.ts` or `SeasonCards.tsx`. Keep it that way when adding imports.
+Speed pass on 2026-12-13 (same answers throughout; at 4x CPU against main, script time: Games home 1.5 to 1.1 s, Hall of Fame,
+game page and night recap about 20% less, a first Player page visit shows its ranks at 1.6 s instead of 2.5 s): kept per copy of the
+league data or per game object (`WeakMap`, since games are never changed in place): `gameClips`/`rawClips` (clips.ts), `timelineOf`
+(oddsTimeline.ts, use it instead of `oddsTimeline(game, ballRates(state))`), `projectSeason` (projections.ts, `{ votes: false }` skips the
+ballots), `ruleChanges` (rulebook.ts), `gameTrips` (possessions.ts). `ballOdds` (liveBall.ts) solves a table only down to the score asked.
+League Rank (`quickRanks` in leagueRank.ts) shows Win Shares after the page paints when the win-share fit is not kept yet. The Games home
+asks `nightGrade`, not the full `nightReport`. Empty-panel stills are picked on the first `artFor`. `formatDateDisplay` keeps one
+formatter. Scroll hints measure every table before writing. Tried and dropped: an allocation-free win-share fit (no faster) and
+skipping base-ui's `scrollIntoViewIfNeeded` (its layout only moves). Poolean's shared copy of clips, liveBall, oddsTimeline, rulebook,
+drama, nightReport, format and possessions can take these with `scripts/shared-stats.mjs` (answers unchanged, so its expected file
+stays).
 Avatars use 160px WebP copies (`public/photos/sm`, `playerThumbUrl`); run `scripts/photo-thumbs.sh` after adding a photo. The league
 data is fetched with a plain request (`fetchPublic` in `src/lib/cloud.ts`) while the database library loads.
 
