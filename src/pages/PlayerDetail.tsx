@@ -45,7 +45,7 @@ import { PlayerFilm } from "@/components/FilmRoom"
 import { PageTabs, TabGroup, useJumpTab } from "@/components/PageTabs"
 import { PlayerMilestones } from "@/components/Milestones"
 import { PlayerReviews } from "@/components/ReviewRecord"
-import { syncLegacy } from "@/lib/legacy"
+import { syncLegacyFor } from "@/lib/legacy"
 import {
   PLAYER_PANELS,
   qualifyingGamesForPlayer,
@@ -199,10 +199,8 @@ export function PlayerDetailPage({
   setToggles?: (t: Toggles) => void
 }) {
   // The classic compute layer keeps its own copy of the state; refresh it before anything renders.
-  const version = useMemo(() => {
-    syncLegacy(state, toggles)
-    return { state, toggles }
-  }, [state, toggles])
+  syncLegacyFor(state, toggles)
+  const version = useMemo(() => ({ state, toggles }), [state, toggles])
   // This season's games for the panels about how they are playing now (see season.ts); their old-site record keeps every result.
   const season = useMemo(() => seasonView(state, toggles.pastSeasons), [state, toggles.pastSeasons])
 

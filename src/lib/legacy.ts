@@ -11,9 +11,20 @@ import type { PooleanState } from "./types"
 // Normalizes a deep copy (the legacy normalizer fills in missing fields in place) so React state
 // is never mutated.
 export function syncLegacy(state: PooleanState, toggles: Toggles) {
+  last = null
   setLegacyState(normalizeLegacyState(structuredClone(state)))
   setLegacyToggles(toggles)
   setStatsFrom(carryOver(state)?.from ?? null)
+}
+
+// The same, skipped when the layer already holds this copy of the data under the same filters, so a page can ask on every render
+// (a returning page re-syncs after another page synced its own data) without copying the data and dropping the layer's answers.
+let last: { state: PooleanState; key: string } | null = null
+export function syncLegacyFor(state: PooleanState, toggles: Toggles) {
+  const key = `${toggles.imbalanced}|${toggles.pastSeasons}|${toggles.outliers}`
+  if (last && last.state === state && last.key === key) return
+  syncLegacy(state, toggles)
+  last = { state, key }
 }
 
 // The classic trend panels hand their points to this instead of drawing their own chart.

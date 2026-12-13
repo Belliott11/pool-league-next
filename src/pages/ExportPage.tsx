@@ -13,7 +13,7 @@ import { ChevronRight } from "lucide-react"
 import { IconChip } from "@/components/IconChip"
 import { Section } from "@/components/Section"
 import { panelIcon, sectionIcon } from "@/lib/panelIcons"
-import { syncLegacy } from "@/lib/legacy"
+import { syncLegacyFor } from "@/lib/legacy"
 import { EXPORT_PANELS, computeExportSectionTeasers } from "@/lib/legacy-core"
 import type { Toggles } from "@/lib/toggles"
 import type { PooleanState } from "@/lib/types"
@@ -98,10 +98,8 @@ function BackfillPanel({ title, hint, children }: { title: string; hint: string;
 }
 
 export function ExportPage({ state, toggles, update }: { state: PooleanState; toggles: Toggles; update: Update }) {
-  const version = useMemo(() => {
-    syncLegacy(state, toggles)
-    return { state, toggles }
-  }, [state, toggles])
+  syncLegacyFor(state, toggles)
+  const version = useMemo(() => ({ state, toggles }), [state, toggles])
   const teasers = computeExportSectionTeasers() as Record<string, string>
 
   return (

@@ -314,7 +314,11 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
   // The outlier default depends on how many games are filmed (filters.ts), so it is set before the filters are worked out.
   setFilmedGames(state.games.filter((g) => !g.liveInProgress && g.scoringEvents.length > 0).length)
   const [storedToggles, setStoredToggles] = useState(loadStoredToggles)
-  const toggles = resolveToggles(storedToggles)
+  // Kept as one object while the filters read the same, so pages handed it (and their classic panels) are not redone on every render.
+  const resolved = resolveToggles(storedToggles)
+  const togglesKey = JSON.stringify(resolved)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const toggles = useMemo(() => resolved, [togglesKey])
   const setToggles = (t: Toggles) => setStoredToggles(storeToggles(t))
   // Every panel and stat reads the same filters (see filters.ts). They are set here, before anything below renders, and the pages are
   // handed a fresh copy of the data whenever one changes, so cards that remember their answer work it out again.

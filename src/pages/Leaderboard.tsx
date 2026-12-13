@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { PageTabs, TabGroup, useJumpTab } from "@/components/PageTabs"
 import { LeagueGlance } from "./leaderboard/LeagueGlance"
 import { sectionIcon } from "@/lib/panelIcons"
-import { syncLegacy } from "@/lib/legacy"
+import { syncLegacyFor } from "@/lib/legacy"
 import type { Toggles } from "@/lib/toggles"
 import { computeLeaderboardSectionTeasers } from "@/lib/legacy-core"
 import type { PooleanState } from "@/lib/types"
@@ -117,10 +117,8 @@ export function LeaderboardPage({
   onOpenPlayer: (id: string) => void
 }) {
   // The classic compute layer keeps its own copy of the state; refresh it before anything renders.
-  const version = useMemo(() => {
-    syncLegacy(state, toggles)
-    return { state, toggles }
-  }, [state, toggles])
+  syncLegacyFor(state, toggles)
+  const version = useMemo(() => ({ state, toggles }), [state, toggles])
   const teasers = computeLeaderboardSectionTeasers() as Record<string, string>
   // Panels about how players are doing now follow the season start; league-wide ones get every game (see season.ts).
   const season = useMemo(() => seasonView(state, toggles.pastSeasons), [state, toggles.pastSeasons])
