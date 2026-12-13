@@ -1,11 +1,11 @@
 import { shotEnd } from "@/lib/epa"
 import { liveTargetOf, winProbabilityFrom } from "@/lib/live"
-import { winProbabilityWithBall, type BallRates, type Trips } from "@/lib/liveBall"
+import { ballRates, winProbabilityWithBall, type BallRates, type Trips } from "@/lib/liveBall"
 import { backtestPick } from "@/lib/matchup"
 import { basketsOf } from "@/lib/momentum"
 import { gameOver } from "@/lib/race"
 import { isLiveScoreOnly } from "@/lib/stats"
-import type { Game } from "@/lib/types"
+import type { Game, PooleanState } from "@/lib/types"
 
 // A game's win chance basket by basket: the pre-game read from the nights before (or the call saved when the game was set up), then the
 // race to the target as the baskets came. Every basket says how far it moved them.
@@ -207,4 +207,15 @@ export function swingOf(game: Game, winner?: "A" | "B" | null, rates?: BallRates
     if ((!winner || k.side === winner) && (!best || gain > best.gain)) best = { scorerId: k.scorerId, points: k.points, side: k.side, before: at, gain }
   }
   return best
+}
+
+// The timeline with the league's trip rates, kept per copy of the league data and per game: the drama rating (every game, for its
+// rank), the Odds tab and the score on the game video all ask for the same game's, and each play's odds solve a table of their own.
+const kept = new WeakMap<PooleanState, WeakMap<Game, OddsTimeline>>()
+export function timelineOf(state: PooleanState, game: Game): OddsTimeline {
+  let m = kept.get(state)
+  if (!m) kept.set(state, (m = new WeakMap()))
+  let t = m.get(game)
+  if (!t) m.set(game, (t = oddsTimeline(game, ballRates(state))))
+  return t
 }

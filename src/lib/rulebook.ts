@@ -89,7 +89,13 @@ export interface RuleChange {
   kinds: ChangeKind[]
 }
 
+// Kept until the rulebook itself changes: sameMathRules asks once per game, and each answer diffs every version.
+let changesOf: { of: RuleVersion[]; list: RuleChange[] } | null = null
 export function ruleChanges(): RuleChange[] {
+  if (changesOf?.of !== versions) changesOf = { of: versions, list: workChanges() }
+  return changesOf.list
+}
+function workChanges(): RuleChange[] {
   return versions.slice(1).map((v, i) => {
     const diffs = diffRules(versions[i], v)
     return { version: v, previous: versions[i], diffs, kinds: [...new Set(diffs.map((d) => d.kind))] }

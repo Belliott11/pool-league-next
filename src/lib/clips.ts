@@ -62,7 +62,18 @@ const SAME: [RegExp, string][] = [
   [/^(fall|falling|water|pool)/, "falling"],
 ]
 const NOTE_STOP = new Set([...STOP, "him", "his", "gets", "got", "then", "right", "way", "out", "all", "one", "off", "for", "but", "the", "and", "who", "its"])
+// The same notes and labels are read again for every candidate in every pick, so each text's words are kept (they depend on the text
+// alone). Bounded so a long session cannot grow it without end.
+const termsMemo = new Map<string, string[]>()
 export function noteTerms(t: string): string[] {
+  let hit = termsMemo.get(t)
+  if (!hit) {
+    if (termsMemo.size > 2000) termsMemo.clear()
+    termsMemo.set(t, (hit = workTerms(t)))
+  }
+  return hit
+}
+function workTerms(t: string): string[] {
   const out = new Set<string>()
   for (const raw of t.toLowerCase().replace(/\bput\s*backs?\b/g, "putback").match(/[a-z]+|\d+/g) ?? []) {
     if (NOTE_STOP.has(raw) || (raw.length < 3 && !/\d/.test(raw))) continue
@@ -120,7 +131,22 @@ export const clipTitle = (state: PooleanState, c: Pick<Clip, "caption" | "label"
 export const reviewKey = (c: { time: number; playerId: string; kind?: string }) => `${c.kind === "still" ? "still|" : ""}${Math.round(c.time)}|${c.playerId}`
 
 // Every clip in one game, each tied to a player, with the editor's reviews applied: skipped ones gone, kept ones crowned and cropped.
+// Kept per copy of the league data and per game: the Games home and the Player page ask for the same game's clips dozens of times
+// (strips, headlines, the ticker), and the notes are read with a regular expression per player each time. Games are never changed in
+// place (every save makes a new copy), so a copy's answer cannot go stale. Callers only read the list.
+const clipCache = new WeakMap<PooleanState, WeakMap<Game, Clip[]>>()
+const rawCache = new WeakMap<PooleanState, WeakMap<Game, Clip[]>>()
+const cached = (cache: WeakMap<PooleanState, WeakMap<Game, Clip[]>>, state: PooleanState, g: Game, work: () => Clip[]): Clip[] => {
+  let m = cache.get(state)
+  if (!m) cache.set(state, (m = new WeakMap()))
+  let out = m.get(g)
+  if (!out) m.set(g, (out = work()))
+  return out
+}
 export function gameClips(state: PooleanState, g: Game): Clip[] {
+  return cached(clipCache, state, g, () => workGameClips(state, g))
+}
+function workGameClips(state: PooleanState, g: Game): Clip[] {
   if (!hasVideo(state, g) || g.liveInProgress) return []
   const reviews = new Map((g.clipReviews ?? []).filter((r) => !r.still).map((r) => [r.key, r]))
   // A frame an editor picked by hand is a clip in its own right, held as a still.
@@ -142,6 +168,9 @@ const reviewed = (c: Clip, r: ClipReview, state?: PooleanState): Clip => {
 
 // Every candidate in one game before any review: the scorer, the blocker or the thief.
 export function rawClips(state: PooleanState, g: Game): Clip[] {
+  return cached(rawCache, state, g, () => workRawClips(state, g))
+}
+function workRawClips(state: PooleanState, g: Game): Clip[] {
   if (!hasVideo(state, g) || g.liveInProgress) return []
   const out: Clip[] = []
   const base = { gameId: g.id, date: g.date }

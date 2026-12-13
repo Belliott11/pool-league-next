@@ -74,7 +74,19 @@ function sampleVote(ids: string[], totals: number[], voters: string[]): number[]
   return won.map((w) => w / BALLOTS)
 }
 
-export function projectSeason(state: PooleanState, more = 20, sims = 2000): Season {
+// Seeded, so the same copy of the league data always gives the same answer: kept per copy, since the Games home and the award race
+// card both ask. `votes: false` skips the sample ballots (each Projection's vote is then 0) for callers that never show them.
+const seasonCache = new WeakMap<PooleanState, Map<string, Season>>()
+export function projectSeason(state: PooleanState, more = 20, sims = 2000, opts: { votes?: boolean } = {}): Season {
+  const votes = opts.votes ?? true
+  const key = `${more}|${sims}|${votes}`
+  let m = seasonCache.get(state)
+  if (!m) seasonCache.set(state, (m = new Map()))
+  let out = m.get(key)
+  if (!out) m.set(key, (out = workSeason(state, more, sims, votes)))
+  return out
+}
+function workSeason(state: PooleanState, more: number, sims: number, votes: boolean): Season {
   const games = state.games.filter((g) => !g.liveInProgress && g.date && isCurrentSeasonGame(state, g) && g.scoringEvents.length > 0 && sizeAllowed(g))
   const lines = new Map<string, { twoWay: number; defense: number; pts: number }[]>()
   for (const g of games) {
@@ -111,7 +123,7 @@ export function projectSeason(state: PooleanState, more = 20, sims = 2000): Seas
     for (const j of [0, 1]) wins[j][who[j]]++
   }
   const voters = [...lines.keys()].filter((id) => lines.get(id)!.length >= 3)
-  const vote = [0, 1].map((j) => sampleVote(ids, now.map((n) => n[j]), voters))
+  const vote = [0, 1].map((j) => (votes ? sampleVote(ids, now.map((n) => n[j]), voters) : ids.map(() => 0)))
   const at = (xs: Float64Array, q: number) => xs[Math.min(xs.length - 1, Math.floor(q * xs.length))]
   const table = (j: number): Projection[] =>
     ids

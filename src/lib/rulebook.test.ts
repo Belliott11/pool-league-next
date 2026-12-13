@@ -87,3 +87,16 @@ describe("the rulebook over time", () => {
     expect(normalize({ rules: [] })).toBeNull()
   })
 })
+
+it("the rulebook's changes are worked out once, and again when the rulebook changes", () => {
+  const before = rulebook()
+  try {
+    const first = ruleChanges()
+    expect(ruleChanges()).toBe(first)
+    setRulebook([...before.slice(0, 1)])
+    expect(ruleChanges()).not.toBe(first)
+    expect(ruleChanges()).toEqual([])
+  } finally {
+    setRulebook(before)
+  }
+})

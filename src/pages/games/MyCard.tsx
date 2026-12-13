@@ -27,7 +27,7 @@ export function MyCard({ state, onOpenPlayer, go }: { state: PooleanState; onOpe
     if (!me) return null
     const board = computeLeaderboard(state).filter((r) => r.gp >= MIN_RANKED)
     const row = board.find((r) => r.player.id === me)
-    const season = projectSeason(state)
+    const season = projectSeason(state, 20, 2000, { votes: false }) // only the totals and milestones are shown here
     const rival = rivalries(state, 200).find((r) => r.a === me || r.b === me)
     const report = nightReport(state, me)
     return {

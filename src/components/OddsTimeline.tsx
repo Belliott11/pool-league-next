@@ -4,8 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useHeaderHeight } from "@/components/PageTabs"
 import { WatchTime } from "@/components/WatchTime"
-import { ballRates } from "@/lib/liveBall"
-import { bigSwings, biggestWhatIfs, oddsTimeline, type OddsStep, type OddsTimeline, type WhatIf } from "@/lib/oddsTimeline"
+import { bigSwings, biggestWhatIfs, timelineOf, type OddsStep, type OddsTimeline, type WhatIf } from "@/lib/oddsTimeline"
 import { playerName } from "@/lib/players"
 import { TEAM } from "@/lib/teamColors"
 import { cn } from "@/lib/utils"
@@ -76,7 +75,7 @@ function Row({ state, game, s, big, active, onPick }: { state: PooleanState; gam
 }
 
 export function OddsTimelineCard({ state, game }: { state: PooleanState; game: Game }) {
-  const t = useMemo(() => oddsTimeline(game, ballRates(state)), [game, state])
+  const t = useMemo(() => timelineOf(state, game), [game, state])
   const big = useMemo(() => bigSwings(t), [t])
   const [at, setAt] = useState(0)
   const list = useRef<HTMLOListElement>(null)

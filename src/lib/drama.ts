@@ -1,5 +1,4 @@
-import { ballRates } from "@/lib/liveBall"
-import { oddsTimeline } from "@/lib/oddsTimeline"
+import { timelineOf } from "@/lib/oddsTimeline"
 import type { Game, PooleanState } from "@/lib/types"
 
 // How dramatic a game was, from its win chance basket by basket (oddsTimeline.ts: the odds that know who had the ball when every play is
@@ -18,7 +17,7 @@ export interface Drama {
 }
 
 export function gameDrama(game: Game, state: PooleanState): Drama | null {
-  const t = oddsTimeline(game, ballRates(state))
+  const t = timelineOf(state, game)
   if (t.steps.length < 4) return null
   const last = t.steps[t.steps.length - 1]
   const winner: "A" | "B" = last.a > last.b ? "A" : last.b > last.a ? "B" : last.after >= 0.5 ? "A" : "B"

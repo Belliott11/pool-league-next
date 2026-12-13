@@ -170,3 +170,14 @@ test("a play tagged with a rulebook section carries it, an untagged one has none
   expect(dunk(reviewed([{ key, verdict: "keep", rule: "Goaltending" }])).rule).toBe("Goaltending")
   expect(dunk(reviewed([{ key, verdict: "keep" }])).rule).toBeUndefined()
 })
+
+test("a game's clips are worked out once per copy of the league data, and again for a new copy", () => {
+  const s = reviewed([])
+  const first = gameClips(s, s.games[0])
+  expect(gameClips(s, s.games[0])).toBe(first)
+  // A new copy (a save makes one; games are never changed in place) gets its own answer.
+  const key = reviewKey(dunk(s))
+  const next = { ...s, games: [{ ...s.games[0], clipReviews: [{ key, verdict: "skip" }] }] } as unknown as PooleanState
+  expect(gameClips(next, next.games[0]).some((c) => c.kind === "dunk")).toBe(false)
+  expect(gameClips(s, s.games[0])).toBe(first)
+})
