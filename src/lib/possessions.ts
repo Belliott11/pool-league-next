@@ -61,9 +61,14 @@ export function gameSides(g: Game): { a: Side; b: Side; used: Map<string, { used
   return { a, b, used }
 }
 
-// Both teams' trips in one game.
+// Both teams' trips in one game. Kept per game object: the classic panels ask for the same game's pace again for every pair of
+// players (Stats History took about 400 ms on a phone, 2026-12-13), and a game is never changed in place (stat entry copies it first).
+const tripsKept = new WeakMap<Game, number>()
 export const gameTrips = (g: Game) => {
+  const kept = tripsKept.get(g)
+  if (kept !== undefined) return kept
   const { a, b } = gameSides(g)
+  tripsKept.set(g, a.trips + b.trips)
   return a.trips + b.trips
 }
 

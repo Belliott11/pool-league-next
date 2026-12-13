@@ -1,7 +1,7 @@
 import { expect, test } from "vitest"
-import { possessions } from "@/lib/possessions"
+import { gameTrips, possessions } from "@/lib/possessions"
 import { projectSeason } from "@/lib/projections"
-import type { PooleanState } from "@/lib/types"
+import type { Game, PooleanState } from "@/lib/types"
 
 let n = 0
 const shot = (scorerId: string, made = true, extra: object = {}) => ({ id: `e${n++}`, scorerId, points: 2 as const, made, ...extra })
@@ -89,4 +89,21 @@ test("projection: sample ballots give the vote to the clear leader most of the t
   expect(s.mvp.reduce((t, p) => t + p.vote, 0)).toBeCloseTo(1)
   expect(s.mvp.find((p) => p.id === "a")!.vote).toBeGreaterThan(0.5)
   expect(s.mvp.every((p) => p.vote >= 0 && p.vote <= 1)).toBe(true)
+})
+
+// A game's trips are counted once per game object (2026-12-13): the classic panels asked for the same game's pace again for every
+// pair of players. Games are never changed in place (stat entry copies the game first), so an edited game is a new object.
+test("a game's trips are counted once, and again for an edited copy", () => {
+  const g = {
+    id: "g", date: "2026-07-01", teamA: ["a"], teamB: ["b"], stats: [], stealEvents: [], foulEvents: [], turnoverEvents: [],
+    scoringEvents: [{ id: "s1", scorerId: "a", points: 2, made: true }, { id: "s2", scorerId: "b", points: 2, made: false }],
+  } as unknown as Game
+  let reads = 0
+  const counted = new Proxy(g, { get: (t, k) => (k === "scoringEvents" && reads++, Reflect.get(t, k)) })
+  expect(gameTrips(counted)).toBe(2)
+  const first = reads
+  expect(gameTrips(counted)).toBe(2)
+  expect(reads).toBe(first) // not read again
+  const edited = { ...g, scoringEvents: [...g.scoringEvents, { id: "s3", scorerId: "a", points: 3, made: true }] } as Game
+  expect(gameTrips(edited)).toBe(3)
 })
