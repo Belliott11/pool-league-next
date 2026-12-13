@@ -1,21 +1,28 @@
 // Same as app.js's formatDateDisplay(): "2026-07-05" -> "Sun, Jul 5"; anything that isn't a plain
-// ISO date (legacy text dates) is shown as-is.
+// ISO date (legacy text dates) is shown as-is. toLocaleDateString builds a new formatter on every call, which
+// added up to tens of ms on a phone for a page of game lists, so one formatter is kept and each date's text
+// remembered (2026-12-13); the text is the same.
+let shortFmt: Intl.DateTimeFormat | null = null
+let longFmt: Intl.DateTimeFormat | null = null
+const shortText = new Map<string, string>()
 export function formatDateDisplay(dateStr: string | undefined): string {
   if (!dateStr) return "No date"
+  const kept = shortText.get(dateStr)
+  if (kept !== undefined) return kept
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr
   const [y, m, d] = dateStr.split("-").map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  })
+  shortFmt ??= new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" })
+  const text = shortFmt.format(new Date(y, m - 1, d))
+  shortText.set(dateStr, text)
+  return text
 }
 
 // "2027-06-01" -> "Tue, Jun 1, 2027": for dates far enough ahead that the year matters.
 export function formatDateLong(dateStr: string | undefined): string {
   if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return formatDateDisplay(dateStr)
   const [y, m, d] = dateStr.split("-").map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })
+  longFmt ??= new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })
+  return longFmt.format(new Date(y, m - 1, d))
 }
 
 // A sorted list of numbers as text with 1 decimal, except that two neighbours which would show the same text get an
