@@ -43,7 +43,7 @@ export const STATS: StatDef[] = [
   { key: "fgPct", label: "Shooting %", short: "FG %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
   { key: "efg", label: "Effective shooting % (3s count 1.5)", short: "eFG %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
   { key: "ts", label: "True shooting % (with free throws)", short: "TS %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
-  { key: "ptsOver", label: "Points over average (against the league's points a shot)", short: "Pts over avg", group: "Scoring", kind: "signed" },
+  { key: "ptsOver", label: "Points over average", short: "Pts over avg", group: "Scoring", kind: "signed" },
   { key: "twoPct", label: "2-point %", short: "2P %", group: "Scoring", kind: "pct", min: { of: "twoA", n: 15 } },
   { key: "tpm", label: "3s made", short: "3s", group: "Scoring", kind: "count" },
   { key: "tpPct", label: "3-point %", short: "3P %", group: "Scoring", kind: "pct", min: { of: "tpa", n: 10 } },
@@ -81,7 +81,8 @@ export function boardNote(def: StatDef): string {
   const from = def.key === "wins" || def.key === "winPct" || def.key === "games"
     ? "Every result on record, following the Filters menu."
     : "From filmed games, following the Filters menu."
-  return min + from + (def.low ? " Lower is better." : "")
+  const what = def.key === "ptsOver" ? "Points less what the league's points a shot would make of the same shots. " : ""
+  return what + min + from + (def.low ? " Lower is better." : "")
 }
 
 // How a value reads on the board.

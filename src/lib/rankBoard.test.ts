@@ -25,7 +25,7 @@ it("ranks by season and stat, and lists anyone short of the minimum under the li
 
 // Asked 2026-12-10: more and better stats to rank by.
 it("ranks the shooting, passing and defense stats from the film, smaller-is-better ones ascending", async () => {
-  const { rankBoard, formatStat, STATS, STAT_GROUPS } = await import("@/lib/rankBoard")
+  const { rankBoard, formatStat, boardNote, STATS, STAT_GROUPS } = await import("@/lib/rankBoard")
   const shot = (id: string, scorerId: string, points: number, made: boolean, defenderIds: string[] = [], contestLevel = "medium") =>
     ({ id, scorerId, points, made, defenderIds, contestLevel, videoTime: 1 })
   const filmed = (id: string, date: string, events: ReturnType<typeof shot>[], tov: string[]) =>
@@ -51,6 +51,7 @@ it("ranks the shooting, passing and defense stats from the film, smaller-is-bett
   const over = rankBoard(state, "ptsOver", "2027")
   expect(over.map((r) => [r.id, +r.value.toFixed(2), r.sample])).toEqual([["x", 4.5, "15 on 9 shots"], ["y", -4.5, "6 on 9 shots"]])
   expect(formatStat(STATS.find((s) => s.key === "ptsOver")!, 4.5)).toBe("+4.5")
+  expect(boardNote(STATS.find((s) => s.key === "ptsOver")!)).toBe("Points less what the league's points a shot would make of the same shots. From filmed games, following the Filters menu.")
   expect(STAT_GROUPS).toEqual(["Winning", "Scoring", "Passing", "Rebounding", "Defense", "Advanced"])
   expect(formatStat(STATS.find((s) => s.key === "winChance")!, 58.3)).toBe("+58")
   expect(formatStat(STATS.find((s) => s.key === "twoWay")!, -0.44)).toBe("-0.4")
