@@ -396,6 +396,16 @@ formatter. Scroll hints measure every table before writing. Tried and dropped: a
 skipping base-ui's `scrollIntoViewIfNeeded` (its layout only moves). Poolean's shared copy of clips, liveBall, oddsTimeline, rulebook,
 drama, nightReport, format and possessions can take these with `scripts/shared-stats.mjs` (answers unchanged, so its expected file
 stays).
+The You page, same day: App keeps one filters object while the filters read the same (a fresh one every render made the Stats and
+Player pages re-copy the league data into the classic layer and drop its stat table on every tab switch), and the pages call
+`syncLegacyFor` (legacy.ts), which skips a sync of the same data under the same filters; `syncLegacy` itself always syncs. The
+baskets-only win chance on the Player page's Winning tab is worked out only for a player with no play-by-play games. `loadsFor`
+(dayLoad.ts) works out the night order once per copy of the data. legacy-core's `formatDateDisplay` hands off to format.ts. The build
+ships the classic win-share fit (`winSharesFit` plugin in vite.config.ts runs `src/lib/winSharesFitBuild.ts` through Vite's module
+loader on the fetched league data; the page imports `virtual:win-shares-fit`); legacy-core uses it only while it came from the same
+rows (`winSharesFitKept`, which the Player page's rank card asks), so after a new game or with other filters the phone fits as before.
+At 4x CPU: You page first visit 1.7 to 0.9 s of script, its tabs History 296 to about 184 ms and Winning 277 to 96 ms, Stats History
+480 to 245 ms. Poolean's copies of dayLoad and legacy-core can take these too (legacy.ts is not in the shared copy, so the virtual module stays here).
 Avatars use 160px WebP copies (`public/photos/sm`, `playerThumbUrl`); run `scripts/photo-thumbs.sh` after adding a photo. The league
 data is fetched with a plain request (`fetchPublic` in `src/lib/cloud.ts`) while the database library loads.
 
