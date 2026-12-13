@@ -54,8 +54,9 @@ const PlayersPage = lazyPage(() => import("@/pages/PlayersPage").then((m) => ({ 
 const ExportPage = lazyPage(() => import("@/pages/ExportPage").then((m) => ({ default: m.ExportPage })))
 const PlayerDetailPage = lazyPage(() => import("@/pages/PlayerDetail").then((m) => ({ default: m.PlayerDetailPage })))
 const LeaderboardPage = lazyPage(() => import("@/pages/Leaderboard").then((m) => ({ default: m.LeaderboardPage })))
-// Once the first screen is up, load the other tabs' code while the page is idle.
-const preloadTabs = () => void Promise.all([import("@/pages/Leaderboard"), import("@/pages/PlayerDetail"), import("@/pages/ExportPage")])
+// Once the first screen is up, load the other tabs' code while the page is idle. The Export tab is the editor's only, so a visitor's
+// phone never fetches it (or the clip review and tagging screens it brings along).
+const preloadTabs = (editor: boolean) => void Promise.all([import("@/pages/Leaderboard"), import("@/pages/PlayerDetail"), ...(editor ? [import("@/pages/ExportPage")] : [])])
 
 function ImportScreen({ onImported }: { onImported: (state: PooleanState) => void }) {
   const [error, setError] = useState<string | null>(null)
@@ -259,9 +260,9 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
   // On a phone, swipe sideways to move between tabs (visitors only see three of them).
   useTabSwipe(tab, readOnly ? ["games", "leaderboard", "player"] : ["games", "leaderboard", "player", "players", "export"], setTab)
   useEffect(() => {
-    const t = setTimeout(preloadTabs, 800)
+    const t = setTimeout(() => preloadTabs(!readOnly), 800)
     return () => clearTimeout(t)
-  }, [])
+  }, [readOnly])
   useEffect(() => installStackTables(), [])
   useEffect(() => installScrollHints(), [])
   useEffect(() => installDataViz(), [])

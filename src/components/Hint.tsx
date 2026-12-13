@@ -11,10 +11,12 @@ export function Hint({ text, className, lines = 2 }: { text: ReactNode; classNam
     const el = ref.current
     if (!el || open) return
     const check = () => setCut(el.scrollHeight > el.clientHeight + 1)
-    check()
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(check) : null
-    ro?.observe(el)
-    return () => ro?.disconnect()
+    // The observer reports the first size itself, once the page has been laid out. Measuring here as well made the first note on a
+    // page lay out the whole page early (about 130 ms on a slow phone on the night recap).
+    if (typeof ResizeObserver === "undefined") return check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [text, open, lines])
   const clamp = lines === 1 ? "line-clamp-1" : lines === 3 ? "line-clamp-3" : "line-clamp-2"
   return (
