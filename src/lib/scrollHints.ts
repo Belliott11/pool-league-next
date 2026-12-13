@@ -17,10 +17,23 @@ function hintFor(box: HTMLElement): HTMLElement {
   return hint
 }
 
-function update(box: HTMLElement) {
-  if (!box.isConnected || !box.querySelector("table, [role=table], [role=grid]")) return
+// Reading a box's widths lays out the page, and a write (the mark, a hint line) undoes that layout, so a scan reads every box first and
+// writes after: one layout for the whole page instead of one per table (a Stats tab switch spent about 60 ms of a phone's time here,
+// 2026-12-13).
+interface Seen {
+  box: HTMLElement
+  overflow: boolean
+  more: boolean
+}
+
+function measure(box: HTMLElement): Seen | null {
+  if (!box.isConnected || !box.querySelector("table, [role=table], [role=grid]")) return null
   const overflow = box.scrollWidth > box.clientWidth + 2
   const more = overflow && box.scrollLeft + box.clientWidth < box.scrollWidth - 2
+  return { box, overflow, more }
+}
+
+function apply({ box, overflow, more }: Seen) {
   if (more) box.dataset.moreRight = ""
   else delete box.dataset.moreRight
   const hint = box.nextElementSibling instanceof HTMLElement && box.nextElementSibling.dataset.scrollHint !== undefined ? box.nextElementSibling : null
@@ -29,17 +42,25 @@ function update(box: HTMLElement) {
   else if (hint) hint.hidden = true
 }
 
+function update(boxes: HTMLElement[]) {
+  const seen = boxes.map(measure)
+  for (const s of seen) if (s) apply(s)
+}
+
 export function installScrollHints(): () => void {
   const watched = new WeakSet<HTMLElement>()
-  const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver((entries) => entries.forEach((e) => { const box = (e.target as HTMLElement).closest<HTMLElement>(CONTAINERS); if (box) update(box) })) : null
+  const resize =
+    typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver((entries) => update([...new Set(entries.map((e) => (e.target as HTMLElement).closest<HTMLElement>(CONTAINERS)).filter((b): b is HTMLElement => !!b))]))
+      : null
   const watch = (box: HTMLElement) => {
-    if (watched.has(box)) return update(box)
+    if (watched.has(box)) return
     watched.add(box)
     box.addEventListener(
       "scroll",
       () => {
         if (box.scrollLeft > 4) box.dataset.scrolled = ""
-        update(box)
+        update([box])
       },
       { passive: true },
     )
@@ -47,9 +68,12 @@ export function installScrollHints(): () => void {
     // Its table can change width without the box changing (a column shown, data loaded), so watch that too.
     const table = box.querySelector("table")
     if (table) resize?.observe(table)
-    update(box)
   }
-  const scan = (root: ParentNode) => root.querySelectorAll<HTMLElement>(CONTAINERS).forEach(watch)
+  const scan = (root: ParentNode) => {
+    const boxes = [...root.querySelectorAll<HTMLElement>(CONTAINERS)]
+    boxes.forEach(watch)
+    update(boxes)
+  }
   let queued = false
   const observer = new MutationObserver(() => {
     if (queued) return
