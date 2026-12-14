@@ -14,7 +14,7 @@ import type { Game, PooleanState } from "@/lib/types"
 
 export type StatKey =
   | "wins" | "winPct" | "games"
-  | "ppg" | "pts" | "fga" | "fgPct" | "efg" | "ts" | "ptsOver" | "twoPct" | "tpm" | "tpPct" | "threeShare"
+  | "ppg" | "fga" | "fgPct" | "efg" | "ts" | "ptsOver" | "twoPct" | "tpm" | "tpPct" | "threeShare"
   | "apg" | "astTov" | "tovpg"
   | "rpg" | "orpg"
   | "spg" | "bpg" | "stocks" | "stopsPg" | "allowedPerShot"
@@ -38,14 +38,13 @@ export const STATS: StatDef[] = [
   { key: "winPct", label: "Win rate", short: "Win %", group: "Winning", kind: "pct", min: { of: "games", n: 5 } },
   { key: "games", label: "Games played", short: "Games", group: "Winning", kind: "count" },
   { key: "ppg", label: "Points a game", short: "Pts/G", group: "Scoring", kind: "rate", min: { of: "filmed", n: 3 } },
-  { key: "pts", label: "Points", short: "Pts", group: "Scoring", kind: "count" },
-  { key: "fga", label: "Shots", short: "Shots", group: "Scoring", kind: "count" },
+  { key: "fga", label: "Shots a game", short: "Shots/G", group: "Scoring", kind: "rate", min: { of: "filmed", n: 3 } },
   { key: "fgPct", label: "Shooting %", short: "FG %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
   { key: "efg", label: "Effective shooting % (3s count 1.5)", short: "eFG %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
   { key: "ts", label: "True shooting % (with free throws)", short: "TS %", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
-  { key: "ptsOver", label: "Points over average", short: "Pts over avg", group: "Scoring", kind: "signed" },
+  { key: "ptsOver", label: "Points over average a game", short: "Pts over avg/G", group: "Scoring", kind: "signed", min: { of: "filmed", n: 3 } },
   { key: "twoPct", label: "2-point %", short: "2P %", group: "Scoring", kind: "pct", min: { of: "twoA", n: 15 } },
-  { key: "tpm", label: "3s made", short: "3s", group: "Scoring", kind: "count" },
+  { key: "tpm", label: "3s made a game", short: "3s/G", group: "Scoring", kind: "rate", min: { of: "filmed", n: 3 } },
   { key: "tpPct", label: "3-point %", short: "3P %", group: "Scoring", kind: "pct", min: { of: "tpa", n: 10 } },
   { key: "threeShare", label: "Share of shots that are 3s", short: "3s of shots", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
   { key: "apg", label: "Assists a game", short: "Ast/G", group: "Passing", kind: "rate", min: { of: "filmed", n: 3 } },
@@ -62,8 +61,8 @@ export const STATS: StatDef[] = [
   { key: "offPg", label: "Offense a game (Two-Way's attack half)", short: "Off/G", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 } },
   { key: "defPg", label: "Defense a game (Two-Way's defensive half)", short: "Def/G", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 } },
   { key: "pointsAdded", label: "Points added a game", short: "Pts added/G", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 }, filtered: true },
-  { key: "winChance", label: "Win chance added (points of a win)", short: "Win chance", group: "Advanced", kind: "signed", dp: 0, min: { of: "filmed", n: 3 }, filtered: true },
-  { key: "clutch2", label: "Clutch squared (big moments)", short: "Clutch²", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 }, filtered: true },
+  { key: "winChance", label: "Win chance added a game (points of a win)", short: "Win chance/G", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 }, filtered: true },
+  { key: "clutch2", label: "Clutch squared a game (big moments)", short: "Clutch²/G", group: "Advanced", kind: "signed", min: { of: "filmed", n: 3 }, filtered: true },
 ]
 
 // The groups in picker order.
@@ -193,7 +192,7 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
   if (def.filtered) {
     const seasonState = season === "all" ? state : { ...state, games: state.games.filter((g) => !!g.date && inSeason(g.date)) }
     if (stat === "pointsAdded") for (const r of pointsAdded(seasonState).rows) model.set(r.id, r.perGame), modelGames.set(r.id, r.games)
-    else for (const r of winChancePlays(seasonState).rows) model.set(r.id, stat === "winChance" ? r.total * 100 : r.clutch2), modelGames.set(r.id, r.games)
+    else for (const r of winChancePlays(seasonState).rows) model.set(r.id, r.games ? (stat === "winChance" ? r.total * 100 : r.clutch2) / r.games : NaN), modelGames.set(r.id, r.games)
   }
   const rows: BoardRow[] = []
   for (const [id, a] of acc) {
@@ -205,14 +204,13 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
       winPct: games ? a.w / games : NaN,
       games,
       ppg: per(a.pts),
-      pts: a.pts,
-      fga: a.fga,
+      fga: per(a.fga),
       fgPct: a.fga ? a.fgm / a.fga : NaN,
-      tpm: a.tpm,
+      tpm: per(a.tpm),
       tpPct: a.tpa ? a.tpm / a.tpa : NaN,
       efg: a.fga ? (a.fgm + 0.5 * a.tpm) / a.fga : NaN,
       ts: a.fga + a.fta ? a.pts / (2 * (a.fga + 0.44 * a.fta)) : NaN,
-      ptsOver: a.fga + a.fta ? a.pts - (a.fga + 0.44 * a.fta) * leagueRate : NaN,
+      ptsOver: a.fga + a.fta ? per(a.pts - (a.fga + 0.44 * a.fta) * leagueRate) : NaN,
       twoPct: a.fga - a.tpa ? (a.fgm - a.tpm) / (a.fga - a.tpa) : NaN,
       threeShare: a.fga ? a.tpa / a.fga : NaN,
       apg: per(a.ast),

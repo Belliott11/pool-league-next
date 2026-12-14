@@ -49,11 +49,18 @@ it("ranks the shooting, passing and defense stats from the film, smaller-is-bett
   // Points over average (asked 2026-12-13): points less what the league's points a shot would make of the same shots.
   // League: 21 points on 18 shots. x scored 15 on 9 (+4.5), y 6 on 9 (-4.5).
   const over = rankBoard(state, "ptsOver", "2027")
-  expect(over.map((r) => [r.id, +r.value.toFixed(2), r.sample])).toEqual([["x", 4.5, "15 on 9 shots"], ["y", -4.5, "6 on 9 shots"]])
+  // Per game since 2026-12-14 (asked: "leaderboard stats should be almost completely per game"): over 3 filmed games.
+  expect(over.map((r) => [r.id, +r.value.toFixed(2), r.sample])).toEqual([["x", 1.5, "15 on 9 shots"], ["y", -1.5, "6 on 9 shots"]])
   expect(formatStat(STATS.find((s) => s.key === "ptsOver")!, 4.5)).toBe("+4.5")
-  expect(boardNote(STATS.find((s) => s.key === "ptsOver")!)).toBe("Points less what the league's points a shot would make of the same shots. From filmed games, following the Filters menu.")
+  expect(rankBoard(state, "fga", "2027").map((r) => [r.id, r.value])).toEqual([["x", 3], ["y", 3]])
+  expect(rankBoard(state, "tpm", "2027").map((r) => [r.id, r.value])).toEqual([["x", 1], ["y", 0]])
+  // Only games won and games played stay totals; everything else is a game's worth or a rate.
+  expect(STATS.filter((s) => s.kind === "count").map((s) => s.key)).toEqual(["wins", "games"])
+  expect(STATS.some((s) => (s.key as string) === "pts")).toBe(false)
+  for (const s of STATS.filter((x) => x.kind === "rate")) expect(s.label).toMatch(/a game/)
+  expect(boardNote(STATS.find((s) => s.key === "ptsOver")!)).toBe("Points less what the league's points a shot would make of the same shots. Ranked from 3+ filmed games. From filmed games, following the Filters menu.")
   expect(STAT_GROUPS).toEqual(["Winning", "Scoring", "Passing", "Rebounding", "Defense", "Advanced"])
-  expect(formatStat(STATS.find((s) => s.key === "winChance")!, 58.3)).toBe("+58")
+  expect(formatStat(STATS.find((s) => s.key === "winChance")!, 9.73)).toBe("+9.7")
   expect(formatStat(STATS.find((s) => s.key === "twoWay")!, -0.44)).toBe("-0.4")
 })
 

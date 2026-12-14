@@ -1163,7 +1163,7 @@ failed contrast once the table led Overview). Poolean's ported screens follow th
   shooting, 2-point %, share of shots that are 3s, assists per turnover, fewest turnovers, offensive rebounds, steals, blocks, stops (no
   stop after getting beat), fewest points allowed a shot guarded (`low` sorts ascending), Two-Way's offense and defense halves, and the
   models Points added a game, Win chance added and Clutch squared (`filtered`: these follow the Filters menu like their own cards, over
-  the season's games only). `formatStat` and `boardNote` are shared with Poolean's card. Free throw % was left out: no free throws are logged. Points over average (asked 2026-12-13, "a number for points against true shooting"; `ptsOver`, Scoring): points less the
+  the season's games only). `formatStat` and `boardNote` are shared with Poolean's card. Free throw % was left out: no free throws are logged. Per game since 2026-12-14 (asked: "leaderboard stats should be almost completely per game"): only games won and games played stay totals; shots, 3s made, points over average, win chance added and clutch squared are a game's worth (3+ filmed games), and the Points total is gone (a saved pick of it opens Points a game). Points over average (asked 2026-12-13, "a number for points against true shooting"; `ptsOver`, Scoring): points less the
   same shots (free throws at 0.44) at the league's points a shot over the same games and filters, which is 2 x shots x (true shooting
   less the league's). On 2026-12-13, even games: Evan +7.6, Ben +5.2, Lukas +4.7 ... Zach -5.4, Alex -6.8.
 - Less text: `Hint` (src/components/Hint.tsx) now shows two lines of any note, plain or with links and numbers, with "More" only when it is

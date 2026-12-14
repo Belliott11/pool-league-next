@@ -22,7 +22,9 @@ function load(): { stat: StatKey; season: string } | null {
 export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (id: string) => void }) {
   const seasons = useMemo(() => boardSeasons(state), [state])
   const saved = load()
-  const [stat, setStat] = useState<StatKey>(saved && STATS.some((s) => s.key === saved.stat) ? saved.stat : "wins")
+  // "Points" (a total) became "Points a game" on 2026-12-14; a phone that had it picked keeps scoring.
+  const savedStat = (saved?.stat as string) === "pts" ? "ppg" : saved?.stat
+  const [stat, setStat] = useState<StatKey>(savedStat && STATS.some((s) => s.key === savedStat) ? savedStat : "wins")
   const [season, setSeason] = useState<string>(saved && (saved.season === "all" || seasons.includes(saved.season)) ? saved.season : (seasons[0] ?? "all"))
   // The Filters can change without a new copy of the league data, so the board is worked out again when they do.
   const f = JSON.stringify(filters())
