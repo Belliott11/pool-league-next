@@ -51,6 +51,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { callFor } = await import("@/lib/announcer")
   const { parseCall } = await import("@/lib/voiceScore")
   const goalMod = await import("@/lib/goalDefs")
+  const pred = await import("@/lib/predictions")
   const answers = await import("@/lib/statAnswers")
   const preview = await import("@/lib/gamePreview")
   const poty = await import("@/lib/playOfYearCore")
@@ -238,6 +239,18 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
             progress: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, goalMod.GOALS.map((d: { kind: string }) => { const base = goalMod.progress(state, { goal: d.kind as never, target: 1, player: p.id, season }); const target = base.value ? Math.max(1, Math.round(base.value)) : 3; return [d.kind, target, goalMod.progress(state, { goal: d.kind as never, target, player: p.id, season }), goalMod.lastSeason(state, d.kind as never, p.id, season)] })])),
             labels: goalMod.GOALS.map((d: { kind: string; label: (t: number) => string }) => d.label(4)),
           }
+        })(),
+        // Preseason predictions: the season from the fixture's middle date scored against everything before it, and two made-up entries.
+        predictions: (() => {
+          const dates = state.games.map((g: { date: string }) => g.date).sort()
+          const from = dates[0], mid = dates[Math.floor(dates.length / 2)]
+          const actual = pred.actualResults(state, mid, undefined, from)
+          const ids = state.players.map((p: { id: string }) => p.id)
+          const entries = [
+            { voter: ids[0], picks: { mvp: actual.mvp, top3: [...actual.top3].reverse(), jumps: ids.slice(0, 3) } },
+            { voter: ids[1], picks: { mvp: ids[2], dpoy: actual.dpoy, duo: actual.duo, top3: actual.top3, jumps: [ids[2], ids[2]] } },
+          ]
+          return { mid, actual, order: pred.actualOrder(state, from), scores: pred.scorePredictions(entries, actual), jumpPicks: pred.jumpPicks(entries), jumpers: pred.jumpers(ids, [...ids].reverse()) }
         })(),
         // Voice scoring: what people say at the pool turned into a basket, over a game with two Logans.
         voice: (() => {

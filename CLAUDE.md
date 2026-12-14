@@ -47,6 +47,13 @@ flake stats (film-tracing and RSVP history are not in the shared copy), the Look
 classic Play Style Clusters (replaced by Stat Strengths). 1.0.3 (build 17) was released on 2026-12-10; 1.0.4 (build 18, the widget and Live Activity) could not be sent for review while 1.0.3 waited, so sending it is Adam's next store step. Keep `scripts/shared-stats.mjs --check` and Poolean's `shared-stats-expected.json`
 level when a formula changes.
 
+## Predictions in Poolean (2026-12-14)
+
+Asked "port the predictions from intel". The scoring (`src/lib/predictions.ts`, plus `oldSite.ts` it reads) is in the shared copy, and the
+database half moved to `src/lib/predictionsCloud.ts` so the copy has none. Poolean reads and saves the same `season_predictions` rows
+(its `src/lib/predictionStore.ts`, through `save_season_prediction` with its own phone key), so entries made on either side count once.
+Picks made on intel.poolean.net can still be changed only from that phone. The shared-stats answers include `tabs.predictions`.
+
 ## Stat entry stays on Intel (2026-11-30)
 
 Ben, 2026-11-30: "could we have stat entry stay on intel". Stat entry (and the other editor screens that write game data: clip review and follow, headline tones, new season, backups) is not carried into Poolean. It keeps running here on intel.poolean.net, which stays up for editors. Poolean's Settings has an Admin row "Stat entry" that opens this site. This replaces the "admin tools wait for the staging PocketBase" step of AdamMirmina/poolean#9 for stat entry; the other write features (Pick'em, points lines, bets, awards voting, RSVP, goals, Play of the Year, season teams, film notes) are still ported once the staging database exists.

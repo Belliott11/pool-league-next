@@ -1,12 +1,11 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
-import { deviceKey } from "@/lib/deviceKey"
 import { awardRace } from "@/lib/awardRace"
 import { oldRanksBetween } from "@/lib/oldSite"
 import { computeLeaderboard } from "@/lib/stats"
 import type { PooleanState } from "@/lib/types"
 
 // Preseason predictions: before opening night, everyone calls the award winners and the top three. They live in their
-// own table (supabase/predictions.sql), keyed by the opening night date, and are scored as the new season plays out.
+// own table (supabase/predictions.sql, read and saved in predictionsCloud.ts), keyed by the opening night date, and are scored
+// as the new season plays out. No database code here: Poolean's shared copy uses the same scoring.
 export interface Picks {
   mvp?: string
   dpoy?: string
@@ -32,25 +31,6 @@ export const TOP3_POINTS = 1
 export const JUMP_POINTS = 2
 export const MAX_JUMPS = 3
 export const JUMP_SPOTS = 2 // spots up the standings that count as a jump
-
-export async function loadPredictions(client: SupabaseClient, season: string): Promise<Entry[]> {
-  const { data, error } = await client.from("season_predictions").select("voter,picks").eq("season", season)
-  if (error || !data) return []
-  return data.map((r) => ({ voter: String(r.voter), picks: (r.picks ?? {}) as Picks }))
-}
-
-// Every season's entries, for scoring past seasons.
-export async function loadAllPredictions(client: SupabaseClient): Promise<(Entry & { season: string })[]> {
-  const { data, error } = await client.from("season_predictions").select("season,voter,picks")
-  if (error || !data) return []
-  return data.map((r) => ({ season: String(r.season), voter: String(r.voter), picks: (r.picks ?? {}) as Picks }))
-}
-
-// False when the picks could not be saved, including picks another phone already made for this person (see deviceKey).
-export async function savePrediction(client: SupabaseClient, season: string, voter: string, picks: Picks): Promise<boolean> {
-  const { data, error } = await client.rpc("save_season_prediction", { p_season: season, p_voter: voter, p_picks: picks, p_key: deviceKey() })
-  return !error && data === true
-}
 
 // Who the group expects to make a jump, most picked first. A repeat on one entry counts once.
 export function jumpPicks(entries: Entry[]): { id: string; votes: number }[] {
