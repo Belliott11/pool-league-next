@@ -941,10 +941,14 @@ attendance, 15 parties to 4, the winner announced.
   least one pair has 4+ shots. A suggestion; sets nothing.
 - Plays like (`src/lib/nbaComps.ts`): eight traits measured against the league (spreads, clipped), matched to hand-described NBA
   players by angle, no two players sharing one unless that leaves a player under `WEAK` 0.3 (then nothing shows). Needs 3 games and 15
-  shots. Since 2026-12-14 (asked: "more accurate nba profiles not necessarily based on good players") the list is 55 profiles, mostly role
-  players and specialists, each with its weak traits too, and the line pairs one shared strength with one shared limit (`SAY_LOW`). On live
-  data then: Adam Joe Ingles, Ben Kawhi Leonard, Evan Dwyane Wade, Reilly D'Angelo Russell, Zach Nick Young, Alex Danny Green, Ian
-  Brian Scalabrine (Zach and Ian had none before). On the At a glance card ("Plays like: ...") and the trading card.
+  shots. Since 2026-12-14 the NBA side is real stats, not a hand list (asked: "more accurate nba profiles not necessarily based on good
+  players", then "could you do it off of stats?"): `scripts/nba-profiles.mjs` reads Basketball Reference's advanced, per-100 and shooting
+  tables for 2000-01 to 2024-25 (one page every 4 s, cached in `.nba-cache`, ignored) and writes `src/data/nba-profiles.json`: each trait
+  against the same season's league (seasons of 1,000+ minutes), averaged over a career by minutes, for the 377 players with 12,000+ such
+  minutes. Traits: points per 100, assist %, rebound %, steal % + block % + DBPM, 3-point attempt share, share of shots within 3 feet, true
+  shooting, unassisted share of makes. The line names two shared strengths, else a strength and a limit (`SAY_LOW`). On live data then:
+  Adam Derek Anderson, Ben Jimmy Butler, Evan Giannis, Reilly Damon Stoudamire, Zach Kelly Oubre Jr., Alex Troy Murphy, Ian Trenton Hassell.
+  Rerun the script after a new NBA season to add it (raise `LAST`). On the At a glance card ("Plays like: ...") and the trading card.
 - Play of the Year (`src/lib/playOfYear.ts`, page `#/games/poty`, `src/pages/games/PlayOfYear.tsx`, a Games home button, a home card
   while a round is open or for 3 weeks after the final, search, Hall of Fame): the editor starts a bracket of the 16 (or 8) best
   shareable plays by `bestClips` order (never rough, never stills), saved in `state.playOfYear` (seeds frozen). Live by default (it

@@ -51,10 +51,29 @@ describe("nbaComps", () => {
     it("names what a player does not do when that is the match", () => {
       expect(c.get("chucker")?.why).toMatch(/ and (rarely|takes the hard|lets others|leaves|saves|stays away|scores off)/)
     })
-    it("most of the list are not stars: plenty of profiles are below the middle somewhere", () => {
-      const limited = NBA.filter((n) => Object.values(n.p).filter((v) => (v ?? 0) <= -0.4).length >= 2)
-      expect(NBA.length).toBeGreaterThanOrEqual(40)
-      expect(limited.length).toBeGreaterThanOrEqual(NBA.length / 2)
+    it("the pool is everyone with a real career, not only stars", () => {
+      expect(NBA.length).toBeGreaterThanOrEqual(300)
+      expect(NBA.filter((n) => (n.p.scoring ?? 0) < 0).length).toBeGreaterThanOrEqual(NBA.length / 3)
+    })
+  })
+  // Ben, 2026-12-14: "could you do it off of stats?" The profiles come from real stats, so known styles should read as themselves.
+  describe("profiles from real stats", () => {
+    const by = (name: string) => NBA.find((n) => n.name === name)?.p ?? {}
+    it("every profile has all eight traits and the years it covers", () => {
+      for (const n of NBA) {
+        expect(Object.keys(n.p).length, n.name).toBe(8)
+        expect(n.years, n.name).toMatch(/^\d{4}-\d{2}$/)
+      }
+    })
+    it("known styles read as themselves", () => {
+      expect(by("Kyle Korver").range).toBeGreaterThan(0.6)
+      expect(by("Kyle Korver").creation).toBeLessThan(0)
+      expect(by("Rudy Gobert").rim).toBeGreaterThan(0.6)
+      expect(by("Rudy Gobert").rebounding).toBeGreaterThan(0.6)
+      expect(by("Rudy Gobert").range).toBeLessThan(-0.3)
+      expect(by("Steve Nash").passing).toBeGreaterThan(0.6)
+      expect(by("Ben Wallace").defense).toBeGreaterThan(0.6)
+      expect(by("Ben Wallace").scoring).toBeLessThan(-0.3)
     })
   })
   const live = "public/test-data.json"

@@ -1,9 +1,10 @@
 import type { Metrics } from "@/lib/scouting"
+import profiles from "@/data/nba-profiles.json"
 
 // "Plays like": each player's style matched to a well-known NBA player's. Eight traits, each measured against the league here (how far
 // above or below the middle, in spreads, clipped at 2): scoring, passing, rebounding, defense (steals, blocks and opponents' shooting),
 // range (share of shots from 3), the rim (share of close shots), efficiency and making their own shot (shots off a beaten defender).
-// The NBA players are described on the same traits by hand, weak parts included. A player gets the closest match by the angle between the two (so style
+// The NBA players are measured on the same traits from their real stats (below). A player gets the closest match by the angle between the two (so style
 // counts, not volume), and no two players get the same one (the closest pairs are handed out first) unless that leaves a player below WEAK. Needs MIN_GAMES and MIN_SHOTS.
 export const MIN_GAMES = 3
 export const MIN_SHOTS = 15
@@ -35,69 +36,16 @@ const SAY_LOW: Record<Trait, string> = {
   creation: "scores off other people's work",
 }
 
-// Every profile covers the weak parts too, and most are role players and specialists, so a style below the league's middle has a
-// real match (until 2026-12-14 the list was 22 stars described by their strengths only, and Zach's closest was 0.24).
-export const NBA: { name: string; p: Profile }[] = [
-  { name: "Stephen Curry", p: { scoring: 1, range: 1, efficiency: 0.9, passing: 0.4, creation: 0.5, rim: -0.6, rebounding: -0.3 } },
-  { name: "Klay Thompson", p: { range: 1, scoring: 0.5, efficiency: 0.5, defense: 0.4, passing: -0.6, creation: -0.7, rim: -0.5 } },
-  { name: "LeBron James", p: { scoring: 0.8, passing: 1, rebounding: 0.6, rim: 0.6, creation: 0.5, defense: 0.3 } },
-  { name: "Chris Paul", p: { passing: 1, defense: 0.6, efficiency: 0.4, creation: 0.3, rim: -0.6, rebounding: -0.3 } },
-  { name: "Rajon Rondo", p: { passing: 1, defense: 0.4, rebounding: 0.3, scoring: -0.6, range: -0.8, efficiency: -0.3 } },
-  { name: "Giannis Antetokounmpo", p: { rim: 1, scoring: 0.8, rebounding: 0.8, defense: 0.5, range: -0.9 } },
-  { name: "Shaquille O'Neal", p: { rim: 1, rebounding: 1, efficiency: 0.7, scoring: 0.6, range: -1, passing: -0.5 } },
-  { name: "Dennis Rodman", p: { rebounding: 1, defense: 0.8, scoring: -1, range: -0.6, creation: -0.7, passing: -0.2 } },
-  { name: "Draymond Green", p: { defense: 1, passing: 0.8, rebounding: 0.5, scoring: -0.7, creation: -0.5, efficiency: -0.3 } },
-  { name: "Kawhi Leonard", p: { defense: 1, scoring: 0.6, efficiency: 0.6, creation: 0.5 } },
-  { name: "James Harden", p: { creation: 1, scoring: 0.9, passing: 0.7, range: 0.6, defense: -0.5 } },
-  { name: "Kyrie Irving", p: { creation: 1, scoring: 0.7, efficiency: 0.4, passing: 0.2, rebounding: -0.5 } },
-  { name: "Russell Westbrook", p: { passing: 0.7, rebounding: 0.7, scoring: 0.6, rim: 0.6, efficiency: -0.7, range: -0.4 } },
-  { name: "Dirk Nowitzki", p: { scoring: 0.7, efficiency: 0.6, range: 0.5, rebounding: 0.3, rim: -0.6, passing: -0.4, defense: -0.4 } },
-  { name: "Ben Wallace", p: { defense: 1, rebounding: 0.8, scoring: -1, creation: -0.6, range: -0.9, efficiency: -0.3 } },
-  { name: "Nikola Jokic", p: { passing: 1, rebounding: 0.8, efficiency: 0.8, scoring: 0.6, creation: -0.2 } },
-  { name: "Dwyane Wade", p: { rim: 0.8, scoring: 0.8, creation: 0.6, defense: 0.4, range: -0.6 } },
-  { name: "Shane Battier", p: { defense: 0.6, efficiency: 0.5, range: 0.6, scoring: -0.6, creation: -0.7 } },
-  { name: "Jamal Crawford", p: { creation: 0.9, scoring: 0.6, range: 0.5, defense: -0.6, passing: -0.2, efficiency: -0.3 } },
-  { name: "Kevin Durant", p: { scoring: 1, efficiency: 0.8, range: 0.4, creation: 0.4, defense: 0.3 } },
-  { name: "Steve Nash", p: { passing: 1, efficiency: 0.9, range: 0.5, defense: -0.6 } },
-  { name: "Tim Duncan", p: { rebounding: 0.8, defense: 0.8, rim: 0.6, efficiency: 0.5, creation: -0.4, range: -0.7 } },
-  { name: "Allen Iverson", p: { scoring: 1, creation: 1, passing: 0.4, defense: 0.2, efficiency: -0.6, rebounding: -0.6 } },
-  { name: "Carmelo Anthony", p: { scoring: 0.9, creation: 0.7, passing: -0.6, defense: -0.6, efficiency: -0.2 } },
-  { name: "Jason Kidd", p: { passing: 1, rebounding: 0.6, defense: 0.6, range: 0.2, scoring: -0.3, efficiency: -0.6 } },
-  { name: "Nick Young", p: { range: 0.9, scoring: 0.6, creation: 0.5, passing: -0.9, efficiency: -0.7, defense: -0.7, rebounding: -0.4 } },
-  { name: "J.R. Smith", p: { range: 0.9, scoring: 0.5, creation: 0.3, efficiency: -0.5, passing: -0.5, defense: -0.3 } },
-  { name: "Jordan Poole", p: { range: 0.7, scoring: 0.6, creation: 0.6, passing: 0.1, efficiency: -0.6, defense: -0.8 } },
-  { name: "Dion Waiters", p: { creation: 0.7, scoring: 0.4, range: 0.3, efficiency: -0.9, passing: -0.5, defense: -0.4 } },
-  { name: "Monta Ellis", p: { scoring: 0.8, creation: 0.8, rim: 0.4, efficiency: -0.6, range: -0.3, defense: -0.4 } },
-  { name: "Lou Williams", p: { creation: 0.9, scoring: 0.8, efficiency: 0.1, defense: -0.8, rebounding: -0.6 } },
-  { name: "Austin Rivers", p: { creation: 0.4, rim: 0.3, scoring: 0.2, efficiency: -0.7, passing: -0.4, defense: -0.2 } },
-  { name: "Josh Smith", p: { defense: 0.6, rebounding: 0.5, range: 0.4, rim: 0.2, efficiency: -0.9, creation: -0.2 } },
-  { name: "D'Angelo Russell", p: { range: 0.7, passing: 0.6, scoring: 0.4, creation: 0.3, defense: -0.8, rim: -0.5, efficiency: -0.3 } },
-  { name: "Ricky Rubio", p: { passing: 0.9, defense: 0.4, range: 0.2, efficiency: -0.7, scoring: -0.4, rim: -0.3 } },
-  { name: "Lonzo Ball", p: { passing: 0.8, defense: 0.6, range: 0.6, rebounding: 0.4, scoring: -0.5, rim: -0.7, efficiency: -0.3 } },
-  { name: "Ben Simmons", p: { passing: 0.9, defense: 0.8, rim: 0.7, rebounding: 0.5, range: -1, scoring: -0.4, creation: -0.3 } },
-  { name: "Matthew Dellavedova", p: { passing: 0.6, defense: 0.5, range: 0.3, scoring: -0.7, efficiency: -0.6, creation: -0.4 } },
-  { name: "Joe Ingles", p: { range: 0.8, passing: 0.6, efficiency: 0.4, scoring: -0.4, creation: -0.6, rim: -0.5, defense: -0.2 } },
-  { name: "Shaun Livingston", p: { efficiency: 0.7, passing: 0.5, rim: 0.4, creation: 0.2, range: -1, scoring: -0.4 } },
-  { name: "Tony Allen", p: { defense: 1, scoring: -0.6, range: -0.7, efficiency: -0.6, passing: -0.4 } },
-  { name: "Andre Roberson", p: { defense: 1, rebounding: 0.3, scoring: -0.9, range: -0.8, efficiency: -0.7, creation: -0.6 } },
-  { name: "Bruce Bowen", p: { defense: 1, range: 0.6, scoring: -0.9, creation: -1, passing: -0.6, rebounding: -0.4 } },
-  { name: "Marcus Smart", p: { defense: 0.9, passing: 0.5, range: 0.4, efficiency: -0.8, scoring: -0.3 } },
-  { name: "Patrick Beverley", p: { defense: 0.9, range: 0.5, rebounding: 0.3, scoring: -0.7, creation: -0.6, efficiency: -0.3 } },
-  { name: "P.J. Tucker", p: { defense: 0.8, rebounding: 0.6, range: 0.6, scoring: -0.9, creation: -0.9, passing: -0.5 } },
-  { name: "Danny Green", p: { range: 0.9, defense: 0.6, scoring: -0.3, creation: -0.9, passing: -0.5, rim: -0.6 } },
-  { name: "Kyle Korver", p: { range: 1, efficiency: 0.8, scoring: 0.2, creation: -0.9, rim: -0.8, rebounding: -0.5, passing: -0.3 } },
-  { name: "Steve Kerr", p: { range: 1, efficiency: 0.9, scoring: -0.5, creation: -0.8, rim: -0.8, rebounding: -0.5, defense: -0.4 } },
-  { name: "Brook Lopez", p: { defense: 0.8, range: 0.5, rim: 0.3, rebounding: -0.2, passing: -0.7, creation: -0.8 } },
-  { name: "Rudy Gobert", p: { defense: 1, rebounding: 0.9, rim: 0.9, efficiency: 0.7, range: -1, passing: -0.6, creation: -0.9 } },
-  { name: "Clint Capela", p: { rim: 1, rebounding: 0.8, efficiency: 0.8, defense: 0.5, range: -1, passing: -0.7, creation: -0.8 } },
-  { name: "JaVale McGee", p: { rim: 1, efficiency: 0.6, defense: 0.5, scoring: -0.2, range: -1, passing: -0.8, creation: -0.7 } },
-  { name: "Steven Adams", p: { rebounding: 1, rim: 0.9, efficiency: 0.5, scoring: -0.4, range: -1, creation: -0.8 } },
-  { name: "Andre Drummond", p: { rebounding: 1, rim: 0.8, defense: 0.3, efficiency: -0.4, range: -1, passing: -0.5 } },
-  { name: "Tristan Thompson", p: { rebounding: 0.9, rim: 0.7, scoring: -0.5, range: -1, creation: -0.6, passing: -0.5 } },
-  { name: "Kendrick Perkins", p: { defense: 0.7, rebounding: 0.4, scoring: -1, efficiency: -0.5, range: -1, passing: -0.4 } },
-  { name: "Brian Scalabrine", p: { scoring: -0.8, creation: -0.8, efficiency: -0.4, defense: -0.3, rebounding: -0.3, passing: 0.1 } },
-  { name: "Aaron Gordon", p: { rim: 0.8, rebounding: 0.5, defense: 0.5, passing: 0.2, range: -0.3, efficiency: -0.2 } },
-]
+// The NBA players' profiles come from their real stats (scripts/nba-profiles.mjs, Basketball Reference 2000-01 to 2024-25): each trait
+// measured against the same season's league, averaged over a career weighted by minutes, for everyone with 12,000+ minutes in seasons
+// of 1,000+. Put on the same scale as the league side here (clipped at 2 spreads, halved). Asked 2026-12-14: "could you do it off of
+// stats?", after "more accurate nba profiles not necessarily based on good players" (that list was written by hand).
+const half = (z: number) => Math.max(-2, Math.min(2, z)) / 2
+export const NBA: { name: string; years: string; p: Profile }[] = (profiles.players as { name: string; years: string; p: Record<Trait, number> }[]).map((n) => ({
+  name: n.name,
+  years: n.years,
+  p: Object.fromEntries(TRAITS.map((t) => [t, half(n.p[t])])) as Profile,
+}))
 
 const lean = (m: Metrics): Record<Trait, number | null> => ({
   scoring: m.pts,
@@ -169,11 +117,11 @@ export function nbaComps(all: Metrics[]): Map<string, Comp> {
     const k = use.k
     const v = z.get(id)!
     const n = NBA[k]
-    const byWeight = (a: Trait, b: Trait) => v[b] * (n.p[b] ?? 0) - v[a] * (n.p[a] ?? 0)
-    const ups = TRAITS.filter((t) => (n.p[t] ?? 0) > 0.3 && v[t] > 0.1).sort(byWeight).map((t) => SAY[t])
-    const downs = TRAITS.filter((t) => (n.p[t] ?? 0) < -0.3 && v[t] < -0.1).sort(byWeight).map((t) => SAY_LOW[t])
-    // One thing they do and one they do not when both are shared, else the two strongest of either.
-    const top = ups.length && downs.length ? [ups[0], downs[0]] : [...ups, ...downs].slice(0, 2)
+    // Shared traits, in order of how much they stand out for our player (the line describes them, not the NBA player).
+    const ups = TRAITS.filter((t) => (n.p[t] ?? 0) > 0.3 && v[t] > 0.1).sort((a, b) => v[b] - v[a]).map((t) => SAY[t])
+    const downs = TRAITS.filter((t) => (n.p[t] ?? 0) < -0.3 && v[t] < -0.1).sort((a, b) => v[a] - v[b]).map((t) => SAY_LOW[t])
+    // Two things they do when there are two; else what they do and what they do not.
+    const top = [...ups, ...downs].slice(0, 2)
     out.set(id, { id, name: n.name, why: top.join(" and "), match: use.s })
   }
   return out
