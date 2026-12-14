@@ -941,7 +941,10 @@ attendance, 15 parties to 4, the winner announced.
   least one pair has 4+ shots. A suggestion; sets nothing.
 - Plays like (`src/lib/nbaComps.ts`): eight traits measured against the league (spreads, clipped), matched to hand-described NBA
   players by angle, no two players sharing one unless that leaves a player under `WEAK` 0.3 (then nothing shows). Needs 3 games and 15
-  shots. On the At a glance card ("Plays like: ...") and the trading card.
+  shots. Since 2026-12-14 (asked: "more accurate nba profiles not necessarily based on good players") the list is 55 profiles, mostly role
+  players and specialists, each with its weak traits too, and the line pairs one shared strength with one shared limit (`SAY_LOW`). On live
+  data then: Adam Joe Ingles, Ben Kawhi Leonard, Evan Dwyane Wade, Reilly D'Angelo Russell, Zach Nick Young, Alex Danny Green, Ian
+  Brian Scalabrine (Zach and Ian had none before). On the At a glance card ("Plays like: ...") and the trading card.
 - Play of the Year (`src/lib/playOfYear.ts`, page `#/games/poty`, `src/pages/games/PlayOfYear.tsx`, a Games home button, a home card
   while a round is open or for 3 weeks after the final, search, Hall of Fame): the editor starts a bracket of the 16 (or 8) best
   shareable plays by `bestClips` order (never rough, never stills), saved in `state.playOfYear` (seeds frozen). Live by default (it

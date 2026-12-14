@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { nbaComps } from "./nbaComps"
+import fs from "node:fs"
+import { nbaComps, NBA } from "./nbaComps"
 import type { Metrics } from "./scouting"
 
 const m = (id: string, o: Partial<Metrics>): Metrics => ({
@@ -27,5 +28,46 @@ describe("nbaComps", () => {
   })
   it("needs enough games and shots", () => {
     expect(nbaComps(all.map((x) => ({ ...x, games: 2 }))).size).toBe(0)
+  })
+
+  // Ben, 2026-12-14: "more accurate nba profiles not necessarily based on good players".
+  describe("players who are not stars", () => {
+    const league = [
+      m("chucker", { lineShare: 0.45, deepShare: 0.1, rimShare: 0.1, ast: 0.3, fgNoBeat: 0.15, oppFg: 0.45 }),
+      m("stopper", { pts: 1.5, stl: 1.5, blk: 0.8, oppFg: 0.15, ast: 1, fgNoBeat: 0.4, beatShare: 0.02 }),
+      m("shooter", { lineShare: 0.6, deepShare: 0.2, rimShare: 0.05, pts: 7, fgNoBeat: 0.55, oppFg: 0.3 }),
+      m("passer", { ast: 3.5, pts: 2, lineShare: 0.1, deepShare: 0, oppFg: 0.3 }),
+      m("big", { reb: 6, rimShare: 0.8, lineShare: 0, deepShare: 0, oppFg: 0.3 }),
+      m("mid", { oppFg: 0.3 }),
+    ]
+    const c = nbaComps(league)
+    it("a shooter who misses a lot and rarely passes still gets a close match", () => {
+      expect(c.get("chucker")?.match).toBeGreaterThanOrEqual(0.6)
+    })
+    it("a low-scoring defender gets a defender, said plainly", () => {
+      expect(c.get("stopper")?.why).toContain("makes every shot hard")
+      expect(c.get("stopper")?.match).toBeGreaterThanOrEqual(0.6)
+    })
+    it("names what a player does not do when that is the match", () => {
+      expect(c.get("chucker")?.why).toMatch(/ and (rarely|takes the hard|lets others|leaves|saves|stays away|scores off)/)
+    })
+    it("most of the list are not stars: plenty of profiles are below the middle somewhere", () => {
+      const limited = NBA.filter((n) => Object.values(n.p).filter((v) => (v ?? 0) <= -0.4).length >= 2)
+      expect(NBA.length).toBeGreaterThanOrEqual(40)
+      expect(limited.length).toBeGreaterThanOrEqual(NBA.length / 2)
+    })
+  })
+  const live = "public/test-data.json"
+  it.skipIf(!fs.existsSync(live))("everyone with enough film gets a close match on live data", async () => {
+    const store: Record<string, string> = {}
+    ;(globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v }, removeItem: () => {} }
+    const state = JSON.parse(fs.readFileSync(live, "utf8"))
+    ;(await import("./per")).setPaceGames(state.games)
+    ;(await import("./legacy")).syncLegacy(state, (await import("./toggles")).DEFAULT_TOGGLES)
+    const L = await import("./legacy-core")
+    const ms = (await import("./scouting")).metricsFor(state, L.computeLeaderboard())
+    const got = nbaComps(ms)
+    const eligible = ms.filter((x) => x.games >= 3 && x.shots >= 15)
+    for (const e of eligible) expect(got.get(e.id)?.match ?? 0, e.id).toBeGreaterThanOrEqual(0.55)
   })
 })
