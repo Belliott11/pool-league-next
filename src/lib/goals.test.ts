@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { goalSeason, progress } from "./goals"
+import { MAX_GOALS, goalSeason, goalSlot, progress } from "./goals"
 import type { Game, PooleanState } from "./types"
 
 const g = (id: string, date: string, pts: number, threes: [number, number]): Game =>
@@ -30,5 +30,16 @@ describe("goals", () => {
   })
   it("marks a single-game goal done once reached", () => {
     expect(progress(state, { goal: "gamePts", target: 9, player: "p", season: "2027" }).done).toBe(true)
+  })
+})
+
+// Ben, 2026-12-15: "Allow more than two season goal".
+describe("how many goals", () => {
+  it("allows five a season", () => {
+    expect(MAX_GOALS).toBe(5)
+  })
+  it("keeps every saved slot from 1 to five and drops anything else", () => {
+    expect([1, 2, 3, 4, 5].map(goalSlot)).toEqual([1, 2, 3, 4, 5])
+    expect([0, 6, 2.5, "3", null].map(goalSlot)).toEqual([null, null, null, 3, null])
   })
 })

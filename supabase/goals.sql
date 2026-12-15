@@ -1,6 +1,6 @@
 -- Poolean Intel summer goals. Safe to run again.
 --
--- Each player picks up to two goals for a season on their own phone (src/lib/goals.ts). Like Pick'em and RSVP replies, the goals belong
+-- Each player picks up to five goals for a season (two until 2026-12-15; MAX_GOALS in src/lib/goalDefs.ts) on their own phone (src/lib/goals.ts). Like Pick'em and RSVP replies, the goals belong
 -- to the phone that set them: owner_hash is the hash of the phone's private key, and the first phone to set a goal for a player that
 -- season owns that player's goals. Made, changed or cleared (a null target) only through save_season_goal. Everyone can read them.
 -- It never touches the league data; progress is worked out from the games on the site.
@@ -8,13 +8,17 @@
 create table if not exists public.season_goals (
   season     text not null check (season ~ '^\d{4}$'),
   player     text not null,
-  slot       int not null check (slot in (1, 2)),
+  slot       int not null check (slot between 1 and 5),
   goal       text not null,
   target     numeric not null,
   owner_hash text not null,
   updated_at timestamptz not null default now(),
   primary key (season, player, slot)
 );
+
+-- Tables made before 2026-12-15 kept slots to 1 and 2.
+alter table public.season_goals drop constraint if exists season_goals_slot_check;
+alter table public.season_goals add constraint season_goals_slot_check check (slot between 1 and 5);
 
 alter table public.season_goals enable row level security;
 
@@ -31,7 +35,7 @@ declare
   h text;
   n int;
 begin
-  if coalesce(p_season, '') !~ '^\d{4}$' or p_slot not in (1, 2) or length(coalesce(p_key, '')) < 16 or length(p_key) > 200
+  if coalesce(p_season, '') !~ '^\d{4}$' or p_slot is null or p_slot not between 1 and 5 or length(coalesce(p_key, '')) < 16 or length(p_key) > 200
      or length(coalesce(p_player, '')) = 0 or length(p_player) > 80
      or (p_target is not null and (p_target < 0 or p_target > 1000
          or coalesce(p_goal, '') not in ('ppg', 'apg', 'rpg', 'threePct', 'ts', 'winPct', 'gamePts', 'gameAst', 'games'))) then

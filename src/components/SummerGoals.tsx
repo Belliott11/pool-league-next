@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Check, Target } from "lucide-react"
+import { Check, Plus, Target, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { getClient } from "@/lib/cloud"
-import { GOALS, goalDef, goalSeason, lastSeason, loadGoals, progress, saveGoal, type Goal, type GoalKind } from "@/lib/goals"
+import { GOALS, MAX_GOALS, goalDef, goalSeason, lastSeason, loadGoals, progress, saveGoal, type Goal, type GoalKind } from "@/lib/goals"
 import { myPlayerId, useWho } from "@/lib/identity"
 import { playerName } from "@/lib/players"
 import type { PooleanState } from "@/lib/types"
 
-// Summer goals on the Player page (src/lib/goals.ts): up to two, set from the player's own phone, with how close they are.
+// Summer goals on the Player page (src/lib/goals.ts): up to MAX_GOALS (five), set from the player's own phone, with how close they are.
 export function SummerGoals({ state, pid }: { state: PooleanState; pid: string }) {
   const client = getClient()
   const who = useWho()
@@ -37,7 +37,7 @@ export function SummerGoals({ state, pid }: { state: PooleanState; pid: string }
             </Button>
           )}
         </div>
-        {!goals.length && !editing && <p className="text-sm text-muted-foreground">Pick up to two things to hit this summer. Everyone can see them on this page.</p>}
+        {!goals.length && !editing && <p className="text-sm text-muted-foreground">Pick up to five things to hit this summer. Everyone can see them on this page.</p>}
         {!editing &&
           [...goals]
             .sort((a, b) => a.slot - b.slot)
@@ -69,11 +69,12 @@ export function SummerGoals({ state, pid }: { state: PooleanState; pid: string }
 
 function Editor({ state, pid, season, goals, onDone }: { state: PooleanState; pid: string; season: string; goals: Goal[]; onDone: () => void }) {
   const client = getClient()!
-  const start = (slot: 1 | 2) => {
-    const g = goals.find((x) => x.slot === slot)
-    return { kind: (g?.goal ?? "") as GoalKind | "", target: g ? String(g.target) : "" }
-  }
-  const [rows, setRows] = useState([start(1), start(2)])
+  // One row a saved goal, in slot order, or one empty row to start. Saving numbers them 1, 2, 3... again.
+  type Row = { kind: GoalKind | ""; target: string }
+  const [rows, setRows] = useState<Row[]>(() => {
+    const had = [...goals].sort((a, b) => a.slot - b.slot).map((g): Row => ({ kind: g.goal, target: String(g.target) }))
+    return had.length ? had : [{ kind: "", target: "" }]
+  })
   const [msg, setMsg] = useState("")
   const [busy, setBusy] = useState(false)
   const hints = useMemo(
@@ -89,11 +90,11 @@ function Editor({ state, pid, season, goals, onDone }: { state: PooleanState; pi
   const save = async () => {
     setBusy(true)
     let ok = true
-    for (const [i, r] of rows.entries()) {
-      const slot = (i + 1) as 1 | 2
-      const t = Number(r.target)
+    const keep = rows.filter((r) => r.kind && r.target !== "" && Number.isFinite(Number(r.target)) && Number(r.target) >= 0)
+    for (let slot = 1; slot <= MAX_GOALS; slot++) {
+      const r = keep[slot - 1]
       const had = goals.some((g) => g.slot === slot)
-      if (r.kind && r.target !== "" && Number.isFinite(t) && t >= 0) ok = (await saveGoal(client, season, pid, slot, r.kind, t)) && ok
+      if (r) ok = (await saveGoal(client, season, pid, slot, r.kind as GoalKind, Number(r.target))) && ok
       else if (had) ok = (await saveGoal(client, season, pid, slot, null, null)) && ok
     }
     setBusy(false)
@@ -111,7 +112,7 @@ function Editor({ state, pid, season, goals, onDone }: { state: PooleanState; pi
               onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, kind: e.target.value as GoalKind | "" } : x)))}
               className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm"
             >
-              <option value="">{i === 0 ? "Pick a goal" : "No second goal"}</option>
+              <option value="">Pick a goal</option>
               {GOALS.map((g) => (
                 <option key={g.kind} value={g.kind}>
                   {g.name}
@@ -130,10 +131,20 @@ function Editor({ state, pid, season, goals, onDone }: { state: PooleanState; pi
               onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, target: e.target.value } : x)))}
               className="w-24"
             />
+            {rows.length > 1 && (
+              <Button size="icon" variant="ghost" aria-label={`Remove goal ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => j !== i))}>
+                <X aria-hidden className="size-4" />
+              </Button>
+            )}
           </div>
           {hints[i] && <span className="text-xs text-muted-foreground">{hints[i]}</span>}
         </div>
       ))}
+      {rows.length < MAX_GOALS && (
+        <Button size="sm" variant="outline" className="self-start" onClick={() => setRows([...rows, { kind: "", target: "" }])}>
+          <Plus aria-hidden className="size-4" /> Add another goal
+        </Button>
+      )}
       {msg && <p className="text-sm text-destructive">{msg}</p>}
       <div className="flex gap-2">
         <Button size="sm" disabled={busy} onClick={() => void save()}>

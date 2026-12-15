@@ -86,10 +86,20 @@ export function goalSeason(state: PooleanState, now: Date = new Date()): string 
 
 const seasonGames = (state: PooleanState, season: string) => state.games.filter((g) => !g.liveInProgress && !g.test && (g.date || "").startsWith(season))
 
+// How many goals a player can set a season (Ben, 2026-12-15: "Allow more than two season goal"; two before). Each sits in its own
+// numbered slot from 1, which supabase/goals.sql and Poolean's /poolean/goal check against the same number.
+export const MAX_GOALS = 5
+
+/** A saved row's slot as a number from 1 to MAX_GOALS, or null when it is not one. */
+export function goalSlot(raw: unknown): number | null {
+  const n = Number(raw)
+  return Number.isInteger(n) && n >= 1 && n <= MAX_GOALS && raw !== null && raw !== "" ? n : null
+}
+
 export interface Goal {
   season: string
   player: string
-  slot: 1 | 2
+  slot: number
   goal: GoalKind
   target: number
   owner: string

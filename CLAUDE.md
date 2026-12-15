@@ -976,7 +976,7 @@ attendance, 15 parties to 4, the winner announced.
   and shows counts once a phone has voted. Votes: `poty_votes`, one per phone per match, only through `cast_poty_vote`
   (`supabase/poty.sql`), which checks the newest bracket, the seed, and the open matchup (live) or the open round (over days). More
   votes wins; a tie goes to the higher seed; votes for a play not in the match are ignored.
-- Summer goals (`src/lib/goals.ts`, `src/components/SummerGoals.tsx` under At a glance): up to two goals a season, set from the player's
+- Summer goals (`src/lib/goals.ts`, `src/components/SummerGoals.tsx` under At a glance): up to five goals a season (`MAX_GOALS` in goalDefs.ts; two until 2026-12-15, asked "Allow more than two season goal"; the editor adds a row at a time), set from the player's
   own phone ("Who are you?" is that player); `season_goals`, only through `save_season_goal` (`supabase/goals.sql`); the first phone
   to set a player's goal owns that player's goals for the season. Progress from that calendar year's games; averages and percentages
   need `min` games or shots to count as done. Hidden for other players when none are set.
