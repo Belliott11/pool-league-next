@@ -205,7 +205,7 @@ without uploading. Listed in `src/data/trailer.json`. The Top plays card on the 
 
 ### Player mixtapes
 
-The same script makes each player's mixtape: their own best plays of the season (up to 6, two from a game at most, rough ones included since 2026-12-11, no stills,
+The same script makes each player's mixtape: their own best plays of the season (up to 6, two from a game at most, only moments that go well for them since 2026-12-15 (`mixtapePlays` in `src/lib/mixtape.ts`, `MIXTAPE_STYLE` 4; rough ones were in from 2026-12-11), no stills,
 followed where set) with the trailer's look and their name on the title card ("<NAME>, Mixtape, summer <year>"), for anyone with at
 least 3 (`CLIP_MIXTAPES` in the cut plan, `MIXTAPE_STYLE`). Uploaded as `clips/mixtapes/<pid>-<hash>.mp4` and listed in
 `src/data/mixtapes.json`, which the nightly workflow commits. The Player page's At a glance card has "Watch <name>'s mixtape"

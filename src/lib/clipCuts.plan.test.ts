@@ -5,6 +5,7 @@ import { gameClips, type Clip } from "@/lib/clips"
 import { seasonState } from "@/lib/offseason"
 import { clipCutKey, cutKey, cutPath, cutWindow, reelWindow } from "@/lib/clipCuts"
 import { clipId } from "@/lib/clipShare"
+import { mixtapePlays } from "@/lib/mixtape"
 import { playerName } from "@/lib/players"
 import { nightOrder } from "@/lib/fatigue"
 import { nightClose, nightOpen, playCall } from "@/lib/reelCalls"
@@ -19,7 +20,7 @@ const MIXTAPE_MIN = 3
 const NIGHT_PLAYS = 6
 const NIGHT_MIN = 3
 // Every play, bad looks and rough ones included (asked 2026-12-11: "forget my previous directive about not showing bad ones because many
-// times they are funny"): bestClips' ranking without its rough filter, for the trailer, mixtapes and night reels. bestClips itself is in
+// times they are funny"): bestClips' ranking without its rough filter, for the trailer and night reels (mixtapes keep the filter since 2026-12-15). bestClips itself is in
 // Poolean's shared copy, so it stays as it is.
 function anyClips(state: PooleanState, opts: { pid?: string; gameIds?: string[]; limit?: number; perGame?: number }): Clip[] {
   const { pid, gameIds, limit = 3, perGame = 2 } = opts
@@ -82,15 +83,13 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
         .filter((k) => !!k)
       writeFileSync(process.env.CLIP_TRAILER, JSON.stringify(plays))
     }
-    // Player mixtapes: each player's own best plays of the season (up to MIXTAPE_PLAYS, two from a game at most, none that goes badly for
-    // anyone, no stills), in the order they happened, for anyone with at least MIXTAPE_MIN.
+    // Player mixtapes: each player's own best plays of the season (up to MIXTAPE_PLAYS, two from a game at most, only moments that go well
+    // for them since 2026-12-15, no stills; mixtapePlays), in the order they happened, for anyone with at least MIXTAPE_MIN.
     if (process.env.CLIP_MIXTAPES) {
       const season = seasonState(state)
       const tapes = state.players
         .map((pl) => {
-          const plays = anyClips(season, { pid: pl.id, limit: 40, perGame: 2 })
-            .filter((c) => c.playerId === pl.id && c.kind !== "still")
-            .slice(0, MIXTAPE_PLAYS)
+          const plays = mixtapePlays(season, pl.id, MIXTAPE_PLAYS)
             .sort((x, y) => x.date.localeCompare(y.date) || x.time - y.time)
             .map(toPlay)
             .filter((k) => !!k)
