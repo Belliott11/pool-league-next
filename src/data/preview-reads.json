@@ -1,0 +1,147 @@
+{
+  "writtenAt": "2026-12-15",
+  "filmedGames": 10,
+  "note": "Hand-written preseason reads for the season preview (asked 2026-12-15). Records and parties are last summer's (Adam's Poolean results); points, true shooting, form and the scouting lines come from the filmed games under the default filters. For a player with at most one filmed game, last summer's nightly power rankings fill in (asked the same day). Rewrite when a game is added.",
+  "players": {
+    "ben": {
+      "headline": "The MVP, back to defend it, and nobody on film has got past him yet.",
+      "text": [
+        "Last summer: 33-22 over 15 parties, voted MVP, First Team, Best Teammate and Best Duo. His longest win streak was 6.",
+        "On film he scores 5.6 points a game over 8 games at 49% true shooting, and goes in with the best form rating in the league (+2.0 points added a game), still climbing at the end. Ben was beaten on none of the shots he faced (league middle 20%), and shooters made 17% with him in front of them. Plays like Jimmy Butler: rarely wastes a shot and makes every shot hard.",
+        "He keeps scoring when guarded (0.80 points a shot against a league 0.61). The parts to add are rebounds (2.1 a game, league middle 2.6) and close shots, where he made 3 of 6. He is 9-1 with Lukas, 8-1 with Evan and 24-9 against Zach."
+      ]
+    },
+    "adam": {
+      "headline": "Defensive Player of the Year, lives behind the line, and 12-19 against Ben.",
+      "text": [
+        "Last summer: 27-27 over 15 parties, voted Defensive Player and Second Team. His longest win streak was 4.",
+        "On film he scores 5.6 points a game over 9 games and goes in at +1.4 points added a game, third in the league. Shooters made 19% with him in front of them (league middle 30%), and he gives the ball away 1.4 times a game against a middle of 2.2. Plays like Derek Anderson: 46% of his shots are deep threes, and he makes 28% of them, which is above the middle.",
+        "Open, he scores 1.05 points a shot; guarded, 0.45 on 20 shots, so the plan against him is a hand up. Steals are the gap (0.3 a game, middle 0.6). He is 19-10 against Zach and 12-19 against Ben, and 10-8 when Ben is on his side."
+      ]
+    },
+    "evan": {
+      "headline": "Four parties, 12 wins, and the best shooter with real volume.",
+      "text": [
+        "Last summer: 12-4 over 4 parties, voted Second Team, with a 7-game win streak in there.",
+        "On film he scores 7.3 points a game over 3 games, the most of anyone filmed, and makes 58% from the field against a league middle of 31%. Form going in: +1.5 points added a game. Plays like Giannis: makes his own shot and goes straight at the rim, and 37% of his shots came off a defender he had already beaten.",
+        "The part to tighten is staying in front: beaten on 33% of shots faced (middle 20%). He is 8-1 with Ben, 9-1 against Zach and 5-2 against Reilly. Three filmed games is still an early read."
+      ]
+    },
+    "zach": {
+      "headline": "Voted Clutch and Most Improved twice, and still looking for a first win against Lukas.",
+      "text": [
+        "Last summer: 17-37 over 15 parties, voted Clutch Player and Most Improved, both this season and year over year.",
+        "On film he scores 5.8 points a game over 9 games at 31% true shooting, and he takes the most shots in the league. A third of them are deep threes, made at 21%; with a defender still on him he makes 10%. His steals (0.9 a game, middle 0.6) are the best part of his defense. Plays like Kelly Oubre Jr.: rarely passes and takes the hard shots. Form going in is -0.4 points added a game, and it dipped at the end, mostly from turnovers.",
+        "The quickest gains are passing (0.4 assists a game, middle 1.1), rebounds (1.6) and close shots (3 of 6). He is 6-5 against Alex, 0-8 against Lukas and 9-24 against Ben. On film, Ian and Adam lift him most, but he is 5-15 with Adam in every result."
+      ]
+    },
+    "reilly": {
+      "headline": "Sets up the most, makes the line three, and gives a few back.",
+      "text": [
+        "Last summer: 13-10 over 7 parties, voted Second Team.",
+        "On film he averages 2.3 assists a game, about twice the league middle, plus 3.4 rebounds (middle 2.6), over 3 games. A third of his shots are threes off the line, and he makes 40% of them. Plays like Damon Stoudamire: sets everyone up and lives behind the line.",
+        "Turnovers are the swing: 3.4 live-ball turnovers a game against a middle of 2.2, and shooters made 43% with him in front (middle 30%). He is 8-2 against Zach, 6-2 with Ben and 4-1 with Lukas."
+      ]
+    },
+    "alex": {
+      "headline": "Wins the boards, and shoots better with a hand in his face.",
+      "text": [
+        "Last summer: 7-12 over 9 parties.",
+        "On film he pulls down 3.6 rebounds a game over 6 games (middle 2.6) and scores 4.7 points. Plays like Troy Murphy: owns the glass and scores off other people's work. Guarded he scores 0.62 points a shot, against 0.56 when open, one of the few who goes up when covered.",
+        "Almost half his shots are deep threes, and 12% of them go in (middle 21%), so more of the line three and fewer from deep would help. The rest is ball security (3.2 live-ball turnovers a game) and staying in front (beaten on 33%). He is 5-6 against both Ben and Zach, and Adam lifts him most on film."
+      ]
+    },
+    "g-lukas": {
+      "headline": "Three parties, an 8-game win streak, and 8-0 against Zach.",
+      "text": [
+        "Last summer: 11-3 over 3 parties, with an 8-game win streak, the longest of anyone.",
+        "On film Lukas made 71% of their shots over 3 games, most of them at the rim, and pulled down 3.9 rebounds a game with 0.9 steals. Even with a defender staying with them, 67% went in, so contest everything.",
+        "No assists on film yet, and defenders got past at 40% (middle 20%). 9-1 with Ben, 8-0 against Zach and 4-0 against Logan W."
+      ]
+    },
+    "g-ian": {
+      "headline": "Stays in front of everyone, and leaves the scoring to the others.",
+      "text": [
+        "Last summer: 9-7 over 3 parties.",
+        "On film Ian was beaten on 9% of shots faced over 6 games, about half the league middle, and scored 2.8 points a game. Plays like Trenton Hassell: lets others do the scoring. Form going in is -0.3 points added a game, down a little at the end.",
+        "More shots would help, and so would steals (0.2 a game) and rebounds. 4-2 with Michael T, 5-3 with Adam and 5-3 against Zach, whose film is better with Ian on his team."
+      ]
+    },
+    "viraj": {
+      "headline": "6-6, takes the ball away, and has a winning record against Ben.",
+      "text": [
+        "Last summer: 6-6 over 3 parties.",
+        "On film he gets 0.9 steals a game over 3 games (middle 0.6), and shooters made 25% when he stayed in front of them. He scored 1.3 points a game.",
+        "Defenders were beaten on half the shots he faced, so staying in front is the first thing, and close shots (1 of 4) the second. He is 4-1 with Phillip, 5-4 against Ben and 4-3 against Adam."
+      ]
+    },
+    "phillip": {
+      "headline": "Voted Best Player, ranked first every night he came, and not on film yet.",
+      "text": [
+        "Last summer: 4-3 over 4 parties, voted Best Player, First Team and Best Duo.",
+        "No filmed games yet, so the read leans on the room: it ranked him first on all 4 of his nights, in fields of 10, 7, 10 and 9, the only perfect run in last summer's rankings. He is 4-1 with Viraj and 4-2 against both Adam and Ben. A filmed night this summer would settle a lot."
+      ]
+    },
+    "sean": {
+      "headline": "First Team off three parties, with one game on film.",
+      "text": [
+        "Last summer: 3-2 over 3 parties, voted First Team.",
+        "One filmed game, with 4 points, which is too few to say how he plays. The room ranked him 2nd of 10, 3rd of 9 and 4th of 5 on his three nights. He is 3-1 against Alex."
+      ]
+    },
+    "jason": {
+      "headline": "Four games, four wins.",
+      "text": [
+        "Last summer: 4-0 over 3 parties, the only perfect record in the league.",
+        "Not on film yet, so the rankings say the most: 6th of 10, 4th of 8 and 4th of 8, right around the middle each night while the team kept winning. The streak is at 4 going in."
+      ]
+    },
+    "will": {
+      "headline": "Six parties, five games, and not on film yet.",
+      "text": [
+        "Last summer: 3-2 over 6 parties.",
+        "No filmed games yet. His best night in the room's rankings was 3rd of 7 on June 11, and four of his six landed in the back half. He is 2-2 against Reilly, the only matchup with more than one meeting."
+      ]
+    },
+    "logan-watson": {
+      "headline": "Seven games, a step up in the rankings each night, and the Reilly side is where to be.",
+      "text": [
+        "Last summer: 3-4 over 3 parties.",
+        "Not on film yet. His rankings went 8th of 8, 6th of 8, then 5th of 6 on August 5, a step up each time. He is 3-1 with Reilly, 0-4 with Zach and 0-4 against Lukas."
+      ]
+    },
+    "g-michael-t": {
+      "headline": "One party, 4-2, and 6 points in a filmed game.",
+      "text": [
+        "Last summer: 4-2 over 1 party.",
+        "One night on film, July 29, with a 6-point game. Michael T is 4-2 with Ian and 3-1 against Adam."
+      ]
+    },
+    "kayla": {
+      "headline": "Two parties, seven games, and the first win still ahead.",
+      "text": [
+        "Last summer: 0-7 over 2 parties, 0-4 against both Adam and Zach.",
+        "Not on film yet. The room ranked her 9th of 9 and 4th of 4. Any win is a new high."
+      ]
+    },
+    "g-danny": {
+      "headline": "One party, five games, one win.",
+      "text": [
+        "Last summer: 1-4 over 1 party, three of those losses against Reilly.",
+        "Not on film yet. Ranked 8th of 8 on the one night."
+      ]
+    },
+    "ryder": {
+      "headline": "Two parties, and no games on the record yet.",
+      "text": [
+        "Ryder came to 2 parties last summer without a game on the record, ranked 10th of 10 and 7th of 7 by the room, so this summer starts from zero."
+      ]
+    },
+    "logan-hoskins": {
+      "headline": "One party, no games on the record, and ranked 2nd of 10 anyway.",
+      "text": [
+        "Logan H came to 1 party last summer without a game on the record, and the room still ranked him 2nd of 10 that night (June 14). One night is a small sample, and a good one."
+      ]
+    }
+  }
+}

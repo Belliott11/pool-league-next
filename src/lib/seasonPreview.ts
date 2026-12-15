@@ -1,3 +1,4 @@
+import reads from "@/data/preview-reads.json"
 import { currentForm } from "@/lib/form"
 import { pairRecord } from "@/lib/headToHead"
 import { improving } from "@/lib/improving"
@@ -29,7 +30,17 @@ export interface PreviewRow {
   partner: { id: string; why: string } | null
 }
 
-export const MIN_PARTIES = 3 // nights last season to be a regular in the preview
+export const MIN_PARTIES = 3 // nights last season to be a regular (the power-ranking place is among these)
+export const MIN_SEEN = 1 // a party last summer or a game this season is enough to be in the preview (asked 2026-12-15: "for everyone")
+
+// The hand-written preseason read for a player (src/data/preview-reads.json, asked 2026-12-15: "more comprehensive preseason reads for
+// everyone", "based on all available data", "written by hand"): a headline and a few paragraphs. Rewritten by hand when games are added,
+// like the advanced reads; seasonPreview.test.ts checks each read's record against last summer's results.
+export const READS_WRITTEN = reads.writtenAt
+export interface PreviewRead { headline: string; text: string[] }
+export function previewRead(id: string): PreviewRead | null {
+  return (reads.players as Record<string, PreviewRead>)[id] ?? null
+}
 
 export function seasonPreview(state: PooleanState): PreviewRow[] {
   const season = currentRealSeason()
@@ -45,7 +56,7 @@ export function seasonPreview(state: PooleanState): PreviewRow[] {
     const c = cards[p.id]
     const played = games.filter((g) => g.teamA.includes(p.id) || g.teamB.includes(p.id)).length
     const parties = c?.parties ?? 0
-    if (parties < MIN_PARTIES && played < MIN_PARTIES) continue
+    if (parties < MIN_SEEN && played < MIN_SEEN) continue
     const mine = filmed.filter((g) => g.teamA.includes(p.id) || g.teamB.includes(p.id))
     const pts = mine.reduce((n, g) => n + playerLine(g, p.id).pts, 0)
     const awards = (past?.awards ?? []).filter((a) => a.key !== "worst-duo" && a.winners.includes(p.id)).map((a) => a.label)

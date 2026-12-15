@@ -661,6 +661,16 @@ teammate lift from teammates.ts at 0.5+, else the best record together over 5+ g
 into a sentence, adding the phone-owned parts the page loads: preseason jump picks (`usePredictions`) and a summer goal (`loadGoals`).
 Opening night and a countdown at the top, "Share the preview" for the group chat. No odds (editors only).
 
+Preseason reads (2026-12-15, asked: "more comprehensive preseason reads for everyone", "based on all available data", "written by hand",
+"using power ranking data when none other is applicable"): `src/data/preview-reads.json`, a headline and a few paragraphs for everyone with
+a party last summer or a game this season (`MIN_SEEN` 1; `MIN_PARTIES` 3 is now only the power-ranking pool), read with `previewRead(id)`.
+Each covers last summer (record, parties, awards, longest streak), the film (points, true shooting, form going in and the trend, the NBA
+comp, best at and work on from the scouting card, open against guarded points a shot), partners and head to heads from every result. Last
+summer's nightly power rankings appear only for players with at most one filmed game (`seasonPreview.test.ts` checks that, the house
+style and each read's record against last summer's cards). The page leads each card with the headline, then the paragraphs and the phone-owned
+"This summer" line; the shared text uses the headlines. Rewrite them by hand when games are added (gather the numbers as in the rerun
+recipe below), and set `writtenAt` and `filmedGames`. Poolean gets the file through `scripts/shared-stats.mjs` (`DATA`).
+
 ## Game night calendar (2026-11-28)
 
 `src/lib/calendar.ts` (no imports, so vite.config.ts uses it too): `gameNights` (opening night and the editor's nights, `state.rsvps`, today

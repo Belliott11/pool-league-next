@@ -8,7 +8,7 @@ import { formatDateLong, formatTime, signed } from "@/lib/format"
 import { goalDef, goalSeason, loadGoals, type Goal } from "@/lib/goals"
 import { playerName } from "@/lib/players"
 import { jumpPicks } from "@/lib/predictions"
-import { MIN_PARTIES, seasonPreview, storyline } from "@/lib/seasonPreview"
+import { previewRead, READS_WRITTEN, seasonPreview, storyline } from "@/lib/seasonPreview"
 import { shareText } from "@/lib/shareText"
 import { SITE } from "@/lib/site"
 import type { PooleanState } from "@/lib/types"
@@ -33,12 +33,20 @@ export function SeasonPreviewPage({ state, onBack, onOpenPlayer }: { state: Pool
     const g = goals.filter((x) => x.player === id).sort((a, b) => a.slot - b.slot)[0]
     return g ? goalDef(g.goal)!.label(g.target).replace(/^./, (c) => c.toLowerCase()) : undefined
   }
+  // The hand-written read's headline leads; the storyline (which adds the phone-owned jump picks and goals) covers anyone without one.
+  const lead = (id: string) => previewRead(id)?.headline ?? storyline(rows.find((r) => r.id === id)!, name, { jumpVotes: votes.get(id), goal: goalOf(id) })
+  const summer = (id: string) => {
+    const v = votes.get(id)
+    const g = goalOf(id)
+    const parts = [v ? `${v} ${v === 1 ? "person picks" : "people pick"} them to make a jump` : "", g ? `goal: ${g}` : ""].filter(Boolean)
+    return parts.length ? `This summer: ${parts.join(", ")}.` : ""
+  }
   const o = state.openingNight
   const share = async () => {
     const lines = [
       o ? `Poolean Intel season preview: opening night ${formatDateLong(o.date)}${o.time ? `, ${formatTime(o.time)}` : ""}` : "Poolean Intel season preview",
       "",
-      ...rows.slice(0, 6).map((r) => `${name(r.id)}: ${storyline(r, name, { jumpVotes: votes.get(r.id), goal: goalOf(r.id) })}`),
+      ...rows.slice(0, 6).map((r) => `${name(r.id)}: ${lead(r.id)}`),
       "",
       `${SITE}#/games/preview`,
     ]
@@ -64,7 +72,7 @@ export function SeasonPreviewPage({ state, onBack, onOpenPlayer }: { state: Pool
         </div>
       )}
       <p className="text-sm text-muted-foreground">
-        Everyone who came to {MIN_PARTIES} or more parties last summer, most parties first: last summer at a glance, and what they bring into this one.
+        Everyone who came to a party last summer, most parties first: a read on each, written from every number the site has, then last summer at a glance.
       </p>
       <ul className="flex flex-col gap-3">
         {rows.map((r) => (
@@ -73,9 +81,15 @@ export function SeasonPreviewPage({ state, onBack, onOpenPlayer }: { state: Pool
               <PlayerAvatar id={r.id} name={name(r.id)} />
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-lg font-bold hover:underline">{name(r.id)}</span>
-                <span className="block text-sm">{storyline(r, name, { jumpVotes: votes.get(r.id), goal: goalOf(r.id) })}</span>
+                <span className="block text-sm font-medium">{lead(r.id)}</span>
               </span>
             </button>
+            {previewRead(r.id)?.text.map((t, i) => (
+              <p key={i} className="text-sm leading-relaxed text-foreground/90">
+                {t}
+              </p>
+            ))}
+            {previewRead(r.id) && summer(r.id) && <p className="text-sm font-medium">{summer(r.id)}</p>}
             <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm sm:grid-cols-4">
               {r.record && (
                 <div>
@@ -116,7 +130,8 @@ export function SeasonPreviewPage({ state, onBack, onOpenPlayer }: { state: Pool
         <Share2 aria-hidden /> {sent === "copied" ? "Copied" : sent === "failed" ? "Could not share" : "Share the preview"}
       </Button>
       <Hint className="text-xs" text={<>
-        Last summer's record and parties come from Adam's Poolean results; points, form and partners from the filmed games.
+        The reads were written by hand on {formatDateLong(READS_WRITTEN)} from every number the site had then. Last summer's record and
+        parties come from Adam's Poolean results; points, form and partners from the filmed games.
         Form is Points added a game going in. Jump picks and goals are what people set on their own phones.
       </>} />
     </div>

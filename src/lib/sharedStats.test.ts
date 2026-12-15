@@ -179,7 +179,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     // How the numbers work: runs against chance over every filmed game (games as ids).
     momentum: (() => { const m = leagueMomentum(state); return m && { ...m, games: m.games.map((g) => ({ ...g, game: g.game.id })) } })(),
     // Season preview: every regular's row and the sentence written from it.
-    preview: sp.seasonPreview(state).map((r) => ({ ...r, story: sp.storyline(r, (id: string) => state.players.find((p: { id: string }) => p.id === id)?.name ?? id) })),
+    preview: sp.seasonPreview(state).map((r) => ({ ...r, story: sp.storyline(r, (id: string) => state.players.find((p: { id: string }) => p.id === id)?.name ?? id), read: sp.previewRead(r.id)?.headline ?? null })),
     // Dream matchup: the chance, the read's factors and one seeded game, for an even and an uneven matchup and a replay.
     dream: [dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"]), dreamMatchup(state, ["p-ace", "p-two", "p-five"], ["p-three", "p-four"]), dreamMatchup(state, ["p-ace", "p-eight"], ["p-two", "p-three"], 2)],
     classic: { rows: classicRows, shown: classicShown, tables: tablesShown, charts },
