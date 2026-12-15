@@ -6,6 +6,7 @@ import { keepCloudMarks } from "./keepCloudMarks"
 import { liveVoting } from "./playOfYear"
 import { revealing } from "./awardVote"
 import { loadViewerCopy, saveViewerCopy, withoutLiveGames } from "./viewerCopy"
+import { watchAuth } from "./authWatch"
 import type { PooleanState } from "./types"
 
 export type CloudStatus = "loading" | "off" | "ready"
@@ -156,7 +157,7 @@ export function useCloud() {
       } else if (!first && cachedVersion) version.current = cachedVersion
       if (dead) return
       setStatus("ready")
-      sub = c.auth.onAuthStateChange(() => void evaluateSession()).data.subscription
+      sub = watchAuth(c.auth, evaluateSession)
     })().catch(() => {
       // No signal while starting (the database library could not download): the saved copy stays on screen; start again once online.
       window.addEventListener("online", retryOnline, { once: true })
