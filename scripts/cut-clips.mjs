@@ -90,7 +90,7 @@ const hasPicture = (c) => (c.shareable ? shares[c.id] : posters[c.id])?.key === 
 const needPoster = plan.filter((c) => !hasPicture(c) && (manifest[c.key] || todo.includes(c)))
 // A shareable clip that knows where the play is (a follow path, or the editor's crop) also gets a vertical video for Instagram stories and
 // reels: 9:16, following the play across, with sound and a caption. Made again when the cut changes or VERTICAL_STYLE is bumped.
-const VERTICAL_STYLE = 4 // 4 (2026-12-10): the editor's zoom, not a fixed 80% of the height
+const VERTICAL_STYLE = 5 // 5 (2026-12-15): branded POOLEAN and poolean.net, not Intel. 4 (2026-12-10): the editor's zoom, not a fixed 80% of the height
 const canVertical = (c) => c.shareable && !c.still && (c.follow || c.frameX !== null) // a still is a picture, never a video
 const needVertical = plan.filter((c) => canVertical(c) && (manifest[c.key] || todo.includes(c)) && (!shares[c.id]?.vertical || shares[c.id].key !== c.key || shares[c.id].vstyle !== VERTICAL_STYLE))
 const findAccount = () => {
@@ -176,11 +176,11 @@ function makeVertical(c, local, out) {
     "scale=720:1280:flags=lanczos,setsar=1",
     "eq=contrast=1.05:saturation=1.15",
     `drawbox=x=0:y=0:w=iw:h=110:color=black@0.35:t=fill`,
-    `drawtext=fontfile=${path.join(fonts, "Anybody-Display.ttf")}:textfile=${text("brand.txt", "POOLEAN INTEL")}:fontcolor=white:fontsize=38:x=(w-text_w)/2:y=40`,
+    `drawtext=fontfile=${path.join(fonts, "Anybody-Display.ttf")}:textfile=${text("brand.txt", "POOLEAN")}:fontcolor=white:fontsize=38:x=(w-text_w)/2:y=40`,
     `drawbox=x=0:y=ih-${230 + extra}:w=iw:h=${170 + extra}:color=black@0.5:t=fill`,
     `drawbox=x=0:y=ih-${230 + extra}:w=10:h=${170 + extra}:color=0x2f7de1:t=fill`,
     `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Bold.ttf")}:textfile=${text("title.txt", title.text)}:fontcolor=white:fontsize=${title.size}:line_spacing=${title.step - title.size}:x=40:y=h-${205 + extra}`,
-    `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Regular.ttf")}:textfile=${text("date.txt", `${day}   intel.poolean.net`)}:fontcolor=white@0.85:fontsize=30:x=42:y=h-135`,
+    `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Regular.ttf")}:textfile=${text("date.txt", `${day}   poolean.net`)}:fontcolor=white@0.85:fontsize=30:x=42:y=h-135`,
   ].join(",")
   execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(c.start), "-i", local, "-t", String(Math.max(0.5, c.end - c.start)), "-vf", vf,
     "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "2500k", "-bufsize", "5000k", "-pix_fmt", "yuv420p", "-r", "30",
@@ -203,7 +203,7 @@ function sourceOf(url) {
 
 // --night-preview [date]: make a night's reel, wide and vertical, into the work folder from the recordings, and stop (nothing uploaded).
 const nights = fs.existsSync(nightFile) ? JSON.parse(fs.readFileSync(nightFile, "utf8")) : []
-const nightTitle = (date) => ["POOLEAN INTEL", `${new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })} in 60 seconds`]
+const nightTitle = (date) => ["POOLEAN", `${new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })} in 60 seconds`]
 if (process.argv.includes("--night-preview")) {
   const want = process.argv[process.argv.indexOf("--night-preview") + 1]
   const n = nights.find((x) => x.date === want) ?? nights.at(-1)
@@ -326,7 +326,7 @@ if (picturesOnly) (console.log(`\n${needPoster.length} pictures; commit src/data
 // and which play of how many), a different transition into each one, and an end card with the site's address. No sound. Listed in
 // src/data/trailer.json for the site. TRAILER_LOOK=1 makes it again with the same plays (to try a new look).
 const TRAILER = path.join(root, "src/data/trailer.json")
-const TRAILER_STYLE = 6 // bump when the look changes, so the next run makes it again
+const TRAILER_STYLE = 7 // 7 (2026-12-15): branded POOLEAN and poolean.net. bump when the look changes, so the next run makes it again
 const plays = (fs.existsSync(trailerFile) ? JSON.parse(fs.readFileSync(trailerFile, "utf8")) : []).filter((p) => manifest[p.key])
 const wanted = plays.map((p) => p.key)
 const had = fs.existsSync(TRAILER) ? JSON.parse(fs.readFileSync(TRAILER, "utf8")) : null
@@ -349,7 +349,7 @@ if (!dry && plays.length >= 3 && stale) {
 // anyone with at least three good plays. Made again when a player's plays change or MIXTAPE_STYLE is bumped. Listed in
 // src/data/mixtapes.json; the Player page has the button.
 const MIXTAPES = path.join(root, "src/data/mixtapes.json")
-const MIXTAPE_STYLE = 4 // 4: only moments that go well for the player (2026-12-15)
+const MIXTAPE_STYLE = 5 // 5 (2026-12-15): branded POOLEAN and poolean.net. 4: only moments that go well for the player (2026-12-15)
 const tapes = (fs.existsSync(mixtapeFile) ? JSON.parse(fs.readFileSync(mixtapeFile, "utf8")) : []).map((t) => ({ ...t, plays: t.plays.filter((p) => manifest[p.key]) })).filter((t) => t.plays.length >= 3)
 const hadTapes = fs.existsSync(MIXTAPES) ? JSON.parse(fs.readFileSync(MIXTAPES, "utf8")) : {}
 if (!dry && tapes.length) {
@@ -385,7 +385,7 @@ if (!dry && tapes.length) {
 // reels that have it). With the voice each play is called over its own stretch (`call`, reelCalls.ts) and the cards say the date and
 // the address. Listed in src/data/night-reels.json (`voice` says whether it talks); the night recap has the buttons.
 const NIGHT_REELS = path.join(root, "src/data/night-reels.json")
-const NIGHT_STYLE = 4 // 4 (2026-12-10): the vertical copy at the editor's zoom
+const NIGHT_STYLE = 5 // 5 (2026-12-15): branded POOLEAN and poolean.net. 4 (2026-12-10): the vertical copy at the editor's zoom
 const hadNights = fs.existsSync(NIGHT_REELS) ? JSON.parse(fs.readFileSync(NIGHT_REELS, "utf8")) : {}
 if (!dry && nights.length) {
   const origin = new URL(plan[0].url).origin
@@ -492,7 +492,7 @@ function makeTrailer(list, urlOf, out, style = {}) {
     return { file, secs }
   }
   const parts = []
-  const [head, sub] = style.title ? style.title(year) : ["POOLEAN INTEL", `Top plays, summer ${year}`]
+  const [head, sub] = style.title ? style.title(year) : ["POOLEAN", `Top plays, summer ${year}`]
   parts.push({ ...card(path.join(tmp, "intro.mp4"), 3, [
     { font: display, text: head, size: head.length > 14 ? 72 : 92, y: 270 },
     { font: bold, text: sub, size: 44, y: 390 },
@@ -538,7 +538,7 @@ function makeTrailer(list, urlOf, out, style = {}) {
   })
   parts.push({ ...card(path.join(tmp, "outro.mp4"), 3.4, [
     { font: display, text: "SEE YOU OUT THERE", size: 64, y: 280 },
-    { font: bold, text: "intel.poolean.net", size: 40, y: 380 },
+    { font: bold, text: "poolean.net", size: 40, y: 380 },
     { font: regular, text: "Every play, every stat", size: 28, y: 440 },
   ]), say: voice?.close, moment: 0.4 })
   // Join them with a different transition into each part.

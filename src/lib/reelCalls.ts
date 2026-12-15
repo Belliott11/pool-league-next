@@ -35,4 +35,4 @@ export function playCall(state: PooleanState, c: Clip): string {
 
 /** What the voice says over the title card and the end card. */
 export const nightOpen = (date: string) => `${new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}, in sixty seconds.`
-export const nightClose = "That's the night. Every play is at intel dot poolean dot net."
+export const nightClose = "That's the night. Every play is at poolean dot net."

@@ -185,7 +185,7 @@ New cuts get theirs as they are cut; `npm run cut-clips -- --loops` makes only t
 in `vite.config.ts`): the preview title and picture, then a redirect to `#/games/clip/<id>` (`src/pages/games/ClipPage.tsx`). Ids come
 from `clipId` in `src/lib/clipShare.ts`. Clip tiles have a Share button. A shareable clip that knows where the play is (a follow path or the
 editor's crop) also gets a vertical video for Instagram stories and reels (`makeVertical` in cut-clips: the editor's zoom of the height, `vShare`, between 40% and 80%, 9:16, following
-the play across and down, 720x1280, "POOLEAN INTEL" at the top, what, who, the date and the address at the bottom; `vertical` and
+the play across and down, 720x1280, "POOLEAN" at the top, what, who, the date and poolean.net at the bottom (Intel branding dropped from every video 2026-12-15, asked: "make the videos just say poolean"); `vertical` and
 `vstyle` in clip-shares.json, `VERTICAL_STYLE` to remake them); the tile's phone button hands it to the share sheet as a file, else
 downloads it (`VerticalClip` in ClipTile.tsx). The recordings have no sound, so neither do the clips. Every link that is sent (share buttons, link previews) uses the public
 address in `src/lib/site.ts` (`https://intel.poolean.net/`; the clip pages' copy is `SITE` in `vite.config.ts`).
@@ -193,10 +193,10 @@ address in `src/lib/site.ts` (`https://intel.poolean.net/`; the clip pages' copy
 ### Season trailer
 
 The same script joins the season's 8 best plays (two per game at most, rough ones included since 2026-12-11, followed where set) into
-`clips/trailer/season-<hash>.mp4` (`makeTrailer`): a title card ("POOLEAN INTEL, Top plays, summer <year>"), then each play at normal
+`clips/trailer/season-<hash>.mp4` (`makeTrailer`): a title card ("POOLEAN, Top plays, summer <year>"), then each play at normal
 speed from 3.5 s before its logged moment to the end of its cut (no slow motion: the logged moment is often the release or a late tap,
 so the old slowed stretch around it cut plays off before the basket; removed 2026-11-26), a caption bar (what and who, the date, "Play n of 8"), a
-different xfade transition into each, light colour grading, and an end card with the address. No sound. Fonts from `scripts/og-fonts`.
+different xfade transition into each, light colour grading, and an end card with poolean.net. No sound. Fonts from `scripts/og-fonts`.
 Reels (the trailer and mixtapes) cut each play's own stretch straight from the recording (`reelWindow` in clipCuts.ts: at least 3 s
 before the moment and 5 s after, or 1.5 s past the editor's end), with the follow camera over it, because clips' trims are often tight
 and cut plays off before the basket (2026-11-26). Rebuilt when the plays change or `TRAILER_STYLE` is bumped; `--trailer-preview` builds it into the work folder from the uploaded cuts
