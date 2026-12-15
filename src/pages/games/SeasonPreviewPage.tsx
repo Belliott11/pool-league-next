@@ -91,11 +91,11 @@ export function SeasonPreviewPage({ state, onBack, onOpenPlayer }: { state: Pool
             ))}
             {previewRead(r.id) && summer(r.id) && <p className="text-sm font-medium">{summer(r.id)}</p>}
             <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm sm:grid-cols-4">
-              {r.record && (
+              {r.record && r.record[0] + r.record[1] > 0 && (
                 <div>
                   <dt className="text-xs text-muted-foreground">Last summer</dt>
                   <dd className="tabular-nums">
-                    {r.record[0]}-{r.record[1]}, {r.parties} parties
+                    {r.record[0]}-{r.record[1]}, {r.parties} {r.parties === 1 ? "party" : "parties"}
                   </dd>
                 </div>
               )}
