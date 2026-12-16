@@ -1,4 +1,4 @@
-import { liveProbHistory, liveWinProbability } from "@/lib/live"
+import { liveOdds, liveOddsHistory } from "@/lib/liveTrips"
 import type { Game } from "@/lib/types"
 import { TEAM } from "@/lib/teamColors"
 import { cn } from "@/lib/utils"
@@ -37,7 +37,7 @@ function Momentum({ history }: { history: number[] }) {
 
 // Full panel for the live scoreboard.
 export function LiveOdds({ game }: { game: Game }) {
-  const { pA, pregameA } = liveWinProbability(game)
+  const { pA, pregameA, withBall, ball } = liveOdds(game)
   const a = pct(pA)
   const aFav = pA >= 0.5
   return (
@@ -54,11 +54,12 @@ export function LiveOdds({ game }: { game: Game }) {
         </div>
       </div>
       <Bar pA={pA} className="mt-2 h-3" />
-      <Momentum history={liveProbHistory(game)} />
+      <Momentum history={liveOddsHistory(game)} />
       <p className="mt-2 text-xs text-muted-foreground">
         {pregameA === null
           ? "No pre-game read yet, so this follows the score alone."
           : `Before the game: Team A ${pct(pregameA)}%, Team B ${100 - pct(pregameA)}%. The live odds start from that read, and the score takes over as a team nears the target.`}
+        {withBall && ball && ` Team ${ball} has the ball, and the odds count every trip, empty ones too.`}
       </p>
     </section>
   )
@@ -66,7 +67,7 @@ export function LiveOdds({ game }: { game: Game }) {
 
 // Small version for the game list: shown on a live game's card so visitors can follow along.
 export function LiveOddsMini({ game }: { game: Game }) {
-  const { pA } = liveWinProbability(game)
+  const { pA } = liveOdds(game)
   const a = pct(pA)
   return (
     <div className="flex max-w-xs items-center gap-2 text-xs text-muted-foreground" role="group" aria-label={`Win probability: Team A ${a} percent, Team B ${100 - a} percent`}>

@@ -75,6 +75,13 @@ export interface ClipReview {
   rule?: string // the rulebook section this play shows (its title), picked by the editor; Poolean's Rules tab shows it there (2026-12-12)
 }
 
+export interface EmptyTrip {
+  team: "A" | "B"
+  kind: "miss" | "turnover"
+  at: number // when it was tapped, ms since 1970
+  eid?: string // a friend's tap carries an id, so a retry is not counted twice
+}
+
 export interface Game {
   id: string
   date: string
@@ -111,6 +118,11 @@ export interface Game {
   recordedAt?: string // when this game's own video started recording, when it has its own file
   // Baskets added by friends using the scorekeeper code; folded into liveScores when the game is finished.
   scorekeeperScores?: { pid: string; points: number; bid?: string; at?: number }[]
+  // Trips that ended without a basket (a miss the other team got, or a turnover), tapped on the live screens so the live odds know who
+  // has the ball (liveTrips.ts). The editor's taps and friends' (through the live-score function) are kept apart like the baskets, and
+  // friends' are folded into liveEmpty when the game is finished.
+  liveEmpty?: EmptyTrip[]
+  scorekeeperEmpty?: EmptyTrip[]
   matchups?: { id: string; defenderId: string; offenderId: string; note?: string; videoTime?: number | null }[]
   clipReviews?: ClipReview[]
   plays?: { id: string; type: "highlight" | "lowlight"; start: number; end: number; playerId?: string | null; note?: string }[]

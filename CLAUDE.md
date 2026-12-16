@@ -286,7 +286,7 @@ from motion in the video was tried: right on one recording, wrong on one of two 
 ## Reviews (instant replay, after the game)
 
 "Review that" on the live screens (`src/components/ReviewThat.tsx`: the editor's scoring screen saves it directly; friends' watch screen
-sends it to the `live-score` function, version 7, action `review`) saves the moment it was tapped, an optional note and who flagged it,
+sends it to the `live-score` function, version 8, action `review`) saves the moment it was tapped, an optional note and who flagged it,
 in `game.reviews` (type `Review`). Once the recording's start time is known, `reviewTime` in `src/lib/reviews.ts` places each one in the
 video, and the Reviews card under the game video (`src/pages/games/ReviewsCard.tsx`) replays it from 8 s before to 3 s after, looping,
 at normal, 0.5x or 0.25x speed; the editor records "Call stands" or "Overturned". Without a recording time, the editor can set the moment
@@ -1159,8 +1159,13 @@ leaning on the read by `PRIOR_TRIPS` 50). `oddsTimeline(game, ballRates(state))`
 live-ball turnovers, free throws all with video times), so the Odds tab (says so in its header), the score on the game video and the game
 summary's biggest basket (`swingOf`, now read off the same timeline) agree; other games fall back to the score-only odds. Checked against
 who won at every play of the 6 complete games: log loss 0.438 against 0.451 (0.442 against 0.450 at baskets alone), better in 5 of 6,
-PRIOR_TRIPS 25 to 100 all better; `src/lib/liveBall.test.ts` reruns it with live data and says what to do when it fails. The live
-screen keeps the score-only odds (a live game logs baskets only, so there are no trips to learn from; that variant is untested).
+PRIOR_TRIPS 25 to 100 all better; `src/lib/liveBall.test.ts` reruns it with live data and says what to do when it fails. Live
+screens (2026-12-16, asked "do all" of the odds ideas): "Missed" and "Turnover" buttons per team (`src/pages/live/EmptyTrips.tsx`) save
+trips that ended with nothing (`game.liveEmpty`, type `EmptyTrip`; friends' go to `scorekeeperEmpty` through the `live-score` function,
+version 8, action `empty`, folded in at finish, and its undo takes back the newer of the last basket and the last empty trip). Once a game
+has one, `liveOdds` (`src/lib/liveTrips.ts`, baskets and empty trips in tap order, rates from `setLiveRatesFrom` in App) uses the odds with
+the ball; before that, the score-only odds. A game where only some empty trips are tapped makes each team look more efficient than it was,
+so the with-ball live odds are only as good as the tapping.
 `src/lib/liveReplay.test.ts` reruns the combined check with live data and fails if
 the full read or 50/50 ever does better: then sweep the weight again with all games. The pre-game model itself is compared with
 `npm run compare-models` and should not change until about 100 games.

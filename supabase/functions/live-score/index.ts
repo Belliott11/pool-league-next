@@ -1,10 +1,11 @@
-// Lets anyone watching run a live game, with no sign-in and no code. It can do six things and nothing else:
+// Lets anyone watching run a live game, with no sign-in and no code. It can do seven things and nothing else:
 //   start  a live game from players that already exist (only when no game is live)
 //   add    a basket for one of the live game's players
-//   undo   the last basket added this way
+//   undo   the newest basket or empty trip added this way
 //   finish the live game (their baskets count toward the final score); a test game is thrown away instead
 //   review flag a moment of the live game for a second look once the recording is up ("Review that")
 //   stream save the live game's YouTube live link, so everyone watching can see it and replay
+//   empty  a trip that ended without a basket (a miss or a turnover), so the live odds know who has the ball
 // It cannot add or remove players, edit or delete past games, or touch anything else.
 // Baskets added here go in their own list on the game (scorekeeperScores), separate from the editor's, so
 // the editor's app and this function can both write during a game without overwriting each other.
@@ -24,6 +25,7 @@ const MAX_SCORES = 400
 const MAX_REVIEWS = 60
 
 type Score = { pid: string; points: number; bid?: string; at?: number } // at: when it was scored, ms since 1970
+type Empty = { team: "A" | "B"; kind: "miss" | "turnover"; at: number; eid?: string }
 type Game = {
   id: string
   date: string
@@ -32,13 +34,15 @@ type Game = {
   prediction?: { pA: number; at: string }
   liveScores?: Score[]
   scorekeeperScores?: Score[]
+  scorekeeperEmpty?: Empty[]
+  liveEmpty?: Empty[]
   winner?: "A" | "B" | null
   teamA: string[]
   teamB: string[]
   [key: string]: unknown
 }
 type State = { players: { id: string }[]; games: Game[]; [key: string]: unknown }
-type Body = { test?: boolean; action?: string; gameId?: string; pid?: string; points?: number; bid?: string; at?: number; note?: string; by?: string; videoTime?: number; url?: string; pA?: number; teamA?: string[]; teamB?: string[]; target?: number; date?: string }
+type Body = { test?: boolean; action?: string; gameId?: string; pid?: string; points?: number; bid?: string; at?: number; note?: string; by?: string; videoTime?: number; url?: string; pA?: number; teamA?: string[]; teamB?: string[]; target?: number; date?: string; team?: string; kind?: string; eid?: string }
 
 const total = (g: Game, team: string[]) => [...(g.liveScores ?? []), ...(g.scorekeeperScores ?? [])].filter((s) => team.includes(s.pid)).reduce((sum, s) => sum + s.points, 0)
 const ids = (v: unknown) => (Array.isArray(v) ? v.map(String) : [])
@@ -108,6 +112,18 @@ function apply(state: State, body: Body): { error: string; status: number } | nu
     game.scorekeeperScores = scores
     return null
   }
+  if (body.action === "empty") {
+    const team = body.team === "A" || body.team === "B" ? body.team : null
+    const kind = body.kind === "miss" || body.kind === "turnover" ? body.kind : null
+    if (!team || !kind) return { error: "Say which team and whether it was a miss or a turnover.", status: 400 }
+    const empty = [...(game.scorekeeperEmpty ?? [])]
+    if (empty.length >= MAX_SCORES) return { error: "That is a lot of trips for one game.", status: 400 }
+    const eid = String(body.eid ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40)
+    if (eid && empty.some((x) => x.eid === eid)) return null
+    empty.push({ team, kind, at: scoredAt(body.at), ...(eid ? { eid } : {}) })
+    game.scorekeeperEmpty = empty
+    return null
+  }
   if (body.action === "review") {
     const reviews = Array.isArray(game.reviews) ? [...(game.reviews as unknown[])] : []
     if (reviews.length >= MAX_REVIEWS) return { error: "That is a lot of reviews for one game.", status: 400 }
@@ -136,7 +152,15 @@ function apply(state: State, body: Body): { error: string; status: number } | nu
     return null
   }
   if (body.action === "undo") {
-    if (scores.length === 0) return { error: "There is no basket added this way to undo.", status: 409 }
+    const empty = [...(game.scorekeeperEmpty ?? [])]
+    const lastScore = scores.at(-1)
+    const lastEmpty = empty.at(-1)
+    if (!lastScore && !lastEmpty) return { error: "There is nothing added this way to undo.", status: 409 }
+    if (lastEmpty && (!lastScore || (lastScore.at ?? 0) <= lastEmpty.at)) {
+      empty.pop()
+      game.scorekeeperEmpty = empty
+      return null
+    }
     scores.pop()
     game.scorekeeperScores = scores
     return null
@@ -152,6 +176,8 @@ function apply(state: State, body: Body): { error: string; status: number } | nu
     if (a === 0 && b === 0) return { error: "Nobody has scored yet. There is nothing to finish.", status: 409 }
     game.liveScores = [...(game.liveScores ?? []), ...scores]
     delete game.scorekeeperScores
+    if (game.scorekeeperEmpty?.length) game.liveEmpty = [...(game.liveEmpty ?? []), ...game.scorekeeperEmpty]
+    delete game.scorekeeperEmpty
     delete game.liveInProgress
     game.winner = a > b ? "A" : b > a ? "B" : null
     game.endedAt = new Date().toISOString()

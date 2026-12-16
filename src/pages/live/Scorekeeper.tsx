@@ -7,7 +7,8 @@ import { VoiceScore } from "@/components/VoiceScore"
 import { uid } from "@/lib/format"
 import { DEFAULT_TARGET } from "@/lib/live"
 import { pregamePrediction } from "@/lib/scorecard"
-import { finishGame, sendBasket, startGame, undoBasket } from "@/lib/scorekeeper"
+import { finishGame, sendBasket, sendEmptyTrip, startGame, undoBasket } from "@/lib/scorekeeper"
+import { EmptyTrips } from "@/pages/live/EmptyTrips"
 import { liveScoreOf } from "@/lib/stats"
 import type { Game, PooleanState } from "@/lib/types"
 import { TeamColumn, type Pop } from "./LiveGamePage"
@@ -115,6 +116,7 @@ export function Scorekeeper({ game, state, pops, a, b, children }: { game: Game;
           <TeamColumn side="B" ids={game.teamB} total={side(game.teamB)} other={side(game.teamA)} {...col} />
         </div>
         <VoiceScore state={state} ids={[...game.teamA, ...game.teamB]} add={col.add} />
+        <EmptyTrips disabled={busy || waiting.length > 0} onTap={(team, kind) => void run(() => sendEmptyTrip(game.id, team, kind, uid("e")), "tick")} />
         {waiting.length > 0 && (
           <p role="status" className="text-center text-xs text-muted-foreground">
             {offline ? "No signal. " : ""}{waiting.length} basket{waiting.length === 1 ? "" : "s"} sending{offline ? ", will keep trying" : ""}.
@@ -139,7 +141,7 @@ export function Scorekeeper({ game, state, pops, a, b, children }: { game: Game;
           <Button
             variant="outline"
             className="h-12"
-            disabled={busy || (!(game.scorekeeperScores ?? []).length && waiting.length === 0)}
+            disabled={busy || (!(game.scorekeeperScores ?? []).length && !(game.scorekeeperEmpty ?? []).length && waiting.length === 0)}
             onClick={() => {
               // A basket that has not gone out yet is simply cancelled; otherwise the last added one is undone on the server.
               const unsent = [...queue].reverse().find((p) => !sentRef.current.has(p.bid) && !seen.has(p.bid))

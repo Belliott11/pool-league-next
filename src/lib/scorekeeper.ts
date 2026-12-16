@@ -35,3 +35,6 @@ export const flagReview = (gameId: string, at: number, note?: string, by?: strin
   call({ action: "review", gameId, at, ...(note ? { note } : {}), ...(by ? { by } : {}), ...(typeof videoTime === "number" && videoTime > 0 ? { videoTime } : {}) })
 // Saves the game's YouTube live link, so everyone watching sees the stream with replay buttons.
 export const setStream = (gameId: string, url: string): Promise<Reply> => call({ action: "stream", gameId, url })
+// A trip that ended without a basket, so the live odds know who has the ball (liveTrips.ts). eid stops a retry counting twice.
+export const sendEmptyTrip = (gameId: string, team: "A" | "B", kind: "miss" | "turnover", eid: string, at = Date.now()): Promise<Reply> =>
+  call({ action: "empty", gameId, team, kind, eid, at })

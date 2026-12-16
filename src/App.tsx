@@ -4,6 +4,7 @@ import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { lazyPage } from "@/lib/lazyPage"
 import { setAppGames, setSeasonStart } from "@/lib/matchup"
 import { setPaceGames } from "@/lib/per"
+import { setLiveRatesFrom } from "@/lib/liveTrips"
 import { setDramaSeed } from "@/lib/drama"
 import shippedDrama from "virtual:drama-seed"
 import { AccountMenu } from "@/components/AccountMenu"
@@ -134,6 +135,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
   setSeasonStart(state.currentSeasonStartedAt) // next season: ratings from results (matchup.ts); nothing changes before then
   setAppGames(state.games)
   setPaceGames(state.games)
+  setLiveRatesFrom(state) // the league's trip rates, for the live odds once misses and turnovers are tapped (liveTrips.ts)
   // Private player labels: editor only, and never part of the shared league data.
   const [labels, setLabelsState] = useState<LabelBook>({})
   const labelsRef = useRef(labels)

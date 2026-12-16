@@ -3,6 +3,8 @@ import { GuardPlanCard } from "@/components/GuardPlan"
 import { PregameFilm } from "@/components/PregameFilm"
 import { Announcer } from "@/components/Announcer"
 import { VoiceScore } from "@/components/VoiceScore"
+import { EmptyTrips } from "@/pages/live/EmptyTrips"
+import { addEmptyTrip, undoLast } from "@/lib/liveTrips"
 import { LiveStream } from "@/components/LiveStream"
 import { StreamLink } from "@/components/StreamLink"
 import type { PlayerControl } from "@/components/YouTubePlayer"
@@ -20,7 +22,7 @@ import { currentSet } from "@/lib/seasonTeams"
 import { uid } from "@/lib/format"
 import { PickChips, type PickMethodKey } from "@/components/GameTags"
 import {
-  DEFAULT_TARGET, addLiveScore, discardLive, finishLive, findLiveGame, liveTargetOf, liveTotals, markTest, startLive, undoLiveScore,
+  DEFAULT_TARGET, addLiveScore, discardLive, finishLive, findLiveGame, liveTargetOf, liveTotals, markTest, startLive,
 } from "@/lib/live"
 import { playerName } from "@/lib/players"
 import { haptic, hapticsEnabled, setHapticsEnabled } from "@/lib/haptics"
@@ -393,6 +395,14 @@ function Board({ game, state, update, onClose, onRecap }: { game: Game; state: P
         <TeamColumn side="B" ids={game.teamB} total={b} other={a} {...col} />
       </div>
       {!over && <VoiceScore state={state} ids={[...game.teamA, ...game.teamB]} add={add} />}
+      {!over && (
+        <EmptyTrips
+          onTap={(team, kind) => {
+            haptic("tick")
+            update((s) => addEmptyTrip(s, game.id, team, kind))
+          }}
+        />
+      )}
       <LivePickem state={state} game={game} />
       <LiveProps state={state} game={game} />
       <LiveMoreProps state={state} game={game} />
@@ -404,9 +414,9 @@ function Board({ game, state, update, onClose, onRecap }: { game: Game; state: P
       <StreamLink current={game.streamUrl} onSave={(url) => (update((s) => ({ ...s, games: s.games.map((g) => (g.id === game.id ? { ...g, streamUrl: url } : g)) })), true)} />
       <ReviewThat count={(game.reviews ?? []).length} onFlag={(at, note) => (update((s) => addReview(s, game.id, newReview(at, note, myPlayerId(who, state.players), game.streamUrl ? stream.current?.time() : null))), true)} />
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" className="h-12" disabled={!(game.liveScores ?? []).length} onClick={() => {
+        <Button variant="outline" className="h-12" disabled={!(game.liveScores ?? []).length && !(game.liveEmpty ?? []).length} onClick={() => {
             haptic("tick")
-            update((s) => undoLiveScore(s, game.id))
+            update((s) => undoLast(s, game.id))
           }}>
           <Undo2 /> Undo last
         </Button>

@@ -45,6 +45,8 @@ export function finishLive(state: PooleanState, id: string): PooleanState {
     // Friends' baskets become part of the game's score so the stats see one list.
     if (rest.scorekeeperScores?.length) rest.liveScores = [...(rest.liveScores ?? []), ...rest.scorekeeperScores]
     delete rest.scorekeeperScores
+    if (rest.scorekeeperEmpty?.length) rest.liveEmpty = [...(rest.liveEmpty ?? []), ...rest.scorekeeperEmpty]
+    delete rest.scorekeeperEmpty
     // A game that was streamed keeps the stream as its video (YouTube keeps a live stream once it ends), unless it already has one.
     const video = rest.streamUrl && !rest.videoUrl && !rest.masterVideoId ? { videoUrl: rest.streamUrl } : {}
     return { ...rest, ...video, winner: a > b ? "A" : b > a ? "B" : null, endedAt: new Date().toISOString() }
@@ -60,9 +62,13 @@ export function adoptScorekeeperScores(local: PooleanState, remote: PooleanState
     const r = remote.games.find((x) => x.id === g.id)
     const theirs = r?.scorekeeperScores ?? []
     const mine = g.scorekeeperScores ?? []
-    if (!r || (theirs.length === mine.length && theirs.every((s, i) => s.pid === mine[i].pid && s.points === mine[i].points))) return g
+    const theirEmpty = r?.scorekeeperEmpty ?? []
+    const myEmpty = g.scorekeeperEmpty ?? []
+    const sameScores = theirs.length === mine.length && theirs.every((s, i) => s.pid === mine[i].pid && s.points === mine[i].points)
+    const sameEmpty = theirEmpty.length === myEmpty.length && theirEmpty.every((t, i) => t.at === myEmpty[i].at && t.team === myEmpty[i].team)
+    if (!r || (sameScores && sameEmpty)) return g
     changed = true
-    return { ...g, scorekeeperScores: theirs }
+    return { ...g, scorekeeperScores: theirs, ...(theirEmpty.length || myEmpty.length ? { scorekeeperEmpty: theirEmpty } : {}) }
   })
   return changed ? { ...local, games } : local
 }

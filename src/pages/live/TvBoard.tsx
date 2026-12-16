@@ -3,7 +3,8 @@ import { Radio, Rewind, Tv, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { YouTubePlayer, type PlayerControl } from "@/components/YouTubePlayer"
 import { youtubeId } from "@/lib/video"
-import { liveProbHistory, liveTargetOf, liveTotals, liveWinProbability } from "@/lib/live"
+import { liveTargetOf, liveTotals } from "@/lib/live"
+import { liveOdds, liveOddsHistory } from "@/lib/liveTrips"
 import { playerName } from "@/lib/players"
 import { liveScoreOf } from "@/lib/stats"
 import { TEAM } from "@/lib/teamColors"
@@ -35,11 +36,11 @@ export function TvBoard({ game, state, onClose }: { game: Game; state: PooleanSt
 
   const [a, b] = liveTotals(game)
   const target = liveTargetOf(game)
-  const { pA } = liveWinProbability(game)
+  const { pA } = liveOdds(game)
   const pctA = Math.round(pA * 100)
   const live = !!game.liveInProgress
   const last = [...(game.liveScores ?? []), ...(game.scorekeeperScores ?? [])].at(-1)
-  const moved = liveProbHistory(game).length > 1
+  const moved = liveOddsHistory(game).length > 1
 
   // `small`: beside the stream, the numbers shrink so both fit.
   const side = (s: "A" | "B", ids: string[], total: number, small = false) => (
