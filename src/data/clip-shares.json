@@ -48,7 +48,8 @@
  "12f9yhq": {
   "key": "1791219070864-IMG_2932_1_.mp4|891.08|902.08",
   "title": "Stop on Zach, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__891.08-902.08.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__891.08-902.08-c3.jpg",
+  "pstyle": 2
  },
  "135ue7r": {
   "key": "1791220098199-IMG_2769_2_.mp4|2014.38|2025.38",
@@ -102,7 +103,8 @@
  "15e537": {
   "key": "1791219070864-IMG_2932_1_.mp4|1972.13|1983.13",
   "title": "Stop on Ben, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1972.13-1983.13.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1972.13-1983.13-c3.jpg",
+  "pstyle": 2
  },
  "15himyz": {
   "key": "1791220098199-IMG_2769_2_.mp4|1727.77|1738.77",
@@ -132,7 +134,8 @@
  "16jt43v": {
   "key": "1791219070864-IMG_2932_1_.mp4|871.56|882.56",
   "title": "Assist to Adam, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__871.56-882.56.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__871.56-882.56-c3.jpg",
+  "pstyle": 2
  },
  "16q6mmp": {
   "key": "1791220310036-IMG_2482_1_.mp4|1118.74|1129.74",
@@ -143,7 +146,8 @@
  "16r94ch": {
   "key": "1791219070864-IMG_2932_1_.mp4|918.83|929.83",
   "title": "Assist to Adam for 3, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__918.83-929.83.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__918.83-929.83-c3.jpg",
+  "pstyle": 2
  },
  "16rccy7": {
   "key": "1791220425551-IMG_2770_1_.mp4|690.11|701.11",
@@ -166,9 +170,10 @@
  "179m4t5": {
   "key": "1791219070864-IMG_2932_1_.mp4|774.41|778.81|f1oz1bxi",
   "title": "Ben finds Zach for 3",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__774.41-778.81_f1oz1bxi.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__774.41-778.81_f1oz1bxi_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__774.41-778.81_f1oz1bxi-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__774.41-778.81_f1oz1bxi-c3_v.mp4",
+  "vstyle": 7
  },
  "17a7zxr": {
   "key": "1791220425551-IMG_2770_1_.mp4|1331.43|1334.43|fvybdjh",
@@ -229,7 +234,8 @@
  "19tg783": {
   "key": "1791219070864-IMG_2932_1_.mp4|2221.85|2232.85",
   "title": "Assist to Zach for the dunk, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2221.85-2232.85.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2221.85-2232.85-c3.jpg",
+  "pstyle": 2
  },
  "19tm600": {
   "key": "1791220098199-IMG_2769_2_.mp4|1492.64|1503.64",
@@ -251,12 +257,14 @@
  "1af5ruk": {
   "key": "1791219070864-IMG_2932_1_.mp4|1959.15|1970.15",
   "title": "Stop on Zach, Ben",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1959.15-1970.15.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1959.15-1970.15-c3.jpg",
+  "pstyle": 2
  },
  "1ailtrf": {
   "key": "1791219070864-IMG_2932_1_.mp4|1963.87|1974.87",
   "title": "Stop on Sean, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1963.87-1974.87.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1963.87-1974.87-c3.jpg",
+  "pstyle": 2
  },
  "1apaqrg": {
   "key": "1791220098199-IMG_2769_2_.mp4|492.07|503.07",
@@ -296,9 +304,10 @@
  "1ch4kuk": {
   "key": "1791219070864-IMG_2932_1_.mp4|1166.74|1172.74|fi0mfro",
   "title": "Alex bounces it off Zach's back, then misses a 3 well out of bounds",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1166.74-1172.74_fi0mfro.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1166.74-1172.74_fi0mfro_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1166.74-1172.74_fi0mfro-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1166.74-1172.74_fi0mfro-c3_v.mp4",
+  "vstyle": 7
  },
  "1d083qv": {
   "key": "1791220310036-IMG_2482_1_.mp4|924.25|935.25",
@@ -327,9 +336,10 @@
  "1dhsho0": {
   "key": "1791219070864-IMG_2932_1_.mp4|1604.41|1610.41|f1lxakk",
   "title": "Sean drives through two defenders and scores",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1604.41-1610.41_f1lxakk.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1604.41-1610.41_f1lxakk_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1604.41-1610.41_f1lxakk-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1604.41-1610.41_f1lxakk-c3_v.mp4",
+  "vstyle": 7
  },
  "1dj7xv5": {
   "key": "1791220098199-IMG_2769_2_.mp4|1915.66|1926.66",
@@ -340,7 +350,8 @@
  "1dpusjt": {
   "key": "1791219070864-IMG_2932_1_.mp4|1655.44|1666.44",
   "title": "Stop on Alex, Sean",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1655.44-1666.44.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1655.44-1666.44-c3.jpg",
+  "pstyle": 2
  },
  "1e72ny0": {
   "key": "1791220232138-IMG_2483_2_.mp4|398.25|409.25",
@@ -356,7 +367,8 @@
  "1egv8kr": {
   "key": "1791219070864-IMG_2932_1_.mp4|2150.22|2161.22",
   "title": "Offensive rebound off Ben's miss, Sean",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2150.22-2161.22.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2150.22-2161.22-c3.jpg",
+  "pstyle": 2
  },
  "1eizw1k": {
   "key": "1791220098199-IMG_2769_2_.mp4|1896.38|1907.38",
@@ -378,12 +390,14 @@
  "1fmyr0r": {
   "key": "1791219070864-IMG_2932_1_.mp4|1601.41|1612.41",
   "title": "Assist to Sean, Ben",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1601.41-1612.41.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1601.41-1612.41-c3.jpg",
+  "pstyle": 2
  },
  "1fob54d": {
   "key": "1791219070864-IMG_2932_1_.mp4|1353.04|1364.04",
   "title": "Stop on Adam, Ben",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1353.04-1364.04.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1353.04-1364.04-c3.jpg",
+  "pstyle": 2
  },
  "1fqqig4": {
   "key": "1791220098199-IMG_2769_2_.mp4|490.16|501.16",
@@ -402,9 +416,10 @@
  "1ga9qau": {
   "key": "1791219070864-IMG_2932_1_.mp4|1823|1826.84|fqvy72q",
   "title": "Three, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1823-1826.84_fqvy72q.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1823-1826.84_fqvy72q_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1823-1826.84_fqvy72q-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1823-1826.84_fqvy72q-c3_v.mp4",
+  "vstyle": 7
  },
  "1ge2r93": {
   "key": "1791220232138-IMG_2483_2_.mp4|818.09|829.09",
@@ -460,7 +475,8 @@
  "1hdkp6j": {
   "key": "1791219070864-IMG_2932_1_.mp4|976.68|987.68",
   "title": "Stop on Alex, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__976.68-987.68.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__976.68-987.68-c3.jpg",
+  "pstyle": 2
  },
  "1hn7g8x": {
   "key": "1791220098199-IMG_2769_2_.mp4|1022.42|1033.42",
@@ -486,9 +502,10 @@
  "1ihctq7": {
   "key": "1791219070864-IMG_2932_1_.mp4|921.83|927.83|fnk3291",
   "title": "Alex finds Adam for 3",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__921.83-927.83_fnk3291.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__921.83-927.83_fnk3291_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__921.83-927.83_fnk3291-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__921.83-927.83_fnk3291-c3_v.mp4",
+  "vstyle": 7
  },
  "1irwv6t": {
   "key": "1791220098199-IMG_2769_2_.mp4|2055.6|2066.6",
@@ -504,12 +521,14 @@
  "1j6vfoe": {
   "key": "1791219070864-IMG_2932_1_.mp4|1192.75|1203.75|f5m76he",
   "title": "Zach's signature hook shot, still undefeated against the rim",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1192.75-1203.75_f5m76he.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1192.75-1203.75_f5m76he-c3.jpg",
+  "pstyle": 2
  },
  "1jfqo1n": {
   "key": "1791219070864-IMG_2932_1_.mp4|1156.55|1167.55",
   "title": "Assist to Zach, Ben",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1156.55-1167.55.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1156.55-1167.55-c3.jpg",
+  "pstyle": 2
  },
  "1jmwwb5": {
   "key": "1791220098199-IMG_2769_2_.mp4|383.42|389.42|fnqd84m",
@@ -542,7 +561,8 @@
  "1kthjdr": {
   "key": "1791219070864-IMG_2932_1_.mp4|1014.23|1025.23",
   "title": "Bucket, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1014.23-1025.23.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1014.23-1025.23-c3.jpg",
+  "pstyle": 2
  },
  "1kzfh3i": {
   "key": "1791220310036-IMG_2482_1_.mp4|1019.8|1030.8",
@@ -631,7 +651,8 @@
  "1ndv1qv": {
   "key": "1791219070864-IMG_2932_1_.mp4|993.1|1004.1",
   "title": "Bucket, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__993.1-1004.1.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__993.1-1004.1-c3.jpg",
+  "pstyle": 2
  },
  "1np2ssv": {
   "key": "1791220425551-IMG_2770_1_.mp4|1293|1304",
@@ -641,7 +662,8 @@
  "1npiudl": {
   "key": "1791219070864-IMG_2932_1_.mp4|2200.72|2211.72|f1jlwz7d",
   "title": "Moment, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2200.72-2211.72_f1jlwz7d.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2200.72-2211.72_f1jlwz7d-c3.jpg",
+  "pstyle": 2
  },
  "1nps1yl": {
   "key": "1791220098199-IMG_2769_2_.mp4|931|942",
@@ -657,9 +679,10 @@
  "1nx5oqp": {
   "key": "1791219070864-IMG_2932_1_.mp4|559.88|563.5|f8bau2s",
   "title": "Ben, from 3",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__559.88-563.5_f8bau2s.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__559.88-563.5_f8bau2s_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__559.88-563.5_f8bau2s-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__559.88-563.5_f8bau2s-c3_v.mp4",
+  "vstyle": 7
  },
  "1o3gsc1": {
   "key": "1791220098199-IMG_2769_2_.mp4|1857.54|1868.54",
@@ -670,9 +693,10 @@
  "1oh6zzs": {
   "key": "1791219070864-IMG_2932_1_.mp4|877.41|881.21|fvb84x8",
   "title": "Alex passes to Adam while falling, Adam lays it in",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__877.41-881.21_fvb84x8.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__877.41-881.21_fvb84x8_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__877.41-881.21_fvb84x8-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__877.41-881.21_fvb84x8-c3_v.mp4",
+  "vstyle": 7
  },
  "1othefm": {
   "key": "1791220098199-IMG_2769_2_.mp4|995.67|1000.17|fsncles",
@@ -733,16 +757,18 @@
  "1qzz2jt": {
   "key": "1791219070864-IMG_2932_1_.mp4|2227.76|2230.85|fyn0zd1",
   "title": "Dunk, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2227.76-2230.85_fyn0zd1.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2227.76-2230.85_fyn0zd1_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2227.76-2230.85_fyn0zd1-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2227.76-2230.85_fyn0zd1-c3_v.mp4",
+  "vstyle": 7
  },
  "1rv1016": {
   "key": "1791219070864-IMG_2932_1_.mp4|1557.88|1563.88|f166hhux",
   "title": "Ben's deep heave clears the net",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1557.88-1563.88_f166hhux.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1557.88-1563.88_f166hhux_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1557.88-1563.88_f166hhux-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1557.88-1563.88_f166hhux-c3_v.mp4",
+  "vstyle": 7
  },
  "1skmw8v": {
   "key": "1791220425551-IMG_2770_1_.mp4|1291.35|1302.35",
@@ -805,7 +831,8 @@
  "1tsckab": {
   "key": "1791219070864-IMG_2932_1_.mp4|1035|1046",
   "title": "Assist to Adam for 3, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1035-1046.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1035-1046-c3.jpg",
+  "pstyle": 2
  },
  "1twqhff": {
   "key": "1791220310036-IMG_2482_1_.mp4|376.55|382.25|fa1ghrm",
@@ -830,7 +857,8 @@
  "1ugrnvt": {
   "key": "1791219070864-IMG_2932_1_.mp4|736.83|747.83",
   "title": "Grabs their own miss, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__736.83-747.83.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__736.83-747.83-c3.jpg",
+  "pstyle": 2
  },
  "1utxmxi": {
   "key": "1791220425551-IMG_2770_1_.mp4|907.24|918.24",
@@ -857,7 +885,8 @@
  "1v7tij5": {
   "key": "1791219070864-IMG_2932_1_.mp4|574.14|585.14",
   "title": "Assist to Adam, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__574.14-585.14.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__574.14-585.14-c3.jpg",
+  "pstyle": 2
  },
  "1v9pgf1": {
   "key": "1791220310036-IMG_2482_1_.mp4|406.78|417.78",
@@ -912,9 +941,10 @@
  "1wkcsd5": {
   "key": "1791219070864-IMG_2932_1_.mp4|1642.47|1648.47|fuuv9p8",
   "title": "Beat the defender and finished, Ben",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1642.47-1648.47_fuuv9p8.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1642.47-1648.47_fuuv9p8_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1642.47-1648.47_fuuv9p8-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1642.47-1648.47_fuuv9p8-c3_v.mp4",
+  "vstyle": 7
  },
  "1wpdm5e": {
   "key": "1791220098199-IMG_2769_2_.mp4|495.79|506.79",
@@ -925,12 +955,14 @@
  "1wxp4vw": {
   "key": "1791219070864-IMG_2932_1_.mp4|549.44|560.44",
   "title": "Stop on Adam, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__549.44-560.44.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__549.44-560.44-c3.jpg",
+  "pstyle": 2
  },
  "1xfb2qj": {
   "key": "1791219070864-IMG_2932_1_.mp4|1616.66|1627.66",
   "title": "Stop on Alex, Sean",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1616.66-1627.66.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1616.66-1627.66-c3.jpg",
+  "pstyle": 2
  },
  "1xj64ya": {
   "key": "1791220425551-IMG_2770_1_.mp4|487.78|498.78",
@@ -957,14 +989,16 @@
  "1ylf3tn": {
   "key": "1791219070864-IMG_2932_1_.mp4|1854.77|1865.77",
   "title": "Assist to Sean, Ben",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1854.77-1865.77.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1854.77-1865.77-c3.jpg",
+  "pstyle": 2
  },
  "1ypkvn": {
   "key": "1791219070864-IMG_2932_1_.mp4|1195.26|1198.87|foj63eq",
   "title": "Zach's signature sky hook 3 sails over the net, as always",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1195.26-1198.87_foj63eq.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1195.26-1198.87_foj63eq_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1195.26-1198.87_foj63eq-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1195.26-1198.87_foj63eq-c3_v.mp4",
+  "vstyle": 7
  },
  "1yqscxo": {
   "key": "1791220425551-IMG_2770_1_.mp4|516.41|527.41|f1t9sx0m",
@@ -975,9 +1009,10 @@
  "1ywm94i": {
   "key": "1791219070864-IMG_2932_1_.mp4|1159.55|1165.28|f1damjk0",
   "title": "Ben feeds Zach past Alex for the layup",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1159.55-1165.28_f1damjk0.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1159.55-1165.28_f1damjk0_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1159.55-1165.28_f1damjk0-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1159.55-1165.28_f1damjk0-c3_v.mp4",
+  "vstyle": 7
  },
  "220hih": {
   "key": "1791220098199-IMG_2769_2_.mp4|1524.79|1535.79",
@@ -999,14 +1034,16 @@
  "29k9dx": {
   "key": "1791219070864-IMG_2932_1_.mp4|2188.22|2199.22",
   "title": "Grabs their own miss, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2188.22-2199.22.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2188.22-2199.22-c3.jpg",
+  "pstyle": 2
  },
  "2mzv8u": {
   "key": "1791219070864-IMG_2932_1_.mp4|1857.77|1863.77|f13sssva",
   "title": "Sean gets past Alex for a tough midrange 2",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1857.77-1863.77_f13sssva.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1857.77-1863.77_f13sssva_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1857.77-1863.77_f13sssva-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1857.77-1863.77_f13sssva-c3_v.mp4",
+  "vstyle": 7
  },
  "2qlq3s": {
   "key": "1791220098199-IMG_2769_2_.mp4|429.34|435.34|fjyocit",
@@ -1025,7 +1062,8 @@
  "35hm33": {
   "key": "1791219070864-IMG_2932_1_.mp4|1863.64|1874.64",
   "title": "Assist to Zach, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1863.64-1874.64.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1863.64-1874.64-c3.jpg",
+  "pstyle": 2
  },
  "35ni8g": {
   "key": "1791220098199-IMG_2769_2_.mp4|1829.03|1840.03",
@@ -1056,7 +1094,8 @@
  "3go8il": {
   "key": "1791219070864-IMG_2932_1_.mp4|2044.33|2055.33",
   "title": "Offensive rebound off Ben's miss, Sean",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2044.33-2055.33.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2044.33-2055.33-c3.jpg",
+  "pstyle": 2
  },
  "3iwnkt": {
   "key": "1791220098199-IMG_2769_2_.mp4|905.36|916.36",
@@ -1150,7 +1189,8 @@
  "57etk3": {
   "key": "1791219070864-IMG_2932_1_.mp4|1616.23|1627.23",
   "title": "Offensive rebound off Adam's miss, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1616.23-1627.23.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1616.23-1627.23-c3.jpg",
+  "pstyle": 2
  },
  "5a2lam": {
   "key": "1791220425551-IMG_2770_1_.mp4|1289.85|1300.85",
@@ -1185,7 +1225,8 @@
  "5lsoir": {
   "key": "1791219070864-IMG_2932_1_.mp4|1747.62|1758.62",
   "title": "Stop on Sean, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1747.62-1758.62.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1747.62-1758.62-c3.jpg",
+  "pstyle": 2
  },
  "5mvsd1": {
   "key": "1791220310036-IMG_2482_1_.mp4|597.13|599.97|fjpw2g2",
@@ -1247,7 +1288,8 @@
  "74gcnl": {
   "key": "1791219070864-IMG_2932_1_.mp4|685.77|696.77",
   "title": "Stop on Ben, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__685.77-696.77.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__685.77-696.77-c3.jpg",
+  "pstyle": 2
  },
  "753ijw": {
   "key": "1791220425551-IMG_2770_1_.mp4|270.31|281.31",
@@ -1279,9 +1321,10 @@
  "90j0z6": {
   "key": "1791219070864-IMG_2932_1_.mp4|375|387|f1rz0k4y",
   "title": "Alex knocks Zach down, hands him the ball, and Zach misses a 3",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__375-387_f1rz0k4y.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__375-387_f1rz0k4y_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__375-387_f1rz0k4y-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__375-387_f1rz0k4y-c3_v.mp4",
+  "vstyle": 7
  },
  "938tzd": {
   "key": "1791220098199-IMG_2769_2_.mp4|1126.58|1137.58",
@@ -1291,7 +1334,8 @@
  "969zmn": {
   "key": "1791219070864-IMG_2932_1_.mp4|2034.39|2045.39",
   "title": "Stop on Zach, Ben",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2034.39-2045.39.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2034.39-2045.39-c3.jpg",
+  "pstyle": 2
  },
  "9e1m73": {
   "key": "1791220098199-IMG_2769_2_.mp4|717.08|728.08",
@@ -1301,9 +1345,10 @@
  "9fnma3": {
   "key": "1791219070864-IMG_2932_1_.mp4|1569.4|1576|f1wh7jay",
   "title": "Beat the defender and finished, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1569.4-1576_f1wh7jay.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1569.4-1576_f1wh7jay_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1569.4-1576_f1wh7jay-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1569.4-1576_f1wh7jay-c3_v.mp4",
+  "vstyle": 7
  },
  "9j4suc": {
   "key": "1791220098199-IMG_2769_2_.mp4|1730.77|1736.27|f1s78w39",
@@ -1350,7 +1395,8 @@
  "aehzb5": {
   "key": "1791219070864-IMG_2932_1_.mp4|1208.12|1219.12",
   "title": "Assist to Ben, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1208.12-1219.12.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1208.12-1219.12-c3.jpg",
+  "pstyle": 2
  },
  "ah0blx": {
   "key": "1791220425551-IMG_2770_1_.mp4|348.07|358.07|f6mwzrj",
@@ -1375,7 +1421,8 @@
  "am9xdo": {
   "key": "1791219070864-IMG_2932_1_.mp4|1896.57|1907.57",
   "title": "Stop on Sean, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1896.57-1907.57.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1896.57-1907.57-c3.jpg",
+  "pstyle": 2
  },
  "aobmfe": {
   "key": "1791220310036-IMG_2482_1_.mp4|695.9|706.9",
@@ -1386,7 +1433,8 @@
  "ap0tzd": {
   "key": "1791219070864-IMG_2932_1_.mp4|331.89|342.89",
   "title": "Stop on Zach, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__331.89-342.89.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__331.89-342.89-c3.jpg",
+  "pstyle": 2
  },
  "atx1yx": {
   "key": "1791220425551-IMG_2770_1_.mp4|1254.34|1258.84|ftl640n",
@@ -1429,7 +1477,8 @@
  "c9eq6r": {
   "key": "1791219070864-IMG_2932_1_.mp4|680.83|691.83",
   "title": "Offensive rebound off Ben's miss, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__680.83-691.83.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__680.83-691.83-c3.jpg",
+  "pstyle": 2
  },
  "cr5tet": {
   "key": "1791220310036-IMG_2482_1_.mp4|346.44|357.44",
@@ -1445,7 +1494,8 @@
  "d2ml2p": {
   "key": "1791219070864-IMG_2932_1_.mp4|2186.72|2197.72",
   "title": "Stop on Zach, Sean",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2186.72-2197.72.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2186.72-2197.72-c3.jpg",
+  "pstyle": 2
  },
  "d3ye1n": {
   "key": "1791220098199-IMG_2769_2_.mp4|482.09|493.09",
@@ -1476,7 +1526,8 @@
  "egc90p": {
   "key": "1791219070864-IMG_2932_1_.mp4|1988.92|1999.92",
   "title": "Stop on Sean, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1988.92-1999.92.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1988.92-1999.92-c3.jpg",
+  "pstyle": 2
  },
  "eo5xqg": {
   "key": "1791220098199-IMG_2769_2_.mp4|1348.97|1354.97|f1rt4fzo",
@@ -1520,7 +1571,8 @@
  "h0zx8h": {
   "key": "1791219070864-IMG_2932_1_.mp4|978.18|989.18",
   "title": "Grabs their own miss, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__978.18-989.18.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__978.18-989.18-c3.jpg",
+  "pstyle": 2
  },
  "h8w6n": {
   "key": "1791220232138-IMG_2483_2_.mp4|662.52|673.52",
@@ -1563,7 +1615,8 @@
  "j6f4wz": {
   "key": "1791219070864-IMG_2932_1_.mp4|653.25|664.25",
   "title": "Bucket, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__653.25-664.25.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__653.25-664.25-c3.jpg",
+  "pstyle": 2
  },
  "jiqypw": {
   "key": "1791220425551-IMG_2770_1_.mp4|535.43|542.03|f1jq3sya",
@@ -1611,7 +1664,8 @@
  "kfsia8": {
   "key": "1791219070864-IMG_2932_1_.mp4|1195.58|1206.58",
   "title": "Bucket, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1195.58-1206.58.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1195.58-1206.58-c3.jpg",
+  "pstyle": 2
  },
  "kgmjrm": {
   "key": "1791220425551-IMG_2770_1_.mp4|315.05|317.87|f1vxknkz",
@@ -1635,12 +1689,14 @@
  "kz6yh7": {
   "key": "1791219070864-IMG_2932_1_.mp4|1685.33|1696.33",
   "title": "Assist to Zach for the dunk, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1685.33-1696.33.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1685.33-1696.33-c3.jpg",
+  "pstyle": 2
  },
  "l4eszp": {
   "key": "1791219070864-IMG_2932_1_.mp4|2153.11|2164.11",
   "title": "Bucket, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2153.11-2164.11.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2153.11-2164.11-c3.jpg",
+  "pstyle": 2
  },
  "lhwy0n": {
   "key": "1791220232138-IMG_2483_2_.mp4|446.18|457.18",
@@ -1688,7 +1744,8 @@
  "mxsugn": {
   "key": "1791219070864-IMG_2932_1_.mp4|1652.85|1663.85",
   "title": "Offensive rebound off Zach's miss, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1652.85-1663.85.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1652.85-1663.85-c3.jpg",
+  "pstyle": 2
  },
  "n78zhr": {
   "key": "1791220098199-IMG_2769_2_.mp4|588.46|599.46",
@@ -1745,12 +1802,14 @@
  "p2h2vn": {
   "key": "1791219070864-IMG_2932_1_.mp4|372.3|383.3|fth24ya",
   "title": "Moment, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__372.3-383.3_fth24ya.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__372.3-383.3_fth24ya-c3.jpg",
+  "pstyle": 2
  },
  "pln60t": {
   "key": "1791219070864-IMG_2932_1_.mp4|471.79|482.79",
   "title": "Stop on Ben, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__471.79-482.79.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__471.79-482.79-c3.jpg",
+  "pstyle": 2
  },
  "pzntrk": {
   "key": "1791220425551-IMG_2770_1_.mp4|459.5|465|f1pv67h9",
@@ -1763,7 +1822,8 @@
  "q0n9er": {
   "key": "1791219070864-IMG_2932_1_.mp4|2178.31|2189.31",
   "title": "Stop on Ben, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2178.31-2189.31.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2178.31-2189.31-c3.jpg",
+  "pstyle": 2
  },
  "q52u5t": {
   "key": "1791220098199-IMG_2769_2_.mp4|943.92|954.92",
@@ -1774,7 +1834,8 @@
  "q889bx": {
   "key": "1791219070864-IMG_2932_1_.mp4|1913.34|1924.34",
   "title": "Offensive rebound off Adam's miss, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1913.34-1924.34.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1913.34-1924.34-c3.jpg",
+  "pstyle": 2
  },
  "qf16x3": {
   "key": "1791220310036-IMG_2482_1_.mp4|688.06|699.06",
@@ -1797,7 +1858,8 @@
  "raaier": {
   "key": "1791219070864-IMG_2932_1_.mp4|484.07|495.07",
   "title": "Stop on Alex, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__484.07-495.07.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__484.07-495.07-c3.jpg",
+  "pstyle": 2
  },
  "rc7tov": {
   "key": "1791220310036-IMG_2482_1_.mp4|1126.38|1137.38",
@@ -1825,7 +1887,8 @@
  "sdw69x": {
   "key": "1791219070864-IMG_2932_1_.mp4|1911.84|1922.84",
   "title": "Stop on Adam, Sean",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1911.84-1922.84.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1911.84-1922.84-c3.jpg",
+  "pstyle": 2
  },
  "sk3bit": {
   "key": "1791220232138-IMG_2483_2_.mp4|253.48|264.48",
@@ -1835,7 +1898,8 @@
  "sqaw4s": {
   "key": "1791219070864-IMG_2932_1_.mp4|679.33|690.33",
   "title": "Stop on Ben, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__679.33-690.33.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__679.33-690.33-c3.jpg",
+  "pstyle": 2
  },
  "sqralp": {
   "key": "1791220098199-IMG_2769_2_.mp4|470.59|481.59",
@@ -1845,9 +1909,10 @@
  "svymk3": {
   "key": "1791219070864-IMG_2932_1_.mp4|742.75|748.75|fwv7udp",
   "title": "Alex misses the layup, gets his own rebound, makes the next one",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__742.75-748.75_fwv7udp.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__742.75-748.75_fwv7udp_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__742.75-748.75_fwv7udp-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__742.75-748.75_fwv7udp-c3_v.mp4",
+  "vstyle": 7
  },
  "szjs75": {
   "key": "1791220425551-IMG_2770_1_.mp4|1108.37|1114.37|fo8hpmn",
@@ -1874,7 +1939,8 @@
  "tzk7m3": {
   "key": "1791219070864-IMG_2932_1_.mp4|835.54|846.54",
   "title": "Offensive rebound off Zach's miss, Ben",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__835.54-846.54.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__835.54-846.54-c3.jpg",
+  "pstyle": 2
  },
  "tzqcn5": {
   "key": "1791220310036-IMG_2482_1_.mp4|689.56|700.56",
@@ -1885,12 +1951,14 @@
  "u1gdx5": {
   "key": "1791219070864-IMG_2932_1_.mp4|2055.36|2066.36",
   "title": "Offensive rebound off Zach's miss, Alex",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2055.36-2066.36.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2055.36-2066.36-c3.jpg",
+  "pstyle": 2
  },
  "u771uh": {
   "key": "1791219070864-IMG_2932_1_.mp4|768.41|779.41",
   "title": "Assist to Zach for 3, Ben",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__768.41-779.41.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__768.41-779.41-c3.jpg",
+  "pstyle": 2
  },
  "ufvqgg": {
   "key": "1791220425551-IMG_2770_1_.mp4|314.03|325.03",
@@ -1949,9 +2017,10 @@
  "vn5y03": {
   "key": "1791219070864-IMG_2932_1_.mp4|2202.43|2207.48|f1tz4so8",
   "title": "Zach wins the scrum with Ben and Sean, then dunks on Sean",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2202.43-2207.48_f1tz4so8.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2202.43-2207.48_f1tz4so8_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2202.43-2207.48_f1tz4so8-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2202.43-2207.48_f1tz4so8-c3_v.mp4",
+  "vstyle": 7
  },
  "wi340f": {
   "key": "1791220310036-IMG_2482_1_.mp4|1130.97|1135.38|fzkynet",
@@ -2006,9 +2075,10 @@
  "xwpwr4": {
   "key": "1791219070864-IMG_2932_1_.mp4|1038|1043.5|fqci5ji",
   "title": "Adam, straight cash",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1038-1043.5_fqci5ji.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1038-1043.5_fqci5ji_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1038-1043.5_fqci5ji-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1038-1043.5_fqci5ji-c3_v.mp4",
+  "vstyle": 7
  },
  "ybgtqo": {
   "key": "1791220425551-IMG_2770_1_.mp4|1241.96|1246.46|ff1endn",
@@ -2021,9 +2091,10 @@
  "yee86h": {
   "key": "1791219070864-IMG_2932_1_.mp4|457.6|464.6|fpa49fn",
   "title": "Alex gets the ball and makes a contested 2",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__457.6-464.6_fpa49fn.jpg",
-  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__457.6-464.6_fpa49fn_v.mp4",
-  "vstyle": 5
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__457.6-464.6_fpa49fn-c3.jpg",
+  "pstyle": 2,
+  "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__457.6-464.6_fpa49fn-c3_v.mp4",
+  "vstyle": 7
  },
  "yg8kx1": {
   "key": "1791220098199-IMG_2769_2_.mp4|790.23|794.23|f4ko2o8",
@@ -2042,12 +2113,14 @@
  "yn0yx": {
   "key": "1791219070864-IMG_2932_1_.mp4|1775.26|1786.26",
   "title": "Stop on Sean, Adam",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1775.26-1786.26.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1775.26-1786.26-c3.jpg",
+  "pstyle": 2
  },
  "yn6ct7": {
   "key": "1791219070864-IMG_2932_1_.mp4|687.27|698.27",
   "title": "Offensive rebound off Ben's miss, Zach",
-  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__687.27-698.27.jpg"
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__687.27-698.27-c3.jpg",
+  "pstyle": 2
  },
  "yqj00n": {
   "key": "1791220098199-IMG_2769_2_.mp4|1810.6|1814.6|fih2x13",
