@@ -396,6 +396,41 @@ export function predictRealMatchup(teamA: string[], teamB: string[]): MatchupPre
   return { pA, factors, unranked, model }
 }
 
+// How sure the read can be from the games so far: the fitted weights' uncertainty (the usual normal approximation, the inverse of the
+// fit's curvature with its L2 pull), carried to this matchup's number. lo and hi bound the middle 80% (z 1.28) of the read for Team A.
+const covCache = new WeakMap<RealMatchupModel, number[][]>()
+function weightCovariance(model: RealMatchupModel): number[][] {
+  const kept = covCache.get(model)
+  if (kept) return kept
+  const rows = buildRealMatchupRows()
+  const H = [0, 1, 2].map((i) => [0, 1, 2].map((j) => (i === j ? rows.length * REAL_MATCHUP_L2 : 0)))
+  for (const r of rows) {
+    const p = sigmoid(model.w[0] * r.x[0] + model.w[1] * r.x[1] + model.w[2] * r.x[2])
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) H[i][j] += p * (1 - p) * r.x[i] * r.x[j]
+  }
+  const [[a, b, c], [d, e, f], [g, h, k]] = H
+  const det = a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g)
+  const inv = [
+    [e * k - f * h, c * h - b * k, b * f - c * e],
+    [f * g - d * k, a * k - c * g, c * d - a * f],
+    [d * h - e * g, b * g - a * h, a * e - b * d],
+  ].map((row) => row.map((v) => v / det))
+  covCache.set(model, inv)
+  return inv
+}
+export function readInterval(teamA: string[], teamB: string[], z = 1.28): { lo: number; hi: number } | null {
+  const model = getRealMatchupModel()
+  if (!model || teamA.length === 0 || teamB.length === 0) return null
+  const L = model.lookups
+  const x = realMatchupFeatures(teamA, teamB, L.pctOf, L.togetherOf, L.againstOf)
+  const S = weightCovariance(model)
+  let v = 0
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) v += x[i] * S[i][j] * x[j]
+  const mid = PREGAME_SHRINK * (model.w[0] * x[0] + model.w[1] * x[1] + model.w[2] * x[2])
+  const sd = PREGAME_SHRINK * Math.sqrt(Math.max(0, v))
+  return { lo: sigmoid(mid - z * sd), hi: sigmoid(mid + z * sd) }
+}
+
 // Honest accuracy: each night is called from only the games played before it (never from later ones).
 export function realMatchupAccuracyText(_model?: RealMatchupModel): string {
   const t = computeRealMatchupTrackRecord().total

@@ -1078,6 +1078,14 @@ again" count, so a link shows everyone the same game): each team's trip rate fro
 games win as often as the chance says (`dreamMatchup.test.ts` checks 600 games against it), a 2 or 3 at the league's mix, the scorer by
 each player's made 2s or 3s a filmed game and the passer by the league's assisted share and each teammate's assists a game, all leaned on
 the league average by `LEAN` 3 games. Shows the final, lead changes, the last lead-taking baskets, both box scores and a share text.
+More accurate (2026-12-16, asked "how can we make odds and dream matchups more accurate", "do all"): the chance has a range, the middle
+80% of the read from its fitted weights' uncertainty (`readInterval` in matchup.ts, the inverse of the fit's curvature with its L2 pull)
+run through the same live odds. Teammate fit (`pairFit`, both ways for every pair) can move the read on the log-odds scale through
+`winChanceWith`, but only once `fitCheck` (each filmed game called again with the fit from earlier nights only) beats the read alone over
+`FIT_READY` (20) games; until then the page says how far it would lean. On 2026-12-16 it could call 1 game, so it is off. The box score
+adds shots made and taken, offensive rebounds and turnovers: a trip's outcome is drawn first (so the chance is untouched), then kept-alive
+misses at the league's offensive rebound rate, and an empty trip ends in a turnover (36%) or a miss by each player's own misses a game and
+mix of 3s, out of bounds at the league's rate for its kind (21% of 2s, 44% of 3s), all from `endings` and `profiles`.
 
 ## Voice scoring (2026-11-28)
 

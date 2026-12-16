@@ -28,8 +28,11 @@ function BoxScore({ state, game, ids, label }: { state: PooleanState; game: Drea
           <TableRow>
             <TableHead>Player</TableHead>
             <TableHead className="text-right">Pts</TableHead>
+            <TableHead className="text-right">FG</TableHead>
             <TableHead className="text-right">3s</TableHead>
             <TableHead className="text-right">Ast</TableHead>
+            <TableHead className="hidden text-right sm:table-cell">OReb</TableHead>
+            <TableHead className="hidden text-right sm:table-cell">TO</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -37,8 +40,11 @@ function BoxScore({ state, game, ids, label }: { state: PooleanState; game: Drea
             <TableRow key={l.id}>
               <TableCell>{playerName(state, l.id)}</TableCell>
               <TableCell className="text-right font-semibold tabular-nums">{l.points}</TableCell>
+              <TableCell className="text-right tabular-nums">{l.made}-{l.shots}</TableCell>
               <TableCell className="text-right tabular-nums">{l.threes}</TableCell>
               <TableCell className="text-right tabular-nums">{l.assists}</TableCell>
+              <TableCell className="hidden text-right tabular-nums sm:table-cell">{l.offRebounds}</TableCell>
+              <TableCell className="hidden text-right tabular-nums sm:table-cell">{l.turnovers}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -146,7 +152,15 @@ export function DreamMatchupPage({ state, matchup, onBack, onPick, onOpenPlayer 
                     ? "A coin flip."
                     : `${joinNames((fav === "A" ? a : b).map(name))} ${(fav === "A" ? a : b).length === 1 ? "wins" : "win"} ${pct(Math.max(d.chance, 1 - d.chance))} of the time.`}
                   {a.length !== b.length && ` Team ${a.length > b.length ? "A" : "B"} has the extra player.`}
+                  {d.range[1] - d.range[0] >= 0.02 && ` Team A's chance is likely between ${pct(d.range[0])} and ${pct(d.range[1])}.`}
                 </p>
+                {Math.abs(d.fitLean) >= 1 && (
+                  <p className="text-xs text-muted-foreground">
+                    How well the teammates fit together (from Who makes you better) leans Team {d.fitLean > 0 ? "A" : "B"} by{" "}
+                    {Math.abs(d.fitLean).toFixed(0)} points of win chance.{" "}
+                    {d.fitUsed ? "That is counted above." : "That is not counted yet: it has not called enough past games better than the read alone."}
+                  </p>
+                )}
                 {d.factors.length > 0 && <p className="text-xs font-medium">Why, from the pre-game read (before the live odds soften it):</p>}
                 {d.factors.length > 0 && (
                   <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
@@ -203,6 +217,8 @@ export function DreamMatchupPage({ state, matchup, onBack, onPick, onOpenPlayer 
                 <Hint className="text-xs" text={<>
                   One random game at those odds: each trip scores at its team's rate, a 2 or a 3 at the league's mix, and the scorer and passer are
                   drawn by each player's own makes and assists a game in filmed games (a player with few filmed games counts as closer to average).
+                  Trips that do not score end in a miss or a turnover by each player's own misses and turnovers a game, misses go out of bounds
+                  and get rebounded at the league's rates, and the range around the chance is how sure the read can be from the games so far.
                 </>} />
               </CardContent>
             </Card>
