@@ -3,7 +3,6 @@ import { useMemo, useState } from "react"
 import { headToHead } from "@/lib/headToHead"
 import { playerName } from "@/lib/players"
 import { perTrip, possessions } from "@/lib/possessions"
-import { ATTRS, ATTR_LABEL, ratings } from "@/lib/ratings"
 import { computeLeaderboard } from "@/lib/stats"
 import type { PooleanState } from "@/lib/types"
 
@@ -26,9 +25,8 @@ export function PlayerCompare({ state, pid }: { state: PooleanState; pid: string
   const d = useMemo(() => {
     if (!other) return null
     const board = computeLeaderboard(state)
-    const rated = ratings(state)
     const trips = possessions(state).rows
-    const of = (id: string) => ({ row: board.find((r) => r.player.id === id), rating: rated.find((r) => r.id === id), trip: trips.find((r) => r.id === id) })
+    const of = (id: string) => ({ row: board.find((r) => r.player.id === id), trip: trips.find((r) => r.id === id) })
     const [a, b] = [of(pid), of(other)]
     const pick = <T,>(x: T | undefined, get: (v: T) => number | null) => (x ? get(x) : null)
     const row = (label: string, get: (r: NonNullable<typeof a.row>) => number | null, text = one, low = false): Line => ({ label, a: a.row?.gp ? pick(a.row, get) : null, b: b.row?.gp ? pick(b.row, get) : null, text, low })
@@ -42,8 +40,6 @@ export function PlayerCompare({ state, pid }: { state: PooleanState; pid: string
       row("True shooting", (r) => r.tsPct, pc),
       row("Live-ball turnovers per game", (r) => r.liveTovPer25, one, true),
       { label: "Own points per trip", a: pick(a.trip, (t) => perTrip(t.pts, t.used)), b: pick(b.trip, (t) => perTrip(t.pts, t.used)), text: (v) => v.toFixed(2) },
-      { label: "Overall rating", a: a.rating?.ovr ?? null, b: b.rating?.ovr ?? null, text: whole },
-      ...ATTRS.map((k) => ({ label: ATTR_LABEL[k], a: a.rating?.attrs[k] ?? null, b: b.rating?.attrs[k] ?? null, text: whole })),
     ]
     return { lines: lines.filter((l) => l.a !== null || l.b !== null), h: headToHead(state, pid, other) }
   }, [state, pid, other])

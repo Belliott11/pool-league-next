@@ -71,6 +71,8 @@ The Poolean theme (`data-accent="poolean"` in index.css: Adam's blue #0B63D6 and
 
 ## Rules
 
+- No 1-99 ratings anywhere (Ben, 2026-12-16: "don't have any 1-99 ratings"): `ratings.ts` keeps only `MIN_GAMES` in use, and
+  `src/lib/noRatings.test.ts` fails if a page or component reads its overall or skill ratings.
 - No em dashes in any site text. Avoid "worst" style labels (one exception, asked 2026-11-27: the voted award is called "Worst Duo"). Use they/them for anyone whose pronouns are not stated (the regulars are
   he, Kayla is she).
 - Push finished work to `main` without asking (Ben, 2026-12-16: "always push"). Before pushing: `npx tsc -p tsconfig.app.json --noEmit`, `npx vitest run`, `npm run build`. After pushing to `main`, check the deploy
