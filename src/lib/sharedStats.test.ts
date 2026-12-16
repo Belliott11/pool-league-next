@@ -37,6 +37,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { replaySteps } = await import("@/lib/replay")
   const { shotVolume } = await import("@/lib/shotVolume")
   const { guardedShooting } = await import("@/lib/guardedShooting")
+  const { shotQuality } = await import("@/lib/shotQuality")
+  const { trioBoard, leagueResults } = await import("@/lib/trios")
   const bt = await import("@/lib/bets")
   const stm = await import("@/lib/seasonTeams")
   const to = await import("@/lib/titleOdds")
@@ -161,6 +163,10 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     // Points against true shooting: every row, the league lines and each row's corner.
     shotVolume: (() => { const v = shotVolume(state); return { rows: v.rows, medianPerGame: v.medianPerGame, leagueTs: v.leagueTs, corners: v.rows.map((r) => v.corner(r)) } })(),
     guardedShooting: guardedShooting(state),
+    // Shot choice and shot making: every row and the league's points a shot.
+    shotQuality: (() => { const q = shotQuality(state); return { rows: q.rows, league: q.league } })(),
+    // Best trios over every result, at the card's minimum and at 1 game so the fixture has some.
+    trios: { board: trioBoard(leagueResults(state)), any: trioBoard(leagueResults(state), 1).slice(0, 20) },
     // Replay the game: every game's shots in order with the score after each.
     replay: Object.fromEntries(state.games.map((g: { id: string }) => [g.id, replaySteps(g as never)])),
     // Season Wrapped: every player with one, and their slides (the clip is picked by the caller, so none here).
