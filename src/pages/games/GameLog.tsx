@@ -283,6 +283,9 @@ export function GameLog({
     [state, filters],
   )
 
+  // Clear and the count show only once a filter is on; the score chips live with the other filters.
+  const filtered = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS)
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -292,13 +295,16 @@ export function GameLog({
           value={filters.text}
           onChange={(e) => setFilters({ ...filters, text: e.target.value })}
         />
-        <Button variant="outline" size="sm" onClick={() => setShowAdvanced((v) => !v)}>
-          {showAdvanced ? "Hide Advanced Filters" : "Advanced Filters"}
+        <Button variant="outline" size="sm" aria-expanded={showAdvanced} onClick={() => setShowAdvanced((v) => !v)}>
+          Filters
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_FILTERS)}>
-          Clear Filters
-        </Button>
+        {filtered && (
+          <Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_FILTERS)}>
+            Clear
+          </Button>
+        )}
       </div>
+      {(showAdvanced || filtered) && (
       <div className="flex flex-wrap items-center gap-2" aria-label="Quick filters">
         {[8, 10, 12].map((n) => {
           const on = filters.stat.playerId === "" && filters.stat.field === "pts" && filters.stat.op === "gte" && filters.stat.value === String(n)
@@ -314,12 +320,13 @@ export function GameLog({
             </button>
           )
         })}
-        {(filters.text || filters.stat.value !== "" || filters.playerIds.length > 0 || filters.dateFrom || filters.dateTo) && (
+        {filtered && (
           <span className="text-xs text-muted-foreground">
             {games.length} of {state.games.length} games
           </span>
         )}
       </div>
+      )}
       {undo && (
         <div role="status" className="flex items-center justify-between gap-2 rounded-lg border bg-card p-2 text-sm">
           <span>Game deleted.</span>
