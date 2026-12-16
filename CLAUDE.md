@@ -620,6 +620,19 @@ Asked "do all but the pre season ones" from a day's list of ideas.
   `MIN_GAMES` 3 together, the win rate leaned toward even by `LEAN` 4 games, against the average of the three players' own win rates.
   Every result counts whatever the filters, like records. On 2026-12-16, 10 trios had 3+ games.
 
+## How good were the odds? (2026-12-16)
+
+Asked "how can we make odds and dream matchups more accurate", then "do all". `src/lib/oddsScore.ts`, card `OddsScoreCard`
+(`src/pages/leaderboard/OddsScoreCard.tsx`, first on the Models tab): every result's pre-game read called from earlier nights only
+(`preGameCalls`: the old site's results not also this site's games, then this site's finished games) and every filmed game's live odds
+averaged over the tip and each basket (`liveLoss`, the Odds tab's own line via `timelineOf`), scored by log loss (coin 0.693) per night and
+in total. `src/lib/scorecard.ts` is something else (the saved pre-game predictions). Also a temperature check on the read
+(`temperatureCheck`: each night's temperature fitted on earlier nights only): on 2026-12-16 it scored 0.462 against 0.444 as it is, so the
+read was left alone; the card says when that flips. Then: 44 calls, favourite won 33, read 0.444, live odds 0.472 over 9 filmed games.
+The balancer switches to the form rating by itself once form has called more winners than the read over `READY_AT` (30) games
+(`formLeads`, `formGapOf` in formTeams.ts: each pair of teams' form gap as points of win chance through `winChanceWith`); BalanceTeams says
+which one ranks.
+
 ## Is a 3 worth it?
 
 `src/lib/shotChoice.ts` and the card `src/components/ThreeWorth.tsx` (Leaderboard and Player Shooting tabs): how often a 3 has to go in

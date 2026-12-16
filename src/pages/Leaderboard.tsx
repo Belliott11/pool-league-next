@@ -39,6 +39,7 @@ import { ImprovingCard } from "@/components/Improving"
 import { FatigueCard } from "@/components/Fatigue"
 import { CalibrationCard } from "./leaderboard/CalibrationCard"
 import { FormVsReadCard } from "./leaderboard/FormVsReadCard"
+import { OddsScoreCard } from "./leaderboard/OddsScoreCard"
 
 // The classic Leaderboard tab's groups. The page shows them in tabs after Overview (TABS below).
 const SECTIONS: { key: string; title: string }[] = [
@@ -162,6 +163,7 @@ export function LeaderboardPage({
         {k === "comparison" && <FatigueCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "comparison" && <WeatherCard state={state} />}
         {k === "comparison" && <RuleChangeCard state={state} />}
+        {k === "style" && <OddsScoreCard state={state} />}
         {k === "style" && <CalibrationCard state={state} />}
         {k === "style" && <FormVsReadCard state={state} />}
       </TabGroup>

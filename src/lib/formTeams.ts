@@ -1,4 +1,5 @@
 import { filters } from "@/lib/filters"
+import { winChanceWith } from "@/lib/winsAdded"
 import { currentForm } from "@/lib/form"
 import { backtestPick } from "@/lib/matchup"
 import type { PooleanState } from "@/lib/types"
@@ -51,4 +52,21 @@ export function formVsRead(state: PooleanState): FormVsRead {
     if ((read > 0.5) === (g.winner === "A")) readRight++
   }
   return { games, formRight, readRight }
+}
+
+// Once the form rating has called more winners than the read over READY_AT games, the balancer ranks splits by form (balance.ts):
+// each pair of teams' gap in combined form turned into points of win chance (winChanceWith, as Wins added does).
+export const formLeadsAfter = (r: FormVsRead) => r.games >= READY_AT && r.formRight > r.readRight
+const leadCache = new WeakMap<PooleanState, boolean>()
+export function formLeads(state: PooleanState): boolean {
+  let v = leadCache.get(state)
+  if (v === undefined) leadCache.set(state, (v = formLeadsAfter(formVsRead(state))))
+  return v
+}
+export function formGapOf(teams: string[][], form: Map<string, number>, target: number): number {
+  const sum = (t: string[]) => t.reduce((a, id) => a + (form.get(id) ?? 0), 0)
+  let worst = 0
+  for (let i = 0; i < teams.length; i++)
+    for (let j = i + 1; j < teams.length; j++) worst = Math.max(worst, Math.abs(winChanceWith(sum(teams[i]) - sum(teams[j]), target) - 0.5) * 100)
+  return worst
 }

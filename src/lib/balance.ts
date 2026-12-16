@@ -1,6 +1,8 @@
 // Balance Teams engine, ported verbatim from app.js (computeBalanceQualityMap ...
 // generateBalancedTeamSets). Reads the real-site data for the latest season, as the classic site's
 // header season picker does by default.
+import { formGapOf, formLeads, formOf } from "./formTeams"
+import { usualTarget } from "./winsAdded"
 import { predictRealMatchup, getRealMatchupModel, powerOf, ratingsFromResults, worstPairingGap, UNKNOWN_PLAYER_PCT } from "./matchup"
 import { currentRealSeason } from "./real"
 import {
@@ -473,10 +475,14 @@ export function generateBalancedTeamSets(state: PooleanState, attendeeIds: strin
   }
 
   // With enough real games for the Matchup Predictor: rank by its odds, closest to 50/50 first.
+  // Once the form rating has called more winners than the read over enough games (formTeams.ts), its gap ranks the splits instead.
   if (getRealMatchupModel()) {
+    const byForm = formLeads(state)
+    const target = byForm ? usualTarget(state) : 0
+    const pairingGap = (t: string[][]) => (byForm ? formGapOf(t, formOf(state), target) : worstPairingGap(t))
     const ODDS_TIE_POINTS = 2
     const all = new Map<string, BalanceOption>()
-    ;[...scored, ...refined].forEach((e) => all.set(teamSetSignature(e.teams), { ...e, oddsGap: worstPairingGap(e.teams) }))
+    ;[...scored, ...refined].forEach((e) => all.set(teamSetSignature(e.teams), { ...e, oddsGap: pairingGap(e.teams) }))
     ;[...all.values()]
       .sort((a, b) => a.oddsGap! - b.oddsGap!)
       .slice(0, 10)
@@ -490,7 +496,7 @@ export function generateBalancedTeamSets(state: PooleanState, attendeeIds: strin
           const j = Math.floor(Math.random() * teams[tb].length)
           const cand = teams.map((t) => [...t])
           ;[cand[ta][i], cand[tb][j]] = [cand[tb][j], cand[ta][i]]
-          const g = worstPairingGap(cand)
+          const g = pairingGap(cand)
           if (g < gap) {
             teams = cand
             gap = g

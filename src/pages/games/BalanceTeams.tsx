@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { pregamePrediction } from "@/lib/scorecard"
-import { teamForm } from "@/lib/formTeams"
+import { formLeads, teamForm } from "@/lib/formTeams"
 import { PairNote } from "@/components/Teammates"
 import {
   BUILD_LABELS,
@@ -234,7 +234,7 @@ function OptionCard({
       </div>
       <p className="text-xs text-muted-foreground">
         Form rating:{" "}
-        {option.teams.map((t, ti) => `Team ${ti + 1} ${signed(teamForm(state, t))}`).join(", ")} (points added a game, added up; shown beside the odds, not used to rank yet)
+        {option.teams.map((t, ti) => `Team ${ti + 1} ${signed(teamForm(state, t))}`).join(", ")} (points added a game, added up; {formLeads(state) ? "it has called more winners than the odds, so it ranks these options" : "shown beside the odds, not used to rank yet"})
       </p>
       <PairNote state={state} teams={option.teams} />
       <div className="flex flex-wrap gap-2">
