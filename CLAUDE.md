@@ -1039,7 +1039,7 @@ tried on a real phone at the pool.
   basket and the score ("Zach, three. Team A leads 9 to 7."), "Game point, Team A" when a two would end it, a basket taken back, and the
   end once. Off on every visit (phones only allow speech a tap started; the tap says "Announcer on"); keeps the screen awake while on
   (Wake Lock). Speech errors are swallowed so they cannot break the live screen.
-- Story picture (`drawNightStory` in `src/lib/shareCard.ts`, "Story picture" on the night recap): 1080x1920 for Instagram stories, with
+- Story picture (`drawNightStory` in `src/lib/shareCard.ts`, "Story picture" on the night recap; it and every other share picture say Poolean and poolean.net since 2026-12-16, asked, like the videos): 1080x1920 for Instagram stories, with
   everything kept out of the top and bottom 250 px Instagram covers. It shows the play of the night's still across the top (only
   drawable on the live site, where the bucket's CORS allows it), the player of the night (MVP with a box score, else the top scorer),
   every result and the address. Shared as a file, else downloaded.

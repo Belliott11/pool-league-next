@@ -78,7 +78,7 @@ export async function drawGameCard(state: PooleanState, game: Game): Promise<HTM
   ctx.textBaseline = "alphabetic"
   ctx.fillStyle = fg
   ctx.font = `800 64px ${display}`
-  ctx.fillText("Poolean Intel", 72, 130)
+  ctx.fillText("Poolean", 72, 130)
   ctx.fillStyle = muted
   ctx.font = `600 38px ${body}`
   ctx.fillText(formatDateDisplay(game.date), 72, 190)
@@ -155,7 +155,7 @@ async function shareCanvas(canvas: HTMLCanvasElement, fileName: string, title: s
 }
 
 export async function shareGameCard(state: PooleanState, game: Game): Promise<void> {
-  await shareCanvas(await drawGameCard(state, game), `poolean-${game.date || "game"}.png`, "Poolean Intel")
+  await shareCanvas(await drawGameCard(state, game), `poolean-${game.date || "game"}.png`, "Poolean")
 }
 
 // ---- the night recap picture: every game's result and the night's top scorers.
@@ -214,7 +214,7 @@ export async function drawNightCard(state: PooleanState, s: NightSummary, dateLa
   ctx.textBaseline = "alphabetic"
   ctx.fillStyle = fg
   ctx.font = `800 64px ${display}`
-  ctx.fillText("Poolean Intel", 72, 130)
+  ctx.fillText("Poolean", 72, 130)
   ctx.fillStyle = muted
   ctx.font = `600 38px ${body}`
   ctx.fillText(`${dateLabel}  ·  ${s.games.length} game${s.games.length === 1 ? "" : "s"}  ·  ${s.totalPoints} points`, 72, 190)
@@ -287,7 +287,7 @@ export async function drawNightCard(state: PooleanState, s: NightSummary, dateLa
 }
 
 export async function shareNightCard(state: PooleanState, s: NightSummary, dateLabel: string): Promise<void> {
-  await shareCanvas(await drawNightCard(state, s, dateLabel), `poolean-recap-${s.date || "night"}.png`, "Poolean Intel recap")
+  await shareCanvas(await drawNightCard(state, s, dateLabel), `poolean-recap-${s.date || "night"}.png`, "Poolean recap")
 }
 
 // ---- the night's story picture: 1080x1920 for Instagram stories. Instagram covers about the top and bottom 250 px with its own bars,
@@ -341,7 +341,7 @@ export async function drawNightStory(state: PooleanState, s: NightSummary, dateL
   ctx.textAlign = "left"
   ctx.fillStyle = fg
   ctx.font = `800 54px ${display}`
-  ctx.fillText("POOLEAN INTEL", 72, 330)
+  ctx.fillText("POOLEAN", 72, 330)
   ctx.fillStyle = "rgba(234,242,244,0.85)"
   ctx.font = `600 40px ${body}`
   ctx.fillText(`${dateLabel}  ·  ${s.games.length} game${s.games.length === 1 ? "" : "s"}`, 72, 390)
@@ -398,12 +398,12 @@ export async function drawNightStory(state: PooleanState, s: NightSummary, dateL
   ctx.textAlign = "center"
   ctx.fillStyle = fg
   ctx.font = `700 40px ${body}`
-  ctx.fillText("intel.poolean.net", SW / 2, SH - 270)
+  ctx.fillText("poolean.net", SW / 2, SH - 270)
   return canvas
 }
 
 export async function shareNightStory(state: PooleanState, s: NightSummary, dateLabel: string): Promise<void> {
-  await shareCanvas(await drawNightStory(state, s, dateLabel), `poolean-story-${s.date || "night"}.png`, "Poolean Intel")
+  await shareCanvas(await drawNightStory(state, s, dateLabel), `poolean-story-${s.date || "night"}.png`, "Poolean")
 }
 
 // ---- the Season Wrapped picture: one player's season on a single card.
@@ -424,7 +424,7 @@ export async function shareWrappedCard(name: string, lines: { big: string; label
   ctx.fillRect(0, 0, W, H)
   ctx.fillStyle = "#8aa0a6"
   ctx.font = `600 38px ${body}`
-  ctx.fillText("Poolean Intel  Season Wrapped", 72, 120)
+  ctx.fillText("Poolean  Season Wrapped", 72, 120)
   ctx.fillStyle = "#eaf2f4"
   ctx.font = `800 104px ${display}`
   ctx.fillText(fit(ctx, name, W - 144), 72, 250)
@@ -440,5 +440,5 @@ export async function shareWrappedCard(name: string, lines: { big: string; label
   ctx.fillStyle = "#8aa0a6"
   ctx.font = `500 30px ${body}`
   ctx.fillText(fit(ctx, footer, W - 144), 72, H - 44)
-  await shareCanvas(canvas, `poolean-wrapped-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`, "Poolean Intel Season Wrapped")
+  await shareCanvas(canvas, `poolean-wrapped-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`, "Poolean Season Wrapped")
 }
