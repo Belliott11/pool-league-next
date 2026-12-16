@@ -1,4 +1,5 @@
 import { Rocket, Target } from "lucide-react"
+import { pulse } from "@/lib/feel"
 import { Hint } from "@/components/Hint"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
@@ -79,9 +80,11 @@ export function JumpPicksCard({ state, p, onOpenPlayer }: { state: PooleanState;
     setStatus("")
     setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < MAX_JUMPS ? [...cur, id] : cur))
   }
-  const submit = async () => {
+  const submit = async (el?: Element) => {
     setStatus("Saving")
-    setStatus((await save({ jumps: picked })) ? "Saved" : SAVE_FAILED)
+    const ok = await save({ jumps: picked })
+    setStatus(ok ? "Saved" : SAVE_FAILED)
+    if (ok) pulse(el)
   }
   const inSoFar = entries.filter((e) => (e.picks.jumps ?? []).length > 0).length
   return (
@@ -107,7 +110,7 @@ export function JumpPicksCard({ state, p, onOpenPlayer }: { state: PooleanState;
               )
             })}
           </div>
-          <Button className="self-start" onClick={() => void submit()}>
+          <Button className="self-start" onClick={(e) => void submit(e.currentTarget)}>
             {mine?.picks.jumps?.length ? "Update my picks" : "Lock in my picks"}
           </Button>
           {status && <p className="text-xs text-muted-foreground">{status}</p>}
@@ -151,7 +154,7 @@ export function PredictionsCard({ state, p }: { state: PooleanState; p: Predicti
 
   const top = draft.top3 ?? []
   const setTop = (i: number, v: string) => setDraft((cur) => ({ ...cur, top3: [0, 1, 2].map((k) => (k === i ? v : (cur.top3 ?? [])[k] ?? "")) }))
-  const submit = async () => {
+  const submit = async (el?: Element) => {
     setStatus("Saving")
     const ok = await save({
       mvp: draft.mvp || undefined,
@@ -161,6 +164,7 @@ export function PredictionsCard({ state, p }: { state: PooleanState; p: Predicti
       top3: (draft.top3 ?? []).filter(Boolean),
     })
     setStatus(ok ? "Saved" : SAVE_FAILED)
+    if (ok) pulse(el)
   }
 
   return (
@@ -185,7 +189,7 @@ export function PredictionsCard({ state, p }: { state: PooleanState; p: Predicti
               {[0, 1, 2].map((i) => (
                 <PlayerSelect key={i} state={state} value={top[i] || undefined} onChange={(v) => setTop(i, v)} label={`Top 3, ${ordinalOf(i + 1)}`} taken={top} />
               ))}
-              <Button className="self-start" onClick={() => void submit()}>
+              <Button className="self-start" onClick={(e) => void submit(e.currentTarget)}>
                 {mine?.picks.mvp || (mine?.picks.top3 ?? []).length ? "Update my picks" : "Save my picks"}
               </Button>
               {status && <p className="text-xs text-muted-foreground">{status}</p>}

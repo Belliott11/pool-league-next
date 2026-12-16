@@ -1,4 +1,5 @@
 import { forVisitors } from "@/lib/visibility"
+import { growPage, installGrow } from "./lib/feel"
 import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { lazyPage } from "@/lib/lazyPage"
 import { setAppGames, setSeasonStart } from "@/lib/matchup"
@@ -270,6 +271,14 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
   }, [readOnly])
   useEffect(() => installStackTables(), [])
   useEffect(() => installScrollHints(), [])
+  // A tapped card grows into the page it opens (lib/feel.ts, 2026-12-16): its place is noted as the finger lands, and the next view
+  // grows out of it once drawn and scrolled to the top.
+  useEffect(() => installGrow(), [])
+  useEffect(() => {
+    // After go()'s own scroll to the top (a 0 ms timer), so the page is measured where it will grow.
+    const id = setTimeout(() => requestAnimationFrame(() => growPage(document.getElementById("main"))), 0)
+    return () => clearTimeout(id)
+  }, [view])
   useEffect(() => installDataViz(), [])
   // Once the page is scrolled the header gets a line under it. Its height never changes (asked 2026-11-30: "make sure bars dont move up
   // and down"): it used to shrink past 24 px, which moved the pinned tab row under it, and the browser's scroll anchoring could then

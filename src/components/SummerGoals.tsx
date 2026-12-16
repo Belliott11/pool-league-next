@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { pulse } from "@/lib/feel"
 import { Check, Plus, Target, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -87,17 +88,21 @@ function Editor({ state, pid, season, goals, onDone }: { state: PooleanState; pi
       }),
     [rows, state, pid, season],
   )
-  const save = async () => {
+  const save = async (el?: Element) => {
     setBusy(true)
-    let ok = true
     const keep = rows.filter((r) => r.kind && r.target !== "" && Number.isFinite(Number(r.target)) && Number(r.target) >= 0)
+    // Every slot at once, not one after another (2026-12-16).
+    const saves: Promise<boolean>[] = []
     for (let slot = 1; slot <= MAX_GOALS; slot++) {
       const r = keep[slot - 1]
       const had = goals.some((g) => g.slot === slot)
-      if (r) ok = (await saveGoal(client, season, pid, slot, r.kind as GoalKind, Number(r.target))) && ok
-      else if (had) ok = (await saveGoal(client, season, pid, slot, null, null)) && ok
+      if (r) saves.push(saveGoal(client, season, pid, slot, r.kind as GoalKind, Number(r.target)))
+      else if (had) saves.push(saveGoal(client, season, pid, slot, null, null))
     }
+    const ok = (await Promise.all(saves)).every(Boolean)
     setBusy(false)
+    // The editor closes on save, so the card around it takes the pulse.
+    if (ok) pulse(el?.closest('[data-slot="card"]'))
     if (ok) onDone()
     else setMsg("Those goals belong to another phone, so they can only be changed from it.")
   }
@@ -147,7 +152,7 @@ function Editor({ state, pid, season, goals, onDone }: { state: PooleanState; pi
       )}
       {msg && <p className="text-sm text-destructive">{msg}</p>}
       <div className="flex gap-2">
-        <Button size="sm" disabled={busy} onClick={() => void save()}>
+        <Button size="sm" disabled={busy} onClick={(e) => void save(e.currentTarget)}>
           Save
         </Button>
         <Button size="sm" variant="ghost" onClick={onDone}>

@@ -1,4 +1,5 @@
 import { ratingsFromResults } from "@/lib/matchup"
+import { pulse } from "@/lib/feel"
 import { Check, Gift, Radio, Share2, Smartphone } from "lucide-react"
 import { FlipDigits } from "@/components/FlipDigits"
 import { findLiveGame, liveTotals } from "@/lib/live"
@@ -51,9 +52,10 @@ export function OffseasonHub({ state, onWrapped, onOpenPlayer, onLive, onOpenGam
   const coming = useMemo(() => whoIsComing(rsvp?.playerIds ?? [], replies), [rsvp, replies])
   const myReply = me ? (replies.find((r) => r.player === me)?.going ?? (coming.includes(me) ? true : undefined)) : undefined
   const [replyNote, setReplyNote] = useState("")
-  const answer = async (going: boolean) => {
+  const answer = async (going: boolean, el?: Element) => {
     const c = getClient()
     if (!me || !c) return
+    pulse(el) // your answer lands where you tapped (2026-12-16)
     const before = replies
     setReplies([...replies.filter((r) => r.player !== me), { player: me, going }])
     setReplyNote("")
@@ -114,10 +116,10 @@ export function OffseasonHub({ state, onWrapped, onOpenPlayer, onLive, onOpenGam
         {coming.length > 0 && <p className="text-xs text-muted-foreground">{t.teams}.</p>}
         {me ? (
           <div className="mt-1 flex flex-wrap items-center gap-2" role="group" aria-label={`Are you in, ${playerName(state, me)}?`}>
-            <Button size="sm" variant={myReply === true ? "default" : "outline"} aria-pressed={myReply === true} onClick={() => void answer(true)}>
+            <Button size="sm" variant={myReply === true ? "default" : "outline"} aria-pressed={myReply === true} onClick={(e) => void answer(true, e.currentTarget)}>
               <Check aria-hidden /> I'm in
             </Button>
-            <Button size="sm" variant={myReply === false ? "secondary" : "outline"} aria-pressed={myReply === false} onClick={() => void answer(false)}>
+            <Button size="sm" variant={myReply === false ? "secondary" : "outline"} aria-pressed={myReply === false} onClick={(e) => void answer(false, e.currentTarget)}>
               Can't make it
             </Button>
           </div>

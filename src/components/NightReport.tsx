@@ -1,5 +1,6 @@
 import { GradeStamp } from "@/components/GradeStamp"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { spotlight } from "@/lib/feel"
 import { Hint } from "@/components/Hint"
 import { ChevronRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -27,6 +28,31 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
   const r = useMemo(() => (date && full ? nightReport(state, pid, date) : null), [state, pid, date, full])
   const quick = useMemo(() => (date && !full ? nightGrade(state, pid, date) : null), [state, pid, date, full])
   const name = (id: string) => playerName(state, id)
+  // Your newest grade, the first time this phone sees it: the screen dims around it for a moment (2026-12-16).
+  const stamp = useRef<HTMLSpanElement>(null)
+  const fresh = own && r?.grade && r.date === nights[0] ? r.date : null
+  useEffect(() => {
+    if (!fresh || !stamp.current) return
+    const key = "pooleanGradeSpotlight"
+    try {
+      if (localStorage.getItem(key) === fresh) return
+    } catch {
+      return
+    }
+    const el = stamp.current
+    // After the stamp has landed, and only while it is on screen (else the next visit tries again).
+    const id = setTimeout(() => {
+      const box = el.getBoundingClientRect()
+      if (box.bottom <= 0 || box.top >= window.innerHeight) return
+      try {
+        localStorage.setItem(key, fresh)
+      } catch {
+        return
+      }
+      spotlight(el)
+    }, 450)
+    return () => clearTimeout(id)
+  }, [fresh])
   if (!full) {
     if (!quick) return null
     return (
@@ -58,7 +84,11 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
           </label>
         )}
         <div className="flex items-center gap-4">
-          {r.grade && <GradeStamp key={r.date} grade={r.grade} className="font-display text-5xl font-bold" />}
+          {r.grade && (
+            <span ref={stamp} className="inline-block">
+              <GradeStamp key={r.date} grade={r.grade} className="font-display text-5xl font-bold" />
+            </span>
+          )}
           <p>
             {record} with {r.points} {r.points === 1 ? "point" : "points"}, and {signed(r.added)} points added a game
             {r.usual !== null ? (

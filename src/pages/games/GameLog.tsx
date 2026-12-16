@@ -96,7 +96,7 @@ function GameCard({
   const [shared, setShared] = useState(false)
 
   return (
-    <Card className="cursor-pointer transition-transform active:scale-[0.99]" onClick={onOpen}>
+    <Card data-grow className="cursor-pointer transition-transform active:scale-[0.99]" onClick={onOpen}>
       <CardContent className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-col gap-0.5">

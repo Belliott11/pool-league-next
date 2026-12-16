@@ -461,6 +461,17 @@ Asked "any more animations to add?", then "I like all". Each plays once and stay
 - Milestones reached since the phone last opened its owner's page flip in with a "New" tag (localStorage `pooleanMilestonesSeen`; the first
   visit only takes note).
 
+## Feel pass (2026-12-16)
+
+Carried over from Poolean's (asked "do all"). `src/lib/feel.ts`, all still with Reduce Motion:
+- Pulse to confirm (`pulse`): the tapped button (or, for summer goals, whose editor closes, the card) swells once with a ring when the answer
+  lands: Pick'em votes (both), the opening-night RSVP, summer goals (now saved side by side, not one after another), preseason picks (both).
+- Grow into the page (`installGrow`, `growPage`): a tap on anything marked `data-grow` (game cards in the game log, Explore tiles) notes its
+  box, and the next page (`#main`, after `go()`'s scroll to the top) grows from it, 320 ms; the box is used once and only within 700 ms.
+- Stage the focus (`spotlight`): the screen dims around one thing for 1.75 s: your newest night grade the first time this phone sees it on
+  screen (localStorage `pooleanGradeSpotlight`), and each award revealed while the Season awards page is open (`data-award`).
+`src/lib/feel.test.ts` checks the maths and the wiring.
+
 ## Saving over the cloud
 
 "Overwrite the cloud with mine" and the live-game save that takes friends' baskets both keep clip reviews (by key) and replay flags

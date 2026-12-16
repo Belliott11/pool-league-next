@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { spotlight } from "@/lib/feel"
 import { Hint } from "@/components/Hint"
 import { Award, Check, Vote, X } from "lucide-react"
 import { PastAwards } from "@/components/PastAwards"
@@ -114,6 +115,22 @@ export function AwardsPage({ state, update, onBack }: { state: PooleanState; upd
   const numbers = useMemo(() => numbersPick(state), [state])
   // On a duo award, the first player tapped waits here for the second.
   const [half, setHalf] = useState<Record<string, string | null>>({})
+  // A reveal while the page is open: the screen dims around the new award for a moment, on every phone in the room (2026-12-16).
+  const seenReveals = useRef<number | null>(null)
+  const revealed = b?.revealed ?? 0
+  const newest = b && revealed > 0 ? b.awards[revealed - 1] : null
+  useEffect(() => {
+    const before = seenReveals.current
+    seenReveals.current = revealed
+    if (before === null || revealed <= before || !newest) return
+    const id = setTimeout(() => {
+      const el = document.querySelector(`[data-award="${newest}"]`)
+      if (!el) return
+      el.scrollIntoView({ block: "center", behavior: "smooth" })
+      setTimeout(() => spotlight(el), 350)
+    }, 50)
+    return () => clearTimeout(id)
+  }, [revealed, newest])
 
   // Saves a ballot for one award after every change.
   const save = async (award: string, next: string[]) => {
@@ -177,7 +194,7 @@ export function AwardsPage({ state, update, onBack }: { state: PooleanState; upd
             const last = t.rounds.at(-1)
             const words = roundsInWords(t, name)
             return (
-              <Card key={k} className={cn(k === b.awards[b.revealed - 1] && "ring-2 ring-gold/60")}>
+              <Card key={k} data-award={k} className={cn(k === b.awards[b.revealed - 1] && "ring-2 ring-gold/60")}>
                 <CardContent className="flex flex-col gap-3">
                   <div>
                     <p className="text-sm font-semibold text-muted-foreground">{def?.label ?? k}</p>
@@ -435,7 +452,7 @@ function TeamsResult({ title, description, ballots, name, latest }: { title: str
       </div>
     )
   return (
-    <Card className={cn(latest && "ring-2 ring-gold/60")}>
+    <Card data-award="teams" className={cn(latest && "ring-2 ring-gold/60")}>
       <CardContent className="flex flex-col gap-3">
         <div>
           <p className="text-sm font-semibold text-muted-foreground">{title}</p>

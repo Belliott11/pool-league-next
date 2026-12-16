@@ -244,7 +244,7 @@ function Explore({ tiles }: { tiles: (Tile | false)[] }) {
       <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3">
         {shown.map(({ key, Icon, title, text, onClick }) => (
           <li key={key}>
-            <button type="button" onClick={onClick} className="flex h-full w-full flex-col items-start gap-1 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary/60 hover:bg-muted/40">
+            <button type="button" data-grow onClick={onClick} className="flex h-full w-full flex-col items-start gap-1 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary/60 hover:bg-muted/40">
               <Icon aria-hidden className="size-5 text-primary" />
               <span className="font-semibold">{title}</span>
               <span className="text-xs text-muted-foreground">{text}</span>

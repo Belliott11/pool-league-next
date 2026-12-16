@@ -1,4 +1,5 @@
 import { Vote as VoteIcon } from "lucide-react"
+import { pulse } from "@/lib/feel"
 import { useCallback, useEffect, useState } from "react"
 import { IdentityPrompt } from "@/components/WhoAmI"
 import { Button } from "@/components/ui/button"
@@ -33,8 +34,9 @@ export function PickEmCard({ state }: { state: PooleanState }) {
   const standings = pickemStandings(state, votes)
   if (open.length === 0 && standings.rows.length === 0) return <PropOnly state={state} />
   const mine = (gameId: string) => votes.find((v) => v.gameId === gameId && v.voter === me)?.pick
-  const vote = async (gameId: string, pick: Side) => {
+  const vote = async (gameId: string, pick: Side, el?: Element) => {
     if (!me || busy) return
+    pulse(el) // the call lands where you tapped (2026-12-16)
     setBusy(true)
     // Show the vote at once; the next refresh confirms it.
     setVotes((cur) => [...cur.filter((v) => !(v.gameId === gameId && v.voter === me)), { gameId, voter: me, pick }])
@@ -60,7 +62,7 @@ export function PickEmCard({ state }: { state: PooleanState }) {
             {refused === g.id && <p role="alert" className="text-xs text-destructive">That vote was made on another phone, so only that phone can change it.</p>}
             <div className="grid grid-cols-2 gap-2">
               {(["A", "B"] as const).map((side) => (
-                <Button key={side} variant="outline" disabled={!me} aria-pressed={picked === side} className={cn("h-auto min-h-11 whitespace-normal py-2", picked === side && "border-primary bg-primary text-primary-foreground")} onClick={() => void vote(g.id, side)}>
+                <Button key={side} variant="outline" disabled={!me} aria-pressed={picked === side} className={cn("h-auto min-h-11 whitespace-normal py-2", picked === side && "border-primary bg-primary text-primary-foreground")} onClick={(e) => void vote(g.id, side, e.currentTarget)}>
                   {names(side === "A" ? g.teamA : g.teamB)}
                 </Button>
               ))}
@@ -133,8 +135,9 @@ export function LivePickem({ state, game }: { state: PooleanState; game: Poolean
   if (!client || !open) return null
   const picked = votes.find((v) => v.voter === me)?.pick
   const count = (side: Side) => votes.filter((v) => v.pick === side).length
-  const vote = async (pick: Side) => {
+  const vote = async (pick: Side, el?: Element) => {
     if (!me) return
+    pulse(el)
     setVotes((cur) => [...cur.filter((v) => v.voter !== me), { gameId: game.id, voter: me, pick }])
     const ok = await castVote(client, game.id, me, pick)
     setRefused(!ok)
@@ -150,7 +153,7 @@ export function LivePickem({ state, game }: { state: PooleanState; game: Poolean
       {refused && <p role="alert" className="text-xs text-destructive">That vote was made on another phone, so only that phone can change it.</p>}
       <div className="grid grid-cols-2 gap-2">
         {(["A", "B"] as const).map((side) => (
-          <Button key={side} variant="outline" disabled={!me} aria-pressed={picked === side} className={cn("h-auto min-h-11 whitespace-normal py-2", picked === side && "border-primary bg-primary text-primary-foreground")} onClick={() => void vote(side)}>
+          <Button key={side} variant="outline" disabled={!me} aria-pressed={picked === side} className={cn("h-auto min-h-11 whitespace-normal py-2", picked === side && "border-primary bg-primary text-primary-foreground")} onClick={(e) => void vote(side, e.currentTarget)}>
             {names(side === "A" ? game.teamA : game.teamB)}
           </Button>
         ))}
