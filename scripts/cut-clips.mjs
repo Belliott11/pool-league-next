@@ -126,17 +126,17 @@ const served = (origin, key) => {
   const head = curl(["-I", "-o", "/dev/null", "-w", "%{http_code}", `${origin}/${key}`]).toString()
   if (head !== "200") throw new Error(`${key} uploaded but the public link answered ${head}`)
 }
-// The light copy of a cut that a tile or a header loops silently (2026-12-13): 720 lines since 2026-12-16 (480 before) at a lower bitrate, no sound (the recordings
+// The light copy of a cut that a tile or a header loops silently (2026-12-13): 480 lines at a lower bitrate (720 for a few hours on 2026-12-16), no sound (the recordings
 // have none), a keyframe every second like the cut. About a third of the cut's size and hard to tell apart at a tile's size; a tap
 // still plays the cut. Same length and start as the cut, so every time on the site holds for both. Listed in src/data/clip-loops.json
 // by the cut's key; LOOP_STYLE bumps when the look changes, so the next run makes them all again.
 const LOOPS = path.join(root, "src/data/clip-loops.json")
-const LOOP_STYLE = 3 // 3: 60 frames a second, from the cut. 2 2 (2026-12-16): 720 lines (the recording's own size) at a better bitrate, for sharp tiles on phone screens
+const LOOP_STYLE = 4 // 4 (2026-12-16): back to 480 lines and at most 500 kbps, 60 frames a second from the cut, so phones load tiles light. 3: 720 lines at 60. 2: 720 lines at 30
 const loops = fs.existsSync(LOOPS) ? JSON.parse(fs.readFileSync(LOOPS, "utf8")) : {}
 const loopPath = (cut) => cut.replace(/\.mp4$/, `-loop${LOOP_STYLE}.mp4`)
 const makeLoop = (cut, out) =>
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", cut, "-vf", "scale=-2:'min(720,ih)':flags=lanczos,setsar=1", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "26",
-    "-maxrate", "1200k", "-bufsize", "2400k", "-pix_fmt", "yuv420p", "-g", "60", "-movflags", "+faststart", out])
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", cut, "-vf", "scale=-2:'min(480,ih)':flags=lanczos,setsar=1", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "30",
+    "-maxrate", "500k", "-bufsize", "1000k", "-pix_fmt", "yuv420p", "-g", "60", "-movflags", "+faststart", out])
 // The follow camera as ffmpeg filters: crop to 1/zoom of the picture, centred on the path (straight lines between its points, a point every
 // 0.2 s of cut time) and kept inside the picture, then scaled back up. `at` gives a still crop at one moment instead (the picture of the play).
 const along = (path, k) => {

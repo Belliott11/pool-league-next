@@ -181,7 +181,7 @@ than `LOOP_MAX` (640 px), so a phone's tiles and header download a third as much
 New cuts get theirs as they are cut; `npm run cut-clips -- --loops` makes only the missing ones, from the uploaded cuts.
 Higher quality (2026-12-16, asked: "make everything higher res"): the recordings are only 1280x720 at about 1 Mbps (checked with ffprobe on
 all five), so nothing can be sharper than that; what changed is our own squeezing. Cuts keep the recording's size at CRF 19 (capped at
-4 Mbps, about 2 MB for 10 s, was CRF 28 capped at 900 kbps), loops are 720 lines at CRF 26 (`LOOP_STYLE` 2, was 480), pictures are the
+4 Mbps, about 2 MB for 10 s, was CRF 28 capped at 900 kbps), loops stay light, 480 lines at CRF 30 capped at 500 kbps (`LOOP_STYLE` 4; 720 lines for a few hours made phones load three times as much, asked 2026-12-16: "will this make everything load slower"), pictures are the
 recording's height at JPEG quality 2 (was 1200 wide at 4), followed cuts and pictures scale back to the recording's height (capped at
 1080, `lines`), vertical videos are 1080x1920 (`VERTICAL_STYLE` 6, every size times `K` 1.5), and reels encode at CRF 19 up to 6 Mbps.
 `CUT_STYLE` (2) is in each cut's file name (`-c2.mp4`) and `PICTURE_STYLE` (2) is `pstyle` on its clip-shares or clip-posters entry, so a
@@ -191,7 +191,7 @@ would raise all of it with no code change.
 plays are made at 60 by motion interpolation (`SMOOTH`, ffmpeg's minterpolate, after the follow crop and before scaling), about 15 s of
 work per second of video on one core. Each recording's missing cuts and vertical videos are made side by side first (`runParallel`, one
 ffmpeg per core; a failed job leaves no file), and reels make their plays' stretches the same way into `work/reel-src` (named by a hash of
-the stretch). Styles moved to `CUT_STYLE` 3, `LOOP_STYLE` 3, `VERTICAL_STYLE` 7, `TRAILER_STYLE` 9, `MIXTAPE_STYLE` 7, `NIGHT_STYLE` 7, so
+the stretch). Styles moved to `CUT_STYLE` 3, `LOOP_STYLE` 4, `VERTICAL_STYLE` 7, `TRAILER_STYLE` 9, `MIXTAPE_STYLE` 7, `NIGHT_STYLE` 7, so
 everything is remade once. A full remake takes about 3 to 4 hours in Actions: the job may run 355 minutes, and the commit step runs even when
 the cut step times out, so whatever was cut is listed and the next night carries on.
 
