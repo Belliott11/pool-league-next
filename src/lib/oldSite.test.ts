@@ -30,3 +30,16 @@ describe("old site players", () => {
     expect(ids).not.toContain("michael")
   })
 })
+
+// Ben, 2026-12-16: the plain "Michael" was a duplicate of Michael K, who has his own entry ("Michael K is a real guy we should keep
+// ... delete plain Michael"). No name, photo or id for it is left.
+describe("no plain Michael", () => {
+  it("has no name, photo or files for the id michael", async () => {
+    const fs = await import("node:fs")
+    const seasons = JSON.parse(fs.readFileSync("src/data/poolean-seasons.json", "utf8"))
+    expect(Object.keys(seasons.seasons["2026"].names)).not.toContain("michael")
+    for (const f of ["src/lib/players.ts", "src/lib/legacy-core.ts"]) expect(fs.readFileSync(f, "utf8")).not.toMatch(/\bmichael: "michael\.png"/)
+    expect(fs.existsSync("public/photos/michael.png")).toBe(false)
+    expect(fs.existsSync("public/photos/sm/michael.webp")).toBe(false)
+  })
+})
