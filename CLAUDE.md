@@ -73,7 +73,7 @@ The Poolean theme (`data-accent="poolean"` in index.css: Adam's blue #0B63D6 and
 
 - No em dashes in any site text. Avoid "worst" style labels (one exception, asked 2026-11-27: the voted award is called "Worst Duo"). Use they/them for anyone whose pronouns are not stated (the regulars are
   he, Kayla is she).
-- Before pushing: `npx tsc -p tsconfig.app.json --noEmit`, `npx vitest run`, `npm run build`. After pushing to `main`, check the deploy
+- Push finished work to `main` without asking (Ben, 2026-12-16: "always push"). Before pushing: `npx tsc -p tsconfig.app.json --noEmit`, `npx vitest run`, `npm run build`. After pushing to `main`, check the deploy
   run passed before saying anything is live. If it fails with "No artifacts named github-pages were found", rerun it.
 - League data is one `league_state` row in Supabase project `cthhlwvhmpvthpkivwps`; `league_state_history` holds snapshots. Read it over
   REST with the anon key in `public/cloud-config.json` (never print the key). Before changing or deleting league data: ask first, insert
