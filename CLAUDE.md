@@ -185,6 +185,13 @@ recording's height at JPEG quality 2 (was 1200 wide at 4), followed cuts and pic
 `CUT_STYLE` (2) is in each cut's file name (`-c2.mp4`) and `PICTURE_STYLE` (2) is `pstyle` on its clip-shares or clip-posters entry, so a
 cut or picture made under an older style is made again. A sharper recording (uploaded at 1080 or 4K, not shrunk by the phone's picker)
 would raise all of it with no code change.
+60 fps (2026-12-16, asked: "the videos need a fps boost"): the recordings are 30 fps, so cuts, loops, vertical videos and every reel's
+plays are made at 60 by motion interpolation (`SMOOTH`, ffmpeg's minterpolate, after the follow crop and before scaling), about 15 s of
+work per second of video on one core. Each recording's missing cuts and vertical videos are made side by side first (`runParallel`, one
+ffmpeg per core; a failed job leaves no file), and reels make their plays' stretches the same way into `work/reel-src` (named by a hash of
+the stretch). Styles moved to `CUT_STYLE` 3, `LOOP_STYLE` 3, `VERTICAL_STYLE` 7, `TRAILER_STYLE` 9, `MIXTAPE_STYLE` 7, `NIGHT_STYLE` 7, so
+everything is remade once. A full remake takes about 3 to 4 hours in Actions: the job may run 355 minutes, and the commit step runs even when
+the cut step times out, so whatever was cut is listed and the next night carries on.
 
 ### Share links and pictures
 

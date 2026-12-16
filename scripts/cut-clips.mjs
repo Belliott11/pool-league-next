@@ -65,7 +65,7 @@ const manifest = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 
 // Higher quality (2026-12-16, asked: "make everything higher res"): the recordings are 1280x720 at about 1 Mbps, so cuts keep their
 // full size at near-lossless settings instead of being squeezed to 900 kbps, and nothing is made smaller than the recording.
 // CUT_STYLE is in each cut's file name (-c<style>.mp4); a cut made under an older style is cut again (its loop and picture follow).
-const CUT_STYLE = 2
+const CUT_STYLE = 3 // 3 (2026-12-16): 60 frames a second (SMOOTH). 2: full quality
 const PICTURE_STYLE = 2
 const current = (key) => !!manifest[key] && manifest[key].endsWith(`-c${CUT_STYLE}.mp4`)
 const todo = plan.filter((c) => !current(c.key))
@@ -96,7 +96,7 @@ const hasPicture = (c) => { const e = c.shareable ? shares[c.id] : posters[c.id]
 const needPoster = plan.filter((c) => !hasPicture(c) && (manifest[c.key] || todo.includes(c)))
 // A shareable clip that knows where the play is (a follow path, or the editor's crop) also gets a vertical video for Instagram stories and
 // reels: 9:16, following the play across, with sound and a caption. Made again when the cut changes or VERTICAL_STYLE is bumped.
-const VERTICAL_STYLE = 6 // 6 (2026-12-16): 1080 by 1920, Instagram's own size, at a better bitrate. 5 5 (2026-12-15): branded POOLEAN and poolean.net, not Intel. 4 (2026-12-10): the editor's zoom, not a fixed 80% of the height
+const VERTICAL_STYLE = 7 // 7 (2026-12-16): 60 frames a second. 6 6 (2026-12-16): 1080 by 1920, Instagram's own size, at a better bitrate. 5 5 (2026-12-15): branded POOLEAN and poolean.net, not Intel. 4 (2026-12-10): the editor's zoom, not a fixed 80% of the height
 const canVertical = (c) => c.shareable && !c.still && (c.follow || c.frameX !== null) // a still is a picture, never a video
 const needVertical = plan.filter((c) => canVertical(c) && (manifest[c.key] || todo.includes(c)) && (!shares[c.id]?.vertical || shares[c.id].key !== c.key || shares[c.id].vstyle !== VERTICAL_STYLE))
 const findAccount = () => {
@@ -131,12 +131,12 @@ const served = (origin, key) => {
 // still plays the cut. Same length and start as the cut, so every time on the site holds for both. Listed in src/data/clip-loops.json
 // by the cut's key; LOOP_STYLE bumps when the look changes, so the next run makes them all again.
 const LOOPS = path.join(root, "src/data/clip-loops.json")
-const LOOP_STYLE = 2 // 2 (2026-12-16): 720 lines (the recording's own size) at a better bitrate, for sharp tiles on phone screens
+const LOOP_STYLE = 3 // 3: 60 frames a second, from the cut. 2 2 (2026-12-16): 720 lines (the recording's own size) at a better bitrate, for sharp tiles on phone screens
 const loops = fs.existsSync(LOOPS) ? JSON.parse(fs.readFileSync(LOOPS, "utf8")) : {}
 const loopPath = (cut) => cut.replace(/\.mp4$/, `-loop${LOOP_STYLE}.mp4`)
 const makeLoop = (cut, out) =>
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", cut, "-vf", "scale=-2:'min(720,ih)':flags=lanczos,setsar=1", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "26",
-    "-maxrate", "1200k", "-bufsize", "2400k", "-pix_fmt", "yuv420p", "-g", "30", "-movflags", "+faststart", out])
+    "-maxrate", "1200k", "-bufsize", "2400k", "-pix_fmt", "yuv420p", "-g", "60", "-movflags", "+faststart", out])
 // The follow camera as ffmpeg filters: crop to 1/zoom of the picture, centred on the path (straight lines between its points, a point every
 // 0.2 s of cut time) and kept inside the picture, then scaled back up. `at` gives a still crop at one moment instead (the picture of the play).
 const along = (path, k) => {
@@ -161,13 +161,27 @@ const followCrop = (f, at) => {
   const y = p ? String(p.y) : along(f.path, "y")
   return `crop=w=trunc(iw/${f.zoom}/2)*2:h=trunc(ih/${f.zoom}/2)*2:x='clip(iw*(${x})-ow/2,0,iw-ow)':y='clip(ih*(${y})-oh/2,0,ih-oh)'`
 }
+// 60 frames a second (asked 2026-12-16: "the videos need a fps boost"): the recordings are 30, so every second frame is built from its
+// neighbours by motion (ffmpeg's minterpolate). Applied after a crop and before scaling up, where it has the fewest pixels to move. It is
+// slow (about 15 s of work a second of video, one core each), so the cuts, vertical videos and reel stretches run on every core at once.
+const SMOOTH = "minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
+const PAR = Math.max(1, os.cpus().length)
+// Runs ffmpeg argument lists side by side, PAR at a time, and waits for all. A failed one leaves no file, so the caller's own run of
+// the same command (which skips a file that exists) tries it again and shows the error.
+function runParallel(jobs) {
+  if (!jobs.length) return
+  const code = `const {spawn}=require("child_process"),fs=require("fs");const jobs=JSON.parse(fs.readFileSync(0,"utf8"));let i=0,live=0;` +
+    `const next=()=>{if(i>=jobs.length&&!live)process.exit(0);while(live<${PAR}&&i<jobs.length){const a=jobs[i++];live++;` +
+    `spawn("ffmpeg",a,{stdio:"ignore"}).on("close",(c)=>{if(c)fs.rmSync(a[a.length-1],{force:true});live--;next()})}};next()`
+  execFileSync("node", ["-e", code], { input: JSON.stringify(jobs), stdio: ["pipe", "inherit", "inherit"] })
+}
 // The vertical frame's height as a share of the recording's: the editor's zoom (the same player size they framed), never wider than 80%
 // of the height, and not tighter than 40% so the picture is not blown up past about three times.
 const vShare = (zoom) => Math.min(0.8, Math.max(0.4, 1 / (zoom || 1.25)))
 const vCrop = (x, y, zoom) => `crop=w=trunc(ih*${vShare(zoom).toFixed(3)}*9/16/2)*2:h=trunc(ih*${vShare(zoom).toFixed(3)}/2)*2:x='clip(iw*(${x})-ow/2,0,iw-ow)':y='clip(ih*(${y})-oh/2,0,ih-oh)'`
 // The vertical video: the editor's zoom of the recording's height (vShare), 9/16 of that wide, centred on the play (the follow path, or
 // the editor's crop held still), 720 by 1280, with the site's name at the top and what, who and when at the bottom. Keeps the sound.
-function makeVertical(c, local, out) {
+function verticalJob(c, local, out) {
   const fonts = path.join(root, "scripts/og-fonts")
   const tmp = fs.mkdtempSync(path.join(work, "v-"))
   const text = (name, s) => (fs.writeFileSync(path.join(tmp, name), s), path.join(tmp, name))
@@ -181,6 +195,7 @@ function makeVertical(c, local, out) {
   const vf = [
     // At the editor's zoom (vShare), following the play up and down as well as across.
     vCrop(x, y, c.follow?.zoom),
+    SMOOTH,
     "scale=1080:1920:flags=lanczos,setsar=1",
     "eq=contrast=1.05:saturation=1.15",
     `drawbox=x=0:y=0:w=iw:h=${k(110)}:color=black@0.35:t=fill`,
@@ -190,11 +205,19 @@ function makeVertical(c, local, out) {
     `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Bold.ttf")}:textfile=${text("title.txt", title.text)}:fontcolor=white:fontsize=${title.size}:line_spacing=${title.step - title.size}:x=${k(40)}:y=h-${k(205) + extra}`,
     `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Regular.ttf")}:textfile=${text("date.txt", `${day}   poolean.net`)}:fontcolor=white@0.85:fontsize=${k(30)}:x=${k(42)}:y=h-${k(135)}`,
   ].join(",")
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(c.start), "-i", local, "-t", String(Math.max(0.5, c.end - c.start)), "-vf", vf,
-    "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "8000k", "-bufsize", "16000k", "-pix_fmt", "yuv420p", "-r", "30",
-    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out])
-  fs.rmSync(tmp, { recursive: true })
+  return ["-v", "error", "-y", "-ss", String(c.start), "-i", local, "-t", String(Math.max(0.5, c.end - c.start)), "-vf", vf,
+    "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "8000k", "-bufsize", "16000k", "-pix_fmt", "yuv420p", "-r", "60", "-g", "60",
+    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out]
 }
+function makeVertical(c, local, out) {
+  if (!fs.existsSync(out)) execFileSync("ffmpeg", verticalJob(c, local, out))
+}
+// A cut: the clip's stretch at 60 frames a second, a keyframe every second so a tap seeks at once. A followed clip has the follow camera
+// cut into it, scaled back to the recording's height.
+const cutJob = (c, local, out) => ["-v", "error", "-y", "-ss", String(c.start), "-i", local, "-t", String(Math.max(0.5, c.end - c.start)),
+  "-vf", c.follow ? `${followCrop(c.follow)},${SMOOTH},scale=-2:${lines(local)}:flags=lanczos,setsar=1` : SMOOTH,
+  "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "4000k", "-bufsize", "8000k", "-pix_fmt", "yuv420p", "-r", "60", "-g", "60",
+  "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out]
 const save = (file, data) => fs.writeFileSync(file, JSON.stringify(Object.fromEntries(Object.entries(data).sort()), null, 1) + "\n")
 // The recording's height in lines, capped at 1080: a followed cut or a picture is scaled back up to it, never past the real detail.
 const heights = new Map()
@@ -239,16 +262,17 @@ const byRec = Map.groupBy([...new Set(loopsOnly ? [] : picturesOnly ? needPoster
 let done = 0
 for (const [url, clips] of byRec) {
   const { file, local, dir, origin } = sourceOf(url)
+  const nameOf = (c) => `${file.replace(/\.[^.]+$/, "")}_${c.start}-${c.end}${c.follow ? `_f${c.key.split("|f")[1]}` : ""}-c${CUT_STYLE}` // a followed cut has its own name
+  // The slow part first, on every core: this recording's cuts and vertical videos. The loop below finds them made.
+  if (!picturesOnly) runParallel(clips.flatMap((c) => [
+    ...(todo.includes(c) && !fs.existsSync(path.join(work, `${nameOf(c)}.mp4`)) ? [cutJob(c, local, path.join(work, `${nameOf(c)}.mp4`))] : []),
+    ...(needVertical.includes(c) && c.shareable && !fs.existsSync(path.join(work, `${nameOf(c)}_v.mp4`)) ? [verticalJob(c, local, path.join(work, `${nameOf(c)}_v.mp4`))] : []),
+  ]))
   for (const c of clips) {
-    const name = `${file.replace(/\.[^.]+$/, "")}_${c.start}-${c.end}${c.follow ? `_f${c.key.split("|f")[1]}` : ""}-c${CUT_STYLE}` // a followed cut has its own name
+    const name = nameOf(c)
     if (!picturesOnly && todo.includes(c)) {
       const out = path.join(work, `${name}.mp4`)
-      // About 1 MB for 10 seconds: capped near the recordings' own bitrate, a keyframe every second so a tap seeks at once.
-      // A followed clip has the follow camera cut into it (1280 by 720 after the zoom, from recordings of 1080 lines or more).
-      const vf = c.follow ? ["-vf", `${followCrop(c.follow)},scale=-2:${lines(local)}:flags=lanczos,setsar=1`] : []
-      if (!fs.existsSync(out)) execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(c.start), "-i", local, "-t", String(Math.max(0.5, c.end - c.start)), ...vf,
-        "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "4000k", "-bufsize", "8000k", "-pix_fmt", "yuv420p", "-g", "30",
-        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out])
+      if (!fs.existsSync(out)) execFileSync("ffmpeg", cutJob(c, local, out))
       const key = `clips/${dir}/${name}.mp4`
       if (!dry) {
         upload(out, key, "video/mp4")
@@ -340,7 +364,7 @@ if (picturesOnly) (console.log(`\n${needPoster.length} pictures; commit src/data
 // and which play of how many), a different transition into each one, and an end card with the site's address. No sound. Listed in
 // src/data/trailer.json for the site. TRAILER_LOOK=1 makes it again with the same plays (to try a new look).
 const TRAILER = path.join(root, "src/data/trailer.json")
-const TRAILER_STYLE = 8 // 8 (2026-12-16): higher quality encode. 7 7 (2026-12-15): branded POOLEAN and poolean.net. bump when the look changes, so the next run makes it again
+const TRAILER_STYLE = 9 // 9 (2026-12-16): 60 frames a second. 8 8 (2026-12-16): higher quality encode. 7 7 (2026-12-15): branded POOLEAN and poolean.net. bump when the look changes, so the next run makes it again
 const plays = (fs.existsSync(trailerFile) ? JSON.parse(fs.readFileSync(trailerFile, "utf8")) : []).filter((p) => manifest[p.key])
 const wanted = plays.map((p) => p.key)
 const had = fs.existsSync(TRAILER) ? JSON.parse(fs.readFileSync(TRAILER, "utf8")) : null
@@ -363,7 +387,7 @@ if (!dry && plays.length >= 3 && stale) {
 // anyone with at least three good plays. Made again when a player's plays change or MIXTAPE_STYLE is bumped. Listed in
 // src/data/mixtapes.json; the Player page has the button.
 const MIXTAPES = path.join(root, "src/data/mixtapes.json")
-const MIXTAPE_STYLE = 6 // 6 (2026-12-16): higher quality encode. 5 5 (2026-12-15): branded POOLEAN and poolean.net. 4: only moments that go well for the player (2026-12-15)
+const MIXTAPE_STYLE = 7 // 7 (2026-12-16): 60 frames a second. 6 6 (2026-12-16): higher quality encode. 5 5 (2026-12-15): branded POOLEAN and poolean.net. 4: only moments that go well for the player (2026-12-15)
 const tapes = (fs.existsSync(mixtapeFile) ? JSON.parse(fs.readFileSync(mixtapeFile, "utf8")) : []).map((t) => ({ ...t, plays: t.plays.filter((p) => manifest[p.key]) })).filter((t) => t.plays.length >= 3)
 const hadTapes = fs.existsSync(MIXTAPES) ? JSON.parse(fs.readFileSync(MIXTAPES, "utf8")) : {}
 if (!dry && tapes.length) {
@@ -399,7 +423,7 @@ if (!dry && tapes.length) {
 // reels that have it). With the voice each play is called over its own stretch (`call`, reelCalls.ts) and the cards say the date and
 // the address. Listed in src/data/night-reels.json (`voice` says whether it talks); the night recap has the buttons.
 const NIGHT_REELS = path.join(root, "src/data/night-reels.json")
-const NIGHT_STYLE = 6 // 6 (2026-12-16): higher quality encode. 5 5 (2026-12-15): branded POOLEAN and poolean.net. 4 (2026-12-10): the vertical copy at the editor's zoom
+const NIGHT_STYLE = 7 // 7 (2026-12-16): 60 frames a second. 6 6 (2026-12-16): higher quality encode. 5 5 (2026-12-15): branded POOLEAN and poolean.net. 4 (2026-12-10): the vertical copy at the editor's zoom
 const hadNights = fs.existsSync(NIGHT_REELS) ? JSON.parse(fs.readFileSync(NIGHT_REELS, "utf8")) : {}
 if (!dry && nights.length) {
   const origin = new URL(plan[0].url).origin
@@ -481,7 +505,7 @@ function makeTrailer(list, urlOf, out, style = {}) {
   const V = !!style.vertical
   // `style.voice`: { open, close } for the cards; each play says its own `call`. Spoken lines are mixed in at the end.
   const voice = style.voice || null
-  const W = V ? 720 : 1280, H = V ? 1280 : 720, FPS = 30, X = 0.5 // size, frame rate, transition length
+  const W = V ? 720 : 1280, H = V ? 1280 : 720, FPS = 60, X = 0.5 // size, frame rate, transition length
   const ky = V ? H / 720 : 1, ks = V ? 0.7 : 1 // where card lines sit, and their size, on the vertical frame
   const capY = V ? 360 : 150, capW = V ? 0.94 : 0.62
   const fonts = path.join(root, "scripts/og-fonts")
@@ -511,19 +535,32 @@ function makeTrailer(list, urlOf, out, style = {}) {
     { font: display, text: head, size: head.length > 14 ? 72 : 92, y: 270 },
     { font: bold, text: sub, size: 44, y: 390 },
   ]), say: voice?.open, moment: 0.6 })
+  // The plays' own reel stretches, cut from the recordings with their follow cameras at 60 frames a second (reelWindow in clipCuts.ts:
+  // a clip's trim can be tight, and the reel should not stop before the basket), all at once on every core. Kept in the work folder by
+  // what they are, so the trailer, a mixtape and a night reel sharing a play make it once.
+  fs.mkdirSync(path.join(work, "reel-src"), { recursive: true })
+  const stretch = (p) => {
+    const rec = sourceOf(p.url).local
+    reelSources.add(rec)
+    const vx = p.reelFollow ? along(p.reelFollow.path, "x") : String(p.x ?? 0.5)
+    const vy = p.reelFollow ? along(p.reelFollow.path, "y") : "0.5"
+    const vf = V
+      ? `${vCrop(vx, vy, p.reelFollow?.zoom)},${SMOOTH},scale=720:1280:flags=lanczos,setsar=1`
+      : p.reelFollow ? `${followCrop(p.reelFollow)},${SMOOTH},scale=1280:720:flags=lanczos,setsar=1` : SMOOTH
+    const args = ["-ss", String(p.reel.start), "-i", rec, "-t", String(Math.max(0.5, p.reel.end - p.reel.start)), "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p"]
+    let h = 0x811c9dc5
+    for (const ch of JSON.stringify(args)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0
+    const file = path.join(work, "reel-src", `${h.toString(36)}.mp4`)
+    reelSources.add(file)
+    return { file, args: ["-v", "error", "-y", ...args, file] }
+  }
+  const stretches = list.map((p) => (p.reel && p.url ? stretch(p) : null))
+  runParallel(stretches.filter((x) => x && !fs.existsSync(x.file)).map((x) => x.args))
   list.forEach((p, i) => {
     const src = path.join(tmp, `src${i}.mp4`)
-    if (p.reel && p.url) {
-      // The play's own reel stretch, cut from the recording with its follow camera (reelWindow in clipCuts.ts): a clip's trim can be
-      // tight, and the reel should not stop before the basket.
-      const rec = sourceOf(p.url).local
-      reelSources.add(rec)
-      const vx = p.reelFollow ? along(p.reelFollow.path, "x") : String(p.x ?? 0.5)
-      const vy = p.reelFollow ? along(p.reelFollow.path, "y") : "0.5"
-      const vf = V
-        ? ["-vf", `${vCrop(vx, vy, p.reelFollow?.zoom)},scale=720:1280:flags=lanczos,setsar=1`]
-        : p.reelFollow ? ["-vf", `${followCrop(p.reelFollow)},scale=1280:720:flags=lanczos,setsar=1`] : []
-      ff(["-ss", String(p.reel.start), "-i", rec, "-t", String(Math.max(0.5, p.reel.end - p.reel.start)), ...vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", src])
+    if (stretches[i]) {
+      if (!fs.existsSync(stretches[i].file)) execFileSync("ffmpeg", stretches[i].args)
+      fs.copyFileSync(stretches[i].file, src)
     } else curl(["-o", src, urlOf(p.key)])
     const dur = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src]).toString().trim())
     // The whole reel stretch at normal speed: from 3 s before the logged moment (or the editor's earlier start) to 5 s after it (or past

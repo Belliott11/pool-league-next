@@ -21,6 +21,7 @@ concurrency:
 jobs:
   cut:
     runs-on: ubuntu-latest
+    timeout-minutes: 355 # a full remake at 60 frames a second takes hours; the list is saved below even if the cutting runs out of time
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
@@ -51,10 +52,12 @@ jobs:
             [ -s ".piper/$f" ] || curl -sSfL --retry 3 -o ".piper/$f" "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/ryan/high/$f" || echo "::warning::No voice; night reels stay silent."
           done
       - run: npm run cut-clips
+        timeout-minutes: 320 # leaves time to commit what was made; the next night carries on from there
         env:
           PIPER: python
           PIPER_VOICE: ${{ github.workspace }}/.piper/en_US-ryan-high.onnx
       - name: Commit the list and deploy
+        if: ${{ !cancelled() }} # also after a run that stopped part way, so its finished cuts are kept
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
