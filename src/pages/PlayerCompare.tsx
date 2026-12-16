@@ -97,7 +97,7 @@ export function PlayerCompare({ state, pid }: { state: PooleanState; pid: string
                 </table>
               </div>
             )}
-            <p className="text-xs text-muted-foreground">The better number is in bold. Ratings need 5 filmed games. A gap over a handful of games is a first read, not a verdict.</p>
+            <p className="text-xs text-muted-foreground">The better number is in bold. A gap over a handful of games is a first read, not a verdict.</p>
           </>
         )}
       </div>
