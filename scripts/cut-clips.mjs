@@ -62,7 +62,13 @@ const nightFile = path.join(work, "nights.json")
 execFileSync("npx", ["vitest", "run", "src/lib/clipCuts.plan.test.ts"], { cwd: root, stdio: "ignore", env: { ...process.env, CLIP_STATE: stateFile, CLIP_PLAN: planFile, CLIP_TRAILER: trailerFile, CLIP_MIXTAPES: mixtapeFile, CLIP_NIGHTS: nightFile } })
 const plan = JSON.parse(fs.readFileSync(planFile, "utf8"))
 const manifest = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, "utf8")) : {}
-const todo = plan.filter((c) => !manifest[c.key])
+// Higher quality (2026-12-16, asked: "make everything higher res"): the recordings are 1280x720 at about 1 Mbps, so cuts keep their
+// full size at near-lossless settings instead of being squeezed to 900 kbps, and nothing is made smaller than the recording.
+// CUT_STYLE is in each cut's file name (-c<style>.mp4); a cut made under an older style is cut again (its loop and picture follow).
+const CUT_STYLE = 2
+const PICTURE_STYLE = 2
+const current = (key) => !!manifest[key] && manifest[key].endsWith(`-c${CUT_STYLE}.mp4`)
+const todo = plan.filter((c) => !current(c.key))
 console.log(`${plan.length} clips, ${plan.length - todo.length} already cut, ${todo.length} to cut`)
 // --trailer-preview: make the trailer from the cuts already uploaded, into the work folder, and stop (nothing cut or uploaded).
 if (process.argv.includes("--trailer-preview")) {
@@ -86,11 +92,11 @@ const POSTERS = path.join(root, "src/data/clip-posters.json")
 const posters = fs.existsSync(POSTERS) ? JSON.parse(fs.readFileSync(POSTERS, "utf8")) : {}
 const planIds = new Set(plan.map((c) => c.id))
 for (const id of Object.keys(posters)) if (!planIds.has(id) || shares[id]) delete posters[id]
-const hasPicture = (c) => (c.shareable ? shares[c.id] : posters[c.id])?.key === c.key
+const hasPicture = (c) => { const e = c.shareable ? shares[c.id] : posters[c.id]; return e?.key === c.key && e?.pstyle === PICTURE_STYLE }
 const needPoster = plan.filter((c) => !hasPicture(c) && (manifest[c.key] || todo.includes(c)))
 // A shareable clip that knows where the play is (a follow path, or the editor's crop) also gets a vertical video for Instagram stories and
 // reels: 9:16, following the play across, with sound and a caption. Made again when the cut changes or VERTICAL_STYLE is bumped.
-const VERTICAL_STYLE = 5 // 5 (2026-12-15): branded POOLEAN and poolean.net, not Intel. 4 (2026-12-10): the editor's zoom, not a fixed 80% of the height
+const VERTICAL_STYLE = 6 // 6 (2026-12-16): 1080 by 1920, Instagram's own size, at a better bitrate. 5 5 (2026-12-15): branded POOLEAN and poolean.net, not Intel. 4 (2026-12-10): the editor's zoom, not a fixed 80% of the height
 const canVertical = (c) => c.shareable && !c.still && (c.follow || c.frameX !== null) // a still is a picture, never a video
 const needVertical = plan.filter((c) => canVertical(c) && (manifest[c.key] || todo.includes(c)) && (!shares[c.id]?.vertical || shares[c.id].key !== c.key || shares[c.id].vstyle !== VERTICAL_STYLE))
 const findAccount = () => {
@@ -120,17 +126,17 @@ const served = (origin, key) => {
   const head = curl(["-I", "-o", "/dev/null", "-w", "%{http_code}", `${origin}/${key}`]).toString()
   if (head !== "200") throw new Error(`${key} uploaded but the public link answered ${head}`)
 }
-// The light copy of a cut that a tile or a header loops silently (2026-12-13): 480 lines at a lower bitrate, no sound (the recordings
+// The light copy of a cut that a tile or a header loops silently (2026-12-13): 720 lines since 2026-12-16 (480 before) at a lower bitrate, no sound (the recordings
 // have none), a keyframe every second like the cut. About a third of the cut's size and hard to tell apart at a tile's size; a tap
 // still plays the cut. Same length and start as the cut, so every time on the site holds for both. Listed in src/data/clip-loops.json
 // by the cut's key; LOOP_STYLE bumps when the look changes, so the next run makes them all again.
 const LOOPS = path.join(root, "src/data/clip-loops.json")
-const LOOP_STYLE = 1
+const LOOP_STYLE = 2 // 2 (2026-12-16): 720 lines (the recording's own size) at a better bitrate, for sharp tiles on phone screens
 const loops = fs.existsSync(LOOPS) ? JSON.parse(fs.readFileSync(LOOPS, "utf8")) : {}
 const loopPath = (cut) => cut.replace(/\.mp4$/, `-loop${LOOP_STYLE}.mp4`)
 const makeLoop = (cut, out) =>
-  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", cut, "-vf", "scale=-2:480:flags=lanczos,setsar=1", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "30",
-    "-maxrate", "500k", "-bufsize", "1000k", "-pix_fmt", "yuv420p", "-g", "30", "-movflags", "+faststart", out])
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", cut, "-vf", "scale=-2:'min(720,ih)':flags=lanczos,setsar=1", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "26",
+    "-maxrate", "1200k", "-bufsize", "2400k", "-pix_fmt", "yuv420p", "-g", "30", "-movflags", "+faststart", out])
 // The follow camera as ffmpeg filters: crop to 1/zoom of the picture, centred on the path (straight lines between its points, a point every
 // 0.2 s of cut time) and kept inside the picture, then scaled back up. `at` gives a still crop at one moment instead (the picture of the play).
 const along = (path, k) => {
@@ -169,25 +175,33 @@ function makeVertical(c, local, out) {
   const y = c.follow ? along(c.follow.path, "y") : "0.5"
   const day = new Date(`${c.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
   // The title (a hand-written caption when there is one) wrapped to the frame; a longer one grows the bar upward.
-  const title = fitCaption(c.title, 640, 48, 3), extra = (title.lines - 1) * title.step
+  // 1080 by 1920 since 2026-12-16 (was 720 by 1280): every size below is the old one times K, so the layout is unchanged.
+  const K = 1.5, k = (n) => Math.round(n * K)
+  const title = fitCaption(c.title, k(640), k(48), 3), extra = (title.lines - 1) * title.step
   const vf = [
     // At the editor's zoom (vShare), following the play up and down as well as across.
     vCrop(x, y, c.follow?.zoom),
-    "scale=720:1280:flags=lanczos,setsar=1",
+    "scale=1080:1920:flags=lanczos,setsar=1",
     "eq=contrast=1.05:saturation=1.15",
-    `drawbox=x=0:y=0:w=iw:h=110:color=black@0.35:t=fill`,
-    `drawtext=fontfile=${path.join(fonts, "Anybody-Display.ttf")}:textfile=${text("brand.txt", "POOLEAN")}:fontcolor=white:fontsize=38:x=(w-text_w)/2:y=40`,
-    `drawbox=x=0:y=ih-${230 + extra}:w=iw:h=${170 + extra}:color=black@0.5:t=fill`,
-    `drawbox=x=0:y=ih-${230 + extra}:w=10:h=${170 + extra}:color=0x2f7de1:t=fill`,
-    `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Bold.ttf")}:textfile=${text("title.txt", title.text)}:fontcolor=white:fontsize=${title.size}:line_spacing=${title.step - title.size}:x=40:y=h-${205 + extra}`,
-    `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Regular.ttf")}:textfile=${text("date.txt", `${day}   poolean.net`)}:fontcolor=white@0.85:fontsize=30:x=42:y=h-135`,
+    `drawbox=x=0:y=0:w=iw:h=${k(110)}:color=black@0.35:t=fill`,
+    `drawtext=fontfile=${path.join(fonts, "Anybody-Display.ttf")}:textfile=${text("brand.txt", "POOLEAN")}:fontcolor=white:fontsize=${k(38)}:x=(w-text_w)/2:y=${k(40)}`,
+    `drawbox=x=0:y=ih-${k(230) + extra}:w=iw:h=${k(170) + extra}:color=black@0.5:t=fill`,
+    `drawbox=x=0:y=ih-${k(230) + extra}:w=${k(10)}:h=${k(170) + extra}:color=0x2f7de1:t=fill`,
+    `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Bold.ttf")}:textfile=${text("title.txt", title.text)}:fontcolor=white:fontsize=${title.size}:line_spacing=${title.step - title.size}:x=${k(40)}:y=h-${k(205) + extra}`,
+    `drawtext=fontfile=${path.join(fonts, "HankenGrotesk-Regular.ttf")}:textfile=${text("date.txt", `${day}   poolean.net`)}:fontcolor=white@0.85:fontsize=${k(30)}:x=${k(42)}:y=h-${k(135)}`,
   ].join(",")
   execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(c.start), "-i", local, "-t", String(Math.max(0.5, c.end - c.start)), "-vf", vf,
-    "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "2500k", "-bufsize", "5000k", "-pix_fmt", "yuv420p", "-r", "30",
-    "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", out])
+    "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "8000k", "-bufsize", "16000k", "-pix_fmt", "yuv420p", "-r", "30",
+    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out])
   fs.rmSync(tmp, { recursive: true })
 }
 const save = (file, data) => fs.writeFileSync(file, JSON.stringify(Object.fromEntries(Object.entries(data).sort()), null, 1) + "\n")
+// The recording's height in lines, capped at 1080: a followed cut or a picture is scaled back up to it, never past the real detail.
+const heights = new Map()
+function lines(local) {
+  if (!heights.has(local)) heights.set(local, Math.min(1080, Number(execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height", "-of", "csv=p=0", local]).toString().trim()) || 720))
+  return heights.get(local)
+}
 function sourceOf(url) {
   const file = decodeURIComponent(new URL(url).pathname.split("/").pop())
   let local = process.env.CLIP_SOURCES ? path.join(process.env.CLIP_SOURCES, file) : ""
@@ -226,15 +240,15 @@ let done = 0
 for (const [url, clips] of byRec) {
   const { file, local, dir, origin } = sourceOf(url)
   for (const c of clips) {
-    const name = `${file.replace(/\.[^.]+$/, "")}_${c.start}-${c.end}${c.follow ? `_f${c.key.split("|f")[1]}` : ""}` // a followed cut has its own name
+    const name = `${file.replace(/\.[^.]+$/, "")}_${c.start}-${c.end}${c.follow ? `_f${c.key.split("|f")[1]}` : ""}-c${CUT_STYLE}` // a followed cut has its own name
     if (!picturesOnly && todo.includes(c)) {
       const out = path.join(work, `${name}.mp4`)
       // About 1 MB for 10 seconds: capped near the recordings' own bitrate, a keyframe every second so a tap seeks at once.
       // A followed clip has the follow camera cut into it (1280 by 720 after the zoom, from recordings of 1080 lines or more).
-      const vf = c.follow ? ["-vf", `${followCrop(c.follow)},scale=1280:720:flags=lanczos,setsar=1`] : []
+      const vf = c.follow ? ["-vf", `${followCrop(c.follow)},scale=-2:${lines(local)}:flags=lanczos,setsar=1`] : []
       if (!fs.existsSync(out)) execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(c.start), "-i", local, "-t", String(Math.max(0.5, c.end - c.start)), ...vf,
-        "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-maxrate", "900k", "-bufsize", "1800k", "-pix_fmt", "yuv420p", "-g", "30",
-        "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", out])
+        "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "4000k", "-bufsize", "8000k", "-pix_fmt", "yuv420p", "-g", "30",
+        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out])
       const key = `clips/${dir}/${name}.mp4`
       if (!dry) {
         upload(out, key, "video/mp4")
@@ -255,16 +269,16 @@ for (const [url, clips] of byRec) {
     if (needPoster.includes(c) && !hasPicture(c)) {
       const pic = path.join(work, `${name}.jpg`)
       const crop = c.follow ? `${followCrop(c.follow, c.time - c.start)},` : ""
-      execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(c.time), "-i", local, "-frames:v", "1", "-vf", `${crop}scale=1200:-2`, "-q:v", "4", pic])
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(c.time), "-i", local, "-frames:v", "1", "-vf", `${crop}scale=-2:${lines(local)}:flags=lanczos`, "-q:v", "2", pic])
       const key = `clips/${dir}/${name}.jpg`
       if (!dry) {
         upload(pic, key, "image/jpeg")
         served(origin, key)
         if (c.shareable) {
-          shares[c.id] = { key: c.key, title: c.title, poster: key }
+          shares[c.id] = { key: c.key, title: c.title, poster: key, pstyle: PICTURE_STYLE }
           save(SHARES, shares)
         } else {
-          posters[c.id] = { key: c.key, poster: key }
+          posters[c.id] = { key: c.key, poster: key, pstyle: PICTURE_STYLE }
           save(POSTERS, posters)
         }
         fs.rmSync(pic)
@@ -326,7 +340,7 @@ if (picturesOnly) (console.log(`\n${needPoster.length} pictures; commit src/data
 // and which play of how many), a different transition into each one, and an end card with the site's address. No sound. Listed in
 // src/data/trailer.json for the site. TRAILER_LOOK=1 makes it again with the same plays (to try a new look).
 const TRAILER = path.join(root, "src/data/trailer.json")
-const TRAILER_STYLE = 7 // 7 (2026-12-15): branded POOLEAN and poolean.net. bump when the look changes, so the next run makes it again
+const TRAILER_STYLE = 8 // 8 (2026-12-16): higher quality encode. 7 7 (2026-12-15): branded POOLEAN and poolean.net. bump when the look changes, so the next run makes it again
 const plays = (fs.existsSync(trailerFile) ? JSON.parse(fs.readFileSync(trailerFile, "utf8")) : []).filter((p) => manifest[p.key])
 const wanted = plays.map((p) => p.key)
 const had = fs.existsSync(TRAILER) ? JSON.parse(fs.readFileSync(TRAILER, "utf8")) : null
@@ -349,7 +363,7 @@ if (!dry && plays.length >= 3 && stale) {
 // anyone with at least three good plays. Made again when a player's plays change or MIXTAPE_STYLE is bumped. Listed in
 // src/data/mixtapes.json; the Player page has the button.
 const MIXTAPES = path.join(root, "src/data/mixtapes.json")
-const MIXTAPE_STYLE = 5 // 5 (2026-12-15): branded POOLEAN and poolean.net. 4: only moments that go well for the player (2026-12-15)
+const MIXTAPE_STYLE = 6 // 6 (2026-12-16): higher quality encode. 5 5 (2026-12-15): branded POOLEAN and poolean.net. 4: only moments that go well for the player (2026-12-15)
 const tapes = (fs.existsSync(mixtapeFile) ? JSON.parse(fs.readFileSync(mixtapeFile, "utf8")) : []).map((t) => ({ ...t, plays: t.plays.filter((p) => manifest[p.key]) })).filter((t) => t.plays.length >= 3)
 const hadTapes = fs.existsSync(MIXTAPES) ? JSON.parse(fs.readFileSync(MIXTAPES, "utf8")) : {}
 if (!dry && tapes.length) {
@@ -385,7 +399,7 @@ if (!dry && tapes.length) {
 // reels that have it). With the voice each play is called over its own stretch (`call`, reelCalls.ts) and the cards say the date and
 // the address. Listed in src/data/night-reels.json (`voice` says whether it talks); the night recap has the buttons.
 const NIGHT_REELS = path.join(root, "src/data/night-reels.json")
-const NIGHT_STYLE = 5 // 5 (2026-12-15): branded POOLEAN and poolean.net. 4 (2026-12-10): the vertical copy at the editor's zoom
+const NIGHT_STYLE = 6 // 6 (2026-12-16): higher quality encode. 5 5 (2026-12-15): branded POOLEAN and poolean.net. 4 (2026-12-10): the vertical copy at the editor's zoom
 const hadNights = fs.existsSync(NIGHT_REELS) ? JSON.parse(fs.readFileSync(NIGHT_REELS, "utf8")) : {}
 if (!dry && nights.length) {
   const origin = new URL(plan[0].url).origin
@@ -481,7 +495,7 @@ function makeTrailer(list, urlOf, out, style = {}) {
     return f
   }
   const ff = (args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args])
-  const enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", String(FPS)]
+  const enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-r", String(FPS)]
   const month = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })
   const year = list.map((p) => p.date).sort().at(-1).slice(0, 4)
   const look = "eq=contrast=1.06:saturation=1.18:brightness=0.01,vignette=PI/5"
@@ -554,7 +568,7 @@ function makeTrailer(list, urlOf, out, style = {}) {
     label = next
     t += parts[k].secs - X
   }
-  const video = ["-c:v", "libx264", "-preset", "slow", "-crf", "23", "-maxrate", "2500k", "-bufsize", "5000k", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+  const video = ["-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
   const cues = voice ? voiceCues(parts, X, tmp) : []
   if (!cues.length) ff([...inputs, "-filter_complex", chain.join(";"), "-map", "[out]", "-an", ...video, out])
   else {
