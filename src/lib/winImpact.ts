@@ -34,26 +34,43 @@ interface Fit {
   size: number
 }
 
+// Each result's players are flattened into index arrays and the weights kept in typed arrays: the same sums in the same order, so
+// the same numbers, about three times as fast (winImpact runs 91 fits; 2026-12-16).
 export function fit(rows: Result[]): Fit {
   const ids = [...new Set(rows.flatMap((r) => [...r.a, ...r.b]))]
   const at = new Map(ids.map((id, i) => [id, i]))
-  const w = new Array(ids.length).fill(0)
+  const m = rows.length
+  const k = ids.length
+  const n = m || 1
+  const aStart = new Int32Array(m + 1)
+  const bStart = new Int32Array(m + 1)
+  const d = new Float64Array(m)
+  const y = new Float64Array(m)
+  for (let r = 0; r < m; r++) {
+    aStart[r + 1] = aStart[r] + rows[r].a.length
+    bStart[r + 1] = bStart[r] + rows[r].b.length
+    d[r] = rows[r].a.length - rows[r].b.length
+    y[r] = rows[r].aWon ? 1 : 0
+  }
+  const A = new Int32Array(rows.flatMap((r) => r.a.map((id) => at.get(id)!)))
+  const B = new Int32Array(rows.flatMap((r) => r.b.map((id) => at.get(id)!)))
+  const w = new Float64Array(k)
+  const g = new Float64Array(k)
   let size = 0
-  const n = rows.length || 1
-  const xs = rows.map((r) => ({ a: r.a.map((i) => at.get(i)!), b: r.b.map((i) => at.get(i)!), d: r.a.length - r.b.length, y: r.aWon ? 1 : 0 }))
   for (let it = 0; it < ITERS; it++) {
-    const g = new Array(ids.length).fill(0)
+    g.fill(0)
     let gs = 0
-    for (const x of xs) {
-      let z = x.d * size
-      for (const i of x.a) z += w[i]
-      for (const i of x.b) z -= w[i]
-      const e = sig(z) - x.y
-      for (const i of x.a) g[i] += e
-      for (const i of x.b) g[i] -= e
-      gs += e * x.d
+    for (let r = 0; r < m; r++) {
+      const a0 = aStart[r], a1 = aStart[r + 1], b0 = bStart[r], b1 = bStart[r + 1]
+      let z = d[r] * size
+      for (let j = a0; j < a1; j++) z += w[A[j]]
+      for (let j = b0; j < b1; j++) z -= w[B[j]]
+      const e = sig(z) - y[r]
+      for (let j = a0; j < a1; j++) g[A[j]] += e
+      for (let j = b0; j < b1; j++) g[B[j]] -= e
+      gs += e * d[r]
     }
-    for (let i = 0; i < w.length; i++) w[i] -= RATE * (g[i] / n + L2 * w[i])
+    for (let i = 0; i < k; i++) w[i] -= RATE * (g[i] / n + L2 * w[i])
     size -= RATE * (gs / n + L2 * size)
   }
   return { w: new Map(ids.map((id, i) => [id, w[i]])), size }

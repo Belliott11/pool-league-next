@@ -444,6 +444,9 @@ Every game page, night recap, the Games home, Hall of Fame, Stats and three Play
 classic layer's deep copy (about 32 ms; its normaliser rewrites every event in place, so a shallow copy would change the page's own
 data), base-ui's tab row measuring the page on mount (the layout only moves), and the first date formatter and string comparison
 (the browser loading its locale data once).
+The win impact model's fit (`fit` in winImpact.ts, run 91 times per `winImpact`: once, 60 resampled seasons, each night checked) keeps
+its players in flat index arrays and typed weights since 2026-12-16: the same sums in the same order, so the same numbers, about three
+times as fast; `winImpactFit.test.ts` holds it to the old fit exactly. Poolean warms it with the written reads.
 Avatars use 160px WebP copies (`public/photos/sm`, `playerThumbUrl`); run `scripts/photo-thumbs.sh` after adding a photo. The league
 data is fetched with a plain request (`fetchPublic` in `src/lib/cloud.ts`) while the database library loads.
 
