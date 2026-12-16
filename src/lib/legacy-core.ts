@@ -898,7 +898,7 @@ function buildGameShareText(game) {
 
 function copyGameShareLink(game, btn) {
   shareOrCopy({
-    title: "Poolean Intel",
+    title: "Poolean",
     text: buildGameShareText(game),
     url: `${SITE}#game=${encodeURIComponent(game.id)}`
   }, btn);
@@ -8655,7 +8655,7 @@ function renderPlayerDetail() {
     : "No games yet";
   const shareBtn = document.getElementById("sharePlayerBtn");
   shareBtn.onclick = () => shareOrCopy({
-    title: "Poolean Intel",
+    title: "Poolean",
     text: row
       ? `${player.name}: ${row.wins}-${row.losses}${row.ties ? `-${row.ties}` : ""}, ${row.twoWayPer25.toFixed(1)} Two-Way/G`
       : player.name,

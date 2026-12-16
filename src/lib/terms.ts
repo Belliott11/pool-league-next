@@ -5,7 +5,7 @@ const TERMS: [name: string, match: RegExp, def: string][] = [
   ["Per game", /[Pp]er game|\/G\b/, "Scaled to an average game's worth of possessions (turns with the ball), so it reads like points per game but stays fair when games run short or long. It is not a plain per-game average."],
   ["Two-way score", /two-way/i, `Offense plus defense in one number, per game. It adds up scoring, shooting, passing and ball security, then stops, steals and blocks against points allowed and times beaten. Higher is better.`],
   ["Two-Way/G", /(?!)/, "Offense plus defense in one number, scaled to an average game. Positive means a player adds more than they give up; the standings rank by it."],
-  ["Backtest pick", /backtest pick/i, "What the model would have picked for a game played before picks were saved, using only the games before it. It checks the model; it never counts as a saved prediction."],
+  ["Pre-game call", /pre-game call/i, "Who the model would have picked for a game, worked out from the games before it only. It checks the model; it never counts as a saved prediction."],
   ["TS%", /\bTS\b/, "True shooting: how many points a player scores per shot, counting threes and free throws, shown as a percentage."],
   ["Filmed game", /filmed|on film/i, "A game logged shot by shot from video. Other games only have a final score."],
   ["Results", /\d+ results|every result/i, "Every game with a recorded score, filmed or not."],

@@ -463,7 +463,7 @@ export function GamePage({ state, update, game, onBack, onStatEntry, onOpenGame,
             <span className="text-muted-foreground">vs.</span>
             <TeamScore state={state} game={game} ids={game.teamB} label="Team B" score={scoreB} />
           </div>
-          {predictionNote(game) && <p className="text-center text-sm text-muted-foreground">{predictionNote(game)}{!game.prediction && <Explain term="Backtest pick" className="ml-1" />}</p>}
+          {predictionNote(game) && <p className="text-center text-sm text-muted-foreground">{predictionNote(game)}{!game.prediction && <Explain term="Pre-game call" className="ml-1" />}</p>}
           <GameSummaryCard state={state} game={game} />
           {!game.liveInProgress && <GameDrama state={state} game={game} />}
         </CardContent>

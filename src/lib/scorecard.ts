@@ -74,12 +74,12 @@ export function predictionNote(g: Game | undefined): string | null {
   if (!g) return null
   const fav = favoriteOf(g)
   if (!g.prediction) {
-    // Nothing was saved in advance: show the backtest call for a past game, labeled as one.
+    // Nothing was saved in advance: show the call the model would have made from earlier games, labeled as worked out afterwards in the glossary.
     const pA = backtestPick(g)
     const winner = winnerOf(g)
     if (pA === undefined || pA === 0.5) return null
     const pick: Side = pA > 0.5 ? "A" : "B"
-    return `Backtest pick: Team ${pick} (${Math.round(Math.max(pA, 1 - pA) * 100)}%), ${winner ? (winner === pick ? "right" : "wrong") : "no result yet"}`
+    return `Pre-game call: Team ${pick} (${Math.round(Math.max(pA, 1 - pA) * 100)}%), ${winner ? (winner === pick ? "right" : "wrong") : "no result yet"}`
   }
   if (!fav) return null
   const pct = Math.round(confidenceOf(g) * 100)

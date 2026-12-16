@@ -59,10 +59,10 @@ export function ScoutingCard({ state, pid, update }: { state: PooleanState; pid:
   return (
     <Panel title="Scouting Card" hint={HINT} tag={card.sample.early ? "Early read" : undefined}>
       {block("strengths", "Strengths", lines(card.strengths, "Nothing sits clearly above the league's middle yet."))}
-      {block("workOn", "Work On", lines(card.workOn, "Nothing sits clearly below the league's middle yet."))}
+      {block("workOn", "Work on", lines(card.workOn, "Nothing sits clearly below the league's middle yet."))}
       {block(
         "guard",
-        `How to Guard ${player.pronouns === "he" ? "Him" : player.pronouns === "she" ? "Her" : "Them"}`,
+        `How to guard ${player.pronouns === "he" ? "him" : player.pronouns === "she" ? "her" : "them"}`,
         card.guard.length === 0 ? (
           <p className="text-sm text-muted-foreground">No clear shot habit yet.</p>
         ) : (
@@ -73,7 +73,7 @@ export function ScoutingCard({ state, pid, update }: { state: PooleanState; pid:
           </ul>
         ),
       )}
-      {block("sample", "Sample Size", <p className="text-sm">{card.sample.text}</p>)}
+      {block("sample", "Sample size", <p className="text-sm">{card.sample.text}</p>)}
     </Panel>
   )
 }

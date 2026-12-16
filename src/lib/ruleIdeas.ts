@@ -190,7 +190,7 @@ export function rulesForAdam(state: PooleanState): string | null {
   if (!notes.length) return null
   const order = (currentRules()?.sections ?? []).map((s) => s.title)
   const sections = [...new Set(notes.map((n) => n.section))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
-  const lines = ["Rule clarifications from Poolean Intel, for the rulebook:", ""]
+  const lines = ["Rule clarifications from Poolean, for the rulebook:", ""]
   for (const s of sections) {
     lines.push(`${s}:`)
     for (const n of notes.filter((x) => x.section === s)) lines.push(`- ${n.text}`)

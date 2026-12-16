@@ -63,3 +63,20 @@ describe("summarizeNight", () => {
     expect(s.players).toEqual([])
   })
 })
+
+// Ben, 2026-12-16 (cleanup): a game stopped early was showing as the night's "Closest" (0-6). Its score is not a final.
+describe("closest and biggest skip games stopped early", () => {
+  it("never picks a stopped-early game", () => {
+    const stopped = { ...liveGame("st", "2026-10-04", ["x"], ["z"], [["z", 3]]), stoppedEarly: true }
+    const s = summarizeNight(
+      state([
+        liveGame("g1", "2026-10-04", ["x"], ["z"], [["x", 3], ["x", 3], ["x", 3], ["x", 3], ["z", 2]]),
+        liveGame("g2", "2026-10-04", ["x"], ["z"], [["z", 3], ["z", 3], ["z", 3], ["x", 2], ["x", 2]]),
+        stopped,
+      ]),
+      "2026-10-04",
+    )
+    expect(s.closest?.id).toBe("g2")
+    expect(s.biggestWin?.id).toBe("g1")
+  })
+})

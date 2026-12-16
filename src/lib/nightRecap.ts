@@ -183,7 +183,9 @@ export function summarizeNight(state: PooleanState, date: string): NightSummary 
   }
 
   const list = [...players.values()].sort((x, y) => y.pts - x.pts || y.wins - x.wins)
-  const finished = games.filter((g) => !g.live && g.winner)
+  // A game stopped early has no final score, so it is never the night's closest or biggest win.
+  const stopped = new Set(state.games.filter((g) => g.date === date && g.stoppedEarly).map((g) => g.id))
+  const finished = games.filter((g) => !g.live && g.winner && !stopped.has(g.id))
   const margin = (g: NightGame) => Math.abs(g.scoreA - g.scoreB)
   const topScorer = list[0] && list[0].pts > 0 ? list[0] : null
   const wins = [...list].sort((x, y) => y.wins - x.wins || y.pts - x.pts)[0]
@@ -215,7 +217,7 @@ export function summarizeNight(state: PooleanState, date: string): NightSummary 
 // The same recap as plain text, for pasting into a group chat.
 export function recapText(s: NightSummary, dateLabel: string, name: (id: string) => string, stories: string[] = []): string {
   const names = (ids: string[]) => ids.map(name).join(", ")
-  const lines = [`Poolean Intel: ${dateLabel}`, `${s.games.length} game${s.games.length === 1 ? "" : "s"}, ${s.totalPoints} points`, ""]
+  const lines = [`Poolean: ${dateLabel}`, `${s.games.length} game${s.games.length === 1 ? "" : "s"}, ${s.totalPoints} points`, ""]
   s.games.forEach((g, i) => lines.push(`Game ${i + 1}${g.live ? " (live)" : ""}: ${names(g.teamA)} ${g.scoreA} - ${g.scoreB} ${names(g.teamB)}`))
   if (s.mvp) lines.push("", `Night MVP: ${name(s.mvp.id)} (two-way ${s.mvp.twoWay.toFixed(1)})`)
   if (s.topScorer) lines.push(`Top scorer${s.topScorers.length > 1 ? "s (tied)" : ""}: ${joinNames(s.topScorers.map((p) => name(p.id)))}, ${s.topScorer.pts} pts`)
