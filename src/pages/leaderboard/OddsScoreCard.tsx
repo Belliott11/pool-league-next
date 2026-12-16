@@ -3,7 +3,8 @@ import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatDateDisplay } from "@/lib/format"
-import { COIN, preGameCalls, scorecard, temperatureCheck } from "@/lib/oddsScore"
+import { COIN, preGameCalls, priorGamesCheck, scorecard, temperatureCheck } from "@/lib/oddsScore"
+import { PRIOR_GAMES } from "@/lib/matchup"
 import type { PooleanState } from "@/lib/types"
 
 const n2 = (x: number) => x.toFixed(2)
@@ -12,6 +13,7 @@ const n2 = (x: number) => x.toFixed(2)
 export function OddsScoreCard({ state }: { state: PooleanState }) {
   const s = useMemo(() => scorecard(state), [state])
   const temp = useMemo(() => temperatureCheck(preGameCalls(state)), [state])
+  const prior = useMemo(() => priorGamesCheck(), [state]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!s.total.games) return null
   const t = s.total
   return (
@@ -53,6 +55,13 @@ export function OddsScoreCard({ state }: { state: PooleanState }) {
           Too sure or too cautious? Pulling each night&apos;s calls by what the earlier nights suggest scores {n2(temp.corrected)} against{" "}
           {n2(temp.plain)} as it is, so the read {temp.corrected < temp.plain ? "would do better corrected: time to look at changing it." : "stays as it is."}
         </p>
+        {prior && (
+          <p className="text-muted-foreground">
+            This season&apos;s ratings lean on last year&apos;s by {PRIOR_GAMES} games. Over this season&apos;s {prior.games} called games{" "}
+            {prior.rows.map((r) => `${r.n} games scores ${n2(r.loss)}`).join(", ")}
+            {prior.best === PRIOR_GAMES ? ", so it stays." : `, so ${prior.best} would do better.`}
+          </p>
+        )}
       </CardContent>
     </Card>
   )

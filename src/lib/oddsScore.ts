@@ -1,4 +1,4 @@
-import { backtestPick } from "@/lib/matchup"
+import { backtestPick, ratingsFromResults, seasonCalls, withPriorGames } from "@/lib/matchup"
 import { timelineOf } from "@/lib/oddsTimeline"
 import { realSeasonsInOrder } from "@/lib/real"
 import type { Game, PooleanState } from "@/lib/types"
@@ -123,4 +123,28 @@ export function temperatureCheck(calls: Call[]): TemperatureCheck {
     }
   }
   return { games: n, plain: n ? plain / n : 0, corrected: n ? corrected / n : 0, last: calls.length >= MIN_FIT_CALLS ? bestTemperature(calls) : 1 }
+}
+
+// Next season's ratings lean on last year's by PRIOR_GAMES games (matchup.ts), untested until next season has games. Once it has
+// MIN_SEASON_CALLS called games, this scores each setting in PRIOR_SWEEP on them (each call from earlier games only).
+export const PRIOR_SWEEP = [2, 4, 6, 8, 12]
+export const MIN_SEASON_CALLS = 10
+export interface PriorGamesCheck {
+  best: number
+  games: number
+  rows: { n: number; loss: number }[]
+}
+export function priorGamesCheck(): PriorGamesCheck | null {
+  if (!ratingsFromResults()) return null
+  if (seasonCalls().length < MIN_SEASON_CALLS) return null
+  let games = 0
+  const rows = PRIOR_SWEEP.map((n) =>
+    withPriorGames(n, () => {
+      const calls = seasonCalls()
+      games = calls.length
+      return { n, loss: calls.reduce((s, c) => s + logLoss(c.p, c.y), 0) / calls.length }
+    }),
+  )
+  const best = rows.reduce((a, b) => (b.loss < a.loss ? b : a)).n
+  return { best, games, rows }
 }

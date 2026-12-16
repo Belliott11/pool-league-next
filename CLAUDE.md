@@ -1138,7 +1138,7 @@ Next season (asked 2026-11-29: no power rankings after summer 2026; change nothi
 Backtest calls for next season's games use only earlier games of it. `powerOf` (captain order, draft board, weighted lottery) and the
 balancer's estimates (`computePooleanReputation` in balance.ts) switch to the rating then, and the wording follows ("rating" for "power
 ranking"; the off-season home's link to Adam's app drops "party power rankings"). `src/lib/nextSeason.test.ts` runs a pretend next
-season on live data. PRIOR_GAMES is untested on real data (there is none yet): check it once next season has a few nights.
+season on live data. PRIOR_GAMES is untested on real data (there is none yet): `priorGamesCheck` (oddsScore.ts, 2026-12-16) sweeps `PRIOR_SWEEP` (2 to 12) over next season's called games once there are `MIN_SEASON_CALLS` (10), shown on the Models tab's How good were the odds? card, and `src/lib/priorGames.test.ts` fails with live data when another setting beats it by 0.01.
 The classic layer's copy of the model (legacy-core.ts) was removed: its `getRealMatchupModel`, `predictRealMatchup` and
 `computeRealMatchupTrackRecord` hand off to matchup.ts. The notes below are from before these changes. At 0-0 the live odds equal that, so every result on record tests it.
 Checked 2026-11-24 on all 44 games with a pre-game call (35 unfilmed results at their opening moment, 9 filmed games at every moment,

@@ -56,6 +56,8 @@ export function blendPct(rank: number, nights: number, rec: IndivRec | undefined
 // results. A player with no games yet this season keeps last year's rating; one with no history at all counts as UNKNOWN_PLAYER_PCT.
 // Until a new season is started, nothing here changes anything.
 export const PRIOR_GAMES = 6
+let priorGamesNow = PRIOR_GAMES
+export const priorGames = () => priorGamesNow
 let newSeasonFrom: string | null = null
 function lastRankingDate(): string {
   let last = ""
@@ -75,7 +77,34 @@ export const ratingsFromResults = () => newSeasonFrom !== null
 export function seasonRating(prior: number, rec: IndivRec | undefined): number {
   if (!rec || rec.gp === 0) return prior
   const fromRecord = Math.max(0, Math.min(100, 50 + 100 * (rec.w / rec.gp - 0.5)))
-  return (PRIOR_GAMES * prior + rec.gp * fromRecord) / (PRIOR_GAMES + rec.gp)
+  return (priorGamesNow * prior + rec.gp * fromRecord) / (priorGamesNow + rec.gp)
+}
+// Runs fn with another PRIOR_GAMES (the check in oddsScore.ts sweeps it), then puts the setting and the caches back.
+export function withPriorGames<T>(n: number, fn: () => T): T {
+  const clear = () => {
+    modelCache = null
+    trackCache = null
+    backtestCache = null
+  }
+  priorGamesNow = n
+  clear()
+  try {
+    return fn()
+  } finally {
+    priorGamesNow = PRIOR_GAMES
+    clear()
+  }
+}
+// This season's games with their backtest calls (each from earlier games only) and who won. Empty before next season starts.
+export function seasonCalls(): { p: number; y: number }[] {
+  if (!newSeasonFrom) return []
+  const calls = backtestAppGames()
+  const out: { p: number; y: number }[] = []
+  appGames.forEach((g, k) => {
+    const p = calls.get(appGameIds[k])
+    if (p !== undefined && g.date >= newSeasonFrom!) out.push({ p, y: g.w === "A" ? 1 : 0 })
+  })
+  return out
 }
 
 function realMatchupFeatures(
