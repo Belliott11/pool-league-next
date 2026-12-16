@@ -603,6 +603,20 @@ Contested" splits the league by shot type, not by player. In Poolean's shared co
 by its shared-stats test. On 2026-12-12 the league made 0.85 open and 0.61 guarded; Ben led guarded (0.80 on
 15), Adam dropped most (1.05 to 0.45).
 
+## Shot choice and shot making, best trios (2026-12-16)
+
+Asked "do all but the pre season ones" from a day's list of ideas.
+- `src/lib/shotQuality.ts`, card `ShotQualityCard` (`src/components/ShotQuality.tsx`) on the Stats page's and the Player page's Shooting
+  tabs after Scoring when guarded: each shot's expected points from its kind (3, close 2 within `CLOSE` 30 or a dunk, far 2) and how
+  guarded it was (open, medium, heavy), each cell leaned on its band and the band on the 2 or 3 by `LEAN` 10 shots. Choice is a game's
+  expected points less the same shots at the league's points a shot; making is points scored less expected. Over
+  `qualifyingGamesForPlayer`, `MIN_SHOTS` 20, italics under `THIN` 40. On 2026-12-16 (even teams): Ben +0.26 choice and +0.86 making,
+  Adam -0.86 and +0.78, Zach +0.17 and -1.17.
+- `src/lib/trios.ts`, card `TriosCard` (`src/components/Trios.tsx`): a view of the Stats page's Matchups block, and "<name>'s trios" on
+  the Player page's Matchups tab. Every three players on the same team over every result (the old site's list, then this site's games),
+  `MIN_GAMES` 3 together, the win rate leaned toward even by `LEAN` 4 games, against the average of the three players' own win rates.
+  Every result counts whatever the filters, like records. On 2026-12-16, 10 trios had 3+ games.
+
 ## Is a 3 worth it?
 
 `src/lib/shotChoice.ts` and the card `src/components/ThreeWorth.tsx` (Leaderboard and Player Shooting tabs): how often a 3 has to go in

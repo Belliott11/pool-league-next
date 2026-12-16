@@ -2,6 +2,7 @@ import { SeasonSwitch } from "@/components/SeasonSwitch"
 import { EvenTeamsCard } from "@/components/EvenTeams"
 import { PanelGroup, ViewTabs } from "@/components/PanelGroup"
 import { ScheduleCard } from "@/components/Schedule"
+import { TriosCard } from "@/components/Trios"
 import { RankBoardCard } from "@/components/RankBoard"
 import { seasonView } from "@/lib/season"
 import { AdvancedReads } from "./leaderboard/AdvancedReads"
@@ -28,6 +29,7 @@ import { DeepDiveCard } from "./leaderboard/DeepDiveCard"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { ShotVolumeCard } from "@/components/ShotVolume"
 import { GuardedShootingCard } from "@/components/GuardedShooting"
+import { ShotQualityCard } from "@/components/ShotQuality"
 import { PointsAddedCard } from "@/components/PointsAdded"
 import { WinChancePlaysCard } from "@/components/WinChancePlays"
 import { FormRatingCard } from "@/components/FormRating"
@@ -134,6 +136,7 @@ export function LeaderboardPage({
         <LegacyPanels state={season} section={k} onOpenPlayer={onOpenPlayer} version={version} />
         {k === "shooting" && <ShotVolumeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <GuardedShootingCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "shooting" && <ShotQualityCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <PassingInsightCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />}
@@ -144,6 +147,7 @@ export function LeaderboardPage({
             tabs={[
               { value: "even", label: "How even were the teams?", node: <EvenTeamsCard state={state} /> },
               { value: "schedule", label: "Strength of schedule", node: <ScheduleCard state={state} onOpenPlayer={onOpenPlayer} /> },
+              { value: "trios", label: "Best trios", node: <TriosCard state={state} onOpenPlayer={onOpenPlayer} /> },
             ]}
           />
         )}

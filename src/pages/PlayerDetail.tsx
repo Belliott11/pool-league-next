@@ -2,12 +2,14 @@ import { myPlayerId, useWho } from "@/lib/identity"
 import { SITE } from "@/lib/site"
 import { ShotVolumeCard } from "@/components/ShotVolume"
 import { GuardedShootingCard } from "@/components/GuardedShooting"
+import { ShotQualityCard } from "@/components/ShotQuality"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { PlayerPointsAdded } from "@/components/PointsAdded"
 import { PlayerFormCard } from "@/components/FormRating"
 import { NightReportCard } from "@/components/NightReport"
 import { PlayerFatigue } from "@/components/Fatigue"
 import { PlayerTeammates } from "@/components/Teammates"
+import { TriosCard } from "@/components/Trios"
 import { PlayerYearOverYear } from "@/components/YearOverYear"
 import { PlayerRead } from "@/pages/PlayerRead"
 import { PlayerCompare } from "@/pages/PlayerCompare"
@@ -334,6 +336,7 @@ export function PlayerDetailPage({
               {/* Grouped by topic with the classic panels first and the newer cards after them (asked 2026-11-29). */}
               {k === "shooting" && <ShotVolumeCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <GuardedShootingCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "shooting" && <ShotQualityCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ThreeWorth state={state} pid={pid} />}
               {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
               {k === "defense" && <PlayerDefense state={season} pid={pid} />}
@@ -341,6 +344,7 @@ export function PlayerDetailPage({
               {k === "winning" && <PlayerPointsAdded state={season} pid={pid} />}
               {k === "winning" && <PlayerInsight state={season} pid={pid} />}
               {k === "matchups" && <PlayerTeammates state={season} pid={pid} />}
+              {k === "matchups" && <TriosCard state={state} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "trends" && (
                 <>
                   <PlayerMilestones key={pid} state={state} pid={pid} />
