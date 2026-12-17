@@ -1,4 +1,6 @@
+import { blendPct, UNKNOWN_PLAYER_PCT } from "@/lib/matchup"
 import { playerLine } from "@/lib/nightRecap"
+import { realSeasonsInOrder } from "@/lib/real"
 import { winnerOf } from "@/lib/scorecard"
 import type { Game, PooleanState } from "@/lib/types"
 
@@ -7,7 +9,10 @@ import type { Game, PooleanState } from "@/lib/types"
 // player) and can repeat week after week. Picks close at the week's first basket. Each game a picked player plays scores SCORING: a win
 // and a point a point in every game, and the box score's extras in filmed games. Salaries are set from games before the week, so they
 // stay put all week: a player's recent games (RECENT) leaned on the league's per game by LEAN games, AVERAGE_SALARY at the league's
-// average, between MIN_SALARY and MAX_SALARY, rounded to 100. Everything here is worked out from the league data, never from anything a
+// average, between MIN_SALARY and MAX_SALARY, rounded to 100. A player is leaned on what the rest of the record says about them, not on
+// the league's average (asked 2026-12-17: "players with any data should be priced according to that"): their rating before the week
+// (last summer's power ranking blended with every result before it, `ratingsBefore`) turned into points a game by a line fitted over the
+// players with games here. Only a player with no ranking and no result at all is priced at the average. Everything here is worked out from the league data, never from anything a
 // phone sent: the database (supabase/fantasy.sql) keeps only who picked whom, and a roster over the cap scores nothing.
 
 export const ROSTER = 3
@@ -20,7 +25,8 @@ export const LEAN = 3
 export const SCORING = { win: 3, pt: 1, ast: 1.5, reb: 1, stl: 2, blk: 2, tov: -1 }
 
 export interface FantasyPick { week: string; voter: string; players: string[] }
-export interface Salary { salary: number; perGame: number; games: number }
+/** basis: "games" when they have games here, "record" when only last summer's ranking or results price them, "none" for nothing on record. */
+export interface Salary { salary: number; perGame: number; games: number; basis: "games" | "record" | "none" }
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 const at = (day: string) => new Date(`${day}T12:00:00Z`)
@@ -66,14 +72,65 @@ export function salaries(state: PooleanState, week: string): Map<string, Salary>
   }
   const all = [...recent.values()].flat()
   const lg = all.length ? all.reduce((s, x) => s + x, 0) / all.length : 0
+  const rating = ratingsBefore(state, week)
+  // Points a game against rating, weighted by games, over everyone with both; used only when it slopes up.
+  let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, fitted = 0
+  for (const [id, list] of recent) {
+    const x = rating.get(id)
+    if (x === undefined || !list.length) continue
+    const w = list.length, y = list.reduce((s, v) => s + v, 0) / w
+    sw += w; sx += w * x; sy += w * y; sxx += w * x * x; sxy += w * x * y; fitted++
+  }
+  const varX = sw ? sxx / sw - (sx / sw) ** 2 : 0
+  const slope = fitted >= 3 && varX > 0 ? (sxy / sw - (sx / sw) * (sy / sw)) / varX : 0
+  const expect = (id: string) => {
+    const x = rating.get(id)
+    return x === undefined || slope <= 0 ? lg : Math.max(0, sy / sw + slope * (x - sx / sw))
+  }
   const out = new Map<string, Salary>()
   for (const p of state.players) {
     const list = recent.get(p.id) ?? []
-    const perGame = (list.reduce((s, x) => s + x, 0) + LEAN * lg) / (list.length + LEAN)
+    const prior = expect(p.id)
+    const perGame = (list.reduce((s, x) => s + x, 0) + LEAN * prior) / (list.length + LEAN)
     const raw = lg > 0 ? (AVERAGE_SALARY * perGame) / lg : AVERAGE_SALARY
-    out.set(p.id, { salary: Math.round(Math.min(MAX_SALARY, Math.max(MIN_SALARY, raw)) / 100) * 100, perGame, games: list.length })
+    const basis = list.length ? "games" : rating.has(p.id) ? "record" : "none"
+    out.set(p.id, { salary: Math.round(Math.min(MAX_SALARY, Math.max(MIN_SALARY, raw)) / 100) * 100, perGame, games: list.length, basis })
   }
   byWeek.set(week, out)
+  return out
+}
+
+/** Each player's rating (0 to 100) from what was known before the week: the latest power ranking they had, blended with every result
+ * before it (the old site's list, then this site's games after it), as the pre-game read does. Players with neither are left out. */
+export function ratingsBefore(state: PooleanState, week: string): Map<string, number> {
+  const pct = new Map<string, number>(), nights = new Map<string, number>()
+  const rec = new Map<string, { w: number; gp: number }>()
+  const bump = (id: string, won: boolean) => {
+    const r = rec.get(id) ?? rec.set(id, { w: 0, gp: 0 }).get(id)!
+    r.gp++
+    if (won) r.w++
+  }
+  let last = ""
+  for (const season of realSeasonsInOrder()) {
+    for (const [id, c] of Object.entries(season.cards)) {
+      if (season.rankings.some((r) => r.date < week)) pct.set(id, c.powerPct), nights.set(id, season.rankings.filter((r) => r.date < week && r.players.some((x) => x.slug === id)).length)
+    }
+    for (const g of season.games) {
+      if (g.date > last) last = g.date
+      if (g.date >= week) continue
+      g.a.forEach((id) => bump(id, g.w === "A"))
+      g.b.forEach((id) => bump(id, g.w === "B"))
+    }
+  }
+  for (const g of state.games) {
+    if (g.test || g.liveInProgress || !g.date || g.date <= last || g.date >= week) continue
+    const w = winnerOf(g)
+    if (!w) continue
+    g.teamA.forEach((id) => bump(id, w === "A"))
+    g.teamB.forEach((id) => bump(id, w === "B"))
+  }
+  const out = new Map<string, number>()
+  for (const id of new Set([...pct.keys(), ...rec.keys()])) out.set(id, blendPct(pct.get(id) ?? UNKNOWN_PLAYER_PCT, nights.get(id) ?? 0, rec.get(id)))
   return out
 }
 

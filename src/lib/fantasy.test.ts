@@ -109,4 +109,23 @@ describe("weekly fantasy", () => {
     expect(Math.max(...vals)).toBeGreaterThan(Math.min(...vals))
     for (const v of vals) expect(v >= MIN_SALARY && v <= MAX_SALARY).toBe(true)
   })
+
+  it.skipIf(!fs.existsSync("public/test-data.json"))("prices players with no games here from their record and power ranking", async () => {
+    const { salaries, AVERAGE_SALARY } = await import("@/lib/fantasy")
+    const { realSeasonsInOrder } = await import("@/lib/real")
+    const state = JSON.parse(fs.readFileSync("public/test-data.json", "utf8")) as PooleanState
+    const s = salaries(state, "2027-05-31")
+    const pct = new Map<string, number>()
+    for (const season of realSeasonsInOrder()) for (const [id, c] of Object.entries(season.cards)) pct.set(id, c.powerPct)
+    // Everyone the old site knows but who has no games here: priced from that, so not all at the average.
+    const known = state.players.filter((p) => s.get(p.id)!.games === 0 && pct.has(p.id))
+    expect(known.length).toBeGreaterThan(1)
+    for (const p of known) expect(s.get(p.id)!.basis).toBe("record")
+    expect(known.some((p) => s.get(p.id)!.salary !== AVERAGE_SALARY)).toBe(true)
+    // A higher power ranking costs at least as much among them, give or take the record.
+    const sorted = known.sort((a, b) => pct.get(a.id)! - pct.get(b.id)!)
+    expect(s.get(sorted[sorted.length - 1].id)!.salary).toBeGreaterThan(s.get(sorted[0].id)!.salary)
+    // Nobody with games here is marked as priced from nothing.
+    for (const [, v] of s) if (v.games > 0) expect(v.basis).toBe("games")
+  })
 })

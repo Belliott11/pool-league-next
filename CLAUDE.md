@@ -700,8 +700,10 @@ Asked "how would 1 work, should be like weekly with repeat players", then "playe
 - Weekly fantasy (`src/lib/fantasy.ts`, `FantasyCard` in `src/pages/games/Fantasy.tsx` in the Games sidebar after Season futures, and
   `LiveFantasy` on both live screens): each week (Monday to Sunday, New York dates, `weekOf`) a phone picks `ROSTER` (3) players under
   `CAP` ($15,000), never themselves; players are not exclusive and repeat week to week. Salaries (`salaries`, frozen per week: only games
-  before it, each player's last `RECENT` 10, points a game leaned on the league's by `LEAN` 3) run from $3,000 to $7,500 around $5,000, in
-  hundreds. Scoring (`SCORING`): win 3, point 1, and in filmed games assist 1.5, rebound 1, steal and block 2, turnover -1 (`gamePoints`
+  before it, each player's last `RECENT` 10, points a game leaned by `LEAN` 3 games on what the rest of the record says: `ratingsBefore`,
+  the power ranking blended with every result before the week as the read does, turned into points a game by a line fitted over players
+  with games here; asked "players with any data should be priced according to that", so only a player with nothing on record is at the
+  league average, `basis` "none") run from $3,000 to $7,500 around $5,000, in hundreds. Scoring (`SCORING`): win 3, point 1, and in filmed games assist 1.5, rebound 1, steal and block 2, turnover -1 (`gamePoints`
   from `playerLine`). A week locks at its first basket (`isLocked`); the picker then moves to next week, and rosters stay hidden until a
   week locks. A roster over the cap scores 0 (the database cannot price it, so the page checks it from the league data). Weekly winners
   and a season total (`standings`, weeks from the season start, a week counted once it ends). Shown in season and from the week before

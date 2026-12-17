@@ -93,7 +93,7 @@ export function FantasyCard({ state }: { state: PooleanState }) {
           <Users aria-hidden className="size-4 text-accent" /> Weekly fantasy
         </CardTitle>
         <Hint
-          text={`Pick ${ROSTER} players under the ${money(CAP)} cap each week (Monday to Sunday), never yourself. Everyone can pick the same players. Every game they play that week scores: ${SCORING.win} for a win and a point a point, plus in filmed games ${SCORING.ast} an assist, ${SCORING.reb} a rebound, ${SCORING.stl} a steal or block and ${SCORING.tov} a turnover. Salaries are set from games before the week and follow form. Picks close at the week's first basket.`}
+          text={`Pick ${ROSTER} players under the ${money(CAP)} cap each week (Monday to Sunday), never yourself. Everyone can pick the same players. Every game they play that week scores: ${SCORING.win} for a win and a point a point, plus in filmed games ${SCORING.ast} an assist, ${SCORING.reb} a rebound, ${SCORING.stl} a steal or block and ${SCORING.tov} a turnover. Salaries are set before the week from each player's recent games, and for anyone with few or none, from last summer's power ranking and results. Picks close at the week's first basket.`}
         />
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
@@ -122,7 +122,7 @@ export function FantasyCard({ state }: { state: PooleanState }) {
                           <span className="min-w-0">
                             <span className="font-medium">{playerName(state, id)}</span>
                             <span className={cn("block text-xs", on ? "text-primary-foreground/90" : "text-muted-foreground")}>
-                              {s.games ? `${pts(Math.round(s.perGame * 10) / 10)} a game` : "new"}
+                              {s.basis === "none" ? "new" : `${pts(Math.round(s.perGame * 10) / 10)} a game${s.basis === "record" ? ", from last summer" : ""}`}
                               {comingIds.has(id) && ", said they're in"}
                               {n > 0 && `, picked by ${n}`}
                             </span>
