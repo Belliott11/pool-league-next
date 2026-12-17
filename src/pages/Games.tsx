@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react"
 import { lazyPage } from "@/lib/lazyPage"
-import { Award, BookOpen, Newspaper, Calculator, CalendarDays, Crown, Dices, Radio, Shield, Swords, Trophy } from "lucide-react"
+import { Award, BookOpen, Newspaper, Calculator, CalendarDays, Crown, Dices, History, Radio, Shield, Swords, Trophy } from "lucide-react"
 import { PageSkeleton } from "@/components/PageSkeleton"
 import { getClient } from "@/lib/cloud"
 import { Button } from "@/components/ui/button"
@@ -43,6 +43,7 @@ const NightPreviewCard = lazyPage(() => import("./games/NightPreview").then((m) 
 // The awards and Play of the Year cards load with their pages' code, only when the Games home shows them.
 const AwardsCard = lazyPage(() => import("./games/AwardVote").then((m) => ({ default: m.AwardsCard })))
 const PotyCard = lazyPage(() => import("./games/PlayOfYear").then((m) => ({ default: m.PotyCard })))
+const ThenNowPage = lazyPage(() => import("./games/ThenNowPage").then((m) => ({ default: m.ThenNowPage })))
 const DreamMatchupPage = lazyPage(() => import("./games/DreamMatchupPage").then((m) => ({ default: m.DreamMatchupPage })))
 const SeasonPreviewPage = lazyPage(() => import("./games/SeasonPreviewPage").then((m) => ({ default: m.SeasonPreviewPage })))
 const RulesPage = lazyPage(() => import("./games/RulesPage").then((m) => ({ default: m.RulesPage })))
@@ -95,6 +96,10 @@ export function GamesPage({
 
   if (kind === "dream") {
     return <Lazy><DreamMatchupPage state={state} matchup={arg} onBack={goBack} onOpenPlayer={onOpenPlayer} onPick={(key) => go("dream:" + key, true)} /></Lazy>
+  }
+
+  if (kind === "then") {
+    return <Lazy><ThenNowPage state={state} matchup={arg} onBack={goBack} onOpenPlayer={onOpenPlayer} onPick={(key) => go("then:" + key, true)} /></Lazy>
   }
 
   if (kind === "teams") {
@@ -186,6 +191,7 @@ export function GamesPage({
             { key: "awards", Icon: Award, title: "Season awards", text: "The players vote MVP and more. Last season's results are here too.", onClick: () => go("awards") },
             state.players.length > 1 && { key: "h2h", Icon: Swords, title: "Settle it", text: "Any two players head to head: the record and the tale of the tape.", onClick: () => go("h2h") },
             state.players.length > 1 && { key: "dream", Icon: Dices, title: "Dream matchup", text: "Pick any two teams: who wins, and one game played out.", onClick: () => go("dream") },
+            state.games.some((g) => g.scoringEvents.length > 0) && { key: "then", Icon: History, title: "Then against now", text: "Anyone at their start, their peak or now. Even against themselves.", onClick: () => go("then") },
             showHub(state) && { key: "preview", Icon: Newspaper, title: "Season preview", text: "Every regular's story going into opening night.", onClick: () => go("preview") },
             { key: "rules", Icon: BookOpen, title: "Rules", text: "The rulebook, the league's rulings, and ideas to make them better.", onClick: () => go("rules") },
             state.games.length > 0 && { key: "hall", Icon: Crown, title: "Hall of fame", text: "Records, champions and the best games ever played.", onClick: () => go("hall") },

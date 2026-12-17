@@ -656,6 +656,24 @@ Asked "what next", then "do all" of six pitched ideas:
 - Share the summary at the final: the friends' watch screen shows the game page's summary lines and "Share the summary"
   (`GameSummaryCard`) once the game ends. The editor's screen goes to the night recap on finish, so it has none.
 
+## Then against now, and shooting by the score (2026-12-17)
+
+Asked "45" of six pitched ideas.
+- Then against now (`src/lib/thenNow.ts`, page `#/games/then/<ben~now,zach~peak>.<ben~start>`, `src/pages/games/ThenNowPage.tsx`, an Explore
+  tile and in search): a dream matchup across time. Each player's versions come from the form rating's history (`versionsOf`): now, their
+  start after `START` (3) filmed games (only with 3 more games after it), and their peak, the best rating after the start that beats both
+  now and the start. Teams must be even in size (the form rating is against an average player). Team A's chance is the summed form gap
+  through `winChanceWith` at `DEFAULT_TARGET`, with a range from each rating's sd (`RANGE_Z`); one game is played out by the dream
+  matchup's `playGame`, each version's profile from the games up to its date. On 2026-12-17 (6 filmed games at most for anyone) only
+  Adam and Zach had a start and Adam and Alex a peak.
+- Shooting by the score (`src/lib/scoreSplits.ts`, `ScoreSplitsCard` in `src/components/ScoreSplits.tsx` on the Stats page's and the Player
+  page's Shooting tabs after Shot choice and shot making): each 2 and 3 gets the score before it from the shooter's side (`situationsOf`,
+  logged order or video time when every shot has one), ahead, tied or behind, and late when either team is within `LATE` (4) of the
+  target (none in a game stopped early). A player's points a shot in each against their own, leaned toward none by `LEAN` (8) shots,
+  shown from `MIN_SIDE` (6), players at `MIN_SHOTS` (20), italics under `THIN` (12). Tied is in the league line only (it is mostly the
+  first shot). On 2026-12-17 the league made 0.86 a shot ahead, 0.55 behind, 0.67 late.
+Both are in the shared copy for Poolean.
+
 ## Is a 3 worth it?
 
 `src/lib/shotChoice.ts` and the card `src/components/ThreeWorth.tsx` (Leaderboard and Player Shooting tabs): how often a 3 has to go in

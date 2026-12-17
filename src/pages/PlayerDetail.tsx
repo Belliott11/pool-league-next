@@ -3,6 +3,7 @@ import { SITE } from "@/lib/site"
 import { ShotVolumeCard } from "@/components/ShotVolume"
 import { GuardedShootingCard } from "@/components/GuardedShooting"
 import { ShotQualityCard } from "@/components/ShotQuality"
+import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { PlayerPointsAdded } from "@/components/PointsAdded"
 import { PlayerFormCard } from "@/components/FormRating"
@@ -338,6 +339,7 @@ export function PlayerDetailPage({
               {k === "shooting" && <ShotVolumeCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <GuardedShootingCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ShotQualityCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "shooting" && <ScoreSplitsCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ThreeWorth state={state} pid={pid} />}
               {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
               {k === "defense" && <PlayerDefense state={season} pid={pid} />}

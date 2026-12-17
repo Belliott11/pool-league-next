@@ -60,6 +60,7 @@ function views(s) {
     { name: "awards", route: "#/games/awards" },
     { name: "season-teams", route: "#/games/teams" },
     { name: "dream", route: "#/games/dream" },
+    { name: "then", route: "#/games/then" },
     { name: "head-to-head", route: "#/games/h2h" },
     { name: "how-it-works", route: "#/games/how" },
     { name: "season-preview", route: "#/games/preview" },

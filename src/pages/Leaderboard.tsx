@@ -30,6 +30,7 @@ import { ThreeWorth } from "@/components/ThreeWorth"
 import { ShotVolumeCard } from "@/components/ShotVolume"
 import { GuardedShootingCard } from "@/components/GuardedShooting"
 import { ShotQualityCard } from "@/components/ShotQuality"
+import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { PointsAddedCard } from "@/components/PointsAdded"
 import { WinChancePlaysCard } from "@/components/WinChancePlays"
 import { FormRatingCard } from "@/components/FormRating"
@@ -138,6 +139,7 @@ export function LeaderboardPage({
         {k === "shooting" && <ShotVolumeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <GuardedShootingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotQualityCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "shooting" && <ScoreSplitsCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <PassingInsightCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />}

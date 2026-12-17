@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 
 const pct = (p: number) => `${Math.round(p * 100)}%`
 
-function BoxScore({ state, game, ids, label }: { state: PooleanState; game: DreamGame; ids: string[]; label: string }) {
+export function BoxScore({ state, game, ids, label, nameOf }: { state: PooleanState; game: DreamGame; ids: string[]; label: string; nameOf?: (id: string) => string }) {
   const lines = game.lines.filter((l) => ids.includes(l.id)).sort((x, y) => y.points - x.points)
   return (
     <div className="flex flex-col gap-1">
@@ -38,7 +38,7 @@ function BoxScore({ state, game, ids, label }: { state: PooleanState; game: Drea
         <TableBody>
           {lines.map((l) => (
             <TableRow key={l.id}>
-              <TableCell>{playerName(state, l.id)}</TableCell>
+              <TableCell>{nameOf ? nameOf(l.id) : playerName(state, l.id)}</TableCell>
               <TableCell className="text-right font-semibold tabular-nums">{l.points}</TableCell>
               <TableCell className="text-right tabular-nums">{l.made}-{l.shots}</TableCell>
               <TableCell className="text-right tabular-nums">{l.threes}</TableCell>

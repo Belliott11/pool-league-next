@@ -162,7 +162,7 @@ export function endings(state: PooleanState): Endings {
 }
 
 // The league's share of made baskets that came off a pass.
-function assistedShare(state: PooleanState): number {
+export function assistedShare(state: PooleanState): number {
   let made = 0, ast = 0
   for (const g of filmedGames(state))
     for (const e of g.scoringEvents)
@@ -174,7 +174,7 @@ function assistedShare(state: PooleanState): number {
 }
 
 // A small seeded random number source (mulberry32), so a matchup's game is the same on every phone until "Play it again".
-function rng(seed: number) {
+export function rng(seed: number) {
   let s = seed >>> 0
   return () => {
     s = (s + 0x6d2b79f5) >>> 0
@@ -184,7 +184,7 @@ function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
-const hash = (s: string) => {
+export const hash = (s: string) => {
   let h = 0x811c9dc5
   for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0
   return h
