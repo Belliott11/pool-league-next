@@ -33,6 +33,7 @@ import { TakeThree } from "./TakeThree"
 import { LivePickem } from "@/pages/games/PickEm"
 import { LiveProps } from "@/pages/games/Props"
 import { LiveBets, LiveMoreProps } from "@/pages/games/Bets"
+import { LiveFantasy } from "@/pages/games/Fantasy"
 import type { Update } from "@/lib/store"
 import type { Game, PooleanState } from "@/lib/types"
 import { TEAM } from "@/lib/teamColors"
@@ -408,6 +409,7 @@ function Board({ game, state, update, onClose, onRecap }: { game: Game; state: P
       <LiveProps state={state} game={game} />
       <LiveMoreProps state={state} game={game} />
       <LiveBets state={state} game={game} />
+      <LiveFantasy state={state} game={game} />
       <GuardPlanCard state={state} game={game} />
       <PregameFilm state={state} game={game} />
       <LiveOdds game={game} />

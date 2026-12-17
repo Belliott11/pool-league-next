@@ -6,6 +6,7 @@ import { ShotQualityCard } from "@/components/ShotQuality"
 import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { ValueMapCard } from "@/components/ValueMap"
 import { ThreeWorth } from "@/components/ThreeWorth"
+import { MissMapCard } from "@/components/MissMap"
 import { PlayerPointsAdded } from "@/components/PointsAdded"
 import { PlayerFormCard } from "@/components/FormRating"
 import { NightReportCard } from "@/components/NightReport"
@@ -343,6 +344,7 @@ export function PlayerDetailPage({
               {k === "shooting" && <ScoreSplitsCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ValueMapCard state={season} pid={pid} />}
               {k === "shooting" && <ThreeWorth state={state} pid={pid} />}
+              {k === "shooting" && <MissMapCard state={state} pid={pid} />}
               {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
               {k === "defense" && <PlayerDefense state={season} pid={pid} />}
               {k === "passing" && <PlayerLiveTov state={season} pid={pid} />}

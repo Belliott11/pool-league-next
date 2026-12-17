@@ -694,6 +694,25 @@ Asked "1356" of six pitched ideas.
 - The 3-point line is straight across the pool at `THREE_LINE` 60 (`src/lib/court.ts`; every logged 2 sits short of it and every 3
   beyond, checked by court.test.ts on live data), not an arc. The film room's court and the value map draw it that way.
 
+## Weekly fantasy and where misses go (2026-12-17)
+
+Asked "how would 1 work, should be like weekly with repeat players", then "players need salary caps and different values", "Build both".
+- Weekly fantasy (`src/lib/fantasy.ts`, `FantasyCard` in `src/pages/games/Fantasy.tsx` in the Games sidebar after Season futures, and
+  `LiveFantasy` on both live screens): each week (Monday to Sunday, New York dates, `weekOf`) a phone picks `ROSTER` (3) players under
+  `CAP` ($15,000), never themselves; players are not exclusive and repeat week to week. Salaries (`salaries`, frozen per week: only games
+  before it, each player's last `RECENT` 10, points a game leaned on the league's by `LEAN` 3) run from $3,000 to $7,500 around $5,000, in
+  hundreds. Scoring (`SCORING`): win 3, point 1, and in filmed games assist 1.5, rebound 1, steal and block 2, turnover -1 (`gamePoints`
+  from `playerLine`). A week locks at its first basket (`isLocked`); the picker then moves to next week, and rosters stay hidden until a
+  week locks. A roster over the cap scores 0 (the database cannot price it, so the page checks it from the league data). Weekly winners
+  and a season total (`standings`, weeks from the season start, a week counted once it ends). Shown in season and from the week before
+  opening night's week (`fantasyOpen`). Saved through `save_fantasy_pick` only (`supabase/fantasy.sql`, migration `fantasy_picks`:
+  phone-owned like Pick'em, the current or next week's Monday, not locked, three different players, not the voter); checked on
+  2026-12-17 in a rolled-back transaction. Backed up nightly with the rest.
+- Where misses go (`src/lib/missMap.ts`, `MissMapCard` in `src/components/MissMap.tsx`, last on the Stats page's and the Player page's
+  Shooting tabs): every filmed miss by zone (valueMap.ts's zones), out of bounds, kept by the shooting team or taken by the defense (as
+  Points added counts them), a court with each zone's out share and a table. A player's shares lean on the league's by `LEAN` 8 misses,
+  italics under `THIN` 10. On 2026-12-17: missed 3s from the left went out 51%, close 2s 17%.
+
 ## Is a 3 worth it?
 
 `src/lib/shotChoice.ts` and the card `src/components/ThreeWorth.tsx` (Leaderboard and Player Shooting tabs): how often a 3 has to go in
