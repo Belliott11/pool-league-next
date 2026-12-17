@@ -13,6 +13,8 @@ import { isOffseason } from "@/lib/offseason"
 import { playerName } from "@/lib/players"
 import type { PooleanState } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { PreviewNote } from "@/components/PreviewNote"
+import { usePreview } from "@/lib/preview"
 
 const SHOW = 6
 const pct = (v: number) => (v > 0 && v < 0.01 ? "under 1%" : `${Math.round(v * 100)}%`)
@@ -45,7 +47,8 @@ export function SeasonFuturesCard({ state }: { state: PooleanState }) {
   const live = state.games.some((g) => g.liveInProgress && !g.test)
   // Between seasons the last summer is not closed yet but long over, so there is nothing to bet on until the next one starts.
   const started = state.games.some((g) => !g.test && !g.liveInProgress && g.date >= (state.currentSeasonStartedAt ?? ""))
-  if (!client || !markets.length || !started || isOffseason(state)) return null
+  const preview = usePreview() // the editor's preview of hidden features (preview.ts): shown off-season, bets kept on this phone
+  if (!client || !markets.length || (!preview && (!started || isOffseason(state)))) return null
   const name = (id: string) => (market === "title" ? (set?.teams.find((t) => t.id === id)?.name ?? id) : playerName(state, id))
   const mine = bets.find((b) => b.gameId === gameId && b.key === market && b.voter === me)
   const lines = odds ? [...odds].sort((a, b) => b[1] - a[1]) : []
@@ -73,6 +76,7 @@ export function SeasonFuturesCard({ state }: { state: PooleanState }) {
         <Hint text="Bet on who finishes first, at today's odds. A long shot pays the most: right pays 100 times the chance against your pick, wrong costs 100 times its chance, so a fair bet breaks even. One pick per race; changing it prices it again. Paid on the betting board when the season (or the season teams) closes." />
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
+        {preview && <PreviewNote what={!started || isOffseason(state) ? "Season futures open for everyone once the season's first game is in." : undefined} />}
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Which race">
           {markets.map((m) => (
             <Button key={m} size="sm" variant="outline" aria-pressed={m === market} onClick={() => setMarket(m)} className={cn(m === market && "border-foreground font-semibold")}>

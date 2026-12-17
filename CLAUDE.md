@@ -718,6 +718,20 @@ Asked "how would 1 work, should be like weekly with repeat players", then "playe
   Points added counts them), a court with each zone's out share and a table. A player's shares lean on the league's by `LEAN` 8 misses,
   italics under `THIN` 10. On 2026-12-17: missed 3s from the left went out 51%, close 2s 17%.
 
+## Preview hidden features (2026-12-17)
+
+Asked "let me test any feature that stays hidden". The editor's menu has "Preview hidden features" (`src/lib/preview.ts`, kept on the
+phone as localStorage `pooleanPreview`, editors only: App applies it in admin mode). While on, weekly fantasy, season futures and finals
+night show whatever their gates say (`fantasyOpen`, the season's first game, `FINALS_ON`), each with `PreviewNote`
+(`src/components/PreviewNote.tsx`), and a bar under the header turns it off. Example data where the league has none: a drafted season-team
+set (`EXAMPLE_SET`, four teams, the 2027 captains, everyone else dealt by power ranking like a snake, from the first game's date) when no
+set is open (`withPreview`), and three example fantasy rosters under the cap on the latest week with games (`exampleFantasy`, voters
+"example-1..3", shown as "Example 1..3"). Nothing reaches the database or the league row: `saveFantasy`/`loadFantasy` and
+`castBet`/`loadBets` keep and read a local list (`previewSaves`), App's `update` goes to `previewEdit` (overrides by top-level key, in
+memory, never `persist`), the classic tools' change event is ignored, and Publish, Overwrite, backups and past versions use the real data
+(`real` in App). Trades are hidden for the example set (they go through the season-draft function). Turning it off throws all of it away.
+`src/lib/preview.test.ts` checks that preview never calls the database.
+
 ## Is a 3 worth it?
 
 `src/lib/shotChoice.ts` and the card `src/components/ThreeWorth.tsx` (Leaderboard and Player Shooting tabs): how often a 3 has to go in

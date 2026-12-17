@@ -15,12 +15,15 @@ import { myPlayerId, useWho } from "@/lib/identity"
 import { playerName } from "@/lib/players"
 import type { Game, PooleanState } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { PreviewNote } from "@/components/PreviewNote"
+import { exampleFantasy, exampleName, isExampleVoter, usePreview } from "@/lib/preview"
 
 // Weekly fantasy (fantasy.ts): pick ROSTER players under the cap each week, scored from every game they play that week. The picker is for
 // this week until its first basket, then for next week. Others' rosters stay hidden until a week locks, so nobody copies a roster.
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`
 const pts = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
+const voterName = (state: PooleanState, v: string) => (isExampleVoter(v) ? exampleName(v) : playerName(state, v))
 
 function useFantasy() {
   const client = getClient()
@@ -33,7 +36,11 @@ function useFantasy() {
 }
 
 export function FantasyCard({ state }: { state: PooleanState }) {
-  const { client, picks, setPicks, refresh } = useFantasy()
+  const { client, picks: own, setPicks, refresh } = useFantasy()
+  // The editor's preview (preview.ts) adds three example rosters on the latest week with games, so a locked week and the table show.
+  const preview = usePreview()
+  const example = useMemo(() => (preview ? exampleFantasy(state) : null), [preview, state])
+  const picks = useMemo(() => (example ? [...own, ...example.picks] : own), [own, example])
   const who = useWho()
   const me = myPlayerId(who, state.players)
   const current = weekOf(today())
@@ -46,7 +53,7 @@ export function FantasyCard({ state }: { state: PooleanState }) {
   const roster = draft ?? saved?.players ?? []
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "refused">("idle")
   const [showAll, setShowAll] = useState(false)
-  if (!client || !fantasyOpen(state)) return null
+  if (!client || (!fantasyOpen(state) && !preview)) return null
 
   const comingIds = new Set((state.rsvps ?? []).filter((r) => r.date >= week && r.date <= weekEnd(week)).flatMap((r) => r.playerIds))
   const takers = (id: string) => picks.filter((p) => p.week === week && p.players.includes(id)).length
@@ -88,6 +95,7 @@ export function FantasyCard({ state }: { state: PooleanState }) {
         />
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
+        {preview && <PreviewNote what={fantasyOpen(state) ? undefined : "Weekly fantasy opens for everyone the week before opening night's week."} />}
         <section aria-label="Your picks" className="flex flex-col gap-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <h3 className="font-semibold">Week of {formatDateDisplay(week)}</h3>
@@ -140,25 +148,26 @@ export function FantasyCard({ state }: { state: PooleanState }) {
           )}
         </section>
         <ThisWeek state={state} picks={picks} week={current} locked={locked} />
+        {example && example.week !== current && <ThisWeek state={state} picks={picks} week={example.week} locked title={`Example: week of ${formatDateDisplay(example.week)}`} />}
         <SeasonTable state={state} picks={picks} />
       </CardContent>
     </Card>
   )
 }
 
-function ThisWeek({ state, picks, week, locked }: { state: PooleanState; picks: FantasyPick[]; week: string; locked: boolean }) {
+function ThisWeek({ state, picks, week, locked, title = "This week" }: { state: PooleanState; picks: FantasyPick[]; week: string; locked: boolean; title?: string }) {
   const rows = useMemo(() => weekScores(state, week, picks), [state, week, picks])
   if (!rows.length) return null
   if (!locked)
     return <p className="text-xs text-muted-foreground">{rows.length} {rows.length === 1 ? "roster" : "rosters"} in for this week. They show here once the first basket is in.</p>
   return (
-    <section aria-label="This week" className="flex flex-col gap-1.5">
-      <h3 className="font-semibold">This week</h3>
+    <section aria-label={title} className="flex flex-col gap-1.5">
+      <h3 className="font-semibold">{title}</h3>
       <ol className="flex flex-col gap-1">
         {rows.map((r, i) => (
           <li key={r.voter} className="flex items-baseline justify-between gap-2">
             <span className="min-w-0">
-              <span className="tabular-nums text-muted-foreground">{i + 1}.</span> <span className="font-medium">{playerName(state, r.voter)}</span>
+              <span className="tabular-nums text-muted-foreground">{i + 1}.</span> <span className="font-medium">{voterName(state, r.voter)}</span>
               <span className="block text-xs text-muted-foreground">
                 {r.over ? "Over the cap, so it scores nothing" : r.players.map((p) => `${playerName(state, p.id)} ${pts(p.pts)}`).join(", ")}
               </span>
@@ -181,7 +190,7 @@ function SeasonTable({ state, picks }: { state: PooleanState; picks: FantasyPick
         {rows.map((r, i) => (
           <li key={r.voter} className="flex items-baseline justify-between gap-2">
             <span className="min-w-0">
-              <span className="tabular-nums text-muted-foreground">{i + 1}.</span> <span className="font-medium">{playerName(state, r.voter)}</span>
+              <span className="tabular-nums text-muted-foreground">{i + 1}.</span> <span className="font-medium">{voterName(state, r.voter)}</span>
               <span className="block text-xs text-muted-foreground">
                 {r.weeks} {r.weeks === 1 ? "week" : "weeks"}{r.weeksWon > 0 && `, won ${r.weeksWon}`}
               </span>

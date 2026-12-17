@@ -22,6 +22,8 @@ import { DraftLottery } from "./DraftLottery"
 import { Trades } from "./Trades"
 import { lotteryLive } from "@/lib/draftLottery"
 import { cn } from "@/lib/utils"
+import { PreviewNote } from "@/components/PreviewNote"
+import { EXAMPLE_SET, usePreview } from "@/lib/preview"
 import type { Game, PooleanState, SeasonTeam, SeasonTeamSet } from "@/lib/types"
 
 // Season teams (#/games/teams): standings, each team's members and what they added, team of the night and rivalry games. The editor
@@ -349,7 +351,8 @@ const FINALS_ON = false
 
 function FinalsCard({ state, set, editor, update, onOpenGame }: { state: PooleanState; set: SeasonTeamSet; editor: boolean; update: Update; onOpenGame: (id: string) => void }) {
   const f = useMemo(() => (set.finals ? finals(state, set) : null), [state, set])
-  if (!FINALS_ON) return null
+  const preview = usePreview() // the editor's preview of hidden features (preview.ts) shows it, saving only on this phone
+  if (!FINALS_ON && !preview) return null
   if (!f) {
     if (!editor || set.teams.length < 2) return null
     const n = set.teams.length >= 4 ? 4 : 2
@@ -721,6 +724,8 @@ export function SeasonTeamsPage({ state, update, onBack, onOpenPlayer, onOpenGam
     const g = state.games.find((x) => x.id === id)
     if (g) onOpenGame(g)
   }
+  const preview = usePreview()
+  const example = set?.id === EXAMPLE_SET
   return (
     <div className="anim-page flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -735,6 +740,9 @@ export function SeasonTeamsPage({ state, update, onBack, onOpenPlayer, onOpenGam
         <p className="rounded-lg border border-dashed p-3 text-sm" role="note">
           Hidden from visitors for now: only you can see season teams until they are switched on for everyone. Captain draft links need them on.
         </p>
+      )}
+      {preview && (
+        <PreviewNote what={example ? "These are example teams made from everyone who has played, so the standings and finals night have something to show." : FINALS_ON ? undefined : "Finals night is shown here though it is switched off for the league."} />
       )}
       {!set ? (
         readOnly ? (
@@ -751,7 +759,7 @@ export function SeasonTeamsPage({ state, update, onBack, onOpenPlayer, onOpenGam
       ) : (
         <>
           <Standings state={state} set={set} onOpenPlayer={onOpenPlayer} onOpenGame={openGame} editor={!readOnly} update={update} />
-          {!set.to && <Trades state={state} set={set} update={update} readOnly={readOnly} captain={captain} links={!readOnly ? <CaptainLinks state={state} set={set} update={update} /> : null} />}
+          {!set.to && !example && <Trades state={state} set={set} update={update} readOnly={readOnly} captain={captain} links={!readOnly ? <CaptainLinks state={state} set={set} update={update} /> : null} />}
         </>
       )}
     </div>

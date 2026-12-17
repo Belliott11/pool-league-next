@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { fetchVersion, getClient, listVersions, snapshotCurrent, type VersionInfo } from "@/lib/cloud"
 import { formatDateDisplay } from "@/lib/format"
+import { setPreview, usePreview } from "@/lib/preview"
 import type { Cloud } from "@/lib/useCloud"
 import type { PooleanState } from "@/lib/types"
 
@@ -32,6 +33,7 @@ const when = (iso: string) => {
 }
 
 export function AccountMenu({ cloud, state, inline = false, onRestore }: { cloud: Cloud; state?: PooleanState; inline?: boolean; onRestore?: (s: PooleanState) => void }) {
+  const preview = usePreview()
   const [versions, setVersions] = useState<VersionInfo[] | null>(null)
   const [histBusy, setHistBusy] = useState(false)
   const [histMsg, setHistMsg] = useState("")
@@ -163,6 +165,13 @@ export function AccountMenu({ cloud, state, inline = false, onRestore }: { cloud
                 )}
               </div>
             )}
+            <label className="flex min-h-11 items-start gap-2 rounded-md border px-2 py-2 text-xs">
+              <input type="checkbox" className="mt-0.5 size-4 accent-[var(--accent)]" checked={preview} onChange={(e) => setPreview(e.target.checked)} />
+              <span>
+                <span className="font-semibold">Preview hidden features</span>
+                <span className="block text-muted-foreground">Weekly fantasy, season futures and finals night before their time, with example teams. Only on this phone; nothing saves to the league.</span>
+              </span>
+            </label>
             <Button size="sm" variant="ghost" onClick={() => void cloud.signOut()}>
               Sign out
             </Button>

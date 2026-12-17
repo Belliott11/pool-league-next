@@ -1,4 +1,6 @@
 import { forVisitors } from "@/lib/visibility"
+import { PreviewBar } from "@/components/PreviewNote"
+import { previewEdit, previewOn, usePreview, withPreview } from "@/lib/preview"
 import { growPage, installGrow } from "./lib/feel"
 import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { lazyPage } from "@/lib/lazyPage"
@@ -115,7 +117,11 @@ type Mode = "local" | "viewer" | "admin"
 function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode; cloud?: Cloud }) {
   const readOnly = mode === "viewer"
   // Visitors' copy leaves out what is not public yet (visibility.ts); a visitor never saves, so nothing is lost.
-  const [state, setState] = useState(() => (readOnly ? forVisitors(initial) : initial))
+  const [real, setState] = useState(() => (readOnly ? forVisitors(initial) : initial))
+  // The editor's preview of hidden features (preview.ts): pages see an example-filled copy, and edits stay on this phone.
+  const preview = usePreview() && mode === "admin"
+  const [previewRun, setPreviewRun] = useState(0)
+  const state = useMemo(() => (preview ? withPreview(real) : real), [preview, real, previewRun])
   // The header menus: opening one closes the others, and touching anywhere outside closes the open one.
   useEffect(() => {
     const open = () => [...document.querySelectorAll<HTMLDetailsElement>("[data-header-menus] details[data-menu][open]")]
@@ -205,7 +211,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
   }, [])
   // Edits made offline last time: send them now that the app is open again.
   useEffect(() => {
-    if (mode === "admin" && cloud?.recoverLocal) cloud.push(state)
+    if (mode === "admin" && cloud?.recoverLocal) cloud.push(real)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   // A viewer always shows the latest shared copy; it is never written to this browser's own storage.
@@ -368,7 +374,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
   useEffect(() => {
     const onChanged = async () => {
       const { getLegacyState } = await import("@/lib/legacy-core")
-      if (readOnly) return
+      if (readOnly || previewOn()) return // the classic tools' copy holds the preview's example data then: never save it
       const next = structuredClone(getLegacyState()) as PooleanState
       persist(next)
       setState(next)
@@ -379,15 +385,20 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
   const update: Update = (fn) => {
     if (readOnly) return
     // Every edit also corrects any winner flag that contradicts a game's score (see syncWinnerFlags).
-    const next = syncWinnerFlags(fn(state))
+    if (preview) {
+      previewEdit(real, (s) => syncWinnerFlags(fn(s)))
+      setPreviewRun((n) => n + 1)
+      return
+    }
+    const next = syncWinnerFlags(fn(real))
     persist(next)
     setState(next)
   }
   // The editor's copy is corrected once on opening, so the fix reaches the shared data without needing another edit.
   useEffect(() => {
     if (mode !== "admin") return
-    const fixed = syncWinnerFlags(state)
-    if (fixed !== state) {
+    const fixed = syncWinnerFlags(real)
+    if (fixed !== real) {
       persist(fixed)
       setState(fixed)
     }
@@ -428,7 +439,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
           {cloud && (
             <AccountMenu
               cloud={cloud}
-              state={state}
+              state={real}
               onRestore={(next) => {
                 persist(next)
                 setState(next)
@@ -440,6 +451,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
         </div>
       </div>
       <div aria-hidden className="lane-rope -mt-2" />
+      {preview && <PreviewBar />}
       {/* Not on a shared play or Wrapped: the visitor came for that. */}
       {readOnly && cloud && <SavedCopyNote cloud={cloud} />}
       {/* A first visit gets the full-screen welcome, except on a shared play, Wrapped or film link: the visitor came for that, so they
@@ -466,8 +478,8 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
           <Button
             size="sm"
             onClick={async () => {
-              const saved = await cloud.overwrite(state)
-              if (saved !== state) {
+              const saved = await cloud.overwrite(real)
+              if (saved !== real) {
                 saveState(saved)
                 setState(saved)
               }
@@ -489,7 +501,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       {mode === "admin" && cloud && cloud.loaded && !cloud.remote && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 text-sm">
           <span className="min-w-0 flex-1">Nothing is shared yet. Publish this data so visitors can open the link and view it.</span>
-          <Button size="sm" onClick={() => void cloud.overwrite(state)}>
+          <Button size="sm" onClick={() => void cloud.overwrite(real)}>
             Publish to the cloud
           </Button>
         </div>
