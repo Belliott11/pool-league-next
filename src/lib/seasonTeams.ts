@@ -362,3 +362,34 @@ export function putSet(state: PooleanState, set: SeasonTeamSet): PooleanState {
   const sets = state.seasonTeamSets ?? []
   return { ...state, seasonTeamSets: sets.some((s) => s.id === set.id) ? sets.map((s) => (s.id === set.id ? set : s)) : [...sets, set] }
 }
+
+// An example drafted set for previews (Intel's preview.ts, Poolean's practice party) when no set is open. Never saved.
+export const EXAMPLE_SET = "st_preview"
+const CAPTAINS = ["adam", "ben", "reilly", "phillip"]
+
+/** Four drafted teams from everyone who has played, captains as named for 2027, the rest dealt by power ranking like a snake draft. */
+export function exampleSeasonTeams(state: PooleanState): SeasonTeamSet | null {
+  const games = state.games.filter((g) => !g.test && !g.liveInProgress)
+  if (!games.length) return null
+  const played = new Set(games.flatMap((g) => [...g.teamA, ...g.teamB]))
+  const known = new Set(state.players.map((p) => p.id))
+  const captains = CAPTAINS.filter((id) => known.has(id))
+  for (const id of [...played].sort()) if (captains.length < 4 && !captains.includes(id)) captains.push(id)
+  if (captains.length < 2) return null
+  const rest = [...played].filter((id) => !captains.includes(id)).sort((a, b) => (powerOf(b) ?? 0) - (powerOf(a) ?? 0) || a.localeCompare(b))
+  const members = captains.map((c) => [c])
+  rest.forEach((id, i) => {
+    const round = Math.floor(i / captains.length)
+    const at = i % captains.length
+    members[round % 2 ? captains.length - 1 - at : at].push(id)
+  })
+  const from = games.map((g) => g.date).sort()[0]
+  return {
+    id: EXAMPLE_SET,
+    from,
+    drafting: false,
+    nights: 12,
+    teams: captains.map((c, i) => ({ id: `${EXAMPLE_SET}_t${i + 1}`, name: `Example ${i + 1}`, color: COLORS[i % COLORS.length], captain: c, members: members[i] })),
+  }
+}
+

@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from "react"
 import type { Bet } from "@/lib/bets"
-import { CAP, ROSTER, rosterCost, salaries, weekOf, type FantasyPick } from "@/lib/fantasy"
-import { powerOf } from "@/lib/matchup"
-import { COLORS } from "@/lib/seasonTeams"
-import type { PooleanState, SeasonTeamSet } from "@/lib/types"
+import type { FantasyPick } from "@/lib/fantasy"
+import { exampleSeasonTeams } from "@/lib/seasonTeams"
+import type { PooleanState } from "@/lib/types"
+
+export { EXAMPLE_SET, exampleSeasonTeams } from "@/lib/seasonTeams"
+export { exampleFantasy, exampleName, isExampleVoter } from "@/lib/fantasy"
 
 // Preview of hidden features (asked 2026-12-17: "let me test any feature that stays hidden"). An editor's switch, kept on the phone, that
 // shows the cards waiting for their season (weekly fantasy, season futures, finals night) with example data where the league has none.
@@ -13,8 +15,6 @@ import type { PooleanState, SeasonTeamSet } from "@/lib/types"
 const KEY = "pooleanPreview"
 const SAVES = "pooleanPreviewSaves"
 const EVENT = "poolean:preview"
-export const EXAMPLE_SET = "st_preview"
-const EXAMPLE_VOTER = "example-"
 
 export interface PreviewSaves { fantasy: FantasyPick[]; bets: Bet[] }
 
@@ -86,7 +86,7 @@ export function withPreview(state: PooleanState): PooleanState {
   if (!on) return state
   let s = state
   if (!(s.seasonTeamSets ?? []).some((x) => !x.to)) {
-    const set = exampleSet(s)
+    const set = exampleSeasonTeams(s)
     if (set) s = { ...s, seasonTeamSets: [...(s.seasonTeamSets ?? []), set] }
   }
   return { ...s, ...overrides }
@@ -102,51 +102,3 @@ export function previewEdit(base: PooleanState, fn: (s: PooleanState) => Poolean
   return withPreview(base)
 }
 
-export const isExampleVoter = (voter: string): boolean => voter.startsWith(EXAMPLE_VOTER)
-export const exampleName = (voter: string): string => `Example ${voter.slice(EXAMPLE_VOTER.length)}`
-
-const CAPTAINS = ["adam", "ben", "reilly", "phillip"]
-
-/** Four drafted teams from everyone who has played, captains as named for 2027, the rest dealt by power ranking like a snake draft. */
-function exampleSet(state: PooleanState): SeasonTeamSet | null {
-  const games = state.games.filter((g) => !g.test && !g.liveInProgress)
-  if (!games.length) return null
-  const played = new Set(games.flatMap((g) => [...g.teamA, ...g.teamB]))
-  const known = new Set(state.players.map((p) => p.id))
-  const captains = CAPTAINS.filter((id) => known.has(id))
-  for (const id of [...played].sort()) if (captains.length < 4 && !captains.includes(id)) captains.push(id)
-  if (captains.length < 2) return null
-  const rest = [...played].filter((id) => !captains.includes(id)).sort((a, b) => (powerOf(b) ?? 0) - (powerOf(a) ?? 0) || a.localeCompare(b))
-  const members = captains.map((c) => [c])
-  rest.forEach((id, i) => {
-    const round = Math.floor(i / captains.length)
-    const at = i % captains.length
-    members[round % 2 ? captains.length - 1 - at : at].push(id)
-  })
-  const from = games.map((g) => g.date).sort()[0]
-  return {
-    id: EXAMPLE_SET,
-    from,
-    drafting: false,
-    nights: 12,
-    teams: captains.map((c, i) => ({ id: `${EXAMPLE_SET}_t${i + 1}`, name: `Example ${i + 1}`, color: COLORS[i % COLORS.length], captain: c, members: members[i] })),
-  }
-}
-
-/** Three example fantasy rosters, under the cap, for the latest week with games, so a locked week and the table have something in them. */
-export function exampleFantasy(state: PooleanState): { week: string; picks: FantasyPick[] } | null {
-  const games = state.games.filter((g) => !g.test && !g.liveInProgress)
-  if (!games.length) return null
-  const week = weekOf(games.map((g) => g.date).sort().at(-1)!)
-  const prices = new Map([...salaries(state, week)].map(([id, v]) => [id, v.salary]))
-  const ids = [...new Set(games.filter((g) => weekOf(g.date) === week).flatMap((g) => [...g.teamA, ...g.teamB]))].sort()
-  const triples: string[][] = []
-  for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) for (let c = b + 1; c < ids.length; c++) {
-    const t = [ids[a], ids[b], ids[c]]
-    if (rosterCost(t, prices) <= CAP) triples.push(t)
-  }
-  if (triples.length < 3 || ROSTER !== 3) return null
-  triples.sort((x, y) => rosterCost(y, prices) - rosterCost(x, prices) || x.join().localeCompare(y.join()))
-  const chosen = [triples[0], triples[Math.floor(triples.length / 2)], triples.at(-1)!]
-  return { week, picks: chosen.map((players, i) => ({ week, voter: `${EXAMPLE_VOTER}${i + 1}`, players })) }
-}

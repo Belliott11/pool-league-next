@@ -730,7 +730,9 @@ set is open (`withPreview`), and three example fantasy rosters under the cap on 
 `castBet`/`loadBets` keep and read a local list (`previewSaves`), App's `update` goes to `previewEdit` (overrides by top-level key, in
 memory, never `persist`), the classic tools' change event is ignored, and Publish, Overwrite, backups and past versions use the real data
 (`real` in App). Trades are hidden for the example set (they go through the season-draft function). Turning it off throws all of it away.
-`src/lib/preview.test.ts` checks that preview never calls the database.
+`src/lib/preview.test.ts` checks that preview never calls the database. The example builders live in the shared copy
+(`exampleSeasonTeams` and `EXAMPLE_SET` in seasonTeams.ts, `exampleFantasy`, `isExampleVoter` and `exampleName` in fantasy.ts), so
+Poolean's practice party shows the same: there it is the switch, since practice already keeps everything on the phone.
 
 ## Is a 3 worth it?
 

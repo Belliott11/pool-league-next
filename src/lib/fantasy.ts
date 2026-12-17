@@ -191,3 +191,27 @@ export function fantasyOpen(state: PooleanState, now = new Date()): boolean {
   const o = state.openingNight?.date
   return !!o && weekOf(o) <= addDays(weekOf(today(now)), 7)
 }
+
+// Example rosters for previews: Intel's editor preview of hidden features (preview.ts) and Poolean's practice party, so the waiting card
+// has a locked week and a season table to show. Never saved.
+const EXAMPLE_VOTER = "example-"
+export const isExampleVoter = (voter: string): boolean => voter.startsWith(EXAMPLE_VOTER)
+export const exampleName = (voter: string): string => `Example ${voter.slice(EXAMPLE_VOTER.length)}`
+
+/** Three example fantasy rosters, under the cap, for the latest week with games, so a locked week and the table have something in them. */
+export function exampleFantasy(state: PooleanState): { week: string; picks: FantasyPick[] } | null {
+  const games = state.games.filter((g) => !g.test && !g.liveInProgress)
+  if (!games.length) return null
+  const week = weekOf(games.map((g) => g.date).sort().at(-1)!)
+  const prices = new Map([...salaries(state, week)].map(([id, v]) => [id, v.salary]))
+  const ids = [...new Set(games.filter((g) => weekOf(g.date) === week).flatMap((g) => [...g.teamA, ...g.teamB]))].sort()
+  const triples: string[][] = []
+  for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) for (let c = b + 1; c < ids.length; c++) {
+    const t = [ids[a], ids[b], ids[c]]
+    if (rosterCost(t, prices) <= CAP) triples.push(t)
+  }
+  if (triples.length < 3 || ROSTER !== 3) return null
+  triples.sort((x, y) => rosterCost(y, prices) - rosterCost(x, prices) || x.join().localeCompare(y.join()))
+  const chosen = [triples[0], triples[Math.floor(triples.length / 2)], triples.at(-1)!]
+  return { week, picks: chosen.map((players, i) => ({ week, voter: `${EXAMPLE_VOTER}${i + 1}`, players })) }
+}
