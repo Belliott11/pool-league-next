@@ -100,7 +100,7 @@ describe("pick'em standings", () => {
       { gameId: "g3", voter: "a", pick: "A" as const },
     ]
     const s = pickemStandings(st, votes)
-    expect(s.rows).toEqual([{ voter: "a", right: 2, total: 2 }, { voter: "b", right: 0, total: 1 }])
+    expect(s.rows).toEqual([{ voter: "a", right: 2, total: 2, odds: 1, beat: 1 }, { voter: "b", right: 0, total: 1, odds: 1, beat: 0 }])
     expect(s.model).toEqual({ right: 1, total: 2 })
     expect(openForVotes(st).map((g) => g.id)).toEqual(["g3"])
   })
@@ -112,6 +112,6 @@ describe("pick'em standings", () => {
     expect(openForVotes(state([{ ...live, liveScores: [{ pid: "x", points: 1 }] }]))).toEqual([]) // the editor's basket closes it
     expect(openForVotes(state([{ ...live, scorekeeperScores: [{ pid: "z", points: 1 }] }]))).toEqual([]) // so does a friend's
     const finished = game("g4", 0.5, [["x", 5], ["z", 2]])
-    expect(pickemStandings(state([finished]), [{ gameId: "g4", voter: "a", pick: "A" as const }]).rows).toEqual([{ voter: "a", right: 1, total: 1 }])
+    expect(pickemStandings(state([finished]), [{ gameId: "g4", voter: "a", pick: "A" as const }]).rows).toEqual([{ voter: "a", right: 1, total: 1, odds: 0, beat: 1 }])
   })
 })

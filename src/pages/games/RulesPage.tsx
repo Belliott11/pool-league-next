@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { ArrowLeft, Lightbulb, Send, Trash2 } from "lucide-react"
 import { ReviewRecord } from "@/components/ReviewRecord"
 import { RuleTrials } from "@/components/RuleTrials"
+import { WhatIfRulesCard } from "@/components/WhatIfRules"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDateDisplay, uid } from "@/lib/format"
@@ -125,6 +126,7 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
       )}
 
       <RuleTrials state={state} update={editor ? update : undefined} />
+      <WhatIfRulesCard state={state} />
       <ReviewRecord state={state} onOpenPlayer={onOpenPlayer} />
 
       {editor && forAdam && (

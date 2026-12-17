@@ -633,6 +633,29 @@ The balancer switches to the form rating by itself once form has called more win
 (`formLeads`, `formGapOf` in formTeams.ts: each pair of teams' form gap as points of win chance through `winChanceWith`); BalanceTeams says
 which one ranks.
 
+## Six ideas (2026-12-17)
+
+Asked "what next", then "do all" of six pitched ideas:
+- The odds in Pick'em: `pickemStandings` (pickem.ts) gives each voter `odds` (the odds' right calls on the same games) and `beat` (games
+  they called right that the odds missed), from `oddsPick` (the saved pre-game call, else `backtestPick`). The standings rank an italic
+  "The odds" row among the voters, and a row says "beat the odds N". It replaced the one line under the standings.
+- Take the 3? (`src/lib/takeThree.ts`, `src/pages/live/TakeThree.tsx`, both live screens while the game goes on): within `LATE` (6) of the
+  target, each team's break-even 3 rate at the score (`breakEvenThree` with its players' shooters averaged) against how often they make
+  3s, "take the 3", "take the 2" or "either one" (within 2 points).
+- How many games fit? (`src/lib/nightPlan.ts`, `src/pages/games/NightPlanner.tsx` on Set Up Tonight): minutes a point from every game with
+  a known length (live `startedAt`/`endedAt`, else its stretch of the recording; stopped-early and test games left out), the median gap
+  between games in one recording or night (3 minutes without any), how many games to N fit before a finish time, and the target that fits
+  a wanted number.
+- What if the rules changed? (`src/lib/whatIfRules.ts`, `src/components/WhatIfRules.tsx` on the Rules page after Trial rules): 3,000
+  seeded games at the league's trip rates under a chosen target, 3-point value and win-by, against today's rules: trips and minutes a
+  game, how often a 70% favourite wins (its edge fitted under today's rules), points from 3s. It assumes players shoot the same; it cannot
+  know how they would change their shots.
+- League twins (`src/lib/leagueTwins.ts`, `LeagueTwinsCard` on the Player page's Matchups tab): the closest style in this league and the
+  most unlike one, on the "Plays like" traits (`traitVectors`, exported from nbaComps.ts, same minimums), what twins share and the trait
+  the opposite differs most on.
+- Share the summary at the final: the friends' watch screen shows the game page's summary lines and "Share the summary"
+  (`GameSummaryCard`) once the game ends. The editor's screen goes to the night recap on finish, so it has none.
+
 ## Is a 3 worth it?
 
 `src/lib/shotChoice.ts` and the card `src/components/ThreeWorth.tsx` (Leaderboard and Player Shooting tabs): how often a 3 has to go in

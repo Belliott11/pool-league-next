@@ -10,6 +10,7 @@ import { NightReportCard } from "@/components/NightReport"
 import { PlayerFatigue } from "@/components/Fatigue"
 import { PlayerTeammates } from "@/components/Teammates"
 import { TriosCard } from "@/components/Trios"
+import { LeagueTwinsCard } from "@/components/LeagueTwins"
 import { PlayerYearOverYear } from "@/components/YearOverYear"
 import { PlayerRead } from "@/pages/PlayerRead"
 import { PlayerCompare } from "@/pages/PlayerCompare"
@@ -345,6 +346,7 @@ export function PlayerDetailPage({
               {k === "winning" && <PlayerInsight state={season} pid={pid} />}
               {k === "matchups" && <PlayerTeammates state={season} pid={pid} />}
               {k === "matchups" && <TriosCard state={state} pid={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "matchups" && <LeagueTwinsCard state={state} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "trends" && (
                 <>
                   <PlayerMilestones key={pid} state={state} pid={pid} />

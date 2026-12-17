@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { getClient } from "@/lib/cloud"
 import { formatDateDisplay } from "@/lib/format"
 import { myPlayerId, useWho } from "@/lib/identity"
-import { castVote, liveOpenForVotes, loadVotes, openForVotes, pickemStandings, type Vote } from "@/lib/pickem"
+import { castVote, liveOpenForVotes, loadVotes, openForVotes, pickemStandings, type PickemRow, type Vote } from "@/lib/pickem"
 import { playerName } from "@/lib/players"
 import { BettingBoard } from "./Bets"
 import type { Side } from "@/lib/scorecard"
@@ -79,23 +79,27 @@ export function PickEmCard({ state }: { state: PooleanState }) {
         <div className="flex flex-col gap-1">
           <h4 className="text-sm font-semibold">Standings</h4>
           <ul className="flex flex-col gap-0.5 text-sm" aria-label="Pick'em standings">
-            {standings.rows.slice(0, 8).map((r, i) => (
-              <li key={r.voter} className="flex justify-between">
-                <span>
-                  {i + 1}. {playerName(state, r.voter)}
-                </span>
-                <span className="tabular-nums">
-                  {r.right} of {r.total}
-                </span>
-              </li>
-            ))}
-            {standings.model.total > 0 && (
-              <li className="flex justify-between text-muted-foreground">
-                <span>The model, on the same games</span>
-                <span className="tabular-nums">
-                  {standings.model.right} of {standings.model.total}
-                </span>
-              </li>
+            {withOdds(standings).map((r, i) =>
+              r === "odds" ? (
+                <li key="odds" className="flex justify-between italic">
+                  <span>
+                    {i + 1}. The odds
+                  </span>
+                  <span className="tabular-nums">
+                    {standings.model.right} of {standings.model.total}
+                  </span>
+                </li>
+              ) : (
+                <li key={r.voter} className="flex justify-between gap-2">
+                  <span>
+                    {i + 1}. {playerName(state, r.voter)}
+                  </span>
+                  <span className="tabular-nums">
+                    {r.right} of {r.total}
+                    {r.beat > 0 && <span className="text-muted-foreground">, beat the odds {r.beat}</span>}
+                  </span>
+                </li>
+              ),
             )}
           </ul>
         </div>
@@ -103,6 +107,16 @@ export function PickEmCard({ state }: { state: PooleanState }) {
       <BettingBoard state={state} />
     </section>
   )
+}
+
+// The top eight, with the odds ranked among them by right calls (ahead of anyone it ties, since it called every game).
+function withOdds(st: ReturnType<typeof pickemStandings>): (PickemRow | "odds")[] {
+  const top = st.rows.slice(0, 8)
+  if (st.model.total === 0) return top
+  const at = top.findIndex((r) => r.right <= st.model.right)
+  const list: (PickemRow | "odds")[] = [...top]
+  list.splice(at < 0 ? top.length : at, 0, "odds")
+  return list
 }
 
 // With no Pick'em games yet, the betting board can still show on its own.

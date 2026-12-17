@@ -11,6 +11,7 @@ import { useReplies } from "@/lib/rsvpReplies"
 import { pregamePrediction } from "@/lib/scorecard"
 import { newGame, type Update } from "@/lib/store"
 import type { Game, PooleanState } from "@/lib/types"
+import { NightPlanner } from "./NightPlanner"
 
 function playerAttendedDate(state: PooleanState, playerId: string, date: string) {
   return state.games.some(
@@ -233,6 +234,7 @@ export function SetUpTonight({ state, update, onCreated }: { state: PooleanState
     <div className="flex flex-col gap-4">
       <OpeningNightCard state={state} update={update} />
       <WhosComing state={state} update={update} />
+      <NightPlanner state={state} />
       <CreateGame state={state} update={update} onCreated={onCreated} />
     </div>
   )

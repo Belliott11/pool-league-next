@@ -1,3 +1,4 @@
+import { GameSummaryCard } from "@/components/GameSummaryCard"
 import { gameOver, raceLine } from "@/lib/race"
 import { GuardPlanCard } from "@/components/GuardPlan"
 import { PregameFilm } from "@/components/PregameFilm"
@@ -6,6 +7,7 @@ import { ReviewThat } from "@/components/ReviewThat"
 import { flagReview, setStream } from "@/lib/scorekeeper"
 import { LiveStream } from "@/components/LiveStream"
 import { StreamLink } from "@/components/StreamLink"
+import { TakeThree } from "./TakeThree"
 import type { PlayerControl } from "@/components/YouTubePlayer"
 import { myPlayerId, useWho } from "@/lib/identity"
 import { FlipDigits } from "@/components/FlipDigits"
@@ -147,6 +149,7 @@ export function LiveWatch({ state, onClose, onRecap }: { state: PooleanState; on
           Last score: {playerName(state, last.pid)} +{last.points}
         </p>
       )}
+      {!isLive && <GameSummaryCard state={state} game={game} />}
       {isLive && <LivePickem state={state} game={game} />}
       {isLive && <LiveProps state={state} game={game} />}
       {isLive && <LiveMoreProps state={state} game={game} />}
@@ -154,6 +157,7 @@ export function LiveWatch({ state, onClose, onRecap }: { state: PooleanState; on
       {isLive && <GuardPlanCard state={state} game={game} />}
       {isLive && <PregameFilm state={state} game={game} />}
       {isLive && <LiveOdds game={game} />}
+      {isLive && <TakeThree state={state} game={game} />}
       {isLive && <StreamLink current={game.streamUrl} onSave={async (url) => (await setStream(game.id, url)).ok} />}
       {isLive && <ReviewThat count={(game.reviews ?? []).length} onFlag={async (at, note) => (await flagReview(game.id, at, note, myPlayerId(who, state.players), game.streamUrl ? stream.current?.time() : null)).ok} />}
       <Button variant="outline" onClick={() => setTv(true)}>

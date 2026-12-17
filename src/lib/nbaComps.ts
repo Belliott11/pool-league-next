@@ -10,11 +10,11 @@ export const MIN_GAMES = 3
 export const MIN_SHOTS = 15
 export const WEAK = 0.3 // below this closeness no comparison is shown
 
-const TRAITS = ["scoring", "passing", "rebounding", "defense", "range", "rim", "efficiency", "creation"] as const
-type Trait = (typeof TRAITS)[number]
+export const TRAITS = ["scoring", "passing", "rebounding", "defense", "range", "rim", "efficiency", "creation"] as const
+export type Trait = (typeof TRAITS)[number]
 type Profile = Partial<Record<Trait, number>>
 
-const SAY: Record<Trait, string> = {
+export const SAY: Record<Trait, string> = {
   scoring: "scores in bunches",
   passing: "sets everyone up",
   rebounding: "owns the glass",
@@ -25,7 +25,7 @@ const SAY: Record<Trait, string> = {
   creation: "makes their own shot",
 }
 // What a player does not do, when the match is on that too (Ben, 2026-12-14: comps "not necessarily based on good players").
-const SAY_LOW: Record<Trait, string> = {
+export const SAY_LOW: Record<Trait, string> = {
   scoring: "lets others do the scoring",
   passing: "rarely passes",
   rebounding: "leaves the boards to others",
@@ -65,11 +65,12 @@ export interface Comp {
   match: number // 0..1, how close
 }
 
-export function nbaComps(all: Metrics[]): Map<string, Comp> {
+// Each eligible player's eight traits against the league here (spreads, clipped at 2, halved). Shared with leagueTwins.ts.
+export function traitVectors(all: Metrics[]): Map<string, Record<Trait, number>> {
   const pool = all.filter((m) => m.games >= MIN_GAMES && m.shots >= MIN_SHOTS)
-  if (pool.length < 4) return new Map()
-  const raw = pool.map((m) => ({ id: m.id, v: lean(m) }))
   const z = new Map<string, Record<Trait, number>>()
+  if (pool.length < 4) return z
+  const raw = pool.map((m) => ({ id: m.id, v: lean(m) }))
   const stats = TRAITS.map((t) => {
     const xs = raw.map((r) => r.v[t]).filter((x): x is number => x !== null)
     const mean = xs.reduce((a, b) => a + b, 0) / (xs.length || 1)
@@ -84,6 +85,12 @@ export function nbaComps(all: Metrics[]): Map<string, Comp> {
     })
     z.set(r.id, out)
   }
+  return z
+}
+
+export function nbaComps(all: Metrics[]): Map<string, Comp> {
+  const z = traitVectors(all)
+  if (z.size === 0) return new Map()
   const cos = (a: Record<Trait, number>, b: Profile) => {
     let d = 0
     let na = 0

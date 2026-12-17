@@ -28,8 +28,8 @@ describe("Pick'em", () => {
     ] as Vote[]
     const { rows, model } = pickemStandings(s, votes)
     expect(rows).toEqual([
-      { voter: "ben", right: 2, total: 2 },
-      { voter: "zach", right: 0, total: 1 },
+      { voter: "ben", right: 2, total: 2, odds: 1, beat: 1 },
+      { voter: "zach", right: 0, total: 1, odds: 1, beat: 0 },
     ])
     expect(model).toEqual({ right: 1, total: 2 })
   })

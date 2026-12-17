@@ -29,6 +29,7 @@ import { haptic, hapticsEnabled, setHapticsEnabled } from "@/lib/haptics"
 import { liveScoreOf } from "@/lib/stats"
 import { useSwipeSteps } from "@/lib/useSwipe"
 import { LiveOdds } from "./LiveOdds"
+import { TakeThree } from "./TakeThree"
 import { LivePickem } from "@/pages/games/PickEm"
 import { LiveProps } from "@/pages/games/Props"
 import { LiveBets, LiveMoreProps } from "@/pages/games/Bets"
@@ -410,6 +411,7 @@ function Board({ game, state, update, onClose, onRecap }: { game: Game; state: P
       <GuardPlanCard state={state} game={game} />
       <PregameFilm state={state} game={game} />
       <LiveOdds game={game} />
+      {!over && <TakeThree state={state} game={game} />}
       {game.streamUrl && <LiveStream url={game.streamUrl} control={stream} />}
       <StreamLink current={game.streamUrl} onSave={(url) => (update((s) => ({ ...s, games: s.games.map((g) => (g.id === game.id ? { ...g, streamUrl: url } : g)) })), true)} />
       <ReviewThat count={(game.reviews ?? []).length} onFlag={(at, note) => (update((s) => addReview(s, game.id, newReview(at, note, myPlayerId(who, state.players), game.streamUrl ? stream.current?.time() : null))), true)} />

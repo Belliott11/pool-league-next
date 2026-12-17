@@ -36,28 +36,43 @@ export interface PickemRow {
   voter: string
   right: number
   total: number
+  odds: number // the odds' right calls on the same games
+  beat: number // games they called right that the odds called wrong
 }
 
-// Everyone's record on finished games, and the model's call on those same games (its saved pick, or its backtest call).
+// Everyone's record on finished games, and the odds' call on those same games (the saved pick, or the backtest call): overall, and on each
+// person's own games, with the games they called right that the odds called wrong.
+function oddsPick(g: PooleanState["games"][number]): Side | null {
+  if (g.prediction) return favoriteOf(g)
+  const pA = backtestPick(g)
+  return pA === undefined || pA === 0.5 ? null : pA > 0.5 ? "A" : "B"
+}
 export function pickemStandings(state: PooleanState, votes: Vote[]) {
   const byGame = new Map(state.games.map((g) => [g.id, g]))
   const rows = new Map<string, PickemRow>()
   const voted = new Set<string>()
+  const picks = new Map<string, Side | null>()
+  const pickOf = (g: PooleanState["games"][number]) => {
+    if (!picks.has(g.id)) picks.set(g.id, oddsPick(g))
+    return picks.get(g.id)!
+  }
   for (const v of votes) {
     const g = byGame.get(v.gameId)
     const winner = g && winnerOf(g)
     if (!g || !winner) continue
     voted.add(g.id)
-    const r = rows.get(v.voter) ?? { voter: v.voter, right: 0, total: 0 }
+    const r = rows.get(v.voter) ?? { voter: v.voter, right: 0, total: 0, odds: 0, beat: 0 }
+    const fav = pickOf(g)
     r.total++
     if (v.pick === winner) r.right++
+    if (fav === winner) r.odds++
+    else if (v.pick === winner) r.beat++
     rows.set(v.voter, r)
   }
   const model = { right: 0, total: 0 }
   for (const id of voted) {
     const g = byGame.get(id)!
-    const pA = g.prediction?.pA ?? backtestPick(g)
-    const fav = g.prediction ? favoriteOf(g) : pA === undefined || pA === 0.5 ? null : pA > 0.5 ? "A" : "B"
+    const fav = pickOf(g)
     if (!fav) continue
     model.total++
     if (fav === winnerOf(g)) model.right++
