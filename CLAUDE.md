@@ -710,6 +710,9 @@ Asked "how would 1 work, should be like weekly with repeat players", then "playe
   opening night's week (`fantasyOpen`). Saved through `save_fantasy_pick` only (`supabase/fantasy.sql`, migration `fantasy_picks`:
   phone-owned like Pick'em, the current or next week's Monday, not locked, three different players, not the voter); checked on
   2026-12-17 in a rolled-back transaction. Backed up nightly with the rest.
+- In Poolean (AdamMirmina/poolean, branch `ben/fantasy-misses`): `fantasy`, `missMap` and `valueMap` are in the shared copy; Poolean's
+  `src/lib/fantasyStore.ts` reads and saves the same `fantasy_picks` rows through `save_fantasy_pick` with the predictions' phone key
+  (`phoneKey.ts` there), so a roster made on either side counts once. `fantasyOpen` lives in fantasy.ts so both sides hide it alike.
 - Where misses go (`src/lib/missMap.ts`, `MissMapCard` in `src/components/MissMap.tsx`, last on the Stats page's and the Player page's
   Shooting tabs): every filmed miss by zone (valueMap.ts's zones), out of bounds, kept by the shooting team or taken by the defense (as
   Points added counts them), a court with each zone's out share and a table. A player's shares lean on the league's by `LEAN` 8 misses,

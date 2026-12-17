@@ -6,13 +6,12 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getClient } from "@/lib/cloud"
 import {
-  CAP, isLocked, rosterCost, rosterProblem, ROSTER, salaries, SCORING, standings, today, weekEnd, weekOf, weekScores, type FantasyPick,
+  addDays, CAP, fantasyOpen, isLocked, rosterCost, rosterProblem, ROSTER, salaries, SCORING, standings, today, weekEnd, weekOf, weekScores, type FantasyPick,
 } from "@/lib/fantasy"
 import { loadFantasy, saveFantasy } from "@/lib/fantasyCloud"
 import { pulse } from "@/lib/feel"
 import { formatDateDisplay } from "@/lib/format"
 import { myPlayerId, useWho } from "@/lib/identity"
-import { isOffseason } from "@/lib/offseason"
 import { playerName } from "@/lib/players"
 import type { Game, PooleanState } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -22,7 +21,6 @@ import { cn } from "@/lib/utils"
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`
 const pts = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
-const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10)
 
 function useFantasy() {
   const client = getClient()
@@ -32,13 +30,6 @@ function useFantasy() {
   }, [client])
   useEffect(refresh, [refresh])
   return { client, picks, setPicks, refresh }
-}
-
-/** Whether the card has anything to offer: in season, or from the week before opening night's week. */
-export function fantasyOpen(state: PooleanState): boolean {
-  if (!isOffseason(state)) return true
-  const o = state.openingNight?.date
-  return !!o && weekOf(o) <= addDays(weekOf(today()), 7)
 }
 
 export function FantasyCard({ state }: { state: PooleanState }) {

@@ -128,4 +128,13 @@ describe("weekly fantasy", () => {
     // Nobody with games here is marked as priced from nothing.
     for (const [, v] of s) if (v.games > 0) expect(v.basis).toBe("games")
   })
+
+  it("opens in season, and from the week before opening night's week", async () => {
+    const { fantasyOpen } = await import("@/lib/fantasy")
+    const off = (date: string) => ({ games: [], players: [], openingNight: { date } }) as unknown as PooleanState
+    const now = new Date("2027-05-20T15:00:00Z") // a Thursday; its week starts May 17
+    expect(fantasyOpen(off("2027-05-26"), now)).toBe(true) // next week
+    expect(fantasyOpen(off("2027-06-01"), now)).toBe(false) // two weeks on
+    expect(fantasyOpen(off("2027-06-01"), new Date("2027-05-24T15:00:00Z"))).toBe(true)
+  })
 })

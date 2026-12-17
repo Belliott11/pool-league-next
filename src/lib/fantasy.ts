@@ -1,5 +1,6 @@
 import { blendPct, UNKNOWN_PLAYER_PCT } from "@/lib/matchup"
 import { playerLine } from "@/lib/nightRecap"
+import { isOffseason } from "@/lib/offseason"
 import { realSeasonsInOrder } from "@/lib/real"
 import { winnerOf } from "@/lib/scorecard"
 import type { Game, PooleanState } from "@/lib/types"
@@ -30,7 +31,7 @@ export interface Salary { salary: number; perGame: number; games: number; basis:
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 const at = (day: string) => new Date(`${day}T12:00:00Z`)
-const addDays = (day: string, n: number) => iso(new Date(at(day).getTime() + n * 86400000))
+export const addDays = (day: string, n: number): string => iso(new Date(at(day).getTime() + n * 86400000))
 
 /** The Monday of the week a date falls in. */
 export const weekOf = (day: string): string => addDays(day, -((at(day).getUTCDay() + 6) % 7))
@@ -182,4 +183,11 @@ export function standings(state: PooleanState, picks: FantasyPick[], now = new D
     }
   }
   return [...rows.values()].sort((a, b) => b.total - a.total || b.weeksWon - a.weeksWon || a.voter.localeCompare(b.voter))
+}
+
+/** Whether fantasy has anything to offer: in season, or from the week before opening night's week. */
+export function fantasyOpen(state: PooleanState, now = new Date()): boolean {
+  if (!isOffseason(state)) return true
+  const o = state.openingNight?.date
+  return !!o && weekOf(o) <= addDays(weekOf(today(now)), 7)
 }
