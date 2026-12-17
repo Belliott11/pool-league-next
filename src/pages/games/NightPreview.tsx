@@ -13,6 +13,7 @@ import { formatTime } from "@/lib/format"
 import { useEvening } from "@/lib/weather"
 import { Countdown } from "./Countdown"
 import { playerName } from "@/lib/players"
+import { daysOff, LONG, OFFSEASON } from "@/lib/ringRust"
 import { usePublishedStories } from "@/lib/published"
 import type { Update } from "@/lib/store"
 import type { PooleanState } from "@/lib/types"
@@ -29,6 +30,9 @@ export function NightPreviewCard({ state, update }: { state: PooleanState; updat
   const stories = usePublishedStories(state, update, "preview", written)
   const t = useMemo(() => turnout(state, coming), [state, coming])
   const weather = useEvening(rsvp?.date, rsvp?.time)
+  // Who comes back after a long break (Ring rust); the off-season break is everyone's, so it is left out.
+  const back = useMemo(() => (rsvp ? coming.map((id) => ({ id, d: daysOff(state, id, rsvp.date) })).filter((x): x is { id: string; d: number } => x.d !== null && x.d >= LONG && x.d < OFFSEASON).sort((a, b) => b.d - a.d) : []), [state, rsvp, coming])
+  const weeks = (d: number) => (d < 21 ? `${d} days` : `${Math.round(d / 7)} weeks`)
   const [sent, setSent] = useState<string>("")
   if (!rsvp) return null
   // The whole card as text for the group chat: who is coming and the lines about them.
@@ -63,6 +67,7 @@ export function NightPreviewCard({ state, update }: { state: PooleanState; updat
       </div>
       <p className="text-sm text-muted-foreground">
         {t.teams}.{t.missing.length > 0 && ` Regulars not on the list: ${t.missing.map((id) => playerName(state, id)).join(", ")}.`}
+        {back.length > 0 && ` Back after a break: ${back.map((x) => `${playerName(state, x.id)} (${weeks(x.d)})`).join(", ")}.`}
       </p>
       {stories.length > 0 && <StoryList stories={stories} state={state} />}
       <Button

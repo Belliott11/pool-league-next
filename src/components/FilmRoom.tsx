@@ -1,3 +1,4 @@
+import { THREE_LINE } from "@/lib/court"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useHeaderHeight } from "@/components/PageTabs"
 import { ChevronLeft, ChevronRight, Clapperboard, ListVideo, MessageSquare, Play, Repeat, Share2, Trash2, X } from "lucide-react"
@@ -109,7 +110,7 @@ function MiniCourt({ p }: { p: PlayValue }) {
   const y = 72 - Math.max(0, Math.min(100, p.spot.y)) * 0.66
   return (
     <svg viewBox="0 0 100 80" className="h-9 w-11 shrink-0 rounded border border-border bg-muted/40" role="img" aria-label={`Shot from ${p.spot.x < 35 ? "the left" : p.spot.x > 65 ? "the right" : "the middle"}, ${p.spot.y < 25 ? "close in" : p.spot.y < 55 ? "mid range" : "far out"}`}>
-      <path d="M 12 80 L 12 60 A 38 38 0 0 1 88 60 L 88 80" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
+      <line x1="0" x2="100" y1={72 - THREE_LINE * 0.66} y2={72 - THREE_LINE * 0.66} stroke="currentColor" strokeOpacity="0.4" strokeWidth="2" strokeDasharray="5 4" />
       <circle cx="50" cy="74" r="4" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
       <circle cx={x} cy={y} r="7" className={p.made ? "fill-primary" : "fill-none stroke-primary"} strokeWidth="3" />
     </svg>

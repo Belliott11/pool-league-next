@@ -674,6 +674,26 @@ Asked "45" of six pitched ideas.
   first shot). On 2026-12-17 the league made 0.86 a shot ahead, 0.55 behind, 0.67 late.
 Both are in the shared copy for Poolean.
 
+## Four ideas (2026-12-17)
+
+Asked "1356" of six pitched ideas.
+- Season futures (`src/lib/futures.ts`, `SeasonFuturesCard` in `src/pages/games/Futures.tsx` in the Games sidebar after the award race):
+  a phone bets on who leads MVP, Best player and Defender at the season's end (`awardOdds`) and which season team takes the title
+  (`titleOdds`), priced at the odds when the bet was last changed (`stateAt` its `updated_at`: earlier days' games plus that day's games
+  already ended), paying `100 x (outcome - chance)`. Settled once the season closes (`seasonHistory`) or a set has a champion, counted on the
+  Betting board on the closing day. Saved through `cast_bet` kind `future` (migration `bets_season_futures`: no live game, the season or
+  open set as game_id, a finished game in the season, the pick a player or one of the set's teams). Hidden in the off-season and before
+  the season's first game. It shows award chances to everyone, which the 2026-11-28 choice kept editors-only; ask before changing that.
+- Ring rust (`src/lib/ringRust.ts`, `RingRustCard` in `src/components/RingRust.tsx`, a view beside Do players tire? on the Stats page's
+  Trends tab, and a "Back after a break" line on the night preview): points a shot and made share by days since the player's last
+  game, league and per player.
+- Where each player adds value (`src/lib/valueMap.ts`, `ValueMapCard` in `src/components/ValueMap.tsx` on the Player page's Shooting tab
+  after Shooting by the score): Points added (`playValues`) by court zone against the league's per shot.
+- Battle of the boards (`src/lib/boardBattles.ts`): who won contested rebounds between two players over every filmed game; Who should
+  guard whom adds "Boards: Adam 5, Zach 1" to an assignment. The classic Rebounding tab already had the league-wide versions.
+- The 3-point line is straight across the pool at `THREE_LINE` 60 (`src/lib/court.ts`; every logged 2 sits short of it and every 3
+  beyond, checked by court.test.ts on live data), not an arc. The film room's court and the value map draw it that way.
+
 ## Is a 3 worth it?
 
 `src/lib/shotChoice.ts` and the card `src/components/ThreeWorth.tsx` (Leaderboard and Player Shooting tabs): how often a 3 has to go in

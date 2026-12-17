@@ -8,6 +8,7 @@ import { PlayerAvatar } from "@/components/PlayerAvatar"
 import type { Update } from "@/lib/store"
 import { HeadToHeadCard } from "./HeadToHeadCard"
 import { AwardRaceCard } from "./AwardRace"
+import { SeasonFuturesCard } from "./Futures"
 import { AttendanceCard, RivalriesCard } from "./RivalryCards"
 import { SeasonPredictionsCard } from "./Predictions"
 import { PredictionScorecard } from "./PredictionScorecard"
@@ -149,6 +150,7 @@ export function Sidebar({
         <SeasonStoriesCard state={state} update={update} />
       </Suspense>
       <AwardRaceCard state={state} onOpenPlayer={onOpenPlayer} />
+      <SeasonFuturesCard state={state} />
       {state.openingNight && !showHub(state) && <SeasonPredictionsCard state={state} />}
       <InjuryBoard state={state} update={update} onOpenPlayer={onOpenPlayer} />
       {/* The smaller cards share one spot with a tab each, so the column is a few cards long, not ten. */}

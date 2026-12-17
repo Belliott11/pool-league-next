@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import { Shield } from "lucide-react"
+import { boardBattles, boardRecord } from "@/lib/boardBattles"
 import { guardPlan, hasHistory, type GuardCall } from "@/lib/guardPlan"
 import { liveOpenForVotes } from "@/lib/pickem"
 import { MIN_PAIR_SHOTS } from "@/lib/playerDefense"
@@ -9,6 +10,7 @@ import type { Game, PooleanState } from "@/lib/types"
 // "Who should guard whom" on both live screens until the first basket (src/lib/guardPlan.ts). A suggestion only.
 export function GuardPlanCard({ state, game }: { state: PooleanState; game: Game }) {
   const plan = useMemo(() => guardPlan(state, game), [state, game])
+  const boards = useMemo(() => boardBattles(state), [state])
   if (!liveOpenForVotes(game) || !hasHistory(plan)) return null
   const n = (pid: string) => playerName(state, pid)
   const row = (c: GuardCall) => {
@@ -27,7 +29,18 @@ export function GuardPlanCard({ state, game }: { state: PooleanState; game: Game
           {n(c.defenderId)} on {n(c.scorerId)}
         </span>
         <span className="text-muted-foreground">: {why}</span>
+        {board(c)}
       </li>
+    )
+  }
+  // Battle of the boards: their rebound fights from the tagged contests, when they have had any.
+  const board = (c: GuardCall) => {
+    const r = boardRecord(boards, c.defenderId, c.scorerId)
+    if (r.wins + r.losses === 0) return null
+    return (
+      <span className="block text-xs text-muted-foreground">
+        Boards: {n(c.defenderId)} {r.wins}, {n(c.scorerId)} {r.losses}
+      </span>
     )
   }
   const team = (label: string, color: string, calls: GuardCall[], side: string[]) =>

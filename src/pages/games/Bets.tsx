@@ -9,6 +9,7 @@ import type { PropPick } from "@/lib/props"
 import { loadProps } from "@/lib/propsCloud"
 import { basketCount, bettingBoard, liveChances, livePrice, STAKE, threeLines, type Bet } from "@/lib/bets"
 import { castBet, loadBets } from "@/lib/betsCloud"
+import { settleFuture } from "@/lib/futures"
 import type { PooleanState } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -169,12 +170,15 @@ export function BettingBoard({ state }: { state: PooleanState }) {
   useEffect(() => {
     if (client) void loadProps(client).then(setProps)
   }, [client, state])
-  const rows = useMemo(() => bettingBoard(state, props, bets), [state, props, bets])
+  const rows = useMemo(() => {
+    const futures = bets.flatMap((b) => (b.kind === "future" ? [settleFuture(state, b)].filter((x) => x !== null) : []))
+    return bettingBoard(state, props, bets, {}, futures)
+  }, [state, props, bets])
   if (!rows.length) return null
   return (
     <div className="flex flex-col gap-1">
       <h4 className="text-sm font-semibold">Betting board</h4>
-      <p className="text-xs text-muted-foreground">Points lines, 3s lines, first baskets and live bets on finished games. Lines are ±{STAKE}; a live bet pays by its odds.</p>
+      <p className="text-xs text-muted-foreground">Points lines, 3s lines, first baskets and live bets on finished games, and season futures once their season closes. Lines are ±{STAKE}; live bets and futures pay by their odds.</p>
       <ol className="flex flex-col gap-1 text-sm" aria-label="Betting board">
         {rows.slice(0, 10).map((r, i) => (
           <li key={r.voter} className="flex items-baseline justify-between gap-2">

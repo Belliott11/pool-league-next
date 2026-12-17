@@ -4,6 +4,9 @@
 --   threes: over or under a player's made 3s (key = the player), before the game's first basket, never on yourself.
 --   first:  who scores the first basket (key = 'first', pick = a player in the game), before the first basket.
 --   live:   who wins from here (key = the game's basket count right now, pick = A or B), while the game is live.
+--   future: a season-long bet (src/lib/futures.ts). key = mvp, best-player or dpoy with game_id 'season:<currentSeasonStartedAt>' and
+--           pick = a player, once the season has a finished game; or key = title with game_id 'set:<open set id>' and pick = one of its
+--           teams, once drafted. Never while a game is live (the odds would be a night behind). Priced at updated_at, so a change reprices.
 -- Like Pick'em and prop_picks, a bet belongs to the phone that made it (owner_hash is the hash of the phone's private key) and is made or
 -- changed only through cast_bet, which reads the league data to check the game is live, not a test, and (for props) has no basket yet,
 -- and that a live bet's basket count is the game's count at that moment, so nobody can bet on a basket already scored. Everyone can read
@@ -11,7 +14,7 @@
 
 create table if not exists public.bets (
   game_id    text not null,
-  kind       text not null check (kind in ('threes', 'first', 'live')),
+  kind       text not null check (kind in ('threes', 'first', 'live', 'future')),
   key        text not null,
   voter      text not null,
   pick       text not null,
@@ -19,6 +22,9 @@ create table if not exists public.bets (
   owner_hash text not null,
   primary key (game_id, kind, key, voter)
 );
+
+alter table public.bets drop constraint if exists bets_kind_check;
+alter table public.bets add constraint bets_kind_check check (kind in ('threes', 'first', 'live', 'future'));
 
 alter table public.bets enable row level security;
 
@@ -32,12 +38,15 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
+  d jsonb;
   g jsonb;
+  st jsonb;
+  start text;
   baskets int;
   h text;
   n int;
 begin
-  if p_kind not in ('threes', 'first', 'live')
+  if p_kind not in ('threes', 'first', 'live', 'future')
      or length(coalesce(p_secret, '')) < 16 or length(p_secret) > 200
      or length(coalesce(p_game_id, '')) = 0 or length(p_game_id) > 80
      or length(coalesce(p_key, '')) = 0 or length(p_key) > 80
@@ -45,26 +54,53 @@ begin
      or length(coalesce(p_voter, '')) = 0 or length(p_voter) > 80 then
     return false;
   end if;
-  select x into g from public.league_state s, jsonb_array_elements(s.data->'games') x
-    where s.id = 1 and x->>'id' = p_game_id
-      and coalesce((x->>'liveInProgress')::boolean, false)
-      and not coalesce((x->>'test')::boolean, false)
-    limit 1;
-  if g is null then
-    return false;
-  end if;
-  baskets := coalesce(jsonb_array_length(g->'liveScores'), 0) + coalesce(jsonb_array_length(g->'scorekeeperScores'), 0);
-  if p_kind = 'threes' then
-    if baskets > 0 or p_pick not in ('over', 'under') or p_voter = p_key or not ((g->'teamA') ? p_key or (g->'teamB') ? p_key) then
+  if p_kind = 'future' then
+    select s.data into d from public.league_state s where s.id = 1;
+    if exists (select 1 from jsonb_array_elements(d->'games') x
+               where coalesce((x->>'liveInProgress')::boolean, false) and not coalesce((x->>'test')::boolean, false)) then
       return false;
     end if;
-  elsif p_kind = 'first' then
-    if baskets > 0 or p_key <> 'first' or not ((g->'teamA') ? p_pick or (g->'teamB') ? p_pick) then
+    if p_key in ('mvp', 'best-player', 'dpoy') then
+      start := coalesce(d->>'currentSeasonStartedAt', '');
+      if p_game_id <> 'season:' || start
+         or not exists (select 1 from jsonb_array_elements(d->'games') x
+                        where coalesce(x->>'date', '') >= start and coalesce(x->>'date', '') <> ''
+                          and not coalesce((x->>'liveInProgress')::boolean, false) and not coalesce((x->>'test')::boolean, false))
+         or not exists (select 1 from jsonb_array_elements(d->'players') p where p->>'id' = p_pick) then
+        return false;
+      end if;
+    elsif p_key = 'title' then
+      select x into st from jsonb_array_elements(d->'seasonTeamSets') with ordinality as t(x, i)
+        where coalesce(x->>'to', '') = '' order by i desc limit 1;
+      if st is null or coalesce((st->>'drafting')::boolean, false) or p_game_id <> 'set:' || (st->>'id')
+         or not exists (select 1 from jsonb_array_elements(st->'teams') t where t->>'id' = p_pick) then
+        return false;
+      end if;
+    else
       return false;
     end if;
   else
-    if p_pick not in ('A', 'B') or p_key <> baskets::text then
+    select x into g from public.league_state s, jsonb_array_elements(s.data->'games') x
+      where s.id = 1 and x->>'id' = p_game_id
+        and coalesce((x->>'liveInProgress')::boolean, false)
+        and not coalesce((x->>'test')::boolean, false)
+      limit 1;
+    if g is null then
       return false;
+    end if;
+    baskets := coalesce(jsonb_array_length(g->'liveScores'), 0) + coalesce(jsonb_array_length(g->'scorekeeperScores'), 0);
+    if p_kind = 'threes' then
+      if baskets > 0 or p_pick not in ('over', 'under') or p_voter = p_key or not ((g->'teamA') ? p_key or (g->'teamB') ? p_key) then
+        return false;
+      end if;
+    elsif p_kind = 'first' then
+      if baskets > 0 or p_key <> 'first' or not ((g->'teamA') ? p_pick or (g->'teamB') ? p_pick) then
+        return false;
+      end if;
+    else
+      if p_pick not in ('A', 'B') or p_key <> baskets::text then
+        return false;
+      end if;
     end if;
   end if;
   h := encode(sha256(convert_to(p_secret, 'UTF8')), 'hex');

@@ -38,6 +38,7 @@ import { RuleChangeCard } from "@/components/RuleChanges"
 import { WeatherCard } from "@/components/WeatherCard"
 import { ImprovingCard } from "@/components/Improving"
 import { FatigueCard } from "@/components/Fatigue"
+import { RingRustCard } from "@/components/RingRust"
 import { CalibrationCard } from "./leaderboard/CalibrationCard"
 import { FormVsReadCard } from "./leaderboard/FormVsReadCard"
 import { OddsScoreCard } from "./leaderboard/OddsScoreCard"
@@ -162,7 +163,14 @@ export function LeaderboardPage({
             ]}
           />
         )}
-        {k === "comparison" && <FatigueCard state={state} onOpenPlayer={onOpenPlayer} />}
+        {k === "comparison" && (
+          <ViewTabs
+            tabs={[
+              { value: "tire", label: "Do players tire?", node: <FatigueCard state={state} onOpenPlayer={onOpenPlayer} /> },
+              { value: "rust", label: "Ring rust", node: <RingRustCard state={state} onOpenPlayer={onOpenPlayer} /> },
+            ]}
+          />
+        )}
         {k === "comparison" && <WeatherCard state={state} />}
         {k === "comparison" && <RuleChangeCard state={state} />}
         {k === "style" && <OddsScoreCard state={state} />}

@@ -6,13 +6,13 @@ import type { Bet, BetKind } from "@/lib/bets"
 // phone's key, and Poolean's shared copy of bets.ts runs on a phone.
 
 export async function loadBets(client: SupabaseClient, gameId?: string): Promise<Bet[]> {
-  let q = client.from("bets").select("game_id,kind,key,voter,pick")
+  let q = client.from("bets").select("game_id,kind,key,voter,pick,updated_at")
   if (gameId) q = q.eq("game_id", gameId)
   const { data, error } = await q
   if (error || !data) return []
   return data
-    .filter((r) => r.kind === "threes" || r.kind === "first" || r.kind === "live")
-    .map((r) => ({ gameId: String(r.game_id), kind: r.kind as BetKind, key: String(r.key), voter: String(r.voter), pick: String(r.pick) }))
+    .filter((r) => r.kind === "threes" || r.kind === "first" || r.kind === "live" || r.kind === "future")
+    .map((r) => ({ gameId: String(r.game_id), kind: r.kind as BetKind, key: String(r.key), voter: String(r.voter), pick: String(r.pick), at: r.updated_at ? String(r.updated_at) : undefined }))
 }
 
 export async function castBet(client: SupabaseClient, bet: Bet): Promise<boolean> {

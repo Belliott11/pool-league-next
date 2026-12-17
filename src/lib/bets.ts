@@ -19,14 +19,15 @@ import type { Game, PooleanState } from "@/lib/types"
 export const STAKE = 50
 export const LIVE_SCALE = 100
 
-export type BetKind = "threes" | "first" | "live"
+export type BetKind = "threes" | "first" | "live" | "future"
 
 export interface Bet {
   gameId: string
   kind: BetKind
   key: string // threes: the player; first: "first"; live: the basket count when it was placed
   voter: string
-  pick: string // threes: over/under; first: a player; live: A or B
+  pick: string // threes: over/under; first: a player; live: A or B; future: a player or a season team
+  at?: string // when it was placed or last changed (the database's updated_at); a future is priced at this moment
 }
 
 type Basket = { pid: string; points: number; side: "A" | "B" | null }
@@ -113,6 +114,7 @@ export interface Settled {
 
 /** One bet's result on a finished game, or null when the game has not finished or the bet cannot be scored. */
 export function settle(state: PooleanState, bet: Bet): Settled | null {
+  if (bet.kind === "future") return null // settled by futures.ts, once its season or set closes
   const g = state.games.find((x) => x.id === bet.gameId)
   if (!g || !done(g)) return null
   if (bet.kind === "threes") {
@@ -161,16 +163,18 @@ export interface BoardWindow {
   through?: string
 }
 
-/** The betting board: every phone's points over every settled bet and points line, most points first. */
-export function bettingBoard(state: PooleanState, props: PropPick[], bets: Bet[], window: BoardWindow = {}): BoardRow[] {
+/** The betting board: every phone's points over every settled bet and points line, most points first. Settled season futures
+ *  (futures.ts, settleFuture) come in already scored, each counted on the date its season or set closed. */
+export function bettingBoard(state: PooleanState, props: PropPick[], bets: Bet[], window: BoardWindow = {}, futures: (Settled & { closedOn: string })[] = []): BoardRow[] {
   const rows = new Map<string, BoardRow>()
   const dates = new Map(state.games.map((g) => [g.id, g.date]))
   const inWindow = (gameId: string) => {
     const d = dates.get(gameId)
     return !!d && (!window.after || d > window.after) && (!window.through || d <= window.through)
   }
-  const add = (voter: string, s: Settled | null) => {
-    if (!s || !inWindow(s.bet.gameId)) return
+  const add = (voter: string, s: Settled | null, on?: string) => {
+    if (!s) return
+    if (on === undefined ? !inWindow(s.bet.gameId) : (window.after && on <= window.after) || (window.through && on > window.through)) return
     const r = rows.get(voter) ?? { voter, points: 0, right: 0, bets: 0, best: null }
     r.points += s.points
     r.bets++
@@ -180,6 +184,7 @@ export function bettingBoard(state: PooleanState, props: PropPick[], bets: Bet[]
   }
   for (const p of props) add(p.voter, settlePointsLine(state, p))
   for (const b of bets) add(b.voter, settle(state, b))
+  for (const f of futures) add(f.bet.voter, f, f.closedOn)
   return [...rows.values()].sort((a, b) => b.points - a.points || b.right - a.right || a.bets - b.bets)
 }
 
