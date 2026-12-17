@@ -47,7 +47,7 @@ export function ScoreSplitsCard({ state, onOpenPlayer, highlight }: { state: Poo
             </TableHeader>
             <TableBody>
               {s.rows.map((r) => (
-                <TableRow key={r.id} className={cn(r.id === highlight && "bg-muted")}>
+                <TableRow key={r.id} className={cn(r.id === highlight && "bg-muted/60")}>
                   <TableCell className={cn("sticky left-0 z-10", r.id === highlight ? "bg-muted" : "bg-card")}>
                     <button type="button" className="text-left font-medium hover:underline" onClick={() => onOpenPlayer?.(r.id)}>{r.name}</button>
                     <span className="block text-xs text-muted-foreground">{r.pps.toFixed(2)} a shot, {r.shots}</span>
