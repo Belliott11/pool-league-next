@@ -27,14 +27,16 @@ function oddsFor(state: PooleanState, target: number) {
 const scoreOf = (g: Game, ids: string[]) => [...(g.liveScores ?? []), ...(g.scorekeeperScores ?? [])].filter((s) => ids.includes(s.pid)).reduce((n, s) => n + s.points, 0)
 
 export function liveThree(state: PooleanState, game: Game): ThreeCall[] | null {
-  const target = game.liveTarget || DEFAULT_TARGET
-  const a = scoreOf(game, game.teamA)
-  const b = scoreOf(game, game.teamB)
+  return threeCalls(state, game.teamA, game.teamB, scoreOf(game, game.teamA), scoreOf(game, game.teamB), game.liveTarget || DEFAULT_TARGET)
+}
+
+// The same from the teams and the score, for an app whose games are kept in another shape (Poolean's live scoreboard).
+export function threeCalls(state: PooleanState, teamA: string[], teamB: string[], a: number, b: number, target: number): ThreeCall[] | null {
   if (Math.max(a, b) < target - LATE || Math.max(a, b) >= target) return null
   const W = oddsFor(state, target)
   const league = leagueShooter(state)
   const out: ThreeCall[] = []
-  for (const [team, ids, us, them] of [["A", game.teamA, a, b], ["B", game.teamB, b, a]] as const) {
+  for (const [team, ids, us, them] of [["A", teamA, a, b], ["B", teamB, b, a]] as const) {
     if (!ids.length) continue
     const shooters = ids.map((id) => playerShooter(state, id, league))
     const avg = (k: "p2" | "p3" | "keep2" | "keep3" | "oob2" | "oob3") => shooters.reduce((n, s) => n + s[k], 0) / shooters.length
