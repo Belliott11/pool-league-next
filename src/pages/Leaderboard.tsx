@@ -28,6 +28,7 @@ import { DecidedCard, PassingInsightCard } from "./leaderboard/InsightCard"
 import { DeepDiveCard } from "./leaderboard/DeepDiveCard"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { MissMapCard } from "@/components/MissMap"
+import { TurnoverKindsCard } from "@/components/TurnoverKinds"
 import { ShotVolumeCard } from "@/components/ShotVolume"
 import { GuardedShootingCard } from "@/components/GuardedShooting"
 import { ShotQualityCard } from "@/components/ShotQuality"
@@ -146,6 +147,7 @@ export function LeaderboardPage({
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <MissMapCard state={state} />}
         {k === "passing" && <PassingInsightCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "passing" && <TurnoverKindsCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <WinChancePlaysCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <DecidedCard state={season} onOpenPlayer={onOpenPlayer} />}

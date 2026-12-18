@@ -7,6 +7,7 @@ import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { ValueMapCard } from "@/components/ValueMap"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { MissMapCard } from "@/components/MissMap"
+import { TurnoverKindsCard } from "@/components/TurnoverKinds"
 import { PlayerPointsAdded } from "@/components/PointsAdded"
 import { PlayerFormCard } from "@/components/FormRating"
 import { NightReportCard } from "@/components/NightReport"
@@ -36,7 +37,6 @@ import { PlayerBeatRate } from "@/pages/leaderboard/BeatRatePanel"
 import { PlayerDefense } from "@/pages/PlayerDefense"
 import { ScoutingCard } from "@/pages/ScoutingCard"
 import type { Update } from "@/lib/store"
-import { PlayerLiveTov } from "@/pages/leaderboard/LiveTovPanel"
 import { PlayerOldSite } from "@/pages/PlayerOldSite"
 import { LeagueRank } from "@/pages/leaderboard/native"
 import { Panel } from "@/components/Panel"
@@ -347,7 +347,7 @@ export function PlayerDetailPage({
               {k === "shooting" && <MissMapCard state={state} pid={pid} />}
               {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
               {k === "defense" && <PlayerDefense state={season} pid={pid} />}
-              {k === "passing" && <PlayerLiveTov state={season} pid={pid} />}
+              {k === "passing" && <TurnoverKindsCard state={season} pid={pid} />}
               {k === "winning" && <PlayerPointsAdded state={season} pid={pid} />}
               {k === "winning" && <PlayerInsight state={season} pid={pid} />}
               {k === "matchups" && <PlayerTeammates state={season} pid={pid} />}

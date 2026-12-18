@@ -1395,3 +1395,14 @@ stat: `outOfBoundsMisses` (stats.ts) and the Leaderboard's "Fewest misses out of
 as "Missed out of bounds". On 2026-12-18, 76 of 189 turnover events were such misses; Two-Way went up for everyone, the top six kept their
 order (Ben 6.1 to 6.4, Evan 5.2 to 5.8), and Viraj (-3.5) is now last instead of Alex. The hand-written headlines and their tones were
 updated to match.
+
+## How the ball gets lost (2026-12-18)
+
+Asked "6" of six pitched ideas. `src/lib/turnoverKinds.ts`, card `TurnoverKindsCard` (`src/components/TurnoverKinds.tsx`) on the Stats page's
+Passing tab after Shots set up and turnover cost, and on the Player page's Passing tab (it replaced the small "Live-ball turnovers" panel,
+`LiveTovPanel.tsx`, removed). Every live-ball turnover (`playValues` turnovers) by its stat-entry kind (`turnoverType`): share, how often it
+was a steal, and points off it (`pointsOff`: the next logged play by video time; the other team's shot counts its points, their turnover
+0, anything else unknown). A player's turnovers a game against the league middle, their usual kind from `MIN_TOV` (4) turnovers (every
+kind tied for the most), and "Watch the ..." buttons for each kind's plays in the film viewer. League rates follow the Filters' team sizes;
+a player's own leave out their outlier games. The classic "Turnover Types" panel still has the per-player bars. On 2026-12-18: 79
+turnovers in even games, lost handles 41% and 0.9 points off each, bad passes 39% and 0.4.
