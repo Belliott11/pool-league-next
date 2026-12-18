@@ -646,7 +646,9 @@ of bounds at the league's rates or kept by the team's boards. `simCheck` calls e
 read (`backtestPick`); `ready` at `READY` (20) games with lower log loss. The dream matchup (`sim`, `simUsed` on `Dream`) shows the sim's
 number under the chance and takes its chance from the sim only once ready. Models tab: "Player sim against the read" (`PlayerSimCard`,
 the score and every player's ratings as rates). On 2026-12-18, 7 calls: sim 0.84, read 0.76, a coin 0.69, so not used; `LEAN_SHOTS`
-40 (15 was far too sure, 1.05; 7 games cannot choose it). About 50 ms a matchup on a laptop. Not in Poolean's shared copy yet.
+40 (15 was far too sure, 1.05; 7 games cannot choose it). About 50 ms a matchup on a laptop. In Poolean's shared copy since 2026-12-18 (asked "Port it to Poolean"): `playerSim` is in
+`scripts/shared-stats.mjs` FILES (dreamMatchup.ts imports it), Poolean's Dream matchup shows the same line and its Stats Models topic has
+"Player sim" (`PlayerSimCard` in its IntelModels.tsx), and the shared-stats answers include each dream matchup's `sim`.
 
 ## Six ideas (2026-12-17)
 
