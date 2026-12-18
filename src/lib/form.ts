@@ -56,7 +56,9 @@ export interface Form {
   measured: boolean // the spreads come from the games (FORM_MEASURE_AT filmed), not PRIOR_GAMES
 }
 
-type Line = { gameId: string; date: string; parts: Parts; total: number }
+// `worth`: how many normal-length games this game was (epa gamesWorth). A short game scaled up to a normal one is a noisier read, so the
+// filter trusts it less (noise variance over worth).
+type Line = { gameId: string; date: string; parts: Parts; total: number; worth: number }
 
 // Every filmed game's Points added for each player in it, oldest first. It follows the filters (even teams unless imbalanced games are
 // included, and each player's own outlier games left out) unless `all`: the night grade grades a night's own line, like the night
@@ -72,7 +74,8 @@ export function gameLines(state: PooleanState, all = false): Map<string, Line[]>
     for (const r of pointsAdded(state, { only: g.id }).rows) {
       if (skipped(r.id, g.id)) continue
       const list = out.get(r.id) ?? out.set(r.id, []).get(r.id)!
-      list.push({ gameId: g.id, date: g.date, parts: { ...r.parts }, total: r.total })
+      // Each game per normal length (Ben, 2026-12-18: "Normal length for all per game stat"), so a short game is not a low one.
+      list.push({ gameId: g.id, date: g.date, parts: { ...r.perGameParts }, total: r.perGame, worth: Math.max(r.gamesWorth, 0.1) })
     }
   }
   return out
@@ -85,12 +88,13 @@ function measure(lines: Map<string, Line[]>, part: keyof Parts): { noise: number
   let df = 0
   const means: { m: number; n: number }[] = []
   for (const list of lines.values()) {
-    const xs = list.map((l) => l.parts[part])
-    if (xs.length < 2) continue
-    const m = xs.reduce((a, b) => a + b, 0) / xs.length
-    within += xs.reduce((a, x) => a + (x - m) ** 2, 0)
-    df += xs.length - 1
-    means.push({ m, n: xs.length })
+    if (list.length < 2) continue
+    // Weighted by each game's worth, so the noise comes out as a normal-length game's.
+    const w = list.reduce((a, l) => a + l.worth, 0)
+    const m = list.reduce((a, l) => a + l.worth * l.parts[part], 0) / w
+    within += list.reduce((a, l) => a + l.worth * (l.parts[part] - m) ** 2, 0)
+    df += list.length - 1
+    means.push({ m, n: w })
   }
   // Floors keep a part that has not varied yet (every value 0 on the first night, say) from dividing nothing by nothing.
   const noise2 = Math.max(df ? within / df : 1, 1e-4)
@@ -104,12 +108,12 @@ function measure(lines: Map<string, Line[]>, part: keyof Parts): { noise: number
 }
 
 // The filter for one part over one player's games: the estimate and its variance after each game.
-export function filter(xs: number[], noise: number, spread: number, drift = DRIFT): { mean: number; v: number }[] {
+export function filter(xs: number[], noise: number, spread: number, drift = DRIFT, worth?: number[]): { mean: number; v: number }[] {
   let m = 0
   let v = spread * spread
   const out: { mean: number; v: number }[] = []
-  for (const x of xs) {
-    const k = v / (v + noise * noise)
+  for (const [i, x] of xs.entries()) {
+    const k = v / (v + (noise * noise) / (worth?.[i] ?? 1))
     m += k * (x - m)
     v = (1 - k) * v
     out.push({ mean: m, v })
@@ -131,7 +135,7 @@ export function currentForm(state: PooleanState, drift = DRIFT, all = false): Fo
   }
   const rows: FormRow[] = []
   for (const [id, list] of lines) {
-    const tracks = PARTS.map((p) => filter(list.map((l) => l.parts[p]), noise[p], spread[p], drift))
+    const tracks = PARTS.map((p) => filter(list.map((l) => l.parts[p]), noise[p], spread[p], drift, list.map((l) => l.worth)))
     const history = list.map((l, i) => {
       const mean = tracks.reduce((a, t) => a + t[i].mean, 0)
       const sd = Math.sqrt(tracks.reduce((a, t) => a + t[i].v, 0))

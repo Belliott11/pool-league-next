@@ -2,7 +2,8 @@ import { sizeAllowed } from "@/lib/filters"
 import { distinctNumbers, signed } from "@/lib/format"
 import { playerLine, scoreOf } from "@/lib/nightRecap"
 import { MIN_GAMES as MIN_RANKED } from "@/lib/ratings"
-import { computeLeaderboard, defensiveRating, gameDefenseStats, getGameStats, isCurrentSeasonGame } from "@/lib/stats"
+import { computeLeaderboard, defensiveRating, gameDefenseStats, getGameStats, isCurrentSeasonGame, paceOf, perNormalGame } from "@/lib/stats"
+import { PER } from "@/lib/per"
 import { teammateFit } from "@/lib/teammates"
 import type { Game, PooleanState } from "@/lib/types"
 
@@ -93,16 +94,17 @@ export function awardRace(state: PooleanState): RaceRow[] {
   if (clutch.length) rows.push({ key: "clutch", label: "Clutch", basis: "Record in games decided by 3 or fewer", field: clutch.length, leaders: top(clutch.map(([id, c]) => ({ ids: [id], value: `${c.w}-${c.gp - c.w} in close games` }))) })
 
   // Most improved: two-way per game in a player's later games against their earlier ones, at least 4 box-scored games.
-  const lines = new Map<string, number[]>()
+  // Each game's two-way with how much game it was, so both halves are per normal-length game (stats.ts normalGames).
+  const lines = new Map<string, { v: number; w: number }[]>()
   for (const g of games) for (const id of [...g.teamA, ...g.teamB]) {
     const l = playerLine(g, id)
-    if (l.twoWay !== null) lines.set(id, [...(lines.get(id) ?? []), l.twoWay])
+    if (l.twoWay !== null) lines.set(id, [...(lines.get(id) ?? []), { v: l.twoWay, w: paceOf(g) / PER }])
   }
   const improvers = [...lines.entries()].filter(([id, v]) => v.length >= 4 && eligible(id))
   const improved = improvers
     .map(([id, v]) => {
       const h = Math.floor(v.length / 2)
-      const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
+      const avg = (xs: { v: number; w: number }[]) => xs.reduce((a, b) => a + b.v, 0) / xs.reduce((a, b) => a + b.w, 0)
       return { id, delta: avg(v.slice(h)) - avg(v.slice(0, h)) }
     })
     .filter((x) => x.delta > 0)
@@ -114,8 +116,8 @@ export function awardRace(state: PooleanState): RaceRow[] {
   if (state.currentSeasonStartedAt && prev) {
     const before = state.games.filter((g) => !g.liveInProgress && g.date && g.date < state.currentSeasonStartedAt! && (!prev.startedAt || g.date >= prev.startedAt) && sizeAllowed(g))
     const avgOf = (gs: Game[], id: string) => {
-      const v = gs.filter((g) => g.scoringEvents.length > 0 && (g.teamA.includes(id) || g.teamB.includes(id))).map((g) => playerLine(g, id).twoWay).filter((x): x is number => x !== null)
-      return v.length >= 3 ? v.reduce((a, x) => a + x, 0) / v.length : null
+      const v = gs.filter((g) => g.scoringEvents.length > 0 && (g.teamA.includes(id) || g.teamB.includes(id)) && playerLine(g, id).twoWay !== null)
+      return v.length >= 3 ? perNormalGame(v.reduce((a, g) => a + playerLine(g, id).twoWay!, 0), v) : null
     }
     const yoy = [...played.keys()]
       .filter(eligible)

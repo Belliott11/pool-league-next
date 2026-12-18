@@ -2,8 +2,9 @@ import { playerLine } from "@/lib/nightRecap"
 import { realSeasonsInOrder } from "@/lib/real"
 import { count } from "@/lib/beatRate"
 import { pointsAdded } from "@/lib/epa"
-import { countsForPlayer, defensiveRating, gameDefenseStats, getGameStats, offensiveRating, outlierGames, outOfBoundsMisses, shootingStats } from "@/lib/stats"
+import { countsForPlayer, defensiveRating, paceOf, gameDefenseStats, getGameStats, offensiveRating, outlierGames, outOfBoundsMisses, shootingStats } from "@/lib/stats"
 import { filters } from "@/lib/filters"
+import { PER } from "@/lib/per"
 import { winChancePlays } from "@/lib/wpaPlays"
 import type { Game, PooleanState } from "@/lib/types"
 
@@ -83,7 +84,8 @@ export function boardNote(def: StatDef): string {
     ? "Every result on record, following the Filters menu."
     : "From filmed games, following the Filters menu."
   const what = def.key === "ptsOver" ? "Points less what the league's points a shot would make of the same shots. " : ""
-  return what + min + from + (def.low ? " Lower is better." : "")
+  const per = def.kind === "rate" || def.kind === "signed" ? " A game means a normal-length game, so long and short games count by their length." : ""
+  return what + min + from + per + (def.low ? " Lower is better." : "")
 }
 
 // How a value reads on the board.
@@ -104,10 +106,10 @@ export interface BoardRow {
 
 type Acc = {
   w: number; l: number; filmed: number; pts: number; fgm: number; fga: number; tpm: number; tpa: number; ftm: number; fta: number
-  ast: number; tov: number; oob: number; reb: number; oreb: number; stl: number; blk: number; two: number; twoN: number; off: number; def: number
+  ast: number; tov: number; oob: number; reb: number; oreb: number; stl: number; blk: number; two: number; twoN: number; off: number; def: number; pace: number
   stops: number; guarded: number; allowed: number
 }
-const blank = (): Acc => ({ w: 0, l: 0, filmed: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, ast: 0, tov: 0, oob: 0, reb: 0, oreb: 0, stl: 0, blk: 0, two: 0, twoN: 0, off: 0, def: 0, stops: 0, guarded: 0, allowed: 0 })
+const blank = (): Acc => ({ w: 0, l: 0, filmed: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, ast: 0, tov: 0, oob: 0, reb: 0, oreb: 0, stl: 0, blk: 0, two: 0, twoN: 0, off: 0, def: 0, pace: 0, stops: 0, guarded: 0, allowed: 0 })
 
 const yearOf = (date: string) => date.slice(0, 4)
 
@@ -155,6 +157,7 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
       const d = gameDefenseStats(g, id)
       const a = get(id)
       a.filmed++
+      a.pace += paceOf(g)
       a.pts += line.pts
       a.fgm += sh.fgm
       a.fga += sh.fga
@@ -195,13 +198,14 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
   if (def.filtered) {
     const seasonState = season === "all" ? state : { ...state, games: state.games.filter((g) => !!g.date && inSeason(g.date)) }
     if (stat === "pointsAdded") for (const r of pointsAdded(seasonState).rows) model.set(r.id, r.perGame), modelGames.set(r.id, r.games)
-    else for (const r of winChancePlays(seasonState).rows) model.set(r.id, r.games ? (stat === "winChance" ? r.total * 100 : r.clutch2) / r.games : NaN), modelGames.set(r.id, r.games)
+    else for (const r of winChancePlays(seasonState).rows) model.set(r.id, r.gamesWorth > 0 ? (stat === "winChance" ? r.total * 100 : r.clutch2) / r.gamesWorth : NaN), modelGames.set(r.id, r.games)
   }
   const rows: BoardRow[] = []
   for (const [id, a] of acc) {
     if (!ids.has(id)) continue
     const games = a.w + a.l
-    const per = (x: number) => (a.filmed ? x / a.filmed : NaN)
+    // Per normal-length game (Ben, 2026-12-18): totals over the average games their filmed games add up to (stats.ts normalGames).
+    const per = (x: number) => (a.pace > 0 ? (x / a.pace) * PER : NaN)
     const value: Record<StatKey, number> = {
       wins: a.w,
       winPct: games ? a.w / games : NaN,
@@ -227,7 +231,7 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
       stocks: per(a.stl + a.blk),
       stopsPg: per(a.stops),
       allowedPerShot: a.guarded ? a.allowed / a.guarded : NaN,
-      twoWay: a.twoN ? a.two / a.twoN : NaN,
+      twoWay: a.twoN ? per(a.two) : NaN,
       offPg: per(a.off),
       defPg: per(a.def),
       pointsAdded: model.get(id) ?? NaN,

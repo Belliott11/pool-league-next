@@ -1,6 +1,7 @@
 import { pointsAdded } from "@/lib/epa"
 import { isFilmed } from "@/lib/filmed"
 import { playerLine } from "@/lib/nightRecap"
+import { normalGames } from "@/lib/stats"
 import type { Game, PooleanState } from "@/lib/types"
 
 // This season against last at the same point (Player page): a player's first n filmed games of this season beside their first n of the
@@ -54,7 +55,7 @@ export function yearOverYear(state: PooleanState, pid: string): YearOverYear | n
   const filmedThen = then.filter(isFilmed)
   const filmed = Math.min(filmedNow.length, filmedThen.length)
   const sums = (games: Game[]) => {
-    const t = { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, tov: 0, tpm: 0, fgm: 0, fga: 0, ftm: 0, two: 0, twoN: 0, pa: 0 }
+    const t = { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, tov: 0, tpm: 0, fgm: 0, fga: 0, ftm: 0, two: 0, twoN: 0, pa: 0, worth: normalGames(games.slice(0, filmed)) }
     for (const g of games.slice(0, filmed)) {
       const l = playerLine(g, pid)
       t.pts += l.pts
@@ -74,17 +75,18 @@ export function yearOverYear(state: PooleanState, pid: string): YearOverYear | n
   }
   const a = sums(filmedNow)
   const b = sums(filmedThen)
-  const per = (x: number) => (filmed ? x / filmed : null)
+  // Per normal-length game (stats.ts normalGames), each season over its own games.
+  const perOf = (t: typeof a) => (x: number) => (filmed && t.worth > 0 ? x / t.worth : null)
   const shooting = (t: typeof a) => (t.fga ? (t.fgm + 0.5 * t.tpm) / t.fga : null) // effective field goal share
   const rows: YoyRow[] = filmed
     ? [
-        { key: "two", label: "Two-Way a game", now: a.twoN ? a.two / a.twoN : null, then: b.twoN ? b.two / b.twoN : null, higher: true, digits: 1 },
-        { key: "pa", label: "Points added a game", now: per(a.pa), then: per(b.pa), higher: true, digits: 1 },
-        { key: "pts", label: "Points a game", now: per(a.pts), then: per(b.pts), higher: true, digits: 1 },
-        { key: "ast", label: "Assists a game", now: per(a.ast), then: per(b.ast), higher: true, digits: 1 },
-        { key: "reb", label: "Rebounds a game", now: per(a.reb), then: per(b.reb), higher: true, digits: 1 },
-        { key: "stocks", label: "Steals and blocks a game", now: per(a.stl + a.blk), then: per(b.stl + b.blk), higher: true, digits: 1 },
-        { key: "tov", label: "Turnovers a game", now: per(a.tov), then: per(b.tov), higher: false, digits: 1 },
+        { key: "two", label: "Two-Way a game", now: a.twoN ? perOf(a)(a.two) : null, then: b.twoN ? perOf(b)(b.two) : null, higher: true, digits: 1 },
+        { key: "pa", label: "Points added a game", now: perOf(a)(a.pa), then: perOf(b)(b.pa), higher: true, digits: 1 },
+        { key: "pts", label: "Points a game", now: perOf(a)(a.pts), then: perOf(b)(b.pts), higher: true, digits: 1 },
+        { key: "ast", label: "Assists a game", now: perOf(a)(a.ast), then: perOf(b)(b.ast), higher: true, digits: 1 },
+        { key: "reb", label: "Rebounds a game", now: perOf(a)(a.reb), then: perOf(b)(b.reb), higher: true, digits: 1 },
+        { key: "stocks", label: "Steals and blocks a game", now: perOf(a)(a.stl + a.blk), then: perOf(b)(b.stl + b.blk), higher: true, digits: 1 },
+        { key: "tov", label: "Turnovers a game", now: perOf(a)(a.tov), then: perOf(b)(b.tov), higher: false, digits: 1 },
         { key: "efg", label: "Shooting (effective)", now: shooting(a), then: shooting(b), higher: true, digits: 0, pct: true },
       ]
     : []

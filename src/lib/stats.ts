@@ -67,6 +67,15 @@ export function gameTotalPoints(game: Game): number {
 // The denominator of every per-game rate: how much game this was (see per.ts).
 export const paceOf = (game: Game) => gamePace(game, gameTotalPoints(game))
 
+// Every "a game" number is per normal-length game (Ben, 2026-12-18: "Normal length for all per game stat"): a total over some games
+// divided by how many average games they add up to, so a player whose games ran short is not marked down for it. `normalGames` is that
+// count; `perNormalGame(total, games)` the rate (NaN with no games).
+export const normalGames = (games: Game[]) => games.reduce((s, g) => s + paceOf(g), 0) / PER
+export const perNormalGame = (total: number, games: Game[]) => {
+  const n = normalGames(games)
+  return n > 0 ? total / n : NaN
+}
+
 export function playerGameResult(game: Game, playerId: string): "W" | "L" | "T" | null {
   const onA = game.teamA.includes(playerId)
   const onB = game.teamB.includes(playerId)

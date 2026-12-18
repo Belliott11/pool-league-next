@@ -1,3 +1,4 @@
+import { perNormalGame } from "@/lib/stats"
 import reads from "@/data/preview-reads.json"
 import { currentForm } from "@/lib/form"
 import { pairRecord } from "@/lib/headToHead"
@@ -80,7 +81,7 @@ export function seasonPreview(state: PooleanState): PreviewRow[] {
       powerRank: null,
       powerTied: false,
       awards,
-      ppg: mine.length ? pts / mine.length : null,
+      ppg: mine.length ? perNormalGame(pts, mine) : null, // per normal-length game
       filmed: mine.length,
       form: form.get(p.id) ?? null,
       trend: trend.get(p.id) ?? null,

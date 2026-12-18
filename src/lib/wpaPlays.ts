@@ -1,5 +1,6 @@
 import { games, CREDIT, targetOf } from "@/lib/insight"
-import { outlierGames } from "@/lib/stats"
+import { outlierGames, paceOf } from "@/lib/stats"
+import { PER } from "@/lib/per"
 import { leagueValues, playValues, type PlayValue } from "@/lib/epa"
 import { gameOver } from "@/lib/race"
 import { sameMathRules } from "@/lib/rulebook"
@@ -29,7 +30,8 @@ export interface PlayWpaRow {
   boards: number
   defense: number
   turnovers: number
-  perGame: number
+  perGame: number // total per normal-length game (stats.ts normalGames)
+  gamesWorth: number // how many normal-length games their counted games add up to
   // Clutch squared: every play's swing in win chance, squared with its sign kept, and shared out like the play itself. A play that swings
   // a game 30 points counts 36 times one that moves it 5, so the moments that decided games dominate: a big stop or basket late adds a
   // lot, a turnover at game point takes a lot away, early plays barely register. In clutch points: 100 times the swing squared (a
@@ -75,7 +77,7 @@ export function winChancePlays(state: PooleanState): PlayWpa {
   const tableFor = (target: number) => tables.get(target) ?? tables.set(target, possessionOdds(target, t2, t3)).get(target)!
 
   const by = new Map<string, PlayWpaRow>()
-  const row = (id: string) => by.get(id) ?? by.set(id, { id, games: 0, total: 0, shots: 0, passes: 0, boards: 0, defense: 0, turnovers: 0, perGame: 0, clutch2: 0, bigPlays: 0, biggest: 0 }).get(id)!
+  const row = (id: string) => by.get(id) ?? by.set(id, { id, games: 0, total: 0, shots: 0, passes: 0, boards: 0, defense: 0, turnovers: 0, perGame: 0, gamesWorth: 0, clutch2: 0, bigPlays: 0, biggest: 0 }).get(id)!
   // d is this person's share of a play; whole is the play's full swing from their team's side (the same as d unless it is shared).
   // Their clutch squared is their share of the whole swing squared: d times |whole|, so the sign stays with the play.
   // A player's own outlier games (Include outlier games off) are left out of their row, as in Points added.
@@ -102,7 +104,7 @@ export function winChancePlays(state: PooleanState): PlayWpa {
     }
     counted++
     cur = g.id
-    for (const id of [...g.teamA, ...g.teamB]) if (!out(id)) row(id).games++
+    for (const id of [...g.teamA, ...g.teamB]) if (!out(id)) { const r = row(id); r.games++; r.gamesWorth += paceOf(g) / PER }
     const target = targetOf(g) ?? usual
     const W = tableFor(target)
     const score: [number, number] = [0, 0]
@@ -163,7 +165,7 @@ export function winChancePlays(state: PooleanState): PlayWpa {
   }
   const rows = [...by.values()]
     .filter((r) => r.games > 0)
-    .map((r) => ({ ...r, perGame: r.total / r.games }))
+    .map((r) => ({ ...r, perGame: r.gamesWorth > 0 ? r.total / r.gamesWorth : 0 }))
     .sort((a, b) => b.total - a.total)
   return { games: counted, skipped, rows }
 }

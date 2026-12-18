@@ -1,4 +1,4 @@
-import { qualifyingGamesForPlayer } from "@/lib/stats"
+import { normalGames, qualifyingGamesForPlayer } from "@/lib/stats"
 import type { PooleanState, ScoringEvent } from "@/lib/types"
 
 // Shot choice and shot making (asked 2026-12-16). Every 2 and 3 gets the points the league scores on that kind of shot: its value (2 or 3),
@@ -56,7 +56,7 @@ export function shotValue(q: Pick<ShotQuality, "rates">, e: Shot): number {
 export function shotQuality(state: PooleanState): ShotQuality {
   const per = state.players.map((p) => {
     const games = qualifyingGamesForPlayer(state, p.id)
-    return { p, games: games.length, shots: games.flatMap((g) => g.scoringEvents.filter((e) => e.scorerId === p.id && isShot(e))) }
+    return { p, games: games.length, worth: normalGames(games), shots: games.flatMap((g) => g.scoringEvents.filter((e) => e.scorerId === p.id && isShot(e))) }
   })
   const all = per.flatMap((r) => r.shots)
   const points = all.reduce((n, e) => n + made(e), 0)
@@ -64,14 +64,15 @@ export function shotQuality(state: PooleanState): ShotQuality {
   const q = { rates: fitRates(all) }
   const rows = per
     .filter((r) => r.shots.length >= MIN_SHOTS && r.games > 0)
-    .map(({ p, games, shots }) => {
+    .map(({ p, games, worth, shots }) => {
       const pts = shots.reduce((n, e) => n + made(e), 0)
       const x = shots.reduce((n, e) => n + shotValue(q, e), 0)
       return {
         id: p.id, name: p.name, games, shots: shots.length, points: pts,
         pps: pts / shots.length, xpps: x / shots.length,
-        choice: (x - shots.length * league.pps) / games,
-        making: (pts - x) / games,
+        // Per normal-length game (stats.ts normalGames).
+        choice: (x - shots.length * league.pps) / worth,
+        making: (pts - x) / worth,
         thin: shots.length < THIN,
       }
     })

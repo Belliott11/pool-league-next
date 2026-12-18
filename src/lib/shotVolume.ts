@@ -59,7 +59,7 @@ export function shotVolume(state: PooleanState): ShotVolume {
         points,
         shots: fga,
         freeThrows: fta,
-        perGame: points / r.gp,
+        perGame: r.ptsPer25, // per normal-length game, like every "a game" number
         ts: tsOf(points, fga, fta),
         thin: fga + fta < THIN_SHOTS,
       }

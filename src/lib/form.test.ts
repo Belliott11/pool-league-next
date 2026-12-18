@@ -23,7 +23,8 @@ describe("the form filter", () => {
 })
 
 // Each night's games predicted from only the nights before: the form rating against the props' average leaned on the league by 3 games.
-// On 2026-11-27 (3 filmed nights, 43 player-games): 16.3 against 16.8 average squared miss. When this fails, PRIOR_GAMES (or, past
+// Values are per normal-length game, and each game's miss counts by its length (a short game says less). On 2026-12-18 (43
+// player-games): 17.65 against 17.88. On 2026-11-27, counting every game alike: 16.3 against 16.8. When this fails, PRIOR_GAMES (or, past
 // FORM_MEASURE_AT, the measured spreads) should be looked at again.
 it.skipIf(!existsSync(FILE))("predicts players' next nights better than leaning their average on the league", async () => {
   const state = JSON.parse(readFileSync(FILE, "utf8")) as PooleanState
@@ -40,10 +41,12 @@ it.skipIf(!existsSync(FILE))("predicts players' next nights better than leaning 
     const lines = f.gameLines(before, true)
     for (const [id, list] of all) {
       const prior = lines.get(id) ?? []
-      const leaned = prior.reduce((a, x) => a + x.total, 0) / (prior.length + 3)
+      // Per normal-length game (2026-12-18): the baseline is their normal-length average leaned by 3 games, and each miss counts by how
+      // much game it was, so a short game scaled up does not count as much as a full one.
+      const leaned = prior.reduce((a, x) => a + x.total * x.worth, 0) / (prior.reduce((a, x) => a + x.worth, 0) + 3)
       for (const l of list.filter((x) => x.date === d)) {
-        form += (l.total - (byId.get(id)?.mean ?? 0)) ** 2
-        lean += (l.total - leaned) ** 2
+        form += l.worth * (l.total - (byId.get(id)?.mean ?? 0)) ** 2
+        lean += l.worth * (l.total - leaned) ** 2
         n++
       }
     }

@@ -1,7 +1,7 @@
 import { playValues, type PlayValue } from "@/lib/epa"
 import { filmedGames } from "@/lib/filmed"
 import { filters, sizeAllowed } from "@/lib/filters"
-import { countsForPlayer, outlierGames } from "@/lib/stats"
+import { countsForPlayer, outlierGames, perNormalGame } from "@/lib/stats"
 import type { Game, PooleanState } from "@/lib/types"
 
 // How each player loses the ball (asked 2026-12-18, after turnovers became live-ball only): every live-ball turnover by its tagged kind,
@@ -85,7 +85,8 @@ export function turnoverKinds(state: PooleanState): TurnoverKinds {
   for (const [id, ps] of mine) {
     const skips = outlierGames(state, id)
     const own = ps.filter((p) => countsForPlayer(byId.get(p.gameId)!, skips))
-    const played = games.filter((g) => countsForPlayer(g, skips) && sideOf(g, id) !== null).length
+    const theirs = games.filter((g) => countsForPlayer(g, skips) && sideOf(g, id) !== null)
+    const played = theirs.length
     if (!played) continue
     const kinds: Partial<Record<KindKey, number>> = {}
     for (const p of own) {
@@ -96,7 +97,7 @@ export function turnoverKinds(state: PooleanState): TurnoverKinds {
     const tagged = KINDS.map((k) => k.key).filter((k) => kinds[k])
     const most = Math.max(0, ...tagged.map((k) => kinds[k]!))
     const usual = own.length >= MIN_TOV ? tagged.filter((k) => kinds[k] === most) : []
-    rows.push({ id, games: played, n: own.length, perGame: own.length / played, kinds, usual, plays: own })
+    rows.push({ id, games: played, n: own.length, perGame: perNormalGame(own.length, theirs), kinds, usual, plays: own })
   }
   rows.sort((a, b) => b.n - a.n || b.perGame - a.perGame)
   const out = { total, league, rows }

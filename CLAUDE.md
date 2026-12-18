@@ -1406,3 +1406,16 @@ was a steal, and points off it (`pointsOff`: the next logged play by video time;
 kind tied for the most), and "Watch the ..." buttons for each kind's plays in the film viewer. League rates follow the Filters' team sizes;
 a player's own leave out their outlier games. The classic "Turnover Types" panel still has the per-player bars. On 2026-12-18: 79
 turnovers in even games, lost handles 41% and 0.9 points off each, bad passes 39% and 0.4.
+
+## Every per-game stat per normal-length game (2026-12-18)
+
+Asked "Where does my 6.4 two way come from even though the app has me second at 4.7", then "Normal length for all per game stat". The
+headline, stat table and Two-Way ranking already used `twoWayPer25` (total over the games' summed `paceOf`, times `PER` 25), while the
+Leaderboard's "a game" stats and several cards took a plain average, so a short game counted as much as a long one. Now every per-game
+number is a total over normal-length games: `normalGames(games)` (sum of `paceOf` / PER) and `perNormalGame(total, games)` in stats.ts.
+Moved: the Leaderboard's rates (`a.pace` in rankBoard.ts, the models over `gamesWorth`), Win chance added (`gamesWorth` on wpaPlays rows),
+Points against true shooting (`ptsPer25`), shot choice and making, turnovers a game in How the ball gets lost, This season against last,
+the season preview's points, Do players tire?, Who makes you better, the award race's Most improved, and the form rating (each game's
+Points added per normal game, its noise scaled by the game's length, `worth`, in `filter` and `measure`; the strict check in form.test.ts
+weighs each game's miss by its length too). Left on purpose: the models that play games out trip by trip (player sim, dream matchup,
+guard plan) and fantasy, which score real games. `boardNote` says "a game means a normal-length game".

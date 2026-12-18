@@ -43,8 +43,13 @@ it("ranks the shooting, passing and defense stats from the film, smaller-is-bett
   expect(efg[0].value).toBeCloseTo((6 + 0.5 * 3) / 9) // 6 made of 9, three of them 3s
   // Turnovers: x 3 in 3 games, y 2: smaller first.
   expect(rankBoard(state, "tovpg", "2027").map((r) => r.id)).toEqual(["y", "x"])
-  // Misses out of bounds: y 1 a game, x none, so x first; and they did not count as y's turnovers above.
-  expect(rankBoard(state, "oobpg", "2027").map((r) => [r.id, r.value])).toEqual([["x", 0], ["y", 1]])
+  // Misses out of bounds: y 3 over the 3 games, x none, so x first; and they did not count as y's turnovers above. Per normal-length game:
+  // the total over how many average games those were.
+  const { normalGames } = await import("@/lib/stats")
+  const oob = rankBoard(state, "oobpg", "2027")
+  expect(oob.map((r) => r.id)).toEqual(["x", "y"])
+  expect(oob[0].value).toBe(0)
+  expect(oob[1].value).toBeCloseTo(3 / normalGames(state.games))
   // Points allowed a shot guarded: x allowed 2 on 3 shots, y 5 on 3. Smaller first.
   const allowed = rankBoard(state, "allowedPerShot", "2027")
   expect(allowed.map((r) => r.id)).toEqual(["x", "y"])
@@ -53,16 +58,20 @@ it("ranks the shooting, passing and defense stats from the film, smaller-is-bett
   // Points over average (asked 2026-12-13): points less what the league's points a shot would make of the same shots.
   // League: 21 points on 18 shots. x scored 15 on 9 (+4.5), y 6 on 9 (-4.5).
   const over = rankBoard(state, "ptsOver", "2027")
-  // Per game since 2026-12-14 (asked: "leaderboard stats should be almost completely per game"): over 3 filmed games.
-  expect(over.map((r) => [r.id, +r.value.toFixed(2), r.sample])).toEqual([["x", 1.5, "15 on 9 shots"], ["y", -1.5, "6 on 9 shots"]])
+  // Per game since 2026-12-14, per normal-length game since 2026-12-18: +4.5 and -4.5 over the average games the 3 filmed games add up to.
+  const worth = normalGames(state.games)
+  expect(over.map((r) => r.sample)).toEqual(["15 on 9 shots", "6 on 9 shots"])
+  expect(over[0].value).toBeCloseTo(4.5 / worth)
+  expect(over[1].value).toBeCloseTo(-4.5 / worth)
   expect(formatStat(STATS.find((s) => s.key === "ptsOver")!, 4.5)).toBe("+4.5")
-  expect(rankBoard(state, "fga", "2027").map((r) => [r.id, r.value])).toEqual([["x", 3], ["y", 3]])
-  expect(rankBoard(state, "tpm", "2027").map((r) => [r.id, r.value])).toEqual([["x", 1], ["y", 0]])
+  // 9 shots each and 3 3s for x, over the same normal-length games.
+  expect(rankBoard(state, "fga", "2027").map((r) => [r.id, +(r.value * worth).toFixed(6)])).toEqual([["x", 9], ["y", 9]])
+  expect(rankBoard(state, "tpm", "2027").map((r) => [r.id, +(r.value * worth).toFixed(6)])).toEqual([["x", 3], ["y", 0]])
   // Only games won and games played stay totals; everything else is a game's worth or a rate.
   expect(STATS.filter((s) => s.kind === "count").map((s) => s.key)).toEqual(["wins", "games"])
   expect(STATS.some((s) => (s.key as string) === "pts")).toBe(false)
   for (const s of STATS.filter((x) => x.kind === "rate")) expect(s.label).toMatch(/a game/)
-  expect(boardNote(STATS.find((s) => s.key === "ptsOver")!)).toBe("Points less what the league's points a shot would make of the same shots. Ranked from 3+ filmed games. From filmed games, following the Filters menu.")
+  expect(boardNote(STATS.find((s) => s.key === "ptsOver")!)).toBe("Points less what the league's points a shot would make of the same shots. Ranked from 3+ filmed games. From filmed games, following the Filters menu. A game means a normal-length game, so long and short games count by their length.")
   expect(STAT_GROUPS).toEqual(["Winning", "Scoring", "Passing", "Rebounding", "Defense", "Advanced"])
   expect(formatStat(STATS.find((s) => s.key === "winChance")!, 9.73)).toBe("+9.7")
   expect(formatStat(STATS.find((s) => s.key === "twoWay")!, -0.44)).toBe("-0.4")

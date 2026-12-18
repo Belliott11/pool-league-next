@@ -1,5 +1,6 @@
 import { expect, test } from "vitest"
 import { shotVolume, MIN_GAMES } from "@/lib/shotVolume"
+import { perNormalGame } from "@/lib/stats"
 import type { PooleanState } from "@/lib/types"
 
 const ev = (id: string, scorerId: string, points: number, made = true) => ({ id, scorerId, points, made, assistId: null })
@@ -13,7 +14,7 @@ test("points a game and true shooting, free throws counted, and the league lines
   const a = v.rows.find((r) => r.id === "a")!
   expect(MIN_GAMES).toBe(2)
   expect(a.points).toBe(12) // 2 + 3 + a free throw, twice
-  expect(a.perGame).toBe(6)
+  expect(a.perGame).toBeCloseTo(perNormalGame(12, state.games)) // per normal-length game
   expect(a.ts).toBeCloseTo(12 / (2 * (6 + 0.44 * 2)))
   const b = v.rows.find((r) => r.id === "b")!
   expect(b.ts).toBeCloseTo(4 / (2 * 4))

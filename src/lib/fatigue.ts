@@ -99,7 +99,7 @@ export function fatigue(state: PooleanState): Fatigue {
   const real = e.length >= 20 && l.length >= 20 && se > 0 && Math.abs(mean(l) - mean(e)) > 2 * se
 
   // Each player's Points added a game, early in the night against late.
-  const lines = new Map<string, { early: number[]; late: number[] }>()
+  const lines = new Map<string, { early: number[]; late: number[]; earlyWorth: number; lateWorth: number }>()
   const skips = new Map<string, Set<string>>()
   const outOf = (id: string) => skips.get(id) ?? skips.set(id, outlierGames(state, id) ?? new Set()).get(id)!
   for (const g of games) {
@@ -107,16 +107,22 @@ export function fatigue(state: PooleanState): Fatigue {
     if (!n) continue
     for (const r of pointsAdded(state, { only: g.id }).rows) {
       if (outOf(r.id).has(g.id)) continue
-      const v = lines.get(r.id) ?? lines.set(r.id, { early: [], late: [] }).get(r.id)!
+      const v = lines.get(r.id) ?? lines.set(r.id, { early: [], late: [], earlyWorth: 0, lateWorth: 0 }).get(r.id)!
       ;(n > EARLY ? v.late : v.early).push(r.total)
+      if (n > EARLY) v.lateWorth += r.gamesWorth
+      else v.earlyWorth += r.gamesWorth
     }
   }
   const players: PlayerFatigue[] = []
   for (const [id, v] of lines) {
     if (!v.early.length || !v.late.length) continue
-    const raw = mean(v.late) - mean(v.early)
+    // Per normal-length game (stats.ts normalGames): each side's total over the average games it adds up to.
+    const sum = (xs: number[]) => xs.reduce((a, x) => a + x, 0)
+    const early = v.earlyWorth > 0 ? sum(v.early) / v.earlyWorth : 0
+    const late = v.lateWorth > 0 ? sum(v.late) / v.lateWorth : 0
+    const raw = late - early
     const n = 2 / (1 / v.early.length + 1 / v.late.length) // the two sides' games, as one count
-    players.push({ id, early: mean(v.early), late: mean(v.late), earlyGames: v.early.length, lateGames: v.late.length, gap: (raw * n) / (n + LEAN) })
+    players.push({ id, early, late, earlyGames: v.early.length, lateGames: v.late.length, gap: (raw * n) / (n + LEAN) })
   }
   players.sort((a, b) => b.gap - a.gap)
   return { buckets, early: { shots: e.length, pps: mean(e) }, late: { shots: l.length, pps: mean(l) }, real, players }

@@ -41,29 +41,35 @@ function fitFor(state: PooleanState, pid: string): Fit[] {
   const skips = outlierGames(state, pid)
   const mine = filmedGames(state).filter((g) => (g.teamA.includes(pid) || g.teamB.includes(pid)) && countsForPlayer(g, skips))
   const ids = new Set(state.players.map((p) => p.id))
-  const mean = (xs: number[]) => (xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : 0)
+  // Per normal-length game (stats.ts normalGames): a side's total over the average games it adds up to.
+  const perGame = (xs: number[], worth: number) => (worth > 0 ? xs.reduce((a, x) => a + x, 0) / worth : 0)
   const out: Fit[] = []
   for (const m of ids) {
     if (m === pid) continue
     const record = recordTogether(state, pid, m)
     const withG: number[] = []
     const withoutG: number[] = []
+    let withWorth = 0
+    let withoutWorth = 0
     let assists = 0
     for (const g of mine) {
       const team = g.teamA.includes(pid) ? g.teamA : g.teamB
-      const v = pointsAdded(state, { only: g.id }).rows.find((r) => r.id === pid)?.total ?? 0
+      const row = pointsAdded(state, { only: g.id }).rows.find((r) => r.id === pid)
+      const v = row?.total ?? 0
+      const worth = row?.gamesWorth ?? 1
       if (team.includes(m)) {
         withG.push(v)
+        withWorth += worth
         assists += g.scoringEvents.filter((e) => e.made !== false && ((e.scorerId === pid && e.assistId === m) || (e.scorerId === m && e.assistId === pid))).length
-      } else withoutG.push(v)
+      } else withoutG.push(v), (withoutWorth += worth)
     }
     if (!withG.length && record[0] + record[1] < MIN_RECORD) continue
     let lift: number | null = null
     if (withG.length >= MIN_TOGETHER && withoutG.length >= MIN_TOGETHER) {
       const n = 2 / (1 / withG.length + 1 / withoutG.length) // the two sides' games, as one count
-      lift = ((mean(withG) - mean(withoutG)) * n) / (n + LEAN)
+      lift = ((perGame(withG, withWorth) - perGame(withoutG, withoutWorth)) * n) / (n + LEAN)
     }
-    out.push({ id: m, together: withG.length, without: withoutG.length, withPA: mean(withG), withoutPA: mean(withoutG), lift, assists, record })
+    out.push({ id: m, together: withG.length, without: withoutG.length, withPA: perGame(withG, withWorth), withoutPA: perGame(withoutG, withoutWorth), lift, assists, record })
   }
   const winShare = (f: Fit) => (f.record[0] + 1) / (f.record[0] + f.record[1] + 2)
   return out.sort((a, b) => (b.lift ?? -99) - (a.lift ?? -99) || winShare(b) - winShare(a))
