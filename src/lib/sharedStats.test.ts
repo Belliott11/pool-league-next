@@ -37,6 +37,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { replaySteps } = await import("@/lib/replay")
   const { shotVolume } = await import("@/lib/shotVolume")
   const { guardedShooting } = await import("@/lib/guardedShooting")
+  const { turnoverKinds } = await import("@/lib/turnoverKinds")
   const { shotQuality } = await import("@/lib/shotQuality")
   const { trioBoard, leagueResults } = await import("@/lib/trios")
   const bt = await import("@/lib/bets")
@@ -163,6 +164,8 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     // Points against true shooting: every row, the league lines and each row's corner.
     shotVolume: (() => { const v = shotVolume(state); return { rows: v.rows, medianPerGame: v.medianPerGame, leagueTs: v.leagueTs, corners: v.rows.map((r) => v.corner(r)) } })(),
     guardedShooting: guardedShooting(state),
+    // How the ball gets lost: the league lines and every row, plays as their ids.
+    turnoverKinds: (() => { const k = turnoverKinds(state); return { total: k.total, league: k.league, rows: k.rows.map((r) => ({ ...r, plays: r.plays.map((p) => p.id) })) } })(),
     // Shot choice and shot making: every row and the league's points a shot.
     shotQuality: (() => { const q = shotQuality(state); return { rows: q.rows, league: q.league } })(),
     // Best trios over every result, at the card's minimum and at 1 game so the fixture has some.
