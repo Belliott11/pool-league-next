@@ -35,7 +35,8 @@ export function PlayerSimCard({ state }: { state: PooleanState }) {
         <Hint className="text-sm" text={<>
           The sim plays {RUNS.toLocaleString()} games trip by trip under our rules: a shooter picked by how often they have the ball, a 2 or a 3
           from their mix, made or missed by their shooting against their defender&apos;s, misses out of bounds or rebounded at the league&apos;s
-          rates and each team&apos;s boards. Every filmed game is called from the nights before it only, then scored by log loss (lower is
+          rates and each team&apos;s boards. Ratings come from even-team games unless the Filters menu includes uneven ones. Every filmed game is
+          called from the games before it only, then scored by log loss (lower is
           better, a coin flip {n2(COIN)}).
         </>} />
       </CardHeader>

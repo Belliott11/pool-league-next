@@ -1,5 +1,6 @@
 import { hash, rng } from "@/lib/dreamMatchup"
 import { isFilmed } from "@/lib/filmed"
+import { filters, sizeAllowed } from "@/lib/filters"
 import { liveTargetOf } from "@/lib/live"
 import { backtestPick } from "@/lib/matchup"
 import { defendersOf } from "@/lib/matchupRecord"
@@ -223,16 +224,21 @@ export interface SimCall { gameId: string; date: string; sim: number; read: numb
 export interface SimCheck { calls: SimCall[]; games: number; simLoss: number; readLoss: number; simRight: number; readRight: number; ready: boolean }
 const loss = (p: number, y: number) => -Math.log(Math.min(0.99, Math.max(0.01, y ? p : 1 - p)))
 
-const checkCache = new WeakMap<PooleanState, SimCheck>()
-/** Every finished filmed game with at least one filmed night before it, called by the sim from those earlier nights only and by the read. */
+// Ratings come from the games the Filters menu's team sizes allow: even teams only by default (Ben, 2026-12-18: "use player evals from
+// only even games"), since a spare player makes everyone on the bigger side look a better shooter and handler than they are. Caches keep
+// the filters they were worked out under, as the other newer models do.
+const filterKey = () => JSON.stringify(filters())
+const checkCache = new WeakMap<PooleanState, { key: string; out: SimCheck }>()
+/** Every finished filmed game with an earlier filmed night the filters allow, called by the sim from those earlier games only and by the
+ * read. Every game is called, uneven ones too (a model check), only the ratings follow the filters. */
 export function simCheck(state: PooleanState, runs = CHECK_RUNS): SimCheck {
   const kept = checkCache.get(state)
-  if (kept && runs === CHECK_RUNS) return kept
+  if (kept && kept.key === filterKey() && runs === CHECK_RUNS) return kept.out
   const films = state.games.filter(finished).sort((x, y) => x.date.localeCompare(y.date))
   const models = new Map<string, SimModel>()
   const calls: SimCall[] = []
   for (const g of films) {
-    const before = films.filter((x) => x.date < g.date)
+    const before = films.filter((x) => x.date < g.date && sizeAllowed(x))
     if (!before.length) continue
     const read = backtestPick(g)
     if (read === undefined) continue
@@ -252,12 +258,16 @@ export function simCheck(state: PooleanState, runs = CHECK_RUNS): SimCheck {
     ready: false,
   }
   out.ready = n >= READY && out.simLoss < out.readLoss
-  if (runs === CHECK_RUNS) checkCache.set(state, out)
+  if (runs === CHECK_RUNS) checkCache.set(state, { key: filterKey(), out })
   return out
 }
 
-const modelCache = new WeakMap<PooleanState, SimModel>()
-/** The model over every finished filmed game, kept per copy of the league data. */
+const modelCache = new WeakMap<PooleanState, { key: string; m: SimModel }>()
+/** The model over every finished filmed game the filters allow (even teams by default), kept per copy of the league data and filters. */
 export function leagueSimModel(state: PooleanState): SimModel {
-  return modelCache.get(state) ?? modelCache.set(state, simModel(state.games)).get(state)!
+  const kept = modelCache.get(state)
+  if (kept && kept.key === filterKey()) return kept.m
+  const m = simModel(state.games.filter(sizeAllowed))
+  modelCache.set(state, { key: filterKey(), m })
+  return m
 }

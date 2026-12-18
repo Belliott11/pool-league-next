@@ -1,3 +1,4 @@
+import { filters } from "@/lib/filters"
 import { filmedGames } from "@/lib/filmed"
 import { DEFAULT_TARGET, PREGAME_WEIGHT_LIVE } from "@/lib/live"
 import { ballRates, gapFor, winProbabilityWithBall, type BallRates } from "@/lib/liveBall"
@@ -259,13 +260,15 @@ export function playGame(teamA: string[], teamB: string[], pA: number, pB: numbe
   return { a, b, lines: [...lines.values()], plays, leadChanges, tripsA, tripsB }
 }
 
-// The player sim's chance is the same for a matchup however many times it is played again, so it is kept per copy of the league data.
+// The player sim's chance is the same for a matchup however many times it is played again, so it is kept per copy of the league data and
+// filters (the sim's ratings follow the team-size filter).
 const simKept = new WeakMap<PooleanState, Map<string, number>>()
 function simFor(state: PooleanState, teamA: string[], teamB: string[], target: number): number {
   const kept = simKept.get(state) ?? simKept.set(state, new Map()).get(state)!
   const k = `${dreamKey(teamA, teamB)}|${target}`
-  if (!kept.has(k)) kept.set(k, simChance(leagueSimModel(state), teamA, teamB, target, undefined, hash(k)))
-  return kept.get(k)!
+  const fk = `${k}|${JSON.stringify(filters())}`
+  if (!kept.has(fk)) kept.set(fk, simChance(leagueSimModel(state), teamA, teamB, target, undefined, hash(k)))
+  return kept.get(fk)!
 }
 
 export function dreamMatchup(state: PooleanState, teamA: string[], teamB: string[], again = 0): Dream {

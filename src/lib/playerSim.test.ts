@@ -45,6 +45,21 @@ describe("the player sim", () => {
     expect(simChance(m, ["x", "y", "z"], ["u", "v"], 21, 4000)).toBeGreaterThan(0.55)
   })
 
+  it("rates players from even games only unless the filters include uneven ones", async () => {
+    const { leagueSimModel, ratingOf } = await import("@/lib/playerSim")
+    const { setFilters, defaultFilters } = await import("@/lib/filters")
+    const even = game("e1", "2026-07-01", ["ann"], ["bob"], [shot("ann", 2, false), shot("bob", 2, false)], "B")
+    const uneven = game("u1", "2026-07-02", ["ann", "cal"], ["bob"], Array.from({ length: 20 }, () => shot("ann", 2, true)), "A")
+    const later = game("e2", "2026-07-03", ["ann"], ["bob"], [shot("ann", 2, false), shot("bob", 2, true)], "B")
+    const state = { games: [even, uneven, later], players: [] } as unknown as PooleanState
+    setFilters({ ...defaultFilters(), imbalanced: false })
+    expect(ratingOf(leagueSimModel(state), "ann").shooting).toBeLessThan(0) // the 20 makes with a spare teammate do not count
+    expect(ratingOf(leagueSimModel(state), "cal").games).toBe(0)
+    setFilters({ ...defaultFilters(), imbalanced: true })
+    expect(ratingOf(leagueSimModel(state), "ann").shooting).toBeGreaterThan(0) // the same copy of the data, worked out again
+    setFilters(defaultFilters())
+  })
+
   it.skipIf(!existsSync(FILE))("calls each filmed game from earlier nights only, and reports against the read", async () => {
     const state = JSON.parse(readFileSync(FILE, "utf8")) as PooleanState
     const { setPaceGames } = await import("@/lib/per")
@@ -58,9 +73,10 @@ describe("the player sim", () => {
     if (first) {
       const without = { ...state, games: state.games.filter((g) => g.id !== first.gameId) }
       const { simModel, simChance } = await import("@/lib/playerSim")
+      const { sizeAllowed } = await import("@/lib/filters")
       const g = state.games.find((x) => x.id === first.gameId)!
-      const before = without.games.filter((x) => x.date < g.date)
-      expect(simChance(simModel(before), g.teamA, g.teamB, g.liveTarget ?? 21, 2000, 0)).toBeCloseTo(simChance(simModel(state.games.filter((x) => x.date < g.date)), g.teamA, g.teamB, g.liveTarget ?? 21, 2000, 0), 6)
+      const before = without.games.filter((x) => x.date < g.date && sizeAllowed(x))
+      expect(simChance(simModel(before), g.teamA, g.teamB, g.liveTarget ?? 21, 2000, 0)).toBeCloseTo(simChance(simModel(state.games.filter((x) => x.date < g.date && sizeAllowed(x))), g.teamA, g.teamB, g.liveTarget ?? 21, 2000, 0), 6)
     }
     const m = leagueSimModel(state)
     writeFileSync("/tmp/claude-0/-home-user/0452290a-e7ed-5596-989c-36610eec3ef1/scratchpad/sim-report.json", JSON.stringify({ check: { ...r, calls: r.calls.map((c) => ({ ...c, sim: +c.sim.toFixed(3), read: +c.read.toFixed(3) })) }, league: m.league, ratings: [...m.ratings.values()].filter((x) => x.shots >= 10).map((x) => ({ id: x.id, g: x.games, shots: x.shots, inside: +x.inside.toFixed(2), shooting: +x.shooting.toFixed(2), perimeter: +x.perimeter.toFixed(2), rim: +x.rim.toFixed(2), handle: +x.handle.toFixed(3), boards: +x.boards.toFixed(3), usage: +x.usage.toFixed(1) })) }, null, 1))
