@@ -1732,12 +1732,10 @@ function recomputeDerivedStats(game) {
     const rebounded = game.scoringEvents.filter(ev => ev.made === false && ev.rebounderId === pid);
     s.oreb = rebounded.filter(ev => sameTeam(game, ev.scorerId, pid)).length;
     s.dreb = rebounded.filter(ev => !sameTeam(game, ev.scorerId, pid)).length;
-    s.tov = game.turnoverEvents.filter(ev => ev.playerId === pid).length;
-    // Live-ball turnovers only -- excludes a turnover auto-created from a missed shot ruled out
-    // of bounds (missEventId set), which is a different kind of event entirely (a shooting miss,
-    // not a ball-security failure) and was never meant to be charged against the same rate stats
-    // a live-ball giveaway is (see poolean-turnover-type-spec.md Section 0). s.tov above stays the
-    // total box-score count (what actually happened in the game); this is the rate-stat input.
+    // Turnovers are live-ball only (Ben, 2026-12-18): a missed shot ruled out of bounds is logged as a turnover tied to the miss
+    // (missEventId), but the shot already counts as a miss, so it is left out here and counted as a miss out of bounds instead.
+    // Same rule as turnoversOf in stats.ts.
+    s.tov = game.turnoverEvents.filter(ev => ev.playerId === pid && !ev.missEventId).length;
     s.liveBallTov = game.turnoverEvents.filter(ev => ev.playerId === pid && !ev.missEventId).length;
     s.stl = game.stealEvents.filter(ev => ev.playerId === pid).length;
     s.pf = game.foulEvents.filter(ev => ev.playerId === pid).length;
@@ -2421,7 +2419,7 @@ function computeLeaderboardUncached() {
       // turnovers (steals), and teammates' made field goals (assists). Free throws are not plays here.
       const fieldShot = ev => ev.points === 2 || ev.points === 3;
       missChances += g.scoringEvents.filter(ev => fieldShot(ev) && ev.made === false).length;
-      oppPlays += g.scoringEvents.filter(ev => fieldShot(ev) && oppTeam.includes(ev.scorerId)).length + g.turnoverEvents.filter(t => oppTeam.includes(t.playerId)).length;
+      oppPlays += g.scoringEvents.filter(ev => fieldShot(ev) && oppTeam.includes(ev.scorerId)).length + g.turnoverEvents.filter(t => oppTeam.includes(t.playerId) && !t.missEventId).length;
       mateBaskets += g.scoringEvents.filter(ev => fieldShot(ev) && ev.made !== false && ev.scorerId !== p.id && myTeam.includes(ev.scorerId)).length;
       drebPoolTotal += teamDreb + oppOreb;
       const result = playerGameResult(g, p.id);
@@ -6078,7 +6076,7 @@ function computeTurnoverCreditRate(playerId) {
   let credited = 0, teamTotal = 0;
   qualifyingGamesForPlayer(playerId).forEach(game => {
     const oppTeam = game.teamA.includes(playerId) ? game.teamB : game.teamA;
-    const forced = game.turnoverEvents.filter(ev => oppTeam.includes(ev.playerId));
+    const forced = game.turnoverEvents.filter(ev => oppTeam.includes(ev.playerId) && !ev.missEventId);
     teamTotal += forced.length;
     credited += forced.filter(ev => ev.opponentId === playerId).length;
   });
@@ -6266,7 +6264,7 @@ function computePaceAndPpp(playerId) {
   games.forEach(game => {
     const myTeam = game.teamA.includes(playerId) ? game.teamA : game.teamB;
     const plays = game.scoringEvents.filter(ev => myTeam.includes(ev.scorerId)).length
-      + game.turnoverEvents.filter(ev => myTeam.includes(ev.playerId)).length
+      + game.turnoverEvents.filter(ev => myTeam.includes(ev.playerId) && !ev.missEventId).length
       + game.stealEvents.filter(ev => myTeam.includes(ev.playerId)).length;
     const pts = myTeam.reduce((sum, pid) => {
       const s = game.stats.find(st => st.playerId === pid);
@@ -7273,7 +7271,7 @@ function computeCategoryClipGroups(playerId, categoryKey) {
     return false;
   };
   const matchTurnoverEvent = ev => {
-    if (ev.playerId !== playerId) return false;
+    if (ev.playerId !== playerId || ev.missEventId) return false;
     if (categoryKey === "tov") return true;
     if (categoryKey === "tov_losthandle") return ev.turnoverType === "lostHandle";
     return false;
@@ -8837,7 +8835,7 @@ function computePlaySearchResults() {
       if (ev.dunk) add("dunk", ev.scorerId, game, ev.videoTime, null, fgExtra);
     });
     game.stealEvents.forEach(ev => add("steal", ev.playerId, game, ev.videoTime, ev.opponentId));
-    game.turnoverEvents.forEach(ev => add("turnover", ev.playerId, game, ev.videoTime, ev.opponentId));
+    game.turnoverEvents.forEach(ev => { if (!ev.missEventId) add("turnover", ev.playerId, game, ev.videoTime, ev.opponentId); });
     game.foulEvents.forEach(ev => add("foul", ev.playerId, game, ev.videoTime, ev.opponentId));
   });
   return rows.sort((a, b) => (b.gameDate || "").localeCompare(a.gameDate || ""));
@@ -9882,7 +9880,7 @@ function renderTurnoverTypeBreakdownPanel() {
 
 const TOV_RECOMPUTED_COLUMNS = [
   { key: "player", label: "Player", accessor: r => r.player.name },
-  { key: "oldtov", label: "Total TOV (old)", accessor: r => r.totals.tov },
+  { key: "oldtov", label: "Total TOV (old)", accessor: r => r.tovSplit.total },
   { key: "liveball", label: "Live-Ball TOV", accessor: r => r.tovSplit.liveBall },
   { key: "shotbased", label: "Shot-Based TOV", accessor: r => r.tovSplit.shotBased },
   { key: "oldpct", label: "TOV% (old)", accessor: r => r.oldTovPct, display: r => r.oldTovPct === null ? "—" : formatPct(r.oldTovPct) },
@@ -9895,9 +9893,9 @@ function computeTovRecomputedRows() {
   return computeLeaderboard()
     .map(r => ({
       player: r.player, totals: r.totals, tovSplit: r.tovSplit, tovPct: r.tovPct,
-      oldTovPct: turnoverPct(r.totals.tov, r.shooting.fga, r.shooting.fta),
+      oldTovPct: turnoverPct(r.tovSplit.total, r.shooting.fga, r.shooting.fta),
     }))
-    .filter(r => r.totals.tov > 0);
+    .filter(r => r.tovSplit.total > 0);
 }
 
 function renderTovRecomputedPanel() {
@@ -9914,7 +9912,7 @@ function renderTovRecomputedPanel() {
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), tovRecomputedSort.dir));
   body.innerHTML = rows.map(r => `<tr>
       <td>${playerLink(r.player.id, r.player.name)}</td>
-      <td>${r.totals.tov}</td>
+      <td>${r.tovSplit.total}</td>
       <td>${r.tovSplit.liveBall}</td>
       <td>${r.tovSplit.shotBased}</td>
       <td>${r.oldTovPct === null ? "—" : formatPct(r.oldTovPct)}</td>

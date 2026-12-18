@@ -1,13 +1,13 @@
 {
-  "writtenAt": "2026-11-24",
+  "writtenAt": "2026-12-18",
   "filmedGames": 10,
   "going": [
-    "League memo: Ben leads in two-way score at 6.1 per game. Evan is second at 5.2 and has asked for a recount.",
-    "Alex sits at -5.5 two-way per game. A flamingo float would be at zero.",
+    "League memo: Ben leads in two-way score at 6.4 per game. Evan is second at 5.8 and has asked for a recount.",
+    "Viraj sits at -3.5 two-way per game. A flamingo float would be at zero.",
     "Ben's best game is 10, two short of the record of 12 that Zach and Adam share. Both check on it the way other people check the weather.",
     "Status update: Viraj's first filmed win remains pending. The league thanks him for his patience.",
     "Evan has won 3 straight. Captains now flip a coin for him, and the loser keeps the coin.",
-    "Reilly leads the league with 2.3 assists a game and gives the ball away 3.4 times a game, also the most. Generous in every direction."
+    "Reilly leads the league with 2.0 assists a game and gives the ball away 3.0 times a game, also the most. Generous in every direction."
   ],
   "season": [
     "Official standings: Adam, 6-3, first. Adam has requested a copy for the fridge.",
@@ -17,7 +17,7 @@
     "Ben leads the MVP race at 23.4 over 5 games. Adam is second at 9.6 and has started keeping his own spreadsheet.",
     "Most improved: Adam, up 0.9 a game from his early games to his late ones. He is the only one in the race and is calling it a landslide.",
     "Records office: Adam and Zach are 5-15 as teammates. Captains have been asked to read this twice.",
-    "Alex gives the ball away 4.8 times a game, enough that the other team counts him in their passing stats."
+    "Reilly gives the ball away 3.0 times a game, enough that the other team counts him in their passing stats."
   ],
   "nights": {
     "2026-08-16": {
@@ -29,7 +29,7 @@
         "Assists record tied: Alex, 4. Alex has updated his title to point guard, effective immediately.",
         "Personal best: Alex, 6 rebounds. The previous best of 5 has been retired with full honors.",
         "Ben scored 7 points in 3 games. At that pace he reaches the record of 12 sometime in late spring.",
-        "Alex ended a 3-game losing streak and committed 17 turnovers. The league is treating it as a single incident.",
+        "Alex ended a 3-game losing streak and committed 10 turnovers. The league is treating it as a single incident.",
         "Viraj has lost 3 straight, a run so steady you could set a watch by it.",
         "Zach took 30 shots for 18 points. The 4 steals were the efficient part of the night."
       ],
@@ -39,7 +39,7 @@
         "Adam tied the points record at 12. The 13th point is still out there, and Adam is still looking for it.",
         "Assists record tied: Alex, 4. Alex has updated his title to point guard, effective immediately.",
         "Ben scored 7 points in 3 games. At that pace he reaches the record of 12 sometime in late spring.",
-        "Alex ended a 3-game losing streak and committed 17 turnovers. The league is treating it as a single incident.",
+        "Alex ended a 3-game losing streak and committed 10 turnovers. The league is treating it as a single incident.",
         "Zach took 30 shots for 18 points. The 4 steals were the efficient part of the night."
       ]
     },
@@ -56,7 +56,7 @@
         "Final: Ben, Reilly and Lukas 18, Zach, Alex and Viraj 7. The losing side has asked for the video to be deleted.",
         "Alex has lost 3 straight. The streak is now old enough to own its own goggles.",
         "Adam went 7-for-31. Twenty-four misses, and every one of them was his idea.",
-        "Two-way report: Zach, -13.3. The league has asked which team he was playing for."
+        "Two-way report: Viraj, -11.0. The league has asked which team he was playing for."
       ],
       "quick": [
         "New league record: Zach, 12 points. Adam's 11 has been moved to the archives.",
@@ -66,7 +66,7 @@
         "Alex and Viraj each went 0-3. The league has issued matching certificates.",
         "Final: Ben, Reilly and Lukas 18, Zach, Alex and Viraj 7. The losing side has asked for the video to be deleted.",
         "Adam went 7-for-31. Twenty-four misses, and every one of them was his idea.",
-        "Two-way report: Zach, -13.3. The league has asked which team he was playing for."
+        "Two-way report: Viraj, -11.0. The league has asked which team he was playing for."
       ]
     },
     "2026-07-29": {
@@ -74,14 +74,14 @@
         "Official MVP: Ben, 20 points. He has requested that the trophy be brought to him.",
         "Ben had 10 points and 15 rebounds in one game. The other team mostly watched the ball land on him.",
         "Michael T went 5-for-25. The rim has asked for its privacy.",
-        "Two-way report: Michael T, -14.3. Reviewed as a possible typo. It was not a typo.",
-        "Ben turned it over 13 times and still won MVP. Imagine the night if he had kept the ball."
+        "Two-way report: Michael T, -10.3. Reviewed as a possible typo. It was not a typo.",
+        "Ben turned it over 7 times and still won MVP. Imagine the night if he had kept the ball."
       ],
       "quick": [
         "Ben had 10 points and 15 rebounds in one game. The other team mostly watched the ball land on him.",
         "Michael T went 5-for-25. The rim has asked for its privacy.",
-        "Two-way report: Michael T, -14.3. Reviewed as a possible typo. It was not a typo.",
-        "Ben turned it over 13 times and still won MVP. Imagine the night if he had kept the ball."
+        "Two-way report: Michael T, -10.3. Reviewed as a possible typo. It was not a typo.",
+        "Ben turned it over 7 times and still won MVP. Imagine the night if he had kept the ball."
       ]
     }
   },

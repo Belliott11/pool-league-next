@@ -251,13 +251,12 @@ function ShotLog({ state, game }: { state: PooleanState; game: Game }) {
 function OtherEvents({ state, game }: { state: PooleanState; game: Game }) {
   const rows = [
     ...game.turnoverEvents.map((ev) => ({
-      verb: "Turnover",
+      verb: ev.missEventId ? "Missed out of bounds" : "Turnover",
       playerId: ev.playerId,
       opponentId: ev.opponentId,
       videoTime: ev.videoTime ?? null,
       note: [
         ev.stealEventId ? "via steal" : "",
-        ev.missEventId ? "shot out of bounds" : "",
         ev.turnoverType ? TURNOVER_TYPE_LABELS[ev.turnoverType] ?? ev.turnoverType : "",
       ]
         .filter(Boolean)

@@ -197,7 +197,7 @@ function flowFor(state: PooleanState, only?: string): Flow {
     }
 
     for (const tov of game.turnoverEvents) {
-      if (typeof tov.videoTime !== "number" || (only && tov.playerId !== only)) continue
+      if (typeof tov.videoTime !== "number" || tov.missEventId || (only && tov.playerId !== only)) continue
       phases[PHASES.indexOf(phaseOf(Math.min(Math.max(tov.videoTime, start), end), start, end))].turnovers++
       if (night) night.turnovers++
     }

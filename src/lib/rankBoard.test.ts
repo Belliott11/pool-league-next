@@ -30,6 +30,8 @@ it("ranks the shooting, passing and defense stats from the film, smaller-is-bett
     ({ id, scorerId, points, made, defenderIds, contestLevel, videoTime: 1 })
   const filmed = (id: string, date: string, events: ReturnType<typeof shot>[], tov: string[]) =>
     ({ ...base, id, date, teamA: ["x"], teamB: ["y"], winner: "A", scoringEvents: events,
+      // Each turnover as an event (box scores are recounted from them), plus y's miss "5" ruled out of bounds, which is not a turnover.
+      turnoverEvents: [...tov.map((p, i) => ({ id: `${id}t${i}`, playerId: p })), { id: `${id}oob`, playerId: "y", missEventId: "5" }],
       stats: [{ playerId: "x", pts: events.filter((e) => e.scorerId === "x" && e.made).reduce((n, e) => n + e.points, 0), oreb: 1, dreb: 0, ast: 2, stl: 0, blk: 0, tov: tov.filter((t) => t === "x").length, pf: 0 },
         { playerId: "y", pts: events.filter((e) => e.scorerId === "y" && e.made).reduce((n, e) => n + e.points, 0), oreb: 0, dreb: 1, ast: 1, stl: 1, blk: 0, tov: tov.filter((t) => t === "y").length, pf: 0 }] }) as unknown as Game
   // x: a made 3 and a made 2 on y, a missed 2. y: a made 2 on x, two misses x forced.
@@ -41,6 +43,8 @@ it("ranks the shooting, passing and defense stats from the film, smaller-is-bett
   expect(efg[0].value).toBeCloseTo((6 + 0.5 * 3) / 9) // 6 made of 9, three of them 3s
   // Turnovers: x 3 in 3 games, y 2: smaller first.
   expect(rankBoard(state, "tovpg", "2027").map((r) => r.id)).toEqual(["y", "x"])
+  // Misses out of bounds: y 1 a game, x none, so x first; and they did not count as y's turnovers above.
+  expect(rankBoard(state, "oobpg", "2027").map((r) => [r.id, r.value])).toEqual([["x", 0], ["y", 1]])
   // Points allowed a shot guarded: x allowed 2 on 3 shots, y 5 on 3. Smaller first.
   const allowed = rankBoard(state, "allowedPerShot", "2027")
   expect(allowed.map((r) => r.id)).toEqual(["x", "y"])

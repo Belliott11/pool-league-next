@@ -76,7 +76,7 @@ export function byFormat(state: PooleanState, old: RealGame[] = oldGames()): For
       if (made) add(x.assisted, !!e.assistId)
       if (!made && e.rebounderId && !e.turnoverEventId) add(x.oreb, g.teamA.includes(e.rebounderId) === g.teamA.includes(e.scorerId))
     }
-    for (const t of g.turnoverEvents) if (!stolen.has(t.id)) add(x.turnovers, true)
+    for (const t of g.turnoverEvents) if (!stolen.has(t.id) && !t.missEventId) add(x.turnovers, true)
     x.margin.n += Math.abs(a - b)
     x.margin.d += a + b
   }

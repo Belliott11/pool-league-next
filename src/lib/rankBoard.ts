@@ -2,7 +2,7 @@ import { playerLine } from "@/lib/nightRecap"
 import { realSeasonsInOrder } from "@/lib/real"
 import { count } from "@/lib/beatRate"
 import { pointsAdded } from "@/lib/epa"
-import { countsForPlayer, defensiveRating, gameDefenseStats, getGameStats, offensiveRating, outlierGames, shootingStats } from "@/lib/stats"
+import { countsForPlayer, defensiveRating, gameDefenseStats, getGameStats, offensiveRating, outlierGames, outOfBoundsMisses, shootingStats } from "@/lib/stats"
 import { filters } from "@/lib/filters"
 import { winChancePlays } from "@/lib/wpaPlays"
 import type { Game, PooleanState } from "@/lib/types"
@@ -15,7 +15,7 @@ import type { Game, PooleanState } from "@/lib/types"
 export type StatKey =
   | "wins" | "winPct" | "games"
   | "ppg" | "fga" | "fgPct" | "efg" | "ts" | "ptsOver" | "twoPct" | "tpm" | "tpPct" | "threeShare"
-  | "apg" | "astTov" | "tovpg"
+  | "apg" | "astTov" | "tovpg" | "oobpg"
   | "rpg" | "orpg"
   | "spg" | "bpg" | "stocks" | "stopsPg" | "allowedPerShot"
   | "twoWay" | "offPg" | "defPg" | "pointsAdded" | "winChance" | "clutch2"
@@ -47,6 +47,8 @@ export const STATS: StatDef[] = [
   { key: "tpm", label: "3s made a game", short: "3s/G", group: "Scoring", kind: "rate", min: { of: "filmed", n: 3 } },
   { key: "tpPct", label: "3-point %", short: "3P %", group: "Scoring", kind: "pct", min: { of: "tpa", n: 10 } },
   { key: "threeShare", label: "Share of shots that are 3s", short: "3s of shots", group: "Scoring", kind: "pct", min: { of: "fga", n: 20 } },
+  // Missed shots ruled out of bounds: no longer counted as turnovers (Ben, 2026-12-18), so shown on their own.
+  { key: "oobpg", label: "Fewest misses out of bounds a game", short: "Out/G", group: "Scoring", kind: "rate", min: { of: "filmed", n: 3 }, low: true },
   { key: "apg", label: "Assists a game", short: "Ast/G", group: "Passing", kind: "rate", min: { of: "filmed", n: 3 } },
   { key: "astTov", label: "Assists per turnover", short: "Ast/TO", group: "Passing", kind: "ratio", min: { of: "filmed", n: 3 } },
   { key: "tovpg", label: "Fewest turnovers a game", short: "TO/G", group: "Passing", kind: "rate", min: { of: "filmed", n: 3 }, low: true },
@@ -102,10 +104,10 @@ export interface BoardRow {
 
 type Acc = {
   w: number; l: number; filmed: number; pts: number; fgm: number; fga: number; tpm: number; tpa: number; ftm: number; fta: number
-  ast: number; tov: number; reb: number; oreb: number; stl: number; blk: number; two: number; twoN: number; off: number; def: number
+  ast: number; tov: number; oob: number; reb: number; oreb: number; stl: number; blk: number; two: number; twoN: number; off: number; def: number
   stops: number; guarded: number; allowed: number
 }
-const blank = (): Acc => ({ w: 0, l: 0, filmed: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, ast: 0, tov: 0, reb: 0, oreb: 0, stl: 0, blk: 0, two: 0, twoN: 0, off: 0, def: 0, stops: 0, guarded: 0, allowed: 0 })
+const blank = (): Acc => ({ w: 0, l: 0, filmed: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, ast: 0, tov: 0, oob: 0, reb: 0, oreb: 0, stl: 0, blk: 0, two: 0, twoN: 0, off: 0, def: 0, stops: 0, guarded: 0, allowed: 0 })
 
 const yearOf = (date: string) => date.slice(0, 4)
 
@@ -162,6 +164,7 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
       a.fta += sh.fta
       a.ast += line.ast
       a.tov += line.tov
+      a.oob += outOfBoundsMisses(g, id)
       a.reb += line.reb
       a.oreb += box.oreb
       a.stl += line.stl
@@ -216,6 +219,7 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
       apg: per(a.ast),
       astTov: a.filmed ? (a.tov ? a.ast / a.tov : a.ast) : NaN,
       tovpg: per(a.tov),
+      oobpg: per(a.oob),
       rpg: per(a.reb),
       orpg: per(a.oreb),
       spg: per(a.stl),

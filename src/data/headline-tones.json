@@ -1,5 +1,5 @@
 {
-  "League memo: Ben leads in two-way score at 6.1 per game. Evan is second at 5.2 and has asked for a recount.": [
+  "League memo: Ben leads in two-way score at 6.4 per game. Evan is second at 5.8 and has asked for a recount.": [
     "ben",
     "good"
   ],
@@ -83,16 +83,16 @@
     "ben",
     "good"
   ],
-  "Alex sits at -5.5 two-way per game. A flamingo float would be at zero.": [
-    "alex",
+  "Viraj sits at -3.5 two-way per game. A flamingo float would be at zero.": [
+    "viraj",
     "bad"
   ],
   "Status update: Viraj's first filmed win remains pending. The league thanks him for his patience.": [
     "viraj",
     "bad"
   ],
-  "Alex gives the ball away 4.8 times a game, enough that the other team counts him in their passing stats.": [
-    "alex",
+  "Reilly gives the ball away 3.0 times a game, enough that the other team counts him in their passing stats.": [
+    "reilly",
     "bad"
   ],
   "Ben went 3-for-18. A beach ball tossed from the pool steps would have made 4.": [
@@ -103,7 +103,7 @@
     "ben",
     "bad"
   ],
-  "Alex ended a 3-game losing streak and committed 17 turnovers. The league is treating it as a single incident.": [
+  "Alex ended a 3-game losing streak and committed 10 turnovers. The league is treating it as a single incident.": [
     "alex",
     "bad"
   ],
@@ -119,8 +119,8 @@
     "adam",
     "bad"
   ],
-  "Two-way report: Zach, -13.3. The league has asked which team he was playing for.": [
-    "zach",
+  "Two-way report: Viraj, -11.0. The league has asked which team he was playing for.": [
+    "viraj",
     "bad"
   ],
   "Viraj scored 4 points in 3 games. The scoreboard briefly assumed he had gone home.": [
@@ -135,7 +135,7 @@
     "g-michael-t",
     "bad"
   ],
-  "Two-way report: Michael T, -14.3. Reviewed as a possible typo. It was not a typo.": [
+  "Two-way report: Michael T, -10.3. Reviewed as a possible typo. It was not a typo.": [
     "g-michael-t",
     "bad"
   ],
@@ -163,11 +163,11 @@
     "alex",
     "good"
   ],
-  "Ask who leads in two-way score. Ben, 6.1 per game, and he will say it first.": [
+  "Ask who leads in two-way score. Ben, 6.4 per game, and he will say it first.": [
     "ben",
     "good"
   ],
-  "Ben leads in two-way score at 6.1 per game, so the points and the stops are coming from the same person. Annoying.": [
+  "Ben leads in two-way score at 6.4 per game, so the points and the stops are coming from the same person. Annoying.": [
     "ben",
     "good"
   ],
@@ -247,12 +247,12 @@
     "alex",
     "bad"
   ],
-  "Alex had 17 turnovers. Somebody bumped him, apparently.": [
+  "Alex had 10 turnovers. Somebody bumped him, apparently.": [
     "alex",
     "bad"
   ],
-  "Alex is at -5.5 two-way per game. That is last, and it is not close.": [
-    "alex",
+  "Viraj is at -3.5 two-way per game. That is last, and it is not close.": [
+    "viraj",
     "bad"
   ],
   "Ben had 13 turnovers and talked through every one.": [
@@ -267,7 +267,7 @@
     "g-michael-t",
     "bad"
   ],
-  "Quick question for Michael T: how do you finish at -14.3 two-way, and are you proud?": [
+  "Quick question for Michael T: how do you finish at -10.3 two-way, and are you proud?": [
     "g-michael-t",
     "bad"
   ],

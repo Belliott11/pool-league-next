@@ -1383,3 +1383,15 @@ failed contrast once the table led Overview). Poolean's ported screens follow th
   really cut off (it measures), and 38 visitor-facing explanation paragraphs over 160 characters became Hints (card intros and footnotes
   on the Stats, Player, Games, Season teams, Awards, Dream matchup and head-to-head pages). Editor-only status lines were left as they are.
   Write new card explanations as a `Hint`, and keep the first sentence the one that matters.
+
+## Turnovers are live-ball only (2026-12-18)
+
+Asked "take them out but have misses out of bounds to stats": a missed shot ruled out of bounds (a turnover event with `missEventId`) is a
+miss, not a turnover, everywhere: Two-Way, box scores, the Stats page's turnover stats, fantasy, headlines, by-format and game-flow counts,
+the classic layer's counts (legacy-core `recomputeDerivedStats` sets `tov` without them; `liveBallTov` already did). Stored box scores in the
+league data still hold the old `tov`, so the TS engine recounts from the events on read (`turnoversOf`/`withTov` in stats.ts, used by
+`computeLeaderboard`, `computeRateSummaryForGames` and `getGameStats`); nothing was rewritten in `league_state`. The misses are their own
+stat: `outOfBoundsMisses` (stats.ts) and the Leaderboard's "Fewest misses out of bounds a game" (`oobpg`, Scoring). The game page lists them
+as "Missed out of bounds". On 2026-12-18, 76 of 189 turnover events were such misses; Two-Way went up for everyone, the top six kept their
+order (Ben 6.1 to 6.4, Evan 5.2 to 5.8), and Viraj (-3.5) is now last instead of Alex. The hand-written headlines and their tones were
+updated to match.

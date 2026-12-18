@@ -224,6 +224,27 @@ export interface LeaderboardRow {
 
 // Mirrors computeLeaderboardUncached() in app.js, trimmed to the columns this slice's Season
 // Rates table shows (see the file header comment for exactly what's deferred).
+// A player's turnovers in one game: only giving the ball away without a shot (Ben, 2026-12-18). A missed shot ruled out of bounds is
+// logged as a turnover tied to the miss (`missEventId`), but the shot already counts as a miss, so it is not a turnover here; it shows
+// as "Misses out of bounds" instead. Worked out from the events, so stored box scores saved under the old count read the same.
+const tovKept = new WeakMap<Game, Map<string, number>>()
+export function turnoversOf(game: Game, playerId: string): number {
+  let m = tovKept.get(game)
+  if (!m) {
+    m = new Map()
+    for (const t of game.turnoverEvents ?? []) if (!t.missEventId) m.set(t.playerId, (m.get(t.playerId) ?? 0) + 1)
+    tovKept.set(game, m)
+  }
+  return m.get(playerId) ?? 0
+}
+// A stored box score with turnovers counted as above.
+const withTov = (game: Game, s: PlayerGameStats): PlayerGameStats => (game.turnoverEvents ? { ...s, tov: turnoversOf(game, s.playerId) } : s)
+
+// Missed shots ruled out of bounds in one game.
+export function outOfBoundsMisses(game: Game, playerId: string): number {
+  return (game.turnoverEvents ?? []).filter((t) => t.missEventId && t.playerId === playerId).length
+}
+
 export function computeLeaderboard(state: PooleanState): LeaderboardRow[] {
   return state.players.map((p) => {
     const gamesPlayed = qualifyingGamesForPlayer(state, p.id)
@@ -246,7 +267,8 @@ export function computeLeaderboard(state: PooleanState): LeaderboardRow[] {
     let combinedPoints = 0
 
     gamesPlayed.forEach((g) => {
-      const s = g.stats.find((st) => st.playerId === p.id)
+      const stored = g.stats.find((st) => st.playerId === p.id)
+      const s = stored && withTov(g, stored)
       if (s) STAT_FIELDS.forEach((f) => (totals[f] += s[f]))
       const sh = shootingStats(g, p.id)
       ;(Object.keys(shooting) as (keyof ShootingStats)[]).forEach((k) => (shooting[k] += sh[k]))
@@ -301,8 +323,9 @@ export function twoWayScore(s: PlayerGameStats, sh: ShootingStats, def: DefenseS
 // app.js's getOrCreatePlayerStats(), minus the "create": a rostered player with no stats row yet
 // just reads as all zeros, without mutating the game.
 export function getGameStats(game: Game, playerId: string): PlayerGameStats {
+  const stored = game.stats.find((st) => st.playerId === playerId)
   return (
-    game.stats.find((st) => st.playerId === playerId) ?? {
+    (stored && withTov(game, stored)) ?? {
       playerId,
       pts: 0,
       oreb: 0,
@@ -347,7 +370,8 @@ export function computeRateSummaryForGames(playerId: string, games: Game[]) {
   const defense: DefenseStats = { ptsAllowed: 0, timesBeaten: 0, stops: 0, beatMisses: 0, blocksNotAlreadyStopped: 0 }
   let combinedPoints = 0
   games.forEach((g) => {
-    const s = g.stats.find((st) => st.playerId === playerId)
+    const stored = g.stats.find((st) => st.playerId === playerId)
+    const s = stored && withTov(g, stored)
     if (s) STAT_FIELDS.forEach((f) => (totals[f] += s[f]))
     const sh = shootingStats(g, playerId)
     ;(Object.keys(shooting) as (keyof ShootingStats)[]).forEach((k) => (shooting[k] += sh[k]))
