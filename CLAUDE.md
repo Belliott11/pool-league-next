@@ -633,6 +633,21 @@ The balancer switches to the form rating by itself once form has called more win
 (`formLeads`, `formGapOf` in formTeams.ts: each pair of teams' form gap as points of win chance through `winChanceWith`); BalanceTeams says
 which one ranks.
 
+## Player sim, a challenger to the read (2026-12-18)
+
+Asked "could we use this sim style to optimize our dream games and odds?" (a 1-on-1 NBA sim: six ratings a player, games played out
+10,000 times), then "Yes" to building it as a challenger. `src/lib/playerSim.ts`: every player's six ratings from the finished filmed
+games (`simModel`), each leaned on the league: inside (close 2s made, log-odds against the league), shooting (far 2s and 3s), perimeter
+and rim (what the shooters they guarded made, `defendersOf`), handle (live-ball turnovers a touch) and boards (offensive rebounds per
+team miss, the stand-in for size), plus touches a game and shot mix. `simChance` plays `RUNS` (10,000) seeded games trip by trip under our
+rules (to the target, win by 2, the ball to the team scored on): a shooter by touches, a turnover by handle, a kind of shot by mix, a
+random defender (a spare offensive player means an open shot at the league's open edge), make by shooting against the defender, misses out
+of bounds at the league's rates or kept by the team's boards. `simCheck` calls each filmed game from earlier nights only against the
+read (`backtestPick`); `ready` at `READY` (20) games with lower log loss. The dream matchup (`sim`, `simUsed` on `Dream`) shows the sim's
+number under the chance and takes its chance from the sim only once ready. Models tab: "Player sim against the read" (`PlayerSimCard`,
+the score and every player's ratings as rates). On 2026-12-18, 7 calls: sim 0.84, read 0.76, a coin 0.69, so not used; `LEAN_SHOTS`
+40 (15 was far too sure, 1.05; 7 games cannot choose it). About 50 ms a matchup on a laptop. Not in Poolean's shared copy yet.
+
 ## Six ideas (2026-12-17)
 
 Asked "what next", then "do all" of six pitched ideas:

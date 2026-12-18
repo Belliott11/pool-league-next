@@ -2,6 +2,7 @@ import { filmedGames } from "@/lib/filmed"
 import { DEFAULT_TARGET, PREGAME_WEIGHT_LIVE } from "@/lib/live"
 import { ballRates, gapFor, winProbabilityWithBall, type BallRates } from "@/lib/liveBall"
 import { backtestPick, predictRealMatchup, readInterval } from "@/lib/matchup"
+import { leagueSimModel, simChance, simCheck } from "@/lib/playerSim"
 import { pairFit } from "@/lib/teammates"
 import { usualTarget, winChanceWith } from "@/lib/winsAdded"
 import { gameOver } from "@/lib/race"
@@ -76,6 +77,8 @@ export interface Dream {
   range: [number, number] // the middle 80% of the chance, from how sure the read can be (readInterval)
   fitUsed: boolean // teammate fit moved the chance (only once fitCheck says it calls games better)
   fitLean: number // what teammate fit would move Team A's chance by, in points, used or not
+  sim: number // Team A's chance from the player sim (playerSim.ts), used or not
+  simUsed: boolean // the player sim gives the chance (only once simCheck says it calls games better than the read)
   factors: { label: string; lean: number }[]
   game: DreamGame
 }
@@ -256,6 +259,15 @@ export function playGame(teamA: string[], teamB: string[], pA: number, pB: numbe
   return { a, b, lines: [...lines.values()], plays, leadChanges, tripsA, tripsB }
 }
 
+// The player sim's chance is the same for a matchup however many times it is played again, so it is kept per copy of the league data.
+const simKept = new WeakMap<PooleanState, Map<string, number>>()
+function simFor(state: PooleanState, teamA: string[], teamB: string[], target: number): number {
+  const kept = simKept.get(state) ?? simKept.set(state, new Map()).get(state)!
+  const k = `${dreamKey(teamA, teamB)}|${target}`
+  if (!kept.has(k)) kept.set(k, simChance(leagueSimModel(state), teamA, teamB, target, undefined, hash(k)))
+  return kept.get(k)!
+}
+
 export function dreamMatchup(state: PooleanState, teamA: string[], teamB: string[], again = 0): Dream {
   const target = DEFAULT_TARGET
   const rates = ballRates(state)
@@ -265,15 +277,17 @@ export function dreamMatchup(state: PooleanState, teamA: string[], teamB: string
   const shift = fitUsed ? shiftOf : 0
   const read = pred ? withShift(pred.pA, shift) : null
   const at = (p: number | null) => winProbabilityWithBall(0, 0, target, p, null, rates)
-  const chance = at(read)
-  const band = readInterval(teamA, teamB)
+  const sim = simFor(state, teamA, teamB, target)
+  const simUsed = simCheck(state).ready
+  const chance = simUsed ? sim : at(read)
+  const band = simUsed ? null : readInterval(teamA, teamB)
   const range: [number, number] = band ? [at(withShift(band.lo, shift)), at(withShift(band.hi, shift))] : [chance, chance]
   const fitLean = pred ? (at(withShift(pred.pA, shiftOf)) - at(pred.pA)) * 100 : 0
   // The same trip rates the chance uses, so the simulated games win about as often as it says.
   const pre = Math.min(0.97, Math.max(0.03, 0.5 + PREGAME_WEIGHT_LIVE * ((read ?? 0.5) - 0.5)))
-  const gap = gapFor(target, pre, rates)
+  const gap = gapFor(target, simUsed ? Math.min(0.97, Math.max(0.03, sim)) : pre, rates)
   const game = playGame(teamA, teamB, rates.p + gap, rates.p - gap, rates, profiles(state), assistedShare(state), target, hash(`${dreamKey(teamA, teamB)}|${again}`), endings(state))
-  return { target, read, chance, range, fitUsed, fitLean, factors: pred?.factors ?? [], game }
+  return { target, read, chance, range, fitUsed, fitLean, sim, simUsed, factors: pred?.factors ?? [], game }
 }
 
 // Teammate fit (teammates.ts pairFit: what each of a pair does for the other in Points added a game) for a whole team is every pair's

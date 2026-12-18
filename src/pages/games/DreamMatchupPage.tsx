@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
 import { Hint } from "@/components/Hint"
+import { RUNS } from "@/lib/playerSim"
 import { ArrowLeft, Dices, Share2 } from "lucide-react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { Button } from "@/components/ui/button"
@@ -161,6 +162,13 @@ export function DreamMatchupPage({ state, matchup, onBack, onPick, onOpenPlayer 
                     {d.fitUsed ? "That is counted above." : "That is not counted yet: it has not called enough past games better than the read alone."}
                   </p>
                 )}
+                {Math.abs(d.sim - d.chance) >= 0.01 || d.simUsed ? (
+                  <p className="text-xs text-muted-foreground">
+                    {d.simUsed
+                      ? `This chance comes from the player sim: ${RUNS.toLocaleString()} games played trip by trip from each player's shooting, defense, handle and boards.`
+                      : `The player sim, playing ${RUNS.toLocaleString()} games trip by trip from each player's ratings, gives Team A ${pct(d.sim)}. It is not counted yet: it has not called enough past games better than the read.`}
+                  </p>
+                ) : null}
                 {d.factors.length > 0 && <p className="text-xs font-medium">Why, from the pre-game read (before the live odds soften it):</p>}
                 {d.factors.length > 0 && (
                   <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">

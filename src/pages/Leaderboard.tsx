@@ -43,6 +43,7 @@ import { RingRustCard } from "@/components/RingRust"
 import { CalibrationCard } from "./leaderboard/CalibrationCard"
 import { FormVsReadCard } from "./leaderboard/FormVsReadCard"
 import { OddsScoreCard } from "./leaderboard/OddsScoreCard"
+import { PlayerSimCard } from "./leaderboard/PlayerSimCard"
 
 // The classic Leaderboard tab's groups. The page shows them in tabs after Overview (TABS below).
 const SECTIONS: { key: string; title: string }[] = [
@@ -178,6 +179,7 @@ export function LeaderboardPage({
         {k === "style" && <OddsScoreCard state={state} />}
         {k === "style" && <CalibrationCard state={state} />}
         {k === "style" && <FormVsReadCard state={state} />}
+        {k === "style" && <PlayerSimCard state={state} />}
       </TabGroup>
     )
   }
