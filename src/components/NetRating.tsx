@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { holdOut, MIN_GAMES, netRating, PER, PRIOR_SD, THIN } from "@/lib/netRating"
+import { BOX_DEF, holdOut, MIN_GAMES, netRating, PER, PRIOR_SD, THIN } from "@/lib/netRating"
 import { playerName } from "@/lib/players"
 import { cn } from "@/lib/utils"
 import type { PooleanState } from "@/lib/types"
@@ -25,8 +25,10 @@ export function NetRatingCard({ state, pid, onOpenPlayer }: { state: PooleanStat
         <Hint className="text-sm" text={<>
           How many more points a player's team scores than it allows per {PER} trips with them in the game, with their teammates and
           opponents taken out: every player is fitted at once from the filmed games, so winning beside a strong player does not count as
-          your own. Offense is points added to their team's trips, defense points kept off the other team's. Everyone leans toward
-          average (a spread of {PRIOR_SD} a side) until the games say otherwise; the range is the middle 80%. On court is the plain team
+          your own. Offense is points added to their team's trips, defense points kept off the other team's. Everyone leans toward a
+          starting point (a spread of {PRIOR_SD} a side) until the games say otherwise: average on offense, and on defense
+          {BOX_DEF === 0.5 ? "half" : `${BOX_DEF} times`} what their own guarding and stops add (Points added), so a good defender is not
+          blamed for a teammate's man in a few games. The more games, the less the starting point matters. The range is the middle 80%. On court is the plain team
           margin with them, before taking teammates out. {MIN_GAMES}+ filmed games; italics under {THIN} trips.
           {check && <> Called from the other games, it {beats ? "beats" : "does not yet beat"} calling all {check.games} games even
           ({check.fit.toFixed(1)} against {check.even.toFixed(1)}, squared miss per trip), so read it as a lean.</>}

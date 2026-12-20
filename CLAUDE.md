@@ -1438,7 +1438,11 @@ tab with their row picked out. Each side of each filmed game is one row (points 
 its players' offense and the other team's defense, all fitted at once by ridge regression (RAPM), so a player's teammates and opponents
 are taken out; nobody subs, so everyone plays every trip. Ratings per `PER` (10) trips, offense, defense (points kept off, positive is
 good), net, an 80% range (`RANGE_Z`), and On court (the plain team margin with them). `PRIOR_SD` 0.5 a side, chosen by `holdOut` (each
-game called from the others): on 2026-12-20, 6 even games, 23.6 against 26.2 for calling every game even (0.75 23.4, 1 25.1, 2 40.6).
-`MIN_GAMES` 2, italics under `THIN` (60) trips. Same games as Lineup lab. Then: Evan +0.4, Adam +0.4, Lukas +0.3 ... Viraj -0.5, Zach
--0.6; on court Evan +4.3 and Viraj -4.6 shrink a lot, since every range crosses zero. In the shared copy for Poolean.
+game called from the others). Defense starts from `BOX_DEF` (half) of the player's own Points-added defense per trip faced instead of
+zero (asked the same day, "Am I not the leagues best defender?" then "Yes at least until a greater sample size": Ben leads Who stops whom
+and the Defender race, but two games beside Reilly and Lukas made plain plus-minus blame him); the games outweigh it as they add up.
+On 2026-12-20, 6 even games, squared miss per trip: no starting point 23.6, defense half 22.4, defense all 23.2, offense half 24.9,
+offense all 29.3 (Points added gives the shooter a make's whole value), calling every game even 26.2, so offense starts at zero
+(`BOX_OFF`). `MIN_GAMES` 2, italics under `THIN` (60) trips. Same games as Lineup lab. Then: Evan +0.8, Adam +0.7, Ben +0.3 (defense
+-0.2 to +0.1) ... Viraj -1.0. In the shared copy for Poolean.
 

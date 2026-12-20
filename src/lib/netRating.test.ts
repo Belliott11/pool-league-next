@@ -18,7 +18,7 @@ describe("adjusted net rating", () => {
   it("splits a team's margin evenly between teammates and mirrors it on the other side", async () => {
     const { netRating } = await import("@/lib/netRating")
     const gs = [1, 2].map((i) => game(`g${i}`, ["x", "w"], ["y", "z"], trips(["x", "w"], ["y", "z"], 8, 2)))
-    const { rows } = netRating(league(gs))
+    const { rows } = netRating(league(gs), 2, undefined, false)
     const by = Object.fromEntries(rows.map((r) => [r.id, r]))
     expect(by.x.net).toBeGreaterThan(0)
     expect(by.x.net).toBeCloseTo(by.w.net)
@@ -40,7 +40,7 @@ describe("adjusted net rating", () => {
       game("g2", ["s", "q"], ["p", "r"], trips(["s", "q"], ["p", "r"], 7, 3)),
       game("g3", ["s", "r"], ["p", "q"], trips(["s", "r"], ["p", "q"], 7, 3)),
     ]
-    const { rows } = netRating(league(gs))
+    const { rows } = netRating(league(gs), 2, undefined, false)
     const by = Object.fromEntries(rows.map((r) => [r.id, r]))
     expect(rows[0].id).toBe("s")
     expect(by.p.net).toBeCloseTo(by.q.net)
@@ -53,7 +53,7 @@ describe("adjusted net rating", () => {
     const { netRating, MIN_GAMES } = await import("@/lib/netRating")
     const two = [1, 2].map((i) => game(`g${i}`, ["x", "w"], ["y", "z"], trips(["x", "w"], ["y", "z"], 6, 4)))
     const six = [1, 2, 3, 4, 5, 6].map((i) => game(`g${i}`, ["x", "w"], ["y", "z"], trips(["x", "w"], ["y", "z"], 6, 4)))
-    const w = (s: PooleanState) => { const r = netRating(s).rows.find((x) => x.id === "x")!; return r.hi - r.lo }
+    const w = (s: PooleanState) => { const r = netRating(s, 2, undefined, false).rows.find((x) => x.id === "x")!; return r.hi - r.lo }
     expect(w(league(six))).toBeLessThan(w(league(two)))
     expect(MIN_GAMES).toBe(2)
     expect(netRating(league(two.slice(0, 1))).rows).toEqual([])
@@ -69,5 +69,21 @@ describe("adjusted net rating", () => {
     const h = holdOut(league(gs))
     expect(h.games).toBe(8)
     expect(h.fit).toBeLessThan(h.even)
+  })
+
+  it("starts each player from their own Points added, so a stopper is not blamed for a teammate's man", async () => {
+    const { netRating } = await import("@/lib/netRating")
+    // y and z score on every trip against w, and miss every one against x, in both games: x and w are never apart.
+    const guarded = (scorer: string, d: string, made: boolean) => ({ ...shot(scorer, 2, made), defenderIds: [d], contestLevel: "heavy" })
+    const evs = () => [
+      ...Array.from({ length: 10 }, (_, i) => (i % 2 ? guarded("y", "x", false) : guarded("z", "w", true))),
+      ...Array.from({ length: 10 }, (_, i) => shot(i % 2 ? "x" : "w", 2, i < 6)), // 12 to 10, so Points added counts it (it leaves tied games out)
+    ]
+    const gs = [1, 2].map((i) => game(`b${i}`, ["x", "w"], ["y", "z"], evs()))
+    const by = Object.fromEntries(netRating(league(gs)).rows.map((r) => [r.id, r]))
+    expect(by.x.def).toBeGreaterThan(by.w.def)
+    // Without the starting point the two could not be told apart.
+    const flat = Object.fromEntries(netRating(league(gs), 2, undefined, false).rows.map((r) => [r.id, r]))
+    expect(flat.x.def).toBeCloseTo(flat.w.def)
   })
 })
