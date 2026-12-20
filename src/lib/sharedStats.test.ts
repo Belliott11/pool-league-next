@@ -41,6 +41,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { shotQuality } = await import("@/lib/shotQuality")
   const { trioBoard, leagueResults } = await import("@/lib/trios")
   const { lineupLab } = await import("@/lib/lineupLab")
+  const { netRating, holdOut } = await import("@/lib/netRating")
   const bt = await import("@/lib/bets")
   const stm = await import("@/lib/seasonTeams")
   const to = await import("@/lib/titleOdds")
@@ -171,6 +172,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     shotQuality: (() => { const q = shotQuality(state); return { rows: q.rows, league: q.league } })(),
     // Best trios over every result, at the card's minimum and at 1 game so the fixture has some.
     // Lineup lab: pairs and trios per trip, at the card's minimum and at 1 game.
+    netRating: { fit: netRating(state), any: netRating(state, 1), holdOut: holdOut(state) },
     lineupLab: { pairs: lineupLab(state, 2), trios: lineupLab(state, 3), any: lineupLab(state, 2, 1).rows.slice(0, 20) },
     trios: { board: trioBoard(leagueResults(state)), any: trioBoard(leagueResults(state), 1).slice(0, 20) },
     // Replay the game: every game's shots in order with the score after each.

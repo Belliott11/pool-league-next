@@ -1429,3 +1429,16 @@ group plays every trip of its team's game), each side leaned on the league's poi
 `MIN_GAMES` (2) together, italics under `THIN` (60) trips. Filmed, finished games whose team sizes the Filters allow. `lineups.ts` is
 something else (win records for pairs and trios, the deep dive's Lineups tab). On 2026-12-20 (even games, league 6.3 a 10 trips): Adam and
 Evan +2.4, Ben and Lukas +1.6, Adam and Ian +1.4 over 86 trips, Alex and Viraj -3.1.
+
+## Net rating (2026-12-20)
+
+Asked "could we from this extrapolate net rating?" after Lineup lab, then "Yes" to the adjusted version. `src/lib/netRating.ts`, card
+`NetRatingCard` (`src/components/NetRating.tsx`) on the Stats page's Winning tab after Win chance added, and on the Player page's Winning
+tab with their row picked out. Each side of each filmed game is one row (points a trip against the league's, weighed by its trips) on
+its players' offense and the other team's defense, all fitted at once by ridge regression (RAPM), so a player's teammates and opponents
+are taken out; nobody subs, so everyone plays every trip. Ratings per `PER` (10) trips, offense, defense (points kept off, positive is
+good), net, an 80% range (`RANGE_Z`), and On court (the plain team margin with them). `PRIOR_SD` 0.5 a side, chosen by `holdOut` (each
+game called from the others): on 2026-12-20, 6 even games, 23.6 against 26.2 for calling every game even (0.75 23.4, 1 25.1, 2 40.6).
+`MIN_GAMES` 2, italics under `THIN` (60) trips. Same games as Lineup lab. Then: Evan +0.4, Adam +0.4, Lukas +0.3 ... Viraj -0.5, Zach
+-0.6; on court Evan +4.3 and Viraj -4.6 shrink a lot, since every range crosses zero. In the shared copy for Poolean.
+

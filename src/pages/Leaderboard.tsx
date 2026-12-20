@@ -4,6 +4,7 @@ import { PanelGroup, ViewTabs } from "@/components/PanelGroup"
 import { ScheduleCard } from "@/components/Schedule"
 import { TriosCard } from "@/components/Trios"
 import { LineupLabCard } from "@/components/LineupLab"
+import { NetRatingCard } from "@/components/NetRating"
 import { RankBoardCard } from "@/components/RankBoard"
 import { seasonView } from "@/lib/season"
 import { AdvancedReads } from "./leaderboard/AdvancedReads"
@@ -151,6 +152,7 @@ export function LeaderboardPage({
         {k === "passing" && <TurnoverKindsCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <WinChancePlaysCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "winning" && <NetRatingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <DecidedCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "matchups" && (
           <ViewTabs
