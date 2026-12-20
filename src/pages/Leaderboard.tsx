@@ -3,6 +3,7 @@ import { EvenTeamsCard } from "@/components/EvenTeams"
 import { PanelGroup, ViewTabs } from "@/components/PanelGroup"
 import { ScheduleCard } from "@/components/Schedule"
 import { TriosCard } from "@/components/Trios"
+import { LineupLabCard } from "@/components/LineupLab"
 import { RankBoardCard } from "@/components/RankBoard"
 import { seasonView } from "@/lib/season"
 import { AdvancedReads } from "./leaderboard/AdvancedReads"
@@ -157,6 +158,7 @@ export function LeaderboardPage({
               { value: "even", label: "How even were the teams?", node: <EvenTeamsCard state={state} /> },
               { value: "schedule", label: "Strength of schedule", node: <ScheduleCard state={state} onOpenPlayer={onOpenPlayer} /> },
               { value: "trios", label: "Best trios", node: <TriosCard state={state} onOpenPlayer={onOpenPlayer} /> },
+              { value: "lab", label: "Lineup lab", node: <LineupLabCard state={season} onOpenPlayer={onOpenPlayer} /> },
             ]}
           />
         )}

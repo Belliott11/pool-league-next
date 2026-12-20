@@ -1419,3 +1419,13 @@ the season preview's points, Do players tire?, Who makes you better, the award r
 Points added per normal game, its noise scaled by the game's length, `worth`, in `filter` and `measure`; the strict check in form.test.ts
 weighs each game's miss by its length too). Left on purpose: the models that play games out trip by trip (player sim, dream matchup,
 guard plan) and fantasy, which score real games. `boardNote` says "a game means a normal-length game".
+
+## Lineup lab (2026-12-20)
+
+Asked "5" of six pitched ideas. `src/lib/lineupLab.ts`, card `LineupLabCard` (`src/components/LineupLab.tsx`): a view beside Best trios on
+the Stats page's Matchups tab, and "<name>'s lineups" on the Player page's Matchups tab. Every pair or trio on one team (Pairs and Trios
+switch), points scored and allowed per `PER` (10) trips from the filmed trips they shared (`gameSides` in possessions.ts; nobody subs, so a
+group plays every trip of its team's game), each side leaned on the league's points a trip by `LEAN` (30) trips, net scored less allowed,
+`MIN_GAMES` (2) together, italics under `THIN` (60) trips. Filmed, finished games whose team sizes the Filters allow. `lineups.ts` is
+something else (win records for pairs and trios, the deep dive's Lineups tab). On 2026-12-20 (even games, league 6.3 a 10 trips): Adam and
+Evan +2.4, Ben and Lukas +1.6, Adam and Ian +1.4 over 86 trips, Alex and Viraj -3.1.
