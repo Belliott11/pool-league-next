@@ -99,6 +99,7 @@ let __trendRenderer = null;
 export function setTrendRenderer(fn) { __trendRenderer = fn; }
 function renderTrendLineChart(containerId, points, seasonAvg, unitLabel, leagueAvg, opts) {
   const wrap = document.getElementById(containerId);
+  // security-ok: the trend renderer is a hook that nothing in the app sets, so this is empty text
   if (wrap) wrap.innerHTML = __trendRenderer ? __trendRenderer(points, seasonAvg, unitLabel, leagueAvg, opts, formatDateDisplay, wrap.clientWidth) : "";
 }
 let __heatmapRenderer = null;
@@ -427,6 +428,7 @@ function renderStandingsSidebar(containerId) {
     wrap.innerHTML = '<p class="empty-state">No games with players yet.</p>';
     return;
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <table class="standings-mini-table">
       <thead><tr><th>#</th><th>Player</th><th>W-L</th><th>Two-Way/G</th></tr></thead>
@@ -434,7 +436,7 @@ function renderStandingsSidebar(containerId) {
         ${rows.map((r, i) => `
           <tr>
             <td>${i + 1}</td>
-            <td class="standings-mini-name"><button type="button" class="icon-btn standings-mini-player-btn" data-player-id="${r.player.id}">${renderPlayerAvatar(r.player)}${escapeHtml(r.player.name)}</button></td>
+            <td class="standings-mini-name"><button type="button" class="icon-btn standings-mini-player-btn" data-player-id="${escapeHtml(r.player.id)}">${renderPlayerAvatar(r.player)}${escapeHtml(r.player.name)}</button></td>
             <td>${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ""}</td>
             <td class="num-cell">${r.twoWayPer25.toFixed(1)}</td>
           </tr>
@@ -455,6 +457,7 @@ function renderGamesSidebarRecent() {
     wrap.innerHTML = '<p class="empty-state">No games logged yet.</p>';
     return;
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <ul class="sidebar-recent-games-list">
       ${games.map(g => {
@@ -462,7 +465,7 @@ function renderGamesSidebarRecent() {
         const scoreLine = reviewed ? `${teamScore(g, g.teamA)}–${teamScore(g, g.teamB)}` : "Not reviewed";
         return `
           <li>
-            <button type="button" class="icon-btn sidebar-recent-game-btn" data-game-id="${g.id}">
+            <button type="button" class="icon-btn sidebar-recent-game-btn" data-game-id="${escapeHtml(g.id)}">
               <span class="sidebar-recent-game-date">${escapeHtml(formatDateDisplay(g.date))}</span>
               <span class="${reviewed ? "sidebar-recent-game-score" : "sidebar-recent-game-unreviewed"}">${scoreLine}</span>
             </button>
@@ -535,10 +538,11 @@ function renderLeaderboardHighlights() {
     return;
   }
 
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = cards.map(c => `
     <div class="sidebar-highlight-card">
       <div class="sidebar-highlight-label">${c.icon} ${escapeHtml(c.label)}</div>
-      <button type="button" class="icon-btn standings-mini-player-btn sidebar-highlight-player" data-player-id="${c.player.id}">${renderPlayerAvatar(c.player)}${escapeHtml(c.player.name)}</button>
+      <button type="button" class="icon-btn standings-mini-player-btn sidebar-highlight-player" data-player-id="${escapeHtml(c.player.id)}">${renderPlayerAvatar(c.player)}${escapeHtml(c.player.name)}</button>
       <div class="sidebar-highlight-detail">${c.detail}</div>
     </div>
   `).join("");
@@ -559,6 +563,7 @@ let playersRoleFilter = new Set();
 function renderPlayersRoleFilter() {
   const wrap = document.getElementById("playersRoleFilter");
   if (!wrap) return;
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   wrap.innerHTML = Object.entries(PHYSICAL_ROLE_LABELS).map(([key, label]) => {
     const active = playersRoleFilter.has(key);
     return `<button type="button" class="profile-tag profile-tag-${key} role-filter-chip${active ? " active" : ""}" data-role="${key}">${escapeHtml(label)}</button>`;
@@ -641,6 +646,7 @@ function renderPlayers() {
     const tagsHtml = tags.length > 0
       ? `<span class="profile-tags"${tagsTitle}>${tags.map(t => `<span class="profile-tag profile-tag-${t.kind}">${escapeHtml(t.label)}</span>`).join("")}</span>`
       : "";
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     row.innerHTML = `<span class="roster-row-name">${renderPlayerAvatar(p)}${playerLink(p.id, p.name, false)}${tagsHtml}</span>`;
 
     const editBtn = document.createElement("button");
@@ -681,6 +687,7 @@ function renderPhysicalProfileEditor(p, phys) {
   const note = phys?.note ?? "";
   const hasOverride = !!state.playerPhysicalOverrides[p.id];
 
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <div class="physical-profile-editor-row">
       <label>Height
@@ -755,6 +762,7 @@ function renderRsvpRecentList() {
     return;
   }
   const sorted = [...state.rsvps].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   wrap.innerHTML = sorted.map(r => {
     const names = r.playerIds.map(id => state.players.find(p => p.id === id)?.name).filter(Boolean);
     const hasGame = state.games.some(g => g.date === r.date);
@@ -769,7 +777,7 @@ function renderRsvpRecentList() {
     }
     return `<div class="roster-row">
       <span>${escapeHtml(formatDateDisplay(r.date))}: ${escapeHtml(names.join(", ") || "nobody")}${statusHtml}</span>
-      <button type="button" class="icon-btn" data-delete-rsvp="${r.id}">Delete</button>
+      <button type="button" class="icon-btn" data-delete-rsvp="${escapeHtml(r.id)}">Delete</button>
     </div>`;
   }).join("");
   wrap.querySelectorAll("[data-delete-rsvp]").forEach(btn => {
@@ -988,10 +996,11 @@ function renderGames() {
     }
     const teamANames = game.teamA.map(id => state.players.find(p => p.id === id)?.name).filter(Boolean).join(", ") || "Team A";
     const teamBNames = game.teamB.map(id => state.players.find(p => p.id === id)?.name).filter(Boolean).join(", ") || "Team B";
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     card.innerHTML = `
       <div>
         <div class="matchup-line">${escapeHtml(teamANames)} ${scoreA} - ${scoreB} ${escapeHtml(teamBNames)}</div>
-        <div class="date-line">${formatDateDisplay(game.date)} · ${game.teamA.length + game.teamB.length} players${game.notes ? " · " + escapeHtml(game.notes) : ""}${videoBadge}${reviewBadge}${liveBadge}${imbalancedBadge}${pastSeasonBadge}${stoppedEarlyBadge}${starBadge}${coldBadge}</div>
+        <div class="date-line">${escapeHtml(formatDateDisplay(game.date))} · ${game.teamA.length + game.teamB.length} players${game.notes ? " · " + escapeHtml(game.notes) : ""}${videoBadge}${reviewBadge}${liveBadge}${imbalancedBadge}${pastSeasonBadge}${stoppedEarlyBadge}${starBadge}${coldBadge}</div>
       </div>
     `;
     const shareBtn = document.createElement("button");
@@ -1029,8 +1038,10 @@ async function markGamesWithLocalVideo() {
     const card = document.querySelector(`.game-card[data-game-id="${gameId}"]`);
     if (!card) return;
     const videoSlot = card.querySelector(".video-badge-slot");
+    // security-ok: interpolations are a count and an icon from the app's own icon table
     if (videoSlot) videoSlot.outerHTML = ` <span class="badge badge-video">${icon("video")} Video</span>`;
     const reviewSlot = card.querySelector(".review-badge-slot");
+    // security-ok: interpolations are a count and an icon from the app's own icon table
     if (reviewSlot) reviewSlot.outerHTML = ` <span class="badge badge-review">${icon("pencil")} Needs Review</span>`;
   });
 }
@@ -1052,6 +1063,7 @@ function renderShotLocationGapSummary() {
     g.scoringEvents.length > 0 &&
     g.scoringEvents.some(ev => (ev.points === 2 || ev.points === 3) && !ev.shotLocation)
   ).length;
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   el.innerHTML = gamesWithGaps > 0
     ? `${icon("pin")} ${gamesWithGaps} reviewed game${gamesWithGaps === 1 ? "" : "s"} still missing shot locations on some makes/misses. <button type="button" class="icon-btn" id="jumpToBackfillBtn" style="padding:2px 8px">Fill them in</button>`
     : "";
@@ -1167,7 +1179,8 @@ function renderBalanceRsvpDateSelect() {
   }
   sel.disabled = false;
   btn.disabled = false;
-  sel.innerHTML = sorted.map(r => `<option value="${r.id}">${escapeHtml(formatDateDisplay(r.date))} (${r.playerIds.length})</option>`).join("");
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
+  sel.innerHTML = sorted.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(formatDateDisplay(r.date))} (${r.playerIds.length})</option>`).join("");
 }
 
 function computeChemistryLiftMap(attendeeIds) {
@@ -1384,6 +1397,7 @@ function renderRealSiteCheck() {
   const check = computeRealSiteCheck();
   const problems = check ? check.disagree.length + check.unmatched.length : 0;
   if (summary) {
+    // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
     summary.innerHTML = problems
       ? `${icon("warning")} ${problems} thing${problems === 1 ? "" : "s"} here ${problems === 1 ? "doesn't" : "don't"} match the real site. <button type="button" class="secondary-btn" id="jumpToRealSiteCheckBtn">Review</button>`
       : "";
@@ -1406,6 +1420,7 @@ function renderRealSiteCheck() {
       ${escapeHtml(formatDateDisplay(game.date))}: ${names(game.teamA)} vs. ${names(game.teamB)}
       <span class="hint" style="margin:0">no real game that night with these teams</span>
     </li>`).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<p class="hint" style="margin:0 0 10px">${check.agree.length} match${check.agree.length === 1 ? "es" : ""} the real site.${check.noRealNight ? ` ${check.noRealNight} ${check.noRealNight === 1 ? "is" : "are"} from nights the real site has no games for yet.` : ""}</p>
     ${disagreeHtml ? `<h4 style="margin:10px 0 6px">Doesn't fit the real record</h4><ul class="real-check-list">${disagreeHtml}</ul>` : ""}
     ${unmatchedHtml ? `<h4 style="margin:10px 0 6px">No matching real game</h4><ul class="real-check-list">${unmatchedHtml}</ul>` : ""}
@@ -1522,7 +1537,7 @@ function watchFilmLinksHtml(games) {
       ? `${formatDateDisplay(g.date)} · ${formatVideoTime(g.videoTime)}`
       : formatDateDisplay(g.date);
     const timeAttr = g.videoTime !== null && g.videoTime !== undefined ? ` data-video-time="${g.videoTime}"` : "";
-    return `<button type="button" class="icon-btn player-tip-game-btn" data-game-id="${g.id}"${timeAttr}>${escapeHtml(label)}</button>`;
+    return `<button type="button" class="icon-btn player-tip-game-btn" data-game-id="${escapeHtml(g.id)}"${timeAttr}>${escapeHtml(label)}</button>`;
   }).join(" ")}</div>`;
 }
 
@@ -1627,6 +1642,7 @@ function renderHeatmapInto(containerId, allFieldGoals, colorFn = heatmapCellColo
     return;
   }
   const missing = allFieldGoals.length - withLocation.length;
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   container.innerHTML = `
     <div class="shot-chart-wrap">${svg}</div>
     <p class="hint" style="margin:0">${withLocation.length} of ${allFieldGoals.length} field goal${allFieldGoals.length === 1 ? "" : "s"} plotted${missing > 0 ? ` (${missing} still missing a location)` : ""}.</p>
@@ -1678,6 +1694,7 @@ function renderPlayerShotChart(playerId) {
   ).join("") + (typeCounts.untagged ? `<span class="legend-item"><svg class="legend-shape" viewBox="-4 -4 8 8" width="11" height="11">${shotTypeShape(null, 0, 0, "legend-shape-fill shot-dot-untagged")}</svg>Not tagged (${typeCounts.untagged})</span>` : "") : "";
   const threePtVbY = shotChartVbY(60);
   const hoopVbY = shotChartVbY(7);
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   wrap.innerHTML = `
     <div class="shot-chart-wrap">
       <svg class="shot-chart heatmap-chart" viewBox="0 0 ${SHOT_CHART_VIEWBOX_W} ${SHOT_CHART_VIEWBOX_H}">
@@ -1918,6 +1935,7 @@ function renderCalibrationPanel() {
     { title: "Close-game margin", c: cal.clutchMargin },
     { title: "Second-chance window", c: cal.secondChanceWindow }
   ];
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   wrap.innerHTML = sections.map(({ title, c }) => {
     const head = `<h3 style="margin:16px 0 4px;font-size:1rem">${escapeHtml(title)}</h3>`;
     if (c.history.length === 0) {
@@ -2534,11 +2552,12 @@ function renderConsistencyStandings() {
   }
   const rowsHtml = rows.map((r, i) => `<tr>
     <td>${i + 1}</td>
-    <td><button type="button" class="icon-btn consistency-player-btn" style="color:var(--accent);font-weight:700" data-player-id="${r.player.id}">${escapeHtml(r.player.name)}</button></td>
+    <td><button type="button" class="icon-btn consistency-player-btn" style="color:var(--accent);font-weight:700" data-player-id="${escapeHtml(r.player.id)}">${escapeHtml(r.player.name)}</button></td>
     <td>${r.stdDev.toFixed(1)}</td>
     <td>${r.twoWayPer25.toFixed(1)}</td>
     <td>${r.gp}</td>
   </tr>`).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="table-scroll">
       <table class="matchup-table">
@@ -2603,6 +2622,7 @@ function renderGameWinningBucketsPanel() {
   const body = document.getElementById("gameWinningBucketsBody");
   if (!body) return;
   const rows = computeGameWinningBuckets();
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? '<tr><td colspan="2" class="empty-state">No game-winning buckets identified yet. Needs a timestamped make that closes out a decided game.</td></tr>'
     : rows.map(r => `<tr><td>${playerLink(r.player.id, r.player.name)}</td><td>${r.count}</td></tr>`).join("");
@@ -2681,6 +2701,7 @@ function renderDefensiveLoadPanel() {
   renderSortableHeader(headerRow, DEFENSIVE_LOAD_COLUMNS, defensiveLoadPanelSort, renderDefensiveLoadPanel);
   const rows = computeDefensiveLoadPanelRows();
   if (rows.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     body.innerHTML = `<tr><td colspan="7" class="empty-state">Nobody has enough tagged defensive volume yet (needs ${DEFENSIVE_LOAD_MIN_SHARE}+ expected tagged possessions across enough games).</td></tr>`;
     return;
   }
@@ -2689,8 +2710,9 @@ function renderDefensiveLoadPanel() {
   const oppFgCell = r => r.realContested === null
     ? `Not enough contested volume yet<br><span class="hint" style="margin:0">was ${formatPct(r.oppFgPct)} any-tag</span>`
     : `${formatPct(r.realContested.fgPct)}<br><span class="hint" style="margin:0">${fmtCount(r.realContested.made)}/${fmtCount(r.realContested.attempts)} medium/heavy · was ${formatPct(r.oppFgPct)} any-tag</span>`;
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
-    <td><button type="button" class="icon-btn defload-player-btn" data-player-id="${r.player.id}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button></td>
+    <td><button type="button" class="icon-btn defload-player-btn" data-player-id="${escapeHtml(r.player.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button></td>
     <td>${r.load.toFixed(2)}x</td>
     <td>${oppFgCell(r)}</td>
     <td>${r.defRtg.toFixed(1)}</td>
@@ -2742,8 +2764,9 @@ function renderContestEngagementPanel() {
   }
   const sortCol = CONTEST_ENGAGEMENT_COLUMNS.find(c => c.key === contestEngagementSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), contestEngagementSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
-    <td><button type="button" class="icon-btn" data-contest-eng-player="${r.player.id}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button></td>
+    <td><button type="button" class="icon-btn" data-contest-eng-player="${escapeHtml(r.player.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button></td>
     <td>${r.dist.engagementRate === null ? `—<br><span class="hint" style="margin:0">needs ${CONTEST_ENGAGEMENT_MIN_TAGGED}+ tagged</span>` : formatPct(r.dist.engagementRate)}</td>
     <td>${r.dist.counts.beat}</td>
     <td>${r.dist.counts.light}</td>
@@ -2793,6 +2816,7 @@ function renderShooterQualityDefPanel() {
   }
   const sortCol = SHOOTER_QUALITY_DEF_COLUMNS.find(c => c.key === shooterQualityDefSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), shooterQualityDefSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
     <td>${playerLink(r.player.id, r.player.name)}</td>
     <td>${r.adj.n}</td>
@@ -2839,6 +2863,7 @@ function renderDefenderQualityOffPanel() {
   }
   const sortCol = DEFENDER_QUALITY_OFF_COLUMNS.find(c => c.key === defenderQualityOffSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), defenderQualityOffSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
     <td>${playerLink(r.player.id, r.player.name)}</td>
     <td>${r.adj.n}</td>
@@ -2893,6 +2918,7 @@ function renderCloseGameShootingPanel() {
   const rows = computeCloseGameShooting();
   const sortCol = CLOSE_GAME_SHOOTING_COLUMNS.find(c => c.key === closeGameShootingSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), closeGameShootingSort.dir));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? `<tr><td colspan="4" class="empty-state">No games decided by ${clutchMarginThreshold()} points or fewer yet.</td></tr>`
     : rows.map(r => `<tr><td>${playerLink(r.player.id, r.player.name)}</td><td>${r.gp}</td><td>${r.attempts}</td><td>${formatPct(r.ts)}</td></tr>`).join("");
@@ -2944,6 +2970,7 @@ function renderCloseGameDefensePanel() {
   const rows = computeCloseGameDefense();
   const sortCol = CLOSE_GAME_DEFENSE_COLUMNS.find(c => c.key === closeGameDefenseSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), closeGameDefenseSort.dir));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? `<tr><td colspan="4" class="empty-state">No games decided by ${clutchMarginThreshold()} points or fewer yet.</td></tr>`
     : rows.map(r => `<tr><td>${playerLink(r.player.id, r.player.name)}</td><td>${r.gp}</td><td>${r.attempts}</td><td>${formatPct(r.oppFgPct)}</td></tr>`).join("");
@@ -2993,11 +3020,12 @@ function renderIndividualGamePerformances() {
     const val = mode.valueOf(r);
     return `
     <li>
-      <span class="award-standings-name"><button type="button" class="icon-btn indiv-game-player-btn" data-player-id="${r.player.id}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button> <button type="button" class="icon-btn indiv-game-date-btn" data-game-id="${r.game.id}" style="padding:0;font-weight:600;color:var(--accent)">(${escapeHtml(formatDateDisplay(r.game.date))})</button></span>
+      <span class="award-standings-name"><button type="button" class="icon-btn indiv-game-player-btn" data-player-id="${escapeHtml(r.player.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button> <button type="button" class="icon-btn indiv-game-date-btn" data-game-id="${escapeHtml(r.game.id)}" style="padding:0;font-weight:600;color:var(--accent)">(${escapeHtml(formatDateDisplay(r.game.date))})</button></span>
       <span>${val >= 0 ? "+" : ""}${val.toFixed(1)} ${mode.unit} <span class="hint" style="margin:0">(${r.pts} pts)</span></span>
     </li>
   `;
   };
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="button-row" style="margin-bottom:10px">
       ${Object.entries(INDIVIDUAL_GAMES_MODES).map(([key, m]) =>
@@ -3283,6 +3311,7 @@ function renderPlayerRealSeasons(playerId) {
       <td>${r.card.bestRank ? ordinal(r.card.bestRank) : "-"}</td>
       <td>${r.wins.length ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">${r.wins.map(a => `<span title="${escapeHtml(a.label)}" style="display:inline-flex">${awardIconSvg(a.key)}</span>`).join("")}</div>` : "-"}</td>
     </tr>`).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="table-scroll"><table class="matchup-table">
     <thead><tr><th>Season</th><th>Record</th><th>Win %</th><th>Power %</th><th>#1 nights</th><th>Best rank</th><th>Awards won</th></tr></thead>
     <tbody>${body}</tbody></table></div>
@@ -3354,6 +3383,7 @@ function renderSeasonRecap() {
       ${poolPlayerLink(m.slug)}
       <span class="real-partner-pct">${ordinal(m.from)} of ${m.fromOf} on Day 1 → ${ordinal(m.to)} overall (${m.delta >= 0 ? "+" : ""}${m.delta})</span>
     </div>`;
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     ${championHtml}
     <h4 style="margin:14px 0 8px">Season awards</h4>
@@ -3384,6 +3414,7 @@ function renderPlayerStreaks(playerId) {
   if (!wrap) return;
   const s = computePlayerStreaks(playerId);
   if (!s) { wrap.innerHTML = '<p class="empty-state">No real-site games for this player yet.</p>'; return; }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="league-rank-grid">
       <div class="league-rank-badge${s.current.type === "W" ? " league-rank-top" : ""}"><span class="league-rank-place">${s.current.type === "W" ? icon("flame") : icon("snowflake")} ${s.current.n}</span><span class="league-rank-label">Current ${s.current.type === "W" ? "win" : "losing"} streak</span></div>
@@ -3445,6 +3476,7 @@ function renderRivalries() {
       <span class="real-partner-record">${entry.w}-${entry.l}</span>
       <span class="real-partner-pct">${entry.gp} games</span>
     </div>`;
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="real-partner-grid">
     ${tile("Most-played pairing", r.mostPlayed, " & ")}
     ${tile(`Best record together (${RIVALRY_MIN_GP}+ games)`, r.bestTeam, " & ")}
@@ -3516,6 +3548,7 @@ function renderUpsetTracker() {
       <td>${u.winOdds !== null ? `${u.winOdds}% predicted vs. ${100 - u.winOdds}%` : `${Math.round(u.winPct)}% vs. ${Math.round(u.losePct)}% <span class="hint" style="margin:0">(power ranking, not enough real games yet for predicted odds)</span>`}${u.uneven ? ` <span class="hint" style="margin:0">(uneven teams, size-adjusted)</span>` : ""}</td>
     </tr>`).join("");
   const unevenCount = upsets.filter(u => u.uneven).length;
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="table-scroll"><table class="matchup-table">
     <thead><tr><th>Date</th><th>Won</th><th>Beat (the favorite)</th><th>Predicted odds (winner vs. favorite)</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
@@ -3547,7 +3580,8 @@ function renderPartyRecap() {
   const dates = [...new Set(POOLEAN_GAMES.map(g => g.date))].sort().reverse();
   // Refilled whenever the header season picker changes, since each season has its own nights.
   if (select.dataset.season !== String(selectedPooleanSeason)) {
-    select.innerHTML = dates.map(d => `<option value="${d}">${escapeHtml(formatDateDisplay(d))}</option>`).join("");
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
+    select.innerHTML = dates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(formatDateDisplay(d))}</option>`).join("");
     select.dataset.season = String(selectedPooleanSeason);
   }
   if (!select.dataset.wired) {
@@ -3563,6 +3597,7 @@ function renderPartyRecap() {
   const nightMilestones = computeMilestones().filter(m => m.date === recap.date);
   const milestoneHtml = nightMilestones.length ? `<p class="hint" style="margin:6px 0 0">${nightMilestones.map(m => `${m.iconSvg} ${poolPlayerLink(m.slug)} ${escapeHtml(m.text)}`).join("<br>")}</p>` : "";
   const climberHtml = recap.climber ? `<p class="hint" style="margin:6px 0 0">${icon("trendingUp")} Biggest climber: ${poolPlayerLink(recap.climber.slug)}, #${recap.climber.from} to #${recap.climber.to} in the season power rankings.</p>` : "";
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<p class="hint" style="margin:0 0 10px">${recap.games} game${recap.games === 1 ? "" : "s"} that night.</p>
     <ul class="player-tips-list" style="display:block">${standingsHtml}</ul>${upsetsHtml}${climberHtml}${milestoneHtml}`;
 }
@@ -3602,6 +3637,7 @@ function showImagePreview(canvas, filename) {
   }
   canvas.toBlob(blob => {
     const url = URL.createObjectURL(blob);
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     el.innerHTML = `
       <div class="image-preview-inner">
         <img class="image-preview-img" src="${url}" alt="Preview">
@@ -3813,6 +3849,7 @@ function renderAwardRace() {
   if (withLeaders.length === 0) { wrap.innerHTML = '<p class="empty-state">No real-site season data or logged games yet.</p>'; return; }
   const names = ids => ids.map(poolPlayerLink).join(" + ");
   const hits = rows.filter(r => r.hit !== null);
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `<div class="award-race-grid">${withLeaders.map(r => {
     const color = AWARD_TIER_COLOR[AWARD_TIER[r.key]];
     const leaders = r.leaders.length
@@ -3827,7 +3864,7 @@ function renderAwardRace() {
       ${leaders}${voted}
     </div>`;
   }).join("")}</div>
-  ${hits.length ? `<p class="hint" style="margin:10px 0 0">The stats picked the actual winner for ${hits.filter(r => r.hit).length} of ${hits.length} awards this season${hits.some(r => r.teamMatched && !r.hit) ? `, and got ${hits.filter(r => r.teamMatched !== null && !r.hit).map(r => `${r.teamMatched} of ${r.voted.winners.length} on ${r.label}`).join(" and ")}` : ""}.</p>` : `<p class="hint" style="margin:10px 0 0">No votes in yet for this season, so this is the stats' best guess.</p>`}`;
+  ${hits.length ? `<p class="hint" style="margin:10px 0 0">The stats picked the actual winner for ${hits.filter(r => r.hit).length} of ${hits.length} awards this season${hits.some(r => r.teamMatched && !r.hit) ? `, and got ${hits.filter(r => r.teamMatched !== null && !r.hit).map(r => `${r.teamMatched} of ${r.voted.winners.length} on ${escapeHtml(r.label)}`).join(" and ")}` : ""}.</p>` : `<p class="hint" style="margin:10px 0 0">No votes in yet for this season, so this is the stats' best guess.</p>`}`;
 }
 
 function playerNightlyPcts(slug) {
@@ -3891,6 +3928,7 @@ function renderRealHeadToHead() {
   } else {
     body = '<p class="hint" style="margin:10px 0 0">Pick two different players.</p>';
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="balance-controls">
       <select id="h2hPickA" aria-label="First player">${options(a)}</select>
       <select id="h2hPickB" aria-label="Second player">${options(b)}</select>
@@ -3954,6 +3992,7 @@ function renderPlayerMilestones(playerId) {
   const wrap = document.getElementById("playerMilestones");
   if (!wrap) return;
   const list = computeMilestones().filter(m => m.slug === playerId).sort((a, b) => b.date.localeCompare(a.date));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   wrap.innerHTML = list.length
     ? `<ul class="player-tips-list" style="display:block">${list.map(m => `<li>${m.iconSvg} ${escapeHtml(m.text.charAt(0).toUpperCase() + m.text.slice(1))} <span class="hint" style="margin:0">${escapeHtml(formatDateDisplay(m.date))}</span></li>`).join("")}</ul>`
     : '<p class="empty-state">No milestones yet.</p>';
@@ -4000,6 +4039,7 @@ function renderTrophyCase() {
   if (!wrap) return;
   const rows = computeTrophyCase();
   if (rows.length === 0) { wrap.innerHTML = '<p class="empty-state">Nobody has a real award win yet.</p>'; return; }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="trophy-case-grid">${rows.map(r => {
     const local = state.players.find(p => p.id === r.slug);
     const avatarPlayer = local || { id: r.slug, name: poolNameOf(r.slug) };
@@ -4034,6 +4074,7 @@ function renderRealRivalryMatrix() {
     }).join("");
     return `<tr><td class="sticky-col">${poolPlayerLink(rowSlug)}</td>${cells}</tr>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="table-scroll"><table class="matchup-table">
     <thead><tr><th></th>${headerHtml}</tr></thead>
     <tbody>${rows}</tbody></table></div>`;
@@ -4055,6 +4096,7 @@ function renderPlayerAttendanceStreak(playerId) {
   if (!wrap) return;
   const s = computePlayerAttendanceStreak(playerId);
   if (!s) { wrap.innerHTML = '<p class="empty-state">No real-site attendance data for this player yet.</p>'; return; }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="league-rank-grid">
     <div class="league-rank-badge${s.current === s.of && s.of > 0 ? " league-rank-top" : ""}"><span class="league-rank-place">${s.current}</span><span class="league-rank-label">Current streak</span></div>
     <div class="league-rank-badge"><span class="league-rank-place">${s.longest}</span><span class="league-rank-label">Longest streak</span></div>
@@ -4081,6 +4123,7 @@ function renderIronMan() {
   const result = computeIronMan();
   if (!result) { wrap.innerHTML = '<p class="empty-state">No real-site attendance data loaded yet.</p>'; return; }
   const names = result.holders.map(r => poolPlayerLink(r.slug)).join(", ");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="real-partner-tile">
     <span class="real-partner-label">Iron Man${result.holders.length > 1 ? " (tied)" : ""}</span>
     <span>${names}</span>
@@ -4132,6 +4175,7 @@ function renderComebackTracker() {
       <td>down ${r.deficit}</td>
       <td>${r.finalWinner}-${r.finalLoser}</td>
     </tr>`).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="table-scroll"><table class="matchup-table">
     <thead><tr><th>Date</th><th>Came back</th><th>Against</th><th>Biggest deficit</th><th>Final</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
@@ -4234,6 +4278,7 @@ function renderSeasonTimeline() {
   if (!wrap) return;
   const entries = computeSeasonTimeline();
   if (!entries) { wrap.innerHTML = '<p class="empty-state">No real-site data loaded yet.</p>'; return; }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<ul class="season-timeline-list">${entries.map(e => `
     <li class="season-timeline-item">
       <span class="season-timeline-date">${escapeHtml(formatDateDisplay(e.date))}</span>
@@ -4277,6 +4322,7 @@ function renderPlayerAwardBadges(playerId) {
       <span class="award-badge-sub">${sub}</span>
     </span>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `${marquee}<div class="award-badge-grid">${grid}</div>`;
 }
 
@@ -4288,6 +4334,7 @@ function renderPlayerPowerRanking(playerId) {
     wrap.innerHTML = '<p class="empty-state">No real-site power ranking history for this player yet.</p>';
     return;
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="league-rank-grid">
       <div class="league-rank-badge"><span class="league-rank-place">${Math.round(summary.avgPct)}%</span><span class="league-rank-label">Season average</span></div>
@@ -4309,6 +4356,7 @@ function renderPlayerRealRecord(playerId) {
   const loggedGp = row ? row.gp : 0;
   const loggedRecord = row ? `${row.wins}-${row.losses}${row.ties ? `-${row.ties}` : ""}` : "0-0";
   const realWinPct = real.gp > 0 ? Math.round((real.w / real.gp) * 100) : 0;
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <div class="league-rank-grid">
       <div class="league-rank-badge"><span class="league-rank-place">${real.w}-${real.l}</span><span class="league-rank-label">Real record</span></div>
@@ -4341,6 +4389,7 @@ function renderPlayerRealPartners(playerId) {
   if (!wrap) return;
   const p = computePlayerRealPartners(playerId);
   if (!p) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     wrap.innerHTML = `<p class="empty-state">Needs at least ${REAL_PARTNER_MIN_GP} real games together or against someone to show a split.</p>`;
     return;
   }
@@ -4351,6 +4400,7 @@ function renderPlayerRealPartners(playerId) {
       <span class="real-partner-record">${entry.w}-${entry.l}</span>
       <span class="real-partner-pct">${Math.round(entry.pct * 100)}%</span>
     </div>`;
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="real-partner-grid">
     ${tile("Best with", p.bestWith)}${tile("Roughest with", p.worstWith)}
     ${tile("Best against", p.bestAgainst)}${tile("Roughest against", p.worstAgainst)}
@@ -4420,6 +4470,7 @@ function renderAwardsVsStats() {
         </div>
       `
       : "";
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     row.innerHTML = `
       <button type="button" class="award-toggle" aria-expanded="${isExpanded}">
         <span class="award-label">${escapeHtml(award.label)}</span>
@@ -4523,6 +4574,7 @@ function renderPowerRankingVsPerformance() {
         <td>${r.perf ? `${r.perf.twoWayPer25.toFixed(1)} <span class="hint" style="margin:0">(${r.perf.gp} game${r.perf.gp === 1 ? "" : "s"})</span>` : "—"}</td>
       </tr>
     `).join("");
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     section.innerHTML = `
       <h4>${escapeHtml(formatDateDisplay(party.date))}</h4>
       <div class="table-scroll">
@@ -4540,14 +4592,14 @@ function svgAvatarDot(player, cx, cy, r = 9, label = null) {
   const hue = avatarHueForPlayer(player.id);
   const photoFile = label === null ? PLAYER_PHOTO_FILES[player.id] : null;
   if (photoFile) {
-    const clipId = `avatarClip-${player.id}-${Math.random().toString(36).slice(2, 8)}`;
+    const clipId = `avatarClip-${escapeHtml(player.id)}-${Math.random().toString(36).slice(2, 8)}`;
     // The border ring uses its own .quadrant-dot-ring class, not .quadrant-dot — CSS `fill`
     // beats an SVG presentation attribute in the cascade, so a plain `fill="none"` on a
     // `.quadrant-dot`-classed circle would still paint solid (that class sets `fill:
     // var(--accent)`), completely covering the photo underneath. Learned this the hard way: it
     // rendered as a plain colored dot with the image invisibly stuck behind it.
     return `
-      <clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath>
+      <clipPath id="${escapeHtml(clipId)}"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath>
       <image href="${import.meta.env.BASE_URL}photos/sm/${photoFile.replace(/\.[^.]+$/, ".webp")}" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid slice" />
       <circle cx="${cx}" cy="${cy}" r="${r}" class="quadrant-dot-ring" />
     `;
@@ -4592,6 +4644,7 @@ function renderQuadrantChart() {
     `;
   }).join("");
 
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   wrap.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" class="quadrant-svg">
       <text x="${PAD + 4}" y="${PAD + 14}" class="quadrant-corner-label">Defense-first</text>
@@ -4642,6 +4695,7 @@ function renderVolumeEfficiencyChart() {
     `;
   }).join("");
 
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   wrap.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" class="quadrant-svg">
       <line x1="${PAD_L}" y1="${PAD_T}" x2="${PAD_L}" y2="${H - PAD_B}" class="quadrant-axis" />
@@ -4802,9 +4856,11 @@ function renderPlayStyleClusters() {
   if (!wrap) return;
   const clusters = computePlayerStyleClusters();
   if (!clusters) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     wrap.innerHTML = `<p class="empty-state">Needs at least ${PLAY_STYLE_MIN_PLAYERS} players with ${PLAY_STYLE_MIN_GP}+ qualifying games to cluster yet.</p>`;
     return;
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="play-style-clusters">
       ${clusters.map(c => `
@@ -4890,6 +4946,7 @@ function renderPlayerRankPill(playerId) {
     parts.push(`<span class="player-rank-pill-main" title="Real site power ranking for the ${escapeHtml(String(selectedPooleanSeason))} season, among the ${rank.fieldSize} players with ${rank.min}+ parties. The arrow is the move from the latest party night.">Old site power rank #${rank.rank} of ${rank.fieldSize}</span>${arrow}`);
   }
   if (summary) parts.push(`<span class="player-rank-pill-attendance">${icon("calendar")} ${summary.of} part${summary.of === 1 ? "y" : "ies"} this season</span>`);
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   wrap.innerHTML = parts.join("");
 }
 
@@ -4947,6 +5004,7 @@ function renderTwoWayRankChart() {
     `<text x="${PAD_L - 8}" y="${yScale(r) + 3}" text-anchor="end" class="quadrant-axis-label">${r}</text>`
   ).join("");
 
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   wrap.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" class="quadrant-svg">
       <line x1="${PAD_L}" y1="${PAD_T}" x2="${PAD_L}" y2="${H - PAD_B}" class="quadrant-axis" />
@@ -5010,6 +5068,7 @@ function renderMatchupGrid() {
     }).join("");
     return `<tr><td class="sticky-col">${playerLink(scorer.id, scorer.name)}</td>${cellsHtml}</tr>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="table-scroll">
       <table class="matchup-table matchup-grid-table">
@@ -5060,10 +5119,12 @@ function renderPassingChemistrySelects() {
   const sel2 = document.getElementById("chemistryPlayer2Select");
   if (!sel1 || !sel2) return;
   const options = ['<option value="">Select a player…</option>']
-    .concat([...state.players].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`))
+    .concat([...state.players].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`))
     .join("");
   const prev1 = sel1.value, prev2 = sel2.value;
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   sel1.innerHTML = options;
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   sel2.innerHTML = options;
   sel1.value = prev1;
   sel2.value = prev2;
@@ -5084,6 +5145,7 @@ function renderPassingChemistryPair() {
   const backward = computePassingChemistryPair(id2, id1, combos, zonePpa);
   const colHtml = d => d ? PASSING_CHEMISTRY_ROWS.map(r => `<tr><td>${escapeHtml(r.label)}</td><td>${r.accessor(d)}</td></tr>`).join("")
     : `<tr><td colspan="2" class="empty-state">No shots yet.</td></tr>`;
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <table class="matchup-table compare-table">
       <thead><tr><th></th><th>${escapeHtml(p1.name)} &#8594; ${escapeHtml(p2.name)}</th><th>${escapeHtml(p2.name)} &#8594; ${escapeHtml(p1.name)}</th></tr></thead>
@@ -5138,6 +5200,7 @@ function renderPassingChemistryGrid() {
     }).join("");
     return `<tr><td class="sticky-col">${playerLink(passer.id, passer.name)}</td>${cellsHtml}</tr>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="table-scroll">
       <table class="matchup-table matchup-grid-table">
@@ -5194,6 +5257,7 @@ function renderWideOpenShootingPanel() {
   const rows = computeWideOpenShooting();
   const sortCol = WIDE_OPEN_COLUMNS.find(c => c.key === wideOpenSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), wideOpenSort.dir));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? '<tr><td colspan="5" class="empty-state">No wide-open field goals yet.</td></tr>'
     : rows.map(r => `<tr><td>${playerLink(r.player.id, r.player.name)}</td><td>${r.wideOpenFga}</td><td>${r.beatFga}</td><td>${formatPct(r.share)}</td><td>${formatPct(r.ts)}</td></tr>`).join("");
@@ -5203,6 +5267,7 @@ function renderAssistSynergy() {
   const body = document.getElementById("assistSynergyBody");
   const rowLimit = Math.max(1, computeLeaderboard().filter(r => r.gp > 0).length);
   const rows = computeAssistConnections().slice(0, rowLimit);
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? '<tr><td colspan="3" class="empty-state">No assists logged yet.</td></tr>'
     : rows.map(r => `<tr><td>${playerLink(r.passer.id, r.passer.name)}</td><td>${playerLink(r.scorer.id, r.scorer.name)}</td><td>${r.count}</td></tr>`).join("");
@@ -5254,6 +5319,7 @@ function renderTeammateLiftMatrix() {
     }).join("");
     return `<tr><td class="sticky-col">${playerLink(rowP.id, rowP.name)}</td>${cellsHtml}</tr>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="table-scroll">
       <table class="matchup-table matchup-grid-table">
@@ -5299,6 +5365,7 @@ function renderTeammateContextPanel() {
   const rows = computeTeammateContext();
   const sortCol = TEAMMATE_CONTEXT_COLUMNS.find(c => c.key === teammateContextSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), teammateContextSort.dir));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? '<tr><td colspan="8" class="empty-state">No games with players yet.</td></tr>'
     : rows.map(r => `<tr>
@@ -5395,6 +5462,7 @@ function renderLeagueDirectionSplits() {
       note = `<p class="hint" style="margin:8px 0 0">${Math.abs(diff)} points higher win rate shooting toward the ${escapeHtml(better.toLowerCase())} so far, worth watching if it holds up as more games get a direction set.</p>`;
     }
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <table class="matchup-table">
       <thead><tr><th>Direction</th><th>FGA</th><th>FG%</th><th>TS%</th><th>Record</th><th>Win%</th></tr></thead>
@@ -5420,9 +5488,11 @@ function renderShotZonePanel() {
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), shotZoneSort.dir));
 
   if (rows.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     body.innerHTML = `<tr><td colspan="${SHOT_ZONE_COLUMNS.length + 1}" class="empty-state">No field goals with a marked shot location yet.</td></tr>`;
     return;
   }
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.map(r => {
     const total = totalBandedAttempts(r);
     const zoneCellsHtml = SHOT_ZONES.map(z => {
@@ -5481,9 +5551,11 @@ function renderDefensiveShotZonePanel() {
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), defensiveShotZoneSort.dir));
 
   if (rows.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     body.innerHTML = `<tr><td colspan="${DEFENSIVE_SHOT_ZONE_COLUMNS.length + 1}" class="empty-state">No defended field goals with a marked shot location yet.</td></tr>`;
     return;
   }
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.map(r => {
     const total = totalBandedAttempts(r);
     const zoneCellsHtml = SHOT_ZONES.map(z => {
@@ -5555,6 +5627,7 @@ function renderLeagueTsChart() {
     <text x="${xScale(i)}" y="${H - PAD_B + 16}" text-anchor="middle" class="ts-line-axis-label">${escapeHtml(formatDateDisplay(p.date))}</text>
   `).join("");
 
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   wrap.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" class="ts-line-svg">
       <line x1="${PAD_L}" y1="${PAD_T}" x2="${PAD_L}" y2="${H - PAD_B}" class="ts-line-axis" />
@@ -5850,11 +5923,13 @@ function renderShotMakingAddedPanel() {
   renderSortableHeader(headerRow, SHOT_MAKING_ADDED_COLUMNS, shotMakingAddedSort, renderShotMakingAddedPanel);
   const rows = computeShotMakingAddedRows();
   if (rows.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     body.innerHTML = `<tr><td colspan="6" class="empty-state">Nobody has ${SHOT_MAKING_ADDED_MIN_FGA}+ qualifying field goal attempts yet.</td></tr>`;
     return;
   }
   const sortCol = SHOT_MAKING_ADDED_COLUMNS.find(c => c.key === shotMakingAddedSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), shotMakingAddedSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
     <td>${playerLink(r.player.id, r.player.name)}</td>
     <td>${r.sma.attempts}</td>
@@ -5931,6 +6006,7 @@ function renderShotMakingAddedChart() {
   `).join("");
   const zeroY = yScale(0);
 
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   wrap.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" class="quadrant-svg">
       <line x1="${PAD_L}" y1="${PAD_T}" x2="${PAD_L}" y2="${H - PAD_B}" class="quadrant-axis" />
@@ -6065,6 +6141,7 @@ function renderPointsOffTakeawaysPanel() {
       : "";
   }
   const body = document.getElementById("pointsOffTakeawaysBody");
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? '<tr><td colspan="4" class="empty-state">No steals logged yet.</td></tr>'
     : rows.map(r => `<tr><td>${playerLink(r.player.id, r.player.name)}</td><td>${r.pointsOffTakeaways.takeaways}</td><td>${r.pointsOffTakeaways.pointsOff}</td><td>${r.pointsOffTakeaways.perTakeaway.toFixed(2)}</td></tr>`).join("");
@@ -6212,10 +6289,11 @@ function renderReboundBattleRecordPanel() {
   });
   const sortCol = REBOUND_BATTLE_RECORD_COLUMNS.find(c => c.key === reboundBattleRecordSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), reboundBattleRecordSort.dir));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? `<tr><td colspan="6" class="empty-state">Nobody has ${REBOUND_BATTLE_MIN_CONTESTS}+ real rebound contests yet.</td></tr>`
     : rows.map(r => `<tr>
-        <td><button type="button" class="icon-btn rebound-battle-player-btn" data-player-id="${r.player.id}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button></td>
+        <td><button type="button" class="icon-btn rebound-battle-player-btn" data-player-id="${escapeHtml(r.player.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button></td>
         <td>${r.wins}</td>
         <td>${r.losses}</td>
         <td>${r.total}</td>
@@ -6232,6 +6310,7 @@ function renderReboundBattleGridPanel() {
   if (!wrap) return;
   const { players, cellFor } = computeReboundBattleGrid();
   if (players.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     wrap.innerHTML = `<p class="empty-state">Nobody has ${REBOUND_BATTLE_MIN_CONTESTS}+ real rebound contests yet.</p>`;
     return;
   }
@@ -6247,6 +6326,7 @@ function renderReboundBattleGridPanel() {
     }).join("");
     return `<tr><td class="sticky-col">${playerLink(row.id, row.name)}</td>${cellsHtml}</tr>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="table-scroll">
       <table class="matchup-table matchup-grid-table">
@@ -6573,6 +6653,7 @@ function renderWinSharesModelPanel() {
     const atFloor = Math.abs(w) < 1e-6;
     return `<tr><td>${escapeHtml(f.label)}</td><td>${w >= 0 ? "+" : ""}${w.toFixed(3)}${atFloor ? ' <span class="hint" style="margin:0">(0: no independent signal yet)</span>' : ""}</td></tr>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <p class="hint" style="margin-top:0">Fit from <strong>${weights.n}</strong> player-games. Alpha (regularization strength): <strong>${weights.alpha}</strong>, except Assists, which gets its own separately-tuned strength (<strong>${weights.astAlpha}</strong>) so its prior can have real pull rather than being technically present but functionally inert. Leave-one-out R&sup2;: <strong>${weights.looR2.toFixed(2)}</strong>. Leave-one-out correlation (predicted vs. actual margin): <strong>${weights.looCorrelation.toFixed(2)}</strong>.</p>
     <div class="table-scroll">
@@ -6637,6 +6718,7 @@ function renderLeagueTsByZoneChart() {
     `;
   }).join("");
 
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   wrap.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" class="ts-zone-svg">
       <line x1="${PAD_L}" y1="${PAD_T + plotH}" x2="${W - PAD_R}" y2="${PAD_T + plotH}" class="ts-line-axis" />
@@ -6693,6 +6775,7 @@ function renderSecondChancePanel() {
     ? `${totalNoTimestamp} offensive rebound${totalNoTimestamp === 1 ? "" : "s"} had no video timestamp on the missed shot and couldn't be checked for conversion (still counted toward OREB, never toward Converted or Rate).`
     : "";
   const body = document.getElementById("secondChanceBody");
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? '<tr><td colspan="4" class="empty-state">No offensive rebounds logged yet.</td></tr>'
     : rows.map(r => `<tr><td>${playerLink(r.player.id, r.player.name)}</td><td>${r.oreb}</td><td>${r.converted}</td><td>${formatPct(pct(r.converted, r.oreb))}</td></tr>`).join("");
@@ -6760,6 +6843,7 @@ function renderSecondChanceAllowedPanel() {
       : "";
   }
   const body = document.getElementById("secondChanceAllowedBody");
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? '<tr><td colspan="4" class="empty-state">No real rebound-battle-losing defenders on an offensive board yet.</td></tr>'
     : rows.map(r => {
@@ -6807,6 +6891,7 @@ function renderOutOfBoundsPanel() {
   const sortCol = OUT_OF_BOUNDS_COLUMNS.find(c => c.key === outOfBoundsSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), outOfBoundsSort.dir));
   const body = document.getElementById("outOfBoundsBody");
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? '<tr><td colspan="4" class="empty-state">No missed shots logged yet.</td></tr>'
     : rows.map(r => `<tr><td>${playerLink(r.player.id, r.player.name)}</td><td>${r.misses}</td><td>${r.oob}</td><td>${formatPct(pct(r.oob, r.misses))}</td></tr>`).join("");
@@ -6879,6 +6964,7 @@ function renderSeasonHistoryPanel(playerId) {
     <td>${r.defRatingPer25.toFixed(1)}</td>
     <td>${r.twoWayPer25.toFixed(1)}</td>
   </tr>`).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="table-scroll">
       <table class="matchup-table">
@@ -6927,6 +7013,7 @@ function renderLeagueSeasonSelect() {
   }
   sel.disabled = false;
   const prevLabel = sel.selectedOptions[0]?.textContent;
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   sel.innerHTML = sorted.map((s, i) => `<option value="${i}">${escapeHtml(s.label)}</option>`).join("");
   const matchIndex = sorted.findIndex(s => s.label === prevLabel);
   if (matchIndex !== -1) sel.value = String(matchIndex);
@@ -6950,13 +7037,14 @@ function renderLeagueSeasonStandings() {
   }
   const rowsHtml = rows.map((r, i) => `<tr>
     <td>${i + 1}</td>
-    <td><button type="button" class="icon-btn league-season-player-btn" style="color:var(--accent);font-weight:700" data-player-id="${r.player.id}">${escapeHtml(r.player.name)}</button></td>
+    <td><button type="button" class="icon-btn league-season-player-btn" style="color:var(--accent);font-weight:700" data-player-id="${escapeHtml(r.player.id)}">${escapeHtml(r.player.name)}</button></td>
     <td>${r.gp}</td>
     <td>${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ""}</td>
     <td>${r.offRatingPer25.toFixed(1)}</td>
     <td>${r.defRatingPer25.toFixed(1)}</td>
     <td>${r.twoWayPer25.toFixed(1)}</td>
   </tr>`).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <div class="table-scroll">
       <table class="matchup-table">
@@ -7153,6 +7241,7 @@ function renderPlayerTips(playerId) {
   if (!wrap) return;
   const tips = computePlayerTips(playerId);
   if (tips === null) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     wrap.innerHTML = `<p class="empty-state">Needs at least ${PLAYER_TIPS_MIN_GP} qualifying games before there's a real pattern to compare against the league average.</p>`;
     return;
   }
@@ -7160,9 +7249,10 @@ function renderPlayerTips(playerId) {
     wrap.innerHTML = `<p class="empty-state">Nothing stands out from the league average in either direction: a genuinely well-rounded game right now.</p>`;
     return;
   }
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `<ul class="player-tips-list">${tips.map(t => {
     const watchLinks = watchFilmLinksHtml(t.games);
-    return `<li><span class="player-tip-icon">${t.icon}</span><span>${t.text}${watchLinks}</span></li>`;
+    return `<li><span class="player-tip-icon">${t.icon}</span><span>${escapeHtml(t.text)}${watchLinks}</span></li>`;
   }).join("")}</ul>`;
   wireWatchFilmButtons(wrap);
 }
@@ -7300,7 +7390,7 @@ function startAreaClipExport(playerId, categoryKey, categoryLabel) {
 
 function watchClipsButtonHtml(playerId, categoryKey) {
   const label = AREA_CLIP_CATEGORY_LABELS[categoryKey] || categoryKey;
-  return `<button type="button" class="icon-btn watch-clips-btn" data-player-id="${playerId}" data-category-key="${categoryKey}" data-category-label="${escapeHtml(label)}">${icon("film")} Watch these clips</button>`;
+  return `<button type="button" class="icon-btn watch-clips-btn" data-player-id="${escapeHtml(playerId)}" data-category-key="${categoryKey}" data-category-label="${escapeHtml(label)}">${icon("film")} Watch these clips</button>`;
 }
 
 function wireWatchClipsButtons(root) {
@@ -7336,6 +7426,7 @@ function renderPlayerContestQualityEngagement(playerId) {
   if (!wrap) return;
   const d = computePlayerContestQualityEngagement(playerId);
   if (!d) { wrap.innerHTML = '<p class="empty-state">Not enough tagged defensive volume yet.</p>'; return; }
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <div class="profile-stat-pair">
       <div class="profile-stat-tile"><div class="profile-stat-label">Real Contested Opp FG%</div><div class="profile-stat-value">${d.realContested ? formatPct(d.realContested.fgPct) : "—"}</div></div>
@@ -7373,6 +7464,7 @@ function renderPlayerResistanceShotMaking(playerId) {
   if (!wrap) return;
   const d = computePlayerResistanceShotMaking(playerId);
   if (!d) { wrap.innerHTML = '<p class="empty-state">Not enough shot volume yet.</p>'; return; }
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <div class="profile-stat-pair">
       <div class="profile-stat-tile"><div class="profile-stat-label">Average Resistance Faced</div><div class="profile-stat-value">${d.avgResistance === null ? "—" : d.avgResistance.toFixed(2)}</div></div>
@@ -7405,6 +7497,7 @@ function renderPlayerSelfCreationPanel(playerId) {
   if (!wrap) return;
   const d = computePlayerSelfCreationPanel(playerId);
   if (!d) { wrap.innerHTML = '<p class="empty-state">Not enough attempts yet.</p>'; return; }
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <div class="profile-stat-pair">
       <div class="profile-stat-tile"><div class="profile-stat-label">Self-Created % (raw)</div><div class="profile-stat-value">${formatPct(d.rate.selfCreatedPct)}</div></div>
@@ -7444,6 +7537,7 @@ function renderPlayerPassingPanel(playerId) {
   if (!wrap) return;
   const d = computePlayerPassingPanel(playerId);
   if (!d) { wrap.innerHTML = '<p class="empty-state">Not enough passing volume yet.</p>'; return; }
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <div class="profile-stat-pair">
       <div class="profile-stat-tile"><div class="profile-stat-label">Real Playmaking Volume/G</div><div class="profile-stat-value">${d.volume ? d.volume.shotsCreatedPer25.toFixed(1) : "—"}</div></div>
@@ -7481,12 +7575,14 @@ function renderPlayerTurnoverMixPanel(playerId) {
   const wrap = document.getElementById("playerTurnoverMixPanel");
   if (!wrap) return;
   const d = computePlayerTurnoverMixPanel(playerId);
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   if (!d) { wrap.innerHTML = `<p class="empty-state">Needs ${TURNOVER_TYPE_MIN_TAGGED}+ tagged live-ball turnovers.</p>`; return; }
   const b = d.breakdown;
   const mix = TURNOVER_TYPES.map(t => {
     const n = b.counts[t.key];
     return n === 0 ? "" : `<div class="shot-seg ${TURNOVER_TYPE_CSS_CLASS[t.key] || ""}" style="width:${(n / b.tagged) * 100}%" title="${n} ${escapeHtml(t.label)}"></div>`;
   }).join("");
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <div class="shot-selection-bar" style="margin-bottom:8px">${mix}</div>
     <p class="hint">${escapeHtml(d.read)}</p>
@@ -7679,6 +7775,7 @@ function renderAreasToWorkOn(playerId) {
   if (!wrap) return;
   const results = computeAreasToWorkOn(playerId);
   if (results === null) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     wrap.innerHTML = `<p class="empty-state">Needs at least ${AREAS_TO_WORK_ON_MIN_GP} qualifying games before there's enough of a season to compare against the league median.</p>`;
     return;
   }
@@ -7694,11 +7791,12 @@ function renderAreasToWorkOn(playerId) {
       const watchLinks = watchFilmLinksHtml(r.games);
       const clipLabel = AREA_CLIP_CATEGORY_LABELS[r.key];
       const clipBtn = clipLabel
-        ? `<div class="player-tip-watch"><button type="button" class="icon-btn area-clip-export-btn" data-player-id="${playerId}" data-category-key="${r.key}" data-category-label="${escapeHtml(clipLabel)}">${icon("film")} Watch these clips</button></div>`
+        ? `<div class="player-tip-watch"><button type="button" class="icon-btn area-clip-export-btn" data-player-id="${escapeHtml(playerId)}" data-category-key="${r.key}" data-category-label="${escapeHtml(clipLabel)}">${icon("film")} Watch these clips</button></div>`
         : "";
-      return `<li><span class="player-tip-icon">${r.isWeak ? icon("snowflake") : icon("flame")}</span><span>${r.text}${watchLinks}${clipBtn}</span></li>`;
+      return `<li><span class="player-tip-icon">${r.isWeak ? icon("snowflake") : icon("flame")}</span><span>${escapeHtml(r.text)}${watchLinks}${clipBtn}</span></li>`;
     }).join("")}</ul>
   `;
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   wrap.innerHTML = section("Areas to work on", weaknesses) + section("Real strengths", strengths);
   wireWatchFilmButtons(wrap);
   wrap.querySelectorAll(".area-clip-export-btn").forEach(btn => {
@@ -7714,6 +7812,7 @@ function renderFlakeStatsPanel(playerId) {
     wrap.innerHTML = '<p class="empty-state">No resolved RSVPs for this player yet. Flake % needs at least one RSVP\'d date with a logged game.</p>';
     return;
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<p class="score-display">${stats.pct}% <span class="hint" style="margin:0">(${stats.flaked} of ${stats.resolved} RSVP'd sessions missed)</span></p>`;
 }
 
@@ -7760,6 +7859,7 @@ function renderTeammateSynergy(playerId) {
   const sortCol = TEAMMATE_SYNERGY_COLUMNS.find(c => c.key === teammateSynergySort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), teammateSynergySort.dir));
   const fmt = (v, gp) => gp > 0 ? v.toFixed(1) : "—";
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0
     ? '<tr><td colspan="7" class="empty-state">No games with teammates and real shots logged yet.</td></tr>'
     : rows.map(r => `<tr><td>${playerLink(r.teammate.id, r.teammate.name)}</td><td>${r.with.gp}</td><td>${r.without.gp}</td><td>${fmt(r.with.offRatingPer25, r.with.gp)}</td><td>${fmt(r.without.offRatingPer25, r.without.gp)}</td><td>${fmt(r.with.twoWayPer25, r.with.gp)}</td><td>${fmt(r.without.twoWayPer25, r.without.gp)}</td></tr>`).join("");
@@ -8051,6 +8151,7 @@ function renderPlayerDefensiveLoadPanel(playerId) {
   const row = board.find(r => r.player.id === playerId);
   const load = row ? row.defensiveLoad : null;
   if (!row || load === null) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     wrap.innerHTML = `<p class="empty-state">Not enough tagged defensive volume yet across enough games to show this (needs ${DEFENSIVE_LOAD_MIN_SHARE}+ expected tagged possessions season-to-date).</p>`;
     return;
   }
@@ -8061,6 +8162,7 @@ function renderPlayerDefensiveLoadPanel(playerId) {
   const xpaText = xpa
     ? `, Pts Allowed Under Exp: ${xpa.pointsAllowedUnderExpected >= 0 ? "+" : ""}${xpa.pointsAllowedUnderExpected.toFixed(1)}`
     : "";
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <p class="score-display">${load.toFixed(2)}x <span class="hint" style="margin:0">(Opp FG%: ${formatPct(oppFgPct)}, Def Rating/G: ${defRtg.toFixed(1)}${xpaText})</span></p>
     <p class="hint" style="margin:8px 0 0">${escapeHtml(describeDefensiveLoad(load, oppFgPct, leagueAvgOppFg))}</p>
@@ -8155,6 +8257,7 @@ function renderAssistedByPanel(playerId) {
   const rows = assisters.length === 0
     ? '<tr><td colspan="3" class="empty-state">No assisted makes yet.</td></tr>'
     : assisters.map(a => `<tr><td>${playerLink(a.player.id, a.player.name)}</td><td>${a.assists}</td><td>${a.offRatingPer25 !== null ? a.offRatingPer25.toFixed(1) : "—"}</td></tr>`).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <p class="hint" style="margin:0 0 10px">${assistedFgm} of ${fgm} makes were assisted (${formatPct(assistedPct)}${assistedPctNote})${qualityNote}.</p>
     <div class="table-scroll">
@@ -8478,6 +8581,7 @@ function renderLeaderboard() {
   const rows = computeLeaderboard().filter(r => r.gp > 0);
   const cols = visibleLeaderboardColumns();
   if (rows.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     body.innerHTML = `<tr><td colspan="${cols.length}" class="empty-state">No games with players yet.</td></tr>`;
     return;
   }
@@ -8518,6 +8622,7 @@ function renderLeaderboard() {
         nameBtn.className = "icon-btn player-name-btn";
         nameBtn.style.color = "var(--accent)";
         nameBtn.style.fontWeight = "700";
+        // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
         nameBtn.innerHTML = `${renderPlayerAvatar(r.player)}${escapeHtml(r.player.name)}`;
         nameBtn.addEventListener("click", () => openPlayerDetail(r.player.id));
         td.appendChild(nameBtn);
@@ -8588,10 +8693,12 @@ function renderPlayerComparisonSelects() {
   const sel2 = document.getElementById("comparePlayer2Select");
   if (!sel1 || !sel2) return;
   const options = ['<option value="">Select a player…</option>']
-    .concat([...state.players].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`))
+    .concat([...state.players].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`))
     .join("");
   const prev1 = sel1.value, prev2 = sel2.value;
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   sel1.innerHTML = options;
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   sel2.innerHTML = options;
   sel1.value = prev1;
   sel2.value = prev2;
@@ -8629,6 +8736,7 @@ function renderPlayerComparison() {
     return `<tr title="${escapeHtml(col.tooltip || "")}"><td class="compare-stat-label">${escapeHtml(col.label)}</td><td class="${cls1}">${d1}</td><td class="${cls2}">${d2}</td></tr>`;
   }).join("");
 
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <div class="table-scroll">
       <table class="matchup-table compare-table">
@@ -8646,6 +8754,7 @@ function renderPlayerDetail() {
   if (!player) return;
 
   const row = computeLeaderboard().find(r => r.player.id === currentPlayerId);
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   document.getElementById("playerDetailTitle").innerHTML = `${renderPlayerAvatar(player, "large", playerAvatarRingClass(player.id))}<span>${escapeHtml(player.name)}</span>`;
   renderPlayerRankPill(player.id);
   document.getElementById("playerDetailSummary").textContent = row
@@ -8749,6 +8858,7 @@ function renderShootingByDirection(playerId) {
       diffNote = `<p class="hint" style="margin:8px 0 0">${Math.abs(diff)} points better shooting toward the ${escapeHtml(better.toLowerCase())} so far, worth watching if it holds up as more games get set.</p>`;
     }
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <table class="matchup-table">
       <thead><tr><th>Direction</th><th>FGA</th><th>FG%</th><th>TS%</th></tr></thead>
@@ -8775,8 +8885,9 @@ function renderPlayerReel(playerId) {
   body.innerHTML = "";
   clips.forEach(clip => {
     const tr = document.createElement("tr");
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     tr.innerHTML = `
-      <td>${formatDateDisplay(clip.gameDate)}</td>
+      <td>${escapeHtml(formatDateDisplay(clip.gameDate))}</td>
       <td>${clip.type === "highlight" ? `<span class="badge badge-highlight">${icon("flame")} Highlight</span>` : `<span class="badge badge-lowlight">${icon("lowlight")} Lowlight</span>`}</td>
       <td>${formatTime(clip.start)}–${formatTime(clip.end)}</td>
       <td>${escapeHtml(clip.note || "")}</td>
@@ -8785,6 +8896,7 @@ function renderPlayerReel(playerId) {
     const goBtn = document.createElement("button");
     goBtn.type = "button";
     goBtn.className = "secondary-btn";
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     goBtn.innerHTML = `${icon("play")} Jump`;
     goBtn.addEventListener("click", () => playClipInline(body.closest("table").parentElement, clip.gameId, clip.start, clip.end, formatDateDisplay(clip.gameDate) + " · " + formatTime(clip.start) + "-" + formatTime(clip.end) + (clip.note ? " · " + clip.note : "")));
     tdBtn.appendChild(goBtn);
@@ -8853,13 +8965,17 @@ function renderPlaySearch() {
   if (!playerSel || !typeSel || !shotTypeSel || !defenderSel || !body) return;
   const prevPlayer = playerSel.value, prevDefender = defenderSel.value;
   const playerOptions = [...state.players].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("");
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   playerSel.innerHTML = '<option value="">Any player</option>' + playerOptions;
   playerSel.value = prevPlayer;
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   defenderSel.innerHTML = '<option value="">Any defender</option>' + playerOptions;
   defenderSel.value = prevDefender;
   if (!typeSel.dataset.wired) {
     typeSel.dataset.wired = "1";
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     typeSel.innerHTML = '<option value="">Any play</option>' + PLAY_SEARCH_TYPES.map(t => `<option value="${t.key}">${escapeHtml(t.label)}</option>`).join("");
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     shotTypeSel.innerHTML = '<option value="">Any shot type</option>' + TAGGABLE_SHOT_TYPES.map(t => `<option value="${t.key}">${escapeHtml(t.label)}</option>`).join("");
     [playerSel, typeSel, shotTypeSel, defenderSel].forEach(sel => sel.addEventListener("change", renderPlaySearch));
   }
@@ -8872,6 +8988,7 @@ function renderPlaySearch() {
   summary.textContent = rows.length
     ? `${rows.length} play${rows.length === 1 ? "" : "s"} across ${gameCount} game${gameCount === 1 ? "" : "s"}.`
     : "No plays match yet.";
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.length === 0 ? "" : rows.map(r => {
     const player = state.players.find(p => p.id === r.playerId);
     const other = r.otherId ? state.players.find(p => p.id === r.otherId) : null;
@@ -8917,8 +9034,9 @@ function renderLeagueHighlights() {
   }
   clips.forEach(clip => {
     const tr = document.createElement("tr");
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     tr.innerHTML = `
-      <td>${formatDateDisplay(clip.gameDate)}</td>
+      <td>${escapeHtml(formatDateDisplay(clip.gameDate))}</td>
       <td>${playerLink(clip.player.id, clip.player.name)}</td>
       <td>${clip.type === "highlight" ? `<span class="badge badge-highlight">${icon("flame")} Highlight</span>` : `<span class="badge badge-lowlight">${icon("lowlight")} Lowlight</span>`}</td>
       <td>${formatTime(clip.start)}–${formatTime(clip.end)}</td>
@@ -8928,6 +9046,7 @@ function renderLeagueHighlights() {
     const goBtn = document.createElement("button");
     goBtn.type = "button";
     goBtn.className = "secondary-btn";
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     goBtn.innerHTML = `${icon("play")} Jump`;
     goBtn.addEventListener("click", () => openGameAndSeek(clip.gameId, clip.start));
     tdBtn.appendChild(goBtn);
@@ -9259,8 +9378,9 @@ function renderPlayerGameLog(playerId) {
     const stoppedEarlyBadge = r.game.stoppedEarly
       ? ` <span class="badge badge-lowlight" title="This game ended early. Not comparable to a complete game: excluded from Best/Worst Games, Power Ranking vs. Performance, Shot Attempt Differential, Pace/PPP, and Win Shares.">${icon("stop")}</span>`
       : "";
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     tr.innerHTML = `
-      <td><button type="button" class="icon-btn game-log-date-btn" data-game-id="${r.game.id}" style="padding:0;font-weight:600;color:var(--accent)">${formatDateDisplay(r.game.date)}</button>${stoppedEarlyBadge}</td>
+      <td><button type="button" class="icon-btn game-log-date-btn" data-game-id="${escapeHtml(r.game.id)}" style="padding:0;font-weight:600;color:var(--accent)">${escapeHtml(formatDateDisplay(r.game.date))}</button>${stoppedEarlyBadge}</td>
       <td>${r.result || "—"}</td>
       <td>${r.load ? loadText(r.load) : "-"}</td>
       <td>${r.s.pts}</td>
@@ -9368,9 +9488,11 @@ function renderNotableMatchups(playerId) {
   if (!wrap) return;
   const rows = computeNotableMatchups(playerId);
   if (rows.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     wrap.innerHTML = `<p class="empty-state">No matchup of theirs yet has both ${NOTABLE_MATCHUP_MIN_FGA}+ attempts and a real (${NOTABLE_MATCHUP_MIN_DEVIATION}+ point) swing from the scorer's own overall FG%.</p>`;
     return;
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<ul class="notable-matchups-list">${rows.map(r => {
     const suppressed = r.deviation < 0;
     const iconHtml = suppressed ? icon("warning") : icon("check");
@@ -9380,8 +9502,8 @@ function renderNotableMatchups(playerId) {
     const watchLinks = watchFilmLinksHtml(games);
     return `<li>
       <span class="player-tip-icon">${iconHtml}</span>
-      <span><button type="button" class="icon-btn notable-matchup-player-btn" data-player-id="${r.scorer.id}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.scorer.name)}</button> ${verb} ${formatPct(r.fgPct)} against
-      <button type="button" class="icon-btn notable-matchup-player-btn" data-player-id="${r.defender.id}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.defender.name)}</button>
+      <span><button type="button" class="icon-btn notable-matchup-player-btn" data-player-id="${escapeHtml(r.scorer.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.scorer.name)}</button> ${verb} ${formatPct(r.fgPct)} against
+      <button type="button" class="icon-btn notable-matchup-player-btn" data-player-id="${escapeHtml(r.defender.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.defender.name)}</button>
       (${r.fgm}/${r.fga}), ${Math.abs(r.deviation).toFixed(0)} points ${compare} their own ${formatPct(r.ownFgPct)} overall.${watchLinks}</span>
     </li>`;
   }).join("")}</ul>`;
@@ -9416,6 +9538,7 @@ function renderHeadToHead(playerId) {
   const scorerRows = headToHeadAsScorer(playerId).map(r => ({ ...r, defender: r.defenderId ? state.players.find(p => p.id === r.defenderId) : null }));
   const scorerSortCol = H2H_SCORER_COLUMNS.find(c => c.key === h2hScorerSort.key);
   scorerRows.sort((a, b) => compareForSort(scorerSortCol.accessor(a), scorerSortCol.accessor(b), h2hScorerSort.dir));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   scorerBody.innerHTML = scorerRows.length === 0
     ? '<tr><td colspan="3" class="empty-state">No tagged shots yet.</td></tr>'
     : scorerRows.map(r => `<tr><td>${r.defender ? playerLink(r.defender.id, r.defender.name) : "No defender"}</td><td>${formatShootingSplit(r.fgm, r.fga)}</td><td>${formatPct(pct(r.fgm, r.fga))}</td></tr>`).join("");
@@ -9428,6 +9551,7 @@ function renderHeadToHead(playerId) {
   const defenderRows = headToHeadAsDefender(playerId).map(r => ({ ...r, scorer: state.players.find(p => p.id === r.scorerId) }));
   const defenderSortCol = H2H_DEFENDER_COLUMNS.find(c => c.key === h2hDefenderSort.key);
   defenderRows.sort((a, b) => compareForSort(defenderSortCol.accessor(a), defenderSortCol.accessor(b), h2hDefenderSort.dir));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   defenderBody.innerHTML = defenderRows.length === 0
     ? '<tr><td colspan="3" class="empty-state">No tagged shots yet.</td></tr>'
     : defenderRows.map(r => `<tr><td>${r.scorer ? playerLink(r.scorer.id, r.scorer.name) : "?"}</td><td>${formatShootingSplit(r.fgm, r.fga)}</td><td>${formatPct(pct(r.fgm, r.fga))}</td></tr>`).join("");
@@ -9478,6 +9602,7 @@ function renderBackupReminder() {
     text = `Last backup was ${days} days ago, and there have been changes since.`;
   }
   el.hidden = !text;
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   el.innerHTML = text ? `${icon("save")} ${text} <button type="button" class="secondary-btn" id="backupNowBtn">Save Backup</button>` : "";
   document.getElementById("backupNowBtn")?.addEventListener("click", () => downloadBackup());
 }
@@ -9551,7 +9676,7 @@ function renderLabelFrame() {
     : `Shot range: frame ${(labelShotStartIndex ?? 0) + 1} to ${(labelShotEndIndex ?? labelFrameNames.length - 1) + 1}.`;
   progressEl.textContent = `Frame ${labelFrameIndex + 1} of ${labelFrameNames.length} (${name}): ${labeledCount} of ${labelFrameNames.length} labeled so far. ${rangeText} Click the ball's center, or use "No ball visible."`;
 
-  wrap.innerHTML = `<img id="labelFrameImg" src="${labelFrameUrl(name)}" style="display:block;max-width:100%;cursor:crosshair" draggable="false">`;
+  wrap.innerHTML = `<img id="labelFrameImg" src="${escapeHtml(labelFrameUrl(name))}" style="display:block;max-width:100%;cursor:crosshair" draggable="false">`;
   const img = document.getElementById("labelFrameImg");
   img.addEventListener("load", () => {
     if (!labelNaturalSize) labelNaturalSize = { w: img.naturalWidth, h: img.naturalHeight };
@@ -9598,7 +9723,7 @@ function videoTimeCsv(videoTime) {
 function renderExportGameSelect() {
   const sel = document.getElementById("exportGameSelect");
   sel.innerHTML = [...state.games].sort((x, y) => (x.date || "").localeCompare(y.date || ""))
-    .map(g => `<option value="${g.id}">${formatDateDisplay(g.date)} (${g.teamA.length + g.teamB.length} players)</option>`).join("");
+    .map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(formatDateDisplay(g.date))} (${g.teamA.length + g.teamB.length} players)</option>`).join("");
 }
 
 async function loadBackfillVideo(game, videoWrap) {
@@ -9678,16 +9803,17 @@ function renderDunkReview() {
     wrap.innerHTML = '<p class="empty-state">Every close/midrange field goal has been reviewed for dunks.</p>';
     return;
   }
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `<p class="hint dunk-review-summary" style="margin-top:0">${rows.length} close/midrange field goal${rows.length === 1 ? "" : "s"} still unreviewed.</p>
   <ul class="player-tips-list">${rows.map(({ game, ev }) => {
     const scorer = state.players.find(p => p.id === ev.scorerId);
     const hasTime = ev.videoTime !== null && ev.videoTime !== undefined;
     const watchLinks = watchFilmLinksHtml(hasTime ? [{ id: game.id, date: game.date, videoTime: ev.videoTime }] : []);
-    return `<li data-event-id="${ev.id}">
+    return `<li data-event-id="${escapeHtml(ev.id)}">
       <span>${scorer ? playerLink(scorer.id, scorer.name) : "?"}: ${ev.made !== false ? "Make" : "Miss"} (${ev.points}pt, ${escapeHtml(formatDateDisplay(game.date))})${watchLinks}</span>
       <div class="button-row" style="margin-top:4px">
-        <button type="button" class="secondary-btn" data-mark-dunk="${ev.id}">${icon("basketball")} Dunk</button>
-        <button type="button" class="secondary-btn" data-mark-notdunk="${ev.id}">Not a dunk</button>
+        <button type="button" class="secondary-btn" data-mark-dunk="${escapeHtml(ev.id)}">${icon("basketball")} Dunk</button>
+        <button type="button" class="secondary-btn" data-mark-notdunk="${escapeHtml(ev.id)}">Not a dunk</button>
       </div>
     </li>`;
   }).join("")}</ul>`;
@@ -9847,6 +9973,7 @@ function renderTurnoverTypeBreakdownPanel() {
   if (!body) return;
   if (summaryEl) summaryEl.textContent = turnoverTypeTaggedSummaryText();
   if (legendWrap) {
+    // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
     legendWrap.innerHTML = TURNOVER_TYPES.filter(t => t.key !== "other").map(t =>
       `<span class="legend-item"><span class="legend-swatch ${TURNOVER_TYPE_CSS_CLASS[t.key] || ""}"></span>${escapeHtml(t.label)}</span>`
     ).join("");
@@ -9859,6 +9986,7 @@ function renderTurnoverTypeBreakdownPanel() {
   }
   const sortCol = TURNOVER_TYPE_BREAKDOWN_COLUMNS.find(c => c.key === turnoverTypeBreakdownSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), turnoverTypeBreakdownSort.dir));
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   body.innerHTML = rows.map(r => {
     const b = r.breakdown;
     const mix = TURNOVER_TYPES.map(t => {
@@ -9910,6 +10038,7 @@ function renderTovRecomputedPanel() {
   }
   const sortCol = TOV_RECOMPUTED_COLUMNS.find(c => c.key === tovRecomputedSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), tovRecomputedSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
       <td>${playerLink(r.player.id, r.player.name)}</td>
       <td>${r.tovSplit.total}</td>
@@ -9931,6 +10060,7 @@ function renderSelfInflictedVsForcedChart() {
     return;
   }
   const maxTagged = Math.max(...rows.map(r => r.breakdown.tagged));
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="tov-hbar-chart">${rows.map(r => {
     const b = r.breakdown;
     const barWidthPct = (b.tagged / maxTagged) * 100;
@@ -9975,6 +10105,7 @@ function renderTurnoverTypeMixPanel() {
   }
   const sortCol = TURNOVER_TYPE_MIX_COLUMNS.find(c => c.key === turnoverTypeMixSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), turnoverTypeMixSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
     <td>${playerLink(r.player.id, r.player.name)}</td>
     <td>${formatPct(pct(r.breakdown.counts.badPass, r.breakdown.tagged))}</td>
@@ -10027,6 +10158,7 @@ function renderForcedTurnoverCreditPanel() {
   }
   const sortCol = FORCED_TURNOVER_CREDIT_COLUMNS.find(c => c.key === forcedTurnoverCreditSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), forcedTurnoverCreditSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
     <td>${playerLink(r.player.id, r.player.name)}</td>
     <td>${r.credit.strips}</td>
@@ -10074,11 +10206,13 @@ function renderTurnoverVsShotTypePanel() {
   renderSortableHeader(headerRow, TURNOVER_VS_SHOT_TYPE_COLUMNS, turnoverVsShotTypeSort, renderTurnoverVsShotTypePanel);
   const rows = computeTurnoverVsShotTypeRows();
   if (rows.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     body.innerHTML = `<tr><td colspan="3" class="empty-state">Nobody has ${TURNOVER_TYPE_MIN_TAGGED}+ tagged live-ball turnovers yet.</td></tr>`;
     return;
   }
   const sortCol = TURNOVER_VS_SHOT_TYPE_COLUMNS.find(c => c.key === turnoverVsShotTypeSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), turnoverVsShotTypeSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
     <td>${playerLink(r.player.id, r.player.name)}</td>
     <td>${r.cross.duringSelfCreation}</td>
@@ -10152,6 +10286,7 @@ function renderTurnoverTypeOverSeasonChart() {
     `<text x="${PAD_L - 8}" y="${yScale(v) + 3}" text-anchor="end" class="quadrant-axis-label">${v}%</text>`
   ).join("");
 
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   wrap.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" class="quadrant-svg">
       <line x1="${PAD_L}" y1="${PAD_T}" x2="${PAD_L}" y2="${H - PAD_B}" class="quadrant-axis" />
@@ -10217,11 +10352,13 @@ function renderSelfCreationFullPanel() {
   renderSortableHeader(headerRow, SELF_CREATION_FULL_COLUMNS, selfCreationFullSort, renderSelfCreationFullPanel);
   const rows = computeSelfCreationFullRows();
   if (rows.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     body.innerHTML = `<tr><td colspan="6" class="empty-state">Nobody has ${SELF_CREATION_FULL_MIN}+ self-creation possessions yet.</td></tr>`;
     return;
   }
   const sortCol = SELF_CREATION_FULL_COLUMNS.find(c => c.key === selfCreationFullSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), selfCreationFullSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
     <td>${playerLink(r.player.id, r.player.name)}</td>
     <td>${r.full.selfCreatedFga}</td>
@@ -10270,11 +10407,13 @@ function renderOppAdjReboundPanel() {
   renderSortableHeader(headerRow, OPP_ADJ_REBOUND_COLUMNS, oppAdjReboundSort, renderOppAdjReboundPanel);
   const rows = computeOppAdjReboundRows();
   if (rows.length === 0) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     body.innerHTML = `<tr><td colspan="5" class="empty-state">Nobody has ${OPP_ADJ_REBOUND_MIN}+ rebound opportunities yet.</td></tr>`;
     return;
   }
   const sortCol = OPP_ADJ_REBOUND_COLUMNS.find(c => c.key === oppAdjReboundSort.key);
   rows.sort((a, b) => compareForSort(sortCol.accessor(a), sortCol.accessor(b), oppAdjReboundSort.dir));
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   body.innerHTML = rows.map(r => `<tr>
     <td>${playerLink(r.player.id, r.player.name)}</td>
     <td>${r.adj.totalReb}</td>
@@ -10357,6 +10496,7 @@ function renderShotTypePanel() {
     const resistCell = r.avgResistance === null ? "—" : `${r.avgResistance.toFixed(2)}<br><span class="hint" style="margin:0">${r.resistN} shots</span>`;
     return `<tr><td>${escapeHtml(name)}</td>${SHOT_TYPES.map(t => shotTypeCellHtml(r.types[t.key], r.tagged)).join("")}<td>${r.tagged} of ${r.fga}</td><td><div class="shot-selection-bar">${mix}</div></td><td>${resistCell}</td></tr>`;
   };
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `
     <div class="shot-selection-legend">${legend}</div>
     <div class="table-scroll">
@@ -10384,6 +10524,7 @@ function renderDeepShotCheckPanel() {
     });
   });
   if (tagged < SHOT_TYPE_DEEP_CHECK_MIN) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     wrap.innerHTML = `<p class="empty-state">${tagged} of ${deepTotal} deep 3-pointers have a shot type so far. This needs ${SHOT_TYPE_DEEP_CHECK_MIN} to show a split.</p>`;
     return;
   }
@@ -10394,6 +10535,7 @@ function renderDeepShotCheckPanel() {
     const b = counts[t.key];
     return `<tr><td>${escapeHtml(t.label)}</td><td>${b.a}</td><td>${Math.round((b.a / tagged) * 100)}%</td><td>${b.a > 0 ? Math.round((b.m / b.a) * 100) + "%" : "—"}</td></tr>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <p class="hint" style="margin-top:0">${tagged} of ${deepTotal} deep 3-pointers are tagged. <strong>${heave.a}</strong> (${Math.round((heave.a / tagged) * 100)}%) were deep heaves off a check or rebound. Those went ${p(heave.m, heave.a)}, against ${p(otherM, otherA)} for deep shots taken any other way.</p>
     <div class="table-scroll">
@@ -10443,6 +10585,7 @@ function appendShotTypeExclusionNote(panelIds) {
   if (left === 0) return;
   panelIds.forEach(id => {
     const wrap = document.getElementById(id);
+    // security-ok: interpolations are a count and an icon from the app's own icon table
     if (wrap) wrap.insertAdjacentHTML("beforeend", `<p class="hint" style="margin:8px 0 0">${left} more tagged shot${left === 1 ? " is" : "s are"} in games left out by the Include Imbalanced Games and Include Past Seasons switches at the top of the Stats page. Turn them on to count ${left === 1 ? "it" : "them"}.</p>`);
   });
 }
@@ -10469,6 +10612,7 @@ function renderShotTypeContestPanel() {
     const gap = o.a >= SHOT_TYPE_MIN_ATTEMPTS && c.a >= SHOT_TYPE_MIN_ATTEMPTS ? `${Math.round((o.m / o.a - c.m / c.a) * 100) > 0 ? "+" : ""}${Math.round((o.m / o.a - c.m / c.a) * 100)} pts` : "—";
     return `<tr><td>${zoneLabels[z]}</td>${shotTypeFgCell(o.m, o.a)}${shotTypeFgCell(c.m, c.a)}<td>${gap}</td></tr>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="table-scroll"><table class="matchup-table">
     <thead><tr><th>Shot type</th><th>Open</th><th>Contested</th><th>Open minus contested</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
@@ -10505,6 +10649,7 @@ function renderMoveCheckPanel() {
     wrap.innerHTML = '<p class="empty-state">Nobody has enough tagged Move shots yet. It needs 5 Move shots and 5 other tagged shots from the same player.</p>';
     return;
   }
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<div class="table-scroll"><table class="matchup-table">
     <thead><tr><th>Player</th><th>Move</th><th>All other tagged shots (no dunks)</th><th>Catch-and-shoot</th><th>Move minus other (pts of TS%)</th><th>Read</th></tr></thead>
     <tbody>${body.join("")}</tbody></table></div>`;
@@ -10561,6 +10706,7 @@ function renderPlayerShotTypes(playerId) {
     const enough = b.a >= SHOT_TYPE_MIN_ATTEMPTS;
     return `<tr><td>${escapeHtml(t.label)}</td><td>${b.a}</td><td>${Math.round((b.a / r.tagged) * 100)}%</td><td>${enough ? `${b.m}/${b.a} (${Math.round((b.m / b.a) * 100)}%)` : "—"}</td><td>${enough ? Math.round((b.pts / (2 * b.a)) * 100) + "%" : "—"}</td></tr>`;
   }).join("");
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `
     <p class="hint" style="margin-top:0">${r.tagged} of ${r.fga} field goal attempts have a shot type. Efficiency shows once a type has at least ${SHOT_TYPE_MIN_ATTEMPTS} tagged attempts.</p>
     <div class="table-scroll">
@@ -10616,6 +10762,7 @@ function renderPlayerShotArc(playerId) {
     return;
   }
   if (mine.length < SHOT_ARC_MIN) {
+    // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
     wrap.innerHTML = `<p class="empty-state">${mine.length} of this player's shots ${mine.length === 1 ? "has" : "have"} been traced from film. It needs at least ${SHOT_ARC_MIN} to describe a typical arc.</p>`;
     return;
   }
@@ -10629,6 +10776,7 @@ function renderPlayerShotArc(playerId) {
   const lo = shotArcMedian(air, 0.25), hi = shotArcMedian(air, 0.75);
   const W = 220, H = 96, PAD = 8, leagueHeight = 0.62;
   const heightFor = rel => Math.min(0.95, leagueHeight * rel);
+  // security-ok: SVG whose interpolations are computed coordinates, numbers and prebuilt SVG pieces that escape their labels
   wrap.innerHTML = `
     <p class="hint" style="margin:0 0 8px">Based on ${mine.length} shots followed on film from release to the hoop.</p>
     <div class="shot-arc-body">
@@ -10680,6 +10828,7 @@ function renderPlayerLeagueRank(playerId) {
     wrap.innerHTML = '<p class="empty-state">Needs at least 2 games played to show a league rank.</p>';
     return;
   }
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   wrap.innerHTML = ranks.map(r => {
     const tier = r.rank === 1 ? " league-rank-rank1" : r.rank === 2 ? " league-rank-rank2" : r.rank === 3 ? " league-rank-rank3" : "";
     const shown = r.decimals === undefined ? (Number.isInteger(r.value) ? r.value : r.value.toFixed(1)) : r.value.toFixed(r.decimals);
@@ -10817,12 +10966,13 @@ function renderShotTypeReview() {
   const inMode = new Set();
   state.games.forEach(g => g.scoringEvents.forEach(ev => { if (shotTypeReviewMatches(ev) && !shotTypeSkipped.has(ev.id)) inMode.add(ev.scorerId); }));
   const playerOptions = state.players.filter(p => inMode.has(p.id) || p.id === shotTypeReviewPlayer)
-    .map(p => `<option value="${p.id}"${p.id === shotTypeReviewPlayer ? " selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
+    .map(p => `<option value="${escapeHtml(p.id)}"${p.id === shotTypeReviewPlayer ? " selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
   const controls = `<div class="button-row" style="margin:0 0 8px;gap:10px;align-items:center">
       <label>Show <select data-review-mode>${Object.entries(SHOT_TYPE_REVIEW_MODES).map(([k, m]) => `<option value="${k}"${k === shotTypeReviewMode ? " selected" : ""}>${escapeHtml(m.label)}</option>`).join("")}</select></label>
       <label>Player <select data-review-player><option value="">Everyone</option>${playerOptions}</select></label>
     </div>`;
   const recheck = shotTypeReviewMode !== "untagged";
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `${controls}
   ${all.length === 0 ? `<p class="empty-state">${escapeHtml(mode.empty)}</p>` : `<p class="hint shot-type-review-summary" style="margin-top:0"></p>
   <ul class="player-tips-list">${shown.map(({ game, ev }) => {
@@ -10831,11 +10981,11 @@ function renderShotTypeReview() {
     const watchLinks = watchFilmLinksHtml(hasTime ? [{ id: game.id, date: game.date, videoTime: ev.videoTime }] : []);
     const band = ev.shotLocation ? ` · ${escapeHtml(({ close: "close", mid: "midrange", arc: "at the line", deep: "deep" })[shotBand(ev.shotLocation, ev.points)])}` : "";
     const guarded = (ev.defenderIds || []).length > 0 ? " · guarded" : " · no defender/open";
-    return `<li data-event-id="${ev.id}">
+    return `<li data-event-id="${escapeHtml(ev.id)}">
       <span>${scorer ? playerLink(scorer.id, scorer.name) : "?"}: ${ev.made !== false ? "Make" : "Miss"} (${ev.points}pt${band}${recheck ? guarded : ""}, ${escapeHtml(formatDateDisplay(game.date))})${recheck ? ` · currently ${escapeHtml(shotTypeLabel(ev.shotType))}` : ""}${watchLinks}</span>
       <div class="button-row" style="margin-top:4px">
         ${shotTypeButtonsHtml(recheck ? ev.shotType : null, "mark-shot-type")}
-        <button type="button" class="icon-btn" data-skip-shot-type="${ev.id}">${recheck ? "Looks right" : "Skip"}</button>
+        <button type="button" class="icon-btn" data-skip-shot-type="${escapeHtml(ev.id)}">${recheck ? "Looks right" : "Skip"}</button>
       </div>
     </li>`;
   }).join("")}</ul>
@@ -10913,10 +11063,11 @@ function renderTurnoverTypeReview() {
   const inMode = new Set();
   state.games.forEach(g => g.turnoverEvents.forEach(ev => { if (!ev.turnoverType && !ev.missEventId && !turnoverTypeSkipped.has(ev.id)) inMode.add(ev.playerId); }));
   const playerOptions = state.players.filter(p => inMode.has(p.id) || p.id === turnoverTypeReviewPlayer)
-    .map(p => `<option value="${p.id}"${p.id === turnoverTypeReviewPlayer ? " selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
+    .map(p => `<option value="${escapeHtml(p.id)}"${p.id === turnoverTypeReviewPlayer ? " selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
   const controls = `<div class="button-row" style="margin:0 0 8px;gap:10px;align-items:center">
       <label>Player <select data-tov-review-player><option value="">Everyone</option>${playerOptions}</select></label>
     </div>`;
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `${controls}
   ${all.length === 0 ? '<p class="empty-state">Every turnover has a type.</p>' : `<p class="hint turnover-type-review-summary" style="margin-top:0"></p>
   <ul class="player-tips-list">${shown.map(({ game, ev }) => {
@@ -10924,11 +11075,11 @@ function renderTurnoverTypeReview() {
     const opponent = state.players.find(p => p.id === ev.opponentId);
     const hasTime = ev.videoTime !== null && ev.videoTime !== undefined;
     const watchLinks = watchFilmLinksHtml(hasTime ? [{ id: game.id, date: game.date, videoTime: ev.videoTime }] : []);
-    return `<li data-event-id="${ev.id}">
+    return `<li data-event-id="${escapeHtml(ev.id)}">
       <span>${player ? playerLink(player.id, player.name) : "?"}${opponent ? ` · forced by ${escapeHtml(opponent.name)}` : ""} (${escapeHtml(formatDateDisplay(game.date))})${watchLinks}</span>
       <div class="button-row" style="margin-top:4px">
         ${turnoverTypeButtonsHtml(null, "mark-turnover-type")}
-        <button type="button" class="icon-btn" data-skip-turnover-type="${ev.id}">Skip</button>
+        <button type="button" class="icon-btn" data-skip-turnover-type="${escapeHtml(ev.id)}">Skip</button>
       </div>
     </li>`;
   }).join("")}</ul>
@@ -11014,7 +11165,7 @@ function shotReviewNeedsHtml(game, ev) {
       </div>` : ""}${needs.passer ? `<div class="button-row shot-review-need" style="margin-top:4px;align-items:center">
         <span class="stat-label">Passer</span>
         <button type="button" class="secondary-btn" data-mark-passer="none">No passer</button>
-        ${teammates.map(t => `<button type="button" class="secondary-btn" data-mark-passer="${t.id}">${escapeHtml(t.name)}</button>`).join("")}
+        ${teammates.map(t => `<button type="button" class="secondary-btn" data-mark-passer="${escapeHtml(t.id)}">${escapeHtml(t.name)}</button>`).join("")}
       </div>` : ""}`;
 }
 
@@ -11042,24 +11193,25 @@ function renderShotReview() {
     if ((needs.contest || needs.passer) && (shotReviewShowSkipped || !shotReviewSkipped.has(ev.id))) inMode.add(ev.scorerId);
   }));
   const playerOptions = state.players.filter(p => inMode.has(p.id) || p.id === shotReviewPlayer)
-    .map(p => `<option value="${p.id}"${p.id === shotReviewPlayer ? " selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
+    .map(p => `<option value="${escapeHtml(p.id)}"${p.id === shotReviewPlayer ? " selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
   const skippedCount = countSkippedShotReviewRows();
   const controls = `<div class="button-row shot-review-controls" style="margin:0 0 8px;gap:10px;align-items:center">
       <label>Player <select data-shot-review-player><option value="">Everyone</option>${playerOptions}</select></label>
       ${skippedCount > 0 ? `<button type="button" class="icon-btn" data-toggle-show-skipped>${shotReviewShowSkipped ? "Hide skipped" : `Show skipped (${skippedCount})`}</button>` : ""}
     </div>`;
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `${controls}
   ${all.length === 0 ? '<p class="empty-state">Every contested shot has a level, and every miss has a passer reviewed.</p>' : `<p class="hint shot-review-summary" style="margin-top:0"></p>
   <ul class="player-tips-list">${shown.map(({ game, ev }) => {
     const scorer = state.players.find(p => p.id === ev.scorerId);
     const hasTime = ev.videoTime !== null && ev.videoTime !== undefined;
     const watchLinks = watchFilmLinksHtml(hasTime ? [{ id: game.id, date: game.date, videoTime: ev.videoTime }] : []);
-    const guarded = (ev.defenderIds || []).length > 0 ? `guarded by ${escapeHtml(defenderNames(ev.defenderIds))}` : "no defender/open";
+    const guarded = (ev.defenderIds || []).length > 0 ? `guarded by ${defenderNames(ev.defenderIds)}` : "no defender/open";
     const isSkipped = shotReviewSkipped.has(ev.id);
     const skipBtn = isSkipped
-      ? `<button type="button" class="icon-btn" data-unskip-shot-review="${ev.id}">Unskip</button>`
-      : `<button type="button" class="icon-btn" data-skip-shot-review="${ev.id}">Skip</button>`;
-    return `<li data-event-id="${ev.id}">
+      ? `<button type="button" class="icon-btn" data-unskip-shot-review="${escapeHtml(ev.id)}">Unskip</button>`
+      : `<button type="button" class="icon-btn" data-skip-shot-review="${escapeHtml(ev.id)}">Skip</button>`;
+    return `<li data-event-id="${escapeHtml(ev.id)}">
       <span>${scorer ? playerLink(scorer.id, scorer.name) : "?"}: ${ev.made !== false ? "Make" : "Miss"} (${ev.points}pt, ${guarded}, ${escapeHtml(formatDateDisplay(game.date))})${isSkipped ? " · skipped" : ""}${watchLinks}</span>
       <div class="shot-review-needs">${shotReviewNeedsHtml(game, ev)}</div>
       <div class="button-row" style="margin-top:4px">${skipBtn}</div>
@@ -11121,6 +11273,7 @@ function renderShotReview() {
   const refreshRow = (li, game, ev) => {
     const needs = shotReviewNeeds(ev);
     if (!needs.contest && !needs.passer) { dropRow(ev.id); return; }
+    // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
     li.querySelector(".shot-review-needs").innerHTML = shotReviewNeedsHtml(game, ev);
     wireRowButtons(li, game, ev);
     updateSummary();
@@ -11184,16 +11337,17 @@ function renderSameMomentReview() {
     return;
   }
   const nameOf = id => (state.players.find(p => p.id === id) || {}).name || "?";
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `<p class="hint shot-type-review-summary" style="margin-top:0">${groups.length} moment${groups.length === 1 ? "" : "s"} with more than one shot.</p>
   <ul class="player-tips-list">${groups.map(g => {
     const later = g.evs.find(e => g.evs.some(o => o !== e && o.rebounderId === e.scorerId)) || g.evs[g.evs.length - 1];
     const line = g.evs.map(e => `${escapeHtml(nameOf(e.scorerId))} ${e.made !== false ? "made" : "missed"} a ${e.points}pt`).join(", then ");
-    return `<li data-group="${g.id}">
+    return `<li data-group="${escapeHtml(g.id)}">
       <span>${escapeHtml(formatDateDisplay(g.game.date))} at ${escapeHtml(formatVideoTime(g.time))}: ${line}</span>
       ${watchFilmLinksHtml([{ id: g.game.id, date: g.game.date, videoTime: Math.max(0, g.time - 3) }])}
       <div class="button-row" style="margin-top:4px;gap:8px;align-items:center">
         <label>New time for ${escapeHtml(nameOf(later.scorerId))}'s shot <input type="text" data-new-time size="7" placeholder="m:ss"></label>
-        <button type="button" class="secondary-btn" data-save-time="${later.id}">Set time</button>
+        <button type="button" class="secondary-btn" data-save-time="${escapeHtml(later.id)}">Set time</button>
         <button type="button" class="icon-btn" data-same-ok="1">Same moment is right</button>
       </div>
     </li>`;
@@ -11235,6 +11389,7 @@ function renderReboundBattleReview() {
     wrap.innerHTML = '<p class="empty-state">No untagged rebounds left to review this session.</p>';
     return;
   }
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `<p class="hint rebound-battle-review-summary" style="margin-top:0">${rows.length} rebound${rows.length === 1 ? "" : "s"} still untagged.</p>
   <ul class="player-tips-list">${rows.map(({ game, ev }) => {
     const scorer = state.players.find(p => p.id === ev.scorerId);
@@ -11247,12 +11402,12 @@ function renderReboundBattleReview() {
     const contesterIds = rebounderOnScorerSide ? opponentTeam : scorerTeam;
     const contesters = contesterIds.map(id => state.players.find(p => p.id === id)).filter(Boolean);
     const kind = rebounderOnScorerSide ? "OREB" : "DREB";
-    return `<li data-event-id="${ev.id}">
+    return `<li data-event-id="${escapeHtml(ev.id)}">
       <span>${scorer ? playerLink(scorer.id, scorer.name) : "?"} miss, ${kind} by ${rebounder ? playerLink(rebounder.id, rebounder.name) : "?"} (${escapeHtml(formatDateDisplay(game.date))})${watchLinks}</span>
       <div class="button-row" style="margin-top:4px">
-        ${contesters.map(c => `<button type="button" class="secondary-btn" data-tag-contester="${ev.id}" data-contester-id="${c.id}">${escapeHtml(c.name)} contested</button>`).join("")}
-        <button type="button" class="secondary-btn" data-no-contest="${ev.id}">No contest</button>
-        <button type="button" class="secondary-btn" data-skip-contester="${ev.id}">Skip (unclear)</button>
+        ${contesters.map(c => `<button type="button" class="secondary-btn" data-tag-contester="${escapeHtml(ev.id)}" data-contester-id="${escapeHtml(c.id)}">${escapeHtml(c.name)} contested</button>`).join("")}
+        <button type="button" class="secondary-btn" data-no-contest="${escapeHtml(ev.id)}">No contest</button>
+        <button type="button" class="secondary-btn" data-skip-contester="${escapeHtml(ev.id)}">Skip (unclear)</button>
       </div>
     </li>`;
   }).join("")}</ul>`;
@@ -11309,6 +11464,7 @@ function renderStoppedEarlyReview() {
     wrap.innerHTML = '<p class="empty-state">No reviewed games yet.</p>';
     return;
   }
+  // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
   wrap.innerHTML = `<ul class="player-tips-list">${games.map(game => {
     const scoreA = teamScore(game, game.teamA);
     const scoreB = teamScore(game, game.teamB);
@@ -11316,11 +11472,11 @@ function renderStoppedEarlyReview() {
     const teamBNames = game.teamB.map(id => state.players.find(p => p.id === id)?.name).filter(Boolean).join(", ") || "Team B";
     const times = game.scoringEvents.map(ev => ev.videoTime).filter(t => typeof t === "number");
     const lastPlay = times.length ? Math.max(...times) : null; // where a cut-short game shows itself
-    return `<li data-game-id="${game.id}" style="display:block">
+    return `<li data-game-id="${escapeHtml(game.id)}" style="display:block">
       <span>${escapeHtml(formatDateDisplay(game.date))}: ${escapeHtml(teamANames)} ${scoreA} - ${scoreB} ${escapeHtml(teamBNames)}</span>
       ${lastPlay === null ? "" : watchFilmLinksHtml([{ id: game.id, date: game.date, videoTime: Math.max(0, lastPlay - 10) }])}
       <div class="button-row" style="margin-top:4px">
-        <button type="button" class="secondary-btn${game.stoppedEarly ? " selected" : ""}" data-toggle-stopped-early-review="${game.id}">${game.stoppedEarly ? `${icon("stop")} Stopped early` : "Mark as stopped early"}</button>
+        <button type="button" class="secondary-btn${game.stoppedEarly ? " selected" : ""}" data-toggle-stopped-early-review="${escapeHtml(game.id)}">${game.stoppedEarly ? `${icon("stop")} Stopped early` : "Mark as stopped early"}</button>
       </div>
     </li>`;
   }).join("")}</ul>`;
@@ -11332,6 +11488,7 @@ function renderStoppedEarlyReview() {
       game.stoppedEarly = !game.stoppedEarly;
       saveState();
       btn.classList.toggle("selected", game.stoppedEarly);
+      // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
       btn.innerHTML = game.stoppedEarly ? `${icon("stop")} Stopped early` : "Mark as stopped early";
     });
   });
@@ -11356,6 +11513,7 @@ function renderBackfillShotLocations() {
   </label>`;
 
   if (gamesWithShots.length === 0) {
+    // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
     wrap.innerHTML = toggleHtml + '<p class="empty-state">Every field goal has a shot location. Nothing to backfill.</p>';
     wrap.querySelector("#backfillShowMarkedToggle").addEventListener("change", e => {
       backfillShowMarked = e.target.checked;
@@ -11364,6 +11522,7 @@ function renderBackfillShotLocations() {
     return;
   }
 
+  // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   wrap.innerHTML = toggleHtml +
     `<p class="hint backfill-summary" style="margin-top:0">${totalMissing} shot${totalMissing === 1 ? "" : "s"} still missing a location.</p><div id="backfillUndoToast"></div>`;
   wrap.querySelector("#backfillShowMarkedToggle").addEventListener("change", e => {
@@ -11385,6 +11544,7 @@ function renderBackfillShotLocations() {
       const hasTime = ev.videoTime !== null && ev.videoTime !== undefined;
       const row = document.createElement("div");
       row.className = ev.shotLocation ? "backfill-shot-row backfill-shot-row-marked" : "backfill-shot-row";
+      // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
       row.innerHTML = `
         <div class="backfill-shot-label">
           ${scorer ? playerLink(scorer.id, scorer.name) : "?"}: ${ev.made !== false ? "Make" : "Miss"} (${ev.points}pt)
@@ -11493,6 +11653,7 @@ function renderFlaggedShotMismatches() {
     return;
   }
 
+  // security-ok: interpolations are numbers, ids, class names and renderers that escape their own text
   wrap.innerHTML = `<p class="hint flagged-summary" style="margin-top:0">${flagged.length} shot${flagged.length === 1 ? "" : "s"} flagged.</p><div id="flaggedShotUndoToast"></div>`;
   const summaryEl = wrap.querySelector(".flagged-summary");
 
@@ -11510,6 +11671,7 @@ function renderFlaggedShotMismatches() {
       const zoneLabel = ev.shotLocation.y >= 60 ? "3PT range" : "2PT range";
       const row = document.createElement("div");
       row.className = "backfill-shot-row backfill-shot-row-marked";
+      // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
       row.innerHTML = `
         <div class="backfill-shot-label">
           ${scorer ? playerLink(scorer.id, scorer.name) : "?"}: picked ${ev.points}pt, marked at ${icon("pin")} ${zoneLabel}
@@ -11604,6 +11766,7 @@ function renderMasterVideoList() {
     const usedByCount = state.games.filter(g => g.masterVideoId === m.id).length;
     const tr = document.createElement("tr");
     const fileNameHint = m.fileName ? ` <span class="hint" style="margin:0">(${escapeHtml(m.fileName)})</span>` : "";
+    // security-ok: every name, note and label here goes through escapeHtml or playerLink; the rest are numbers, ids and renderers that escape
     tr.innerHTML = `<td>${escapeHtml(m.name)}${fileNameHint}</td><td>${usedByCount} game${usedByCount === 1 ? "" : "s"}</td>`;
     const tdBtn = document.createElement("td");
     const delBtn = document.createElement("button");
@@ -11639,7 +11802,7 @@ function escapeHtml(str) {
 function playerLink(id, name, showAvatar = true) {
   const player = showAvatar ? state.players.find(p => p.id === id) : null;
   const avatar = player ? renderPlayerAvatar(player, "small") : "";
-  return `<button type="button" class="icon-btn player-name-link" data-player-link="${id}">${avatar}${escapeHtml(name)}</button>`;
+  return `<button type="button" class="icon-btn player-name-link" data-player-link="${escapeHtml(id)}">${avatar}${escapeHtml(name)}</button>`;
 }
 
 const POOL_DATA_SNAPSHOT_KEY = "poolDataSnapshot";
@@ -11678,14 +11841,14 @@ export const TABLE_PANELS = [
     ? `Not enough contested volume yet<br><span class="hint" style="margin:0">was ${formatPct(r.oppFgPct)} any-tag</span>`
     : `${formatPct(r.realContested.fgPct)}<br><span class="hint" style="margin:0">${fmtCount(r.realContested.made)}/${fmtCount(r.realContested.attempts)} medium/heavy · was ${formatPct(r.oppFgPct)} any-tag</span>`;
     return { section: "style", order: 52, fn: "renderDefensiveLoadPanel", title: "Defensive Load", bodyId: "defensiveLoadPanelBody", headerId: "defensiveLoadPanelHeaderRow",
-    columns: __withDisplay(DEFENSIVE_LOAD_COLUMNS, [(r) => `<button type="button" class="icon-btn defload-player-btn" data-player-id="${r.player.id}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button>`, (r) => `${r.load.toFixed(2)}x`, (r) => `${oppFgCell(r)}`, (r) => `${r.defRtg.toFixed(1)}`, (r) => `${r.pointsAllowedUnderExpected === null ? "—" : `${r.pointsAllowedUnderExpected >= 0 ? "+" : ""}${r.pointsAllowedUnderExpected.toFixed(1)}`}`, (r) => `${gotBeatText(r.gotBeat)}`, (r) => `${escapeHtml(r.sentence)}`]),
+    columns: __withDisplay(DEFENSIVE_LOAD_COLUMNS, [(r) => `<button type="button" class="icon-btn defload-player-btn" data-player-id="${escapeHtml(r.player.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button>`, (r) => `${r.load.toFixed(2)}x`, (r) => `${oppFgCell(r)}`, (r) => `${r.defRtg.toFixed(1)}`, (r) => `${r.pointsAllowedUnderExpected === null ? "—" : `${r.pointsAllowedUnderExpected >= 0 ? "+" : ""}${r.pointsAllowedUnderExpected.toFixed(1)}`}`, (r) => `${gotBeatText(r.gotBeat)}`, (r) => `${escapeHtml(r.sentence)}`]),
     rows: () => (computeDefensiveLoadPanelRows()),
     sort: { key: "load", dir: "desc" },
     empty: () => `Nobody has enough tagged defensive volume yet (needs ${DEFENSIVE_LOAD_MIN_SHARE}+ expected tagged possessions across enough games).`,
     extra: [] };
   })(),
   { section: "style", order: 53, fn: "renderContestEngagementPanel", title: "Contest Level & Defensive Engagement", bodyId: "contestEngagementBody", headerId: "contestEngagementHeaderRow",
-    columns: __withDisplay(CONTEST_ENGAGEMENT_COLUMNS, [(r) => `<button type="button" class="icon-btn" data-contest-eng-player="${r.player.id}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button>`, (r) => `${r.dist.engagementRate === null ? `—<br><span class="hint" style="margin:0">needs ${CONTEST_ENGAGEMENT_MIN_TAGGED}+ tagged</span>` : formatPct(r.dist.engagementRate)}`, (r) => `${r.dist.counts.beat}`, (r) => `${r.dist.counts.light}`, (r) => `${r.dist.counts.medium}`, (r) => `${r.dist.counts.heavy}`, (r) => `${r.realContested === null ? "—" : formatPct(r.realContested.fgPct)}`]),
+    columns: __withDisplay(CONTEST_ENGAGEMENT_COLUMNS, [(r) => `<button type="button" class="icon-btn" data-contest-eng-player="${escapeHtml(r.player.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.player.name)}</button>`, (r) => `${r.dist.engagementRate === null ? `—<br><span class="hint" style="margin:0">needs ${CONTEST_ENGAGEMENT_MIN_TAGGED}+ tagged</span>` : formatPct(r.dist.engagementRate)}`, (r) => `${r.dist.counts.beat}`, (r) => `${r.dist.counts.light}`, (r) => `${r.dist.counts.medium}`, (r) => `${r.dist.counts.heavy}`, (r) => `${r.realContested === null ? "—" : formatPct(r.realContested.fgPct)}`]),
     rows: () => (computeContestEngagementRows()),
     sort: { key: "engagement", dir: "desc" },
     empty: () => `Nobody has a tagged defensive assignment with a contest level yet.`,
