@@ -5,6 +5,7 @@ import { ScheduleCard } from "@/components/Schedule"
 import { TriosCard } from "@/components/Trios"
 import { LineupLabCard } from "@/components/LineupLab"
 import { NetRatingCard } from "@/components/NetRating"
+import { StatSignalCard } from "@/components/StatSignal"
 import { RankBoardCard } from "@/components/RankBoard"
 import { seasonView } from "@/lib/season"
 import { AdvancedReads } from "./leaderboard/AdvancedReads"
@@ -186,6 +187,7 @@ export function LeaderboardPage({
         {k === "style" && <CalibrationCard state={state} />}
         {k === "style" && <FormVsReadCard state={state} />}
         {k === "style" && <PlayerSimCard state={state} />}
+        {k === "style" && <StatSignalCard state={state} />}
       </TabGroup>
     )
   }

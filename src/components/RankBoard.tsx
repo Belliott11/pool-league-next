@@ -5,6 +5,7 @@ import { filters } from "@/lib/filters"
 import { useFlip } from "@/lib/flip"
 import { playerName } from "@/lib/players"
 import { boardNote, boardSeasons, formatStat, minWords, rankBoard, STAT_GROUPS, STATS, type StatKey } from "@/lib/rankBoard"
+import { settleLine, statSignal } from "@/lib/statSignal"
 import type { PooleanState } from "@/lib/types"
 
 // The leaderboard: pick a season and a stat, see everyone ranked (rankBoard.ts). The phone remembers the last pick.
@@ -30,6 +31,8 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
   const f = JSON.stringify(filters())
   const rows = useMemo(() => rankBoard(state, stat, season), [state, stat, season, f])
   const def = STATS.find((s) => s.key === stat)!
+  const signals = useMemo(() => statSignal(state), [state, f])
+  const settle = settleLine(signals.find((s) => s.key === stat))
   const pick = (next: { stat?: StatKey; season?: string }) => {
     const v = { stat: next.stat ?? stat, season: next.season ?? season }
     setStat(v.stat)
@@ -115,6 +118,7 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
         )}
         <p className="text-xs text-muted-foreground">
           {boardNote(def)}
+          {settle && <> {settle}</>}
         </p>
       </CardContent>
     </Card>

@@ -1,5 +1,6 @@
 import { countsForBeatRate, defenderShare } from "@/lib/beatRate"
 import { defendersOf } from "@/lib/matchupRecord"
+import { solve } from "@/lib/ridge"
 import type { Game, PooleanState, ScoringEvent } from "@/lib/types"
 
 // Who stops whom. For every 2 or 3, who was guarding the shooter (the shot's tagged defenders, else the game's matchups list). A
@@ -30,6 +31,7 @@ export interface Defender {
   allowed: number
   expected: number // what the same shooters would score on those shots against anyone else
   saved10: number // points saved per 10 shots guarded
+  adjusted10: number // the same from one fit of every shooter and defender together (see adjustedDefense)
   beaten: number
   heavy: number // heavily contested shots, share-weighted
   contested: number // shots with a contest level, share-weighted
@@ -86,7 +88,7 @@ export function defenseTable(state: PooleanState): DefenseTable {
   })
   const by = new Map<string, Defender>()
   for (const p of pairs) {
-    const d = by.get(p.defenderId) ?? by.set(p.defenderId, { id: p.defenderId, shots: 0, allowed: 0, expected: 0, saved10: 0, beaten: 0, heavy: 0, contested: 0 }).get(p.defenderId)!
+    const d = by.get(p.defenderId) ?? by.set(p.defenderId, { id: p.defenderId, shots: 0, allowed: 0, expected: 0, saved10: 0, adjusted10: 0, beaten: 0, heavy: 0, contested: 0 }).get(p.defenderId)!
     d.shots += p.shots
     d.allowed += p.allowed
     d.expected += p.usual * p.shots
@@ -98,7 +100,9 @@ export function defenseTable(state: PooleanState): DefenseTable {
     d.heavy = c?.heavy ?? 0
     d.contested = c?.contested ?? 0
   }
-  return { league, defenders: [...by.values()].sort((a, b) => b.saved10 - a.saved10), pairs }
+  const adj = adjustedDefense(gs)
+  for (const d of by.values()) d.adjusted10 = (adj.get(d.id) ?? 0) * 10
+  return { league, defenders: [...by.values()].sort((a, b) => b.adjusted10 - a.adjusted10 || b.saved10 - a.saved10), pairs }
 }
 
 // Where one player stands, as a defender and as a shooter.
@@ -110,4 +114,44 @@ export function playerDefense(t: DefenseTable, id: string) {
   const guarding = t.pairs.filter((p) => p.defenderId === id && p.shots >= MIN_PAIR_SHOTS).sort((a, b) => perShot(b) - perShot(a))
   const guardedBy = t.pairs.filter((p) => p.scorerId === id && p.shots >= MIN_PAIR_SHOTS).sort((a, b) => perShot(b) - perShot(a))
   return { me, rank: rank >= 0 ? rank + 1 : null, ranked: ranked.length, guarding, guardedBy }
+}
+
+// Adjusted defense (asked 2026-12-20, folded into this card rather than a new one): every 2 and 3 in one fit, its points against the
+// league's for its value on the shooter's skill plus each defender's (share-weighted), by ridge regression leaning each player toward
+// average as if they had PRIOR_SHOTS more shots at it. "Against everyone else" above treats each shooter's other shots as fair, but
+// those came against other defenders too; fitting everyone at once takes that out, so a defender who drew the best shooters, or whose
+// shooters were only good against weak defenders, is judged fairly. Points kept off per shot guarded (positive is good).
+export function adjustedDefense(gs: Game[]): Map<string, number> {
+  const rows: { cols: [string, number][]; y: number }[] = []
+  const val = { 2: { n: 0, p: 0 }, 3: { n: 0, p: 0 } }
+  for (const g of gs)
+    for (const e of g.scoringEvents) {
+      if (!isShot(e)) continue
+      const v = val[e.points as 2 | 3]
+      v.n++
+      v.p += ptsOf(e)
+    }
+  for (const g of gs)
+    for (const e of g.scoringEvents) {
+      if (!isShot(e)) continue
+      if (!g.teamA.includes(e.scorerId) && !g.teamB.includes(e.scorerId)) continue
+      const other = g.teamA.includes(e.scorerId) ? g.teamB : g.teamA
+      const guards = defendersOf(g, e).filter((d) => other.includes(d))
+      const share = e.defenderIds?.length ? defenderShare(e) : 1 / Math.max(1, guards.length)
+      const v = val[e.points as 2 | 3]
+      rows.push({ cols: [[`s|${e.scorerId}`, 1], ...guards.map((d) => [`d|${d}`, share] as [string, number])], y: ptsOf(e) - v.p / v.n })
+    }
+  const keys = [...new Set(rows.flatMap((r) => r.cols.map((c) => c[0])))].sort()
+  if (!keys.length) return new Map()
+  const at = new Map(keys.map((k, i) => [k, i]))
+  const A = keys.map((_, i) => keys.map((__, j) => (i === j ? PRIOR_SHOTS : 0)))
+  const b = keys.map(() => 0)
+  for (const r of rows)
+    for (const [k, w] of r.cols) {
+      const i = at.get(k)!
+      b[i] += w * r.y
+      for (const [k2, w2] of r.cols) A[i][at.get(k2)!] += w * w2
+    }
+  const { x } = solve(A, b)
+  return new Map(keys.filter((k) => k.startsWith("d|")).map((k) => [k.slice(2), -x[at.get(k)!]]))
 }

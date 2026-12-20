@@ -71,7 +71,7 @@ describe("adjusted net rating", () => {
     expect(h.fit).toBeLessThan(h.even)
   })
 
-  it("starts each player from their own Points added, so a stopper is not blamed for a teammate's man", async () => {
+  it("starts each player's defense from their own plays, so a stopper is not blamed for a teammate's man", async () => {
     const { netRating } = await import("@/lib/netRating")
     // y and z score on every trip against w, and miss every one against x, in both games: x and w are never apart.
     const guarded = (scorer: string, d: string, made: boolean) => ({ ...shot(scorer, 2, made), defenderIds: [d], contestLevel: "heavy" })
@@ -85,5 +85,23 @@ describe("adjusted net rating", () => {
     // Without the starting point the two could not be told apart.
     const flat = Object.fromEntries(netRating(league(gs), 2, undefined, false).rows.map((r) => [r.id, r]))
     expect(flat.x.def).toBeCloseTo(flat.w.def)
+  })
+
+  it("splits the net into parts that add back to it, and credits offensive rebounds to the rebounding part", async () => {
+    const { netRating, PARTS } = await import("@/lib/netRating")
+    // x and w miss as often as y and z, but keep every miss in bounds and score off it; y and z lose theirs.
+    const kept = (s: string, r: string) => ({ ...shot(s, 2, false), rebounderId: r })
+    const evs = () => [
+      ...Array.from({ length: 6 }, (_, i) => [kept(i % 2 ? "x" : "w", i % 2 ? "w" : "x"), shot(i % 2 ? "x" : "w", 2, true)]).flat(),
+      ...Array.from({ length: 6 }, (_, i) => [kept(i % 2 ? "y" : "z", i % 2 ? "x" : "w"), shot(i % 2 ? "y" : "z", 2, i < 2)]).flat(),
+    ]
+    const gs = [1, 2].map((i) => game(`r${i}`, ["x", "w"], ["y", "z"], evs()))
+    const { rows } = netRating(league(gs), 2, undefined, false)
+    for (const r of rows) {
+      expect(PARTS.reduce((n, p) => n + r.parts[p].off + r.parts[p].def, 0)).toBeCloseTo(r.net)
+      expect(r.expected).toBeCloseTo(r.net - r.parts.making.off - r.parts.making.def)
+    }
+    const x = rows.find((r) => r.id === "x")!
+    expect(x.parts.rebounds.off).toBeGreaterThan(0)
   })
 })

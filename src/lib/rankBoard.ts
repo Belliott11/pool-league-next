@@ -104,12 +104,79 @@ export interface BoardRow {
   qualified: boolean
 }
 
-type Acc = {
+export type Acc = {
   w: number; l: number; filmed: number; pts: number; fgm: number; fga: number; tpm: number; tpa: number; ftm: number; fta: number
   ast: number; tov: number; oob: number; reb: number; oreb: number; stl: number; blk: number; two: number; twoN: number; off: number; def: number; pace: number
   stops: number; guarded: number; allowed: number
 }
-const blank = (): Acc => ({ w: 0, l: 0, filmed: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, ast: 0, tov: 0, oob: 0, reb: 0, oreb: 0, stl: 0, blk: 0, two: 0, twoN: 0, off: 0, def: 0, pace: 0, stops: 0, guarded: 0, allowed: 0 })
+export const blank = (): Acc => ({ w: 0, l: 0, filmed: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, ast: 0, tov: 0, oob: 0, reb: 0, oreb: 0, stl: 0, blk: 0, two: 0, twoN: 0, off: 0, def: 0, pace: 0, stops: 0, guarded: 0, allowed: 0 })
+
+// One filmed game's box-score line added to a player's totals (Which stats mean something, statSignal.ts, uses it too). False when the
+// player has no box score in it.
+export function addGame(a: Acc, g: Game, id: string): boolean {
+  const line = playerLine(g, id)
+  if (!line.box) return false
+  const sh = shootingStats(g, id)
+  const box = getGameStats(g, id)
+  const d = gameDefenseStats(g, id)
+  a.filmed++
+  a.pace += paceOf(g)
+  a.pts += line.pts
+  a.fgm += sh.fgm
+  a.fga += sh.fga
+  a.tpm += sh.tpm
+  a.tpa += sh.tpa
+  a.ftm += sh.ftm
+  a.fta += sh.fta
+  a.ast += line.ast
+  a.tov += line.tov
+  a.oob += outOfBoundsMisses(g, id)
+  a.reb += line.reb
+  a.oreb += box.oreb
+  a.stl += line.stl
+  a.blk += line.blk
+  // Stops as Two-Way counts them: a miss after the shooter got past the defender is not one (stats.ts defensiveRating).
+  a.stops += d.stops - d.beatMisses
+  a.guarded += d.timesBeaten + d.stops
+  a.allowed += d.ptsAllowed
+  if (line.twoWay !== null) (a.two += line.twoWay), a.twoN++
+  a.off += offensiveRating(box, sh)
+  a.def += defensiveRating(box, d)
+  return true
+}
+
+// A box-score stat's value from a player's totals (the models and the results-only stats are not here). NaN when there is nothing to
+// divide by.
+export function boxValue(stat: StatKey, a: Acc, leagueRate: number): number {
+  const per = (x: number) => (a.pace > 0 ? (x / a.pace) * PER : NaN)
+  switch (stat) {
+    case "ppg": return per(a.pts)
+    case "fga": return per(a.fga)
+    case "fgPct": return a.fga ? a.fgm / a.fga : NaN
+    case "tpm": return per(a.tpm)
+    case "tpPct": return a.tpa ? a.tpm / a.tpa : NaN
+    case "efg": return a.fga ? (a.fgm + 0.5 * a.tpm) / a.fga : NaN
+    case "ts": return a.fga + a.fta ? a.pts / (2 * (a.fga + 0.44 * a.fta)) : NaN
+    case "ptsOver": return a.fga + a.fta ? per(a.pts - (a.fga + 0.44 * a.fta) * leagueRate) : NaN
+    case "twoPct": return a.fga - a.tpa ? (a.fgm - a.tpm) / (a.fga - a.tpa) : NaN
+    case "threeShare": return a.fga ? a.tpa / a.fga : NaN
+    case "apg": return per(a.ast)
+    case "astTov": return a.filmed ? (a.tov ? a.ast / a.tov : a.ast) : NaN
+    case "tovpg": return per(a.tov)
+    case "oobpg": return per(a.oob)
+    case "rpg": return per(a.reb)
+    case "orpg": return per(a.oreb)
+    case "spg": return per(a.stl)
+    case "bpg": return per(a.blk)
+    case "stocks": return per(a.stl + a.blk)
+    case "stopsPg": return per(a.stops)
+    case "allowedPerShot": return a.guarded ? a.allowed / a.guarded : NaN
+    case "twoWay": return a.twoN ? per(a.two) : NaN
+    case "offPg": return per(a.off)
+    case "defPg": return per(a.def)
+    default: return NaN
+  }
+}
 
 const yearOf = (date: string) => date.slice(0, 4)
 
@@ -150,35 +217,8 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
   for (const g of state.games) {
     if (!finished(g) || g.scoringEvents.length === 0) continue
     for (const id of [...g.teamA, ...g.teamB]) {
-      const line = playerLine(g, id)
-      if (!line.box || !counts(g, id)) continue
-      const sh = shootingStats(g, id)
-      const box = getGameStats(g, id)
-      const d = gameDefenseStats(g, id)
-      const a = get(id)
-      a.filmed++
-      a.pace += paceOf(g)
-      a.pts += line.pts
-      a.fgm += sh.fgm
-      a.fga += sh.fga
-      a.tpm += sh.tpm
-      a.tpa += sh.tpa
-      a.ftm += sh.ftm
-      a.fta += sh.fta
-      a.ast += line.ast
-      a.tov += line.tov
-      a.oob += outOfBoundsMisses(g, id)
-      a.reb += line.reb
-      a.oreb += box.oreb
-      a.stl += line.stl
-      a.blk += line.blk
-      // Stops as Two-Way counts them: a miss after the shooter got past the defender is not one (stats.ts defensiveRating).
-      a.stops += d.stops - d.beatMisses
-      a.guarded += d.timesBeaten + d.stops
-      a.allowed += d.ptsAllowed
-      if (line.twoWay !== null) (a.two += line.twoWay), a.twoN++
-      a.off += offensiveRating(box, sh)
-      a.def += defensiveRating(box, d)
+      if (!counts(g, id)) continue
+      addGame(get(id), g, id)
     }
   }
 
@@ -205,40 +245,15 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
     if (!ids.has(id)) continue
     const games = a.w + a.l
     // Per normal-length game (Ben, 2026-12-18): totals over the average games their filmed games add up to (stats.ts normalGames).
-    const per = (x: number) => (a.pace > 0 ? (x / a.pace) * PER : NaN)
-    const value: Record<StatKey, number> = {
+    const value: Partial<Record<StatKey, number>> = {
       wins: a.w,
       winPct: games ? a.w / games : NaN,
       games,
-      ppg: per(a.pts),
-      fga: per(a.fga),
-      fgPct: a.fga ? a.fgm / a.fga : NaN,
-      tpm: per(a.tpm),
-      tpPct: a.tpa ? a.tpm / a.tpa : NaN,
-      efg: a.fga ? (a.fgm + 0.5 * a.tpm) / a.fga : NaN,
-      ts: a.fga + a.fta ? a.pts / (2 * (a.fga + 0.44 * a.fta)) : NaN,
-      ptsOver: a.fga + a.fta ? per(a.pts - (a.fga + 0.44 * a.fta) * leagueRate) : NaN,
-      twoPct: a.fga - a.tpa ? (a.fgm - a.tpm) / (a.fga - a.tpa) : NaN,
-      threeShare: a.fga ? a.tpa / a.fga : NaN,
-      apg: per(a.ast),
-      astTov: a.filmed ? (a.tov ? a.ast / a.tov : a.ast) : NaN,
-      tovpg: per(a.tov),
-      oobpg: per(a.oob),
-      rpg: per(a.reb),
-      orpg: per(a.oreb),
-      spg: per(a.stl),
-      bpg: per(a.blk),
-      stocks: per(a.stl + a.blk),
-      stopsPg: per(a.stops),
-      allowedPerShot: a.guarded ? a.allowed / a.guarded : NaN,
-      twoWay: a.twoN ? per(a.two) : NaN,
-      offPg: per(a.off),
-      defPg: per(a.def),
       pointsAdded: model.get(id) ?? NaN,
       winChance: model.get(id) ?? NaN,
       clutch2: model.get(id) ?? NaN,
     }
-    const v = value[stat]
+    const v = stat in value ? value[stat]! : boxValue(stat, a, leagueRate)
     if (!Number.isFinite(v)) continue
     if (def.kind === "count" && v === 0) continue
     // A model leaves a player out when none of their games counts under the filters; nothing to rank then.

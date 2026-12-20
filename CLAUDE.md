@@ -1446,3 +1446,22 @@ offense all 29.3 (Points added gives the shooter a make's whole value), calling 
 (`BOX_OFF`). `MIN_GAMES` 2, italics under `THIN` (60) trips. Same games as Lineup lab. Then: Evan +0.8, Adam +0.7, Ben +0.3 (defense
 -0.2 to +0.1) ... Viraj -1.0. In the shared copy for Poolean.
 
+
+## Net rating by part, adjusted defense, which stats mean something (2026-12-20)
+
+Asked "are there any other stats like this to add", then "do all but make sure none are redundant" of six. Two folded into what was there:
+- Net rating's "By part" view (`parts` and `expected` on `NetRow`, netRating.ts): each side's points a trip split as What decided games
+  splits a margin (`FACTORS` in insight.ts: shot quality from `leagueYardstick`, shot making, turnovers and offensive rebounds each at the
+  league's points a shot, everything else), every part fitted the same way, so they add back to the net exactly. Offensive rebounds is the
+  adjusted rebounding rating (no separate card). Expected is net less making; holdOut 23.1 against 22.6 for the net, so it shows the net
+  without the luck of makes, not a better forecast yet. Defense now starts from BOX_DEF (half) of each player's own defensive plays part by
+  part (guarded shots' quality and making, forced turnovers, defensive rebounds at the league's keep rate), not Points added's one number
+  (22.4 before, 22.6 now). On 2026-12-20: Evan +1.1, Adam +1.0, Ben +0.6 (quality +0.4, expected +0.7).
+- Adjusted defense is in Who stops whom, not a new card: `adjustedDefense` (playerDefense.ts) fits every 2 and 3 on the shooter and each
+  defender (share-weighted) at once, ridge leaning by PRIOR_SHOTS; `adjusted10` is the Saved per 10 tile and ranks the defenders. On
+  2026-12-20: Adam +2.6, Ben +1.5 (raw +3.7 on 12 shots), Zach -0.7. `solve` lives in `src/lib/ridge.ts` for both.
+- Which stats mean something (`src/lib/statSignal.ts`, `StatSignalCard` on the Models tab): for each Leaderboard box stat, split-half
+  agreement across players (Spearman-Brown gives the filmed games until a player's number is half skill, `settle`) and how often the team
+  whose players had more of it in earlier games won (`MIN_CALLS` 5). The Leaderboard's note adds the settle line once `NOTE_PLAYERS` (8)
+  players can be checked (`settleLine`). Uses `addGame`/`boxValue`, pulled out of rankBoard.ts so both count the same way. On 2026-12-20
+  only 5 players had 4+ even filmed games and 1 game could be called, so it mostly says too few. All three are in the shared copy.

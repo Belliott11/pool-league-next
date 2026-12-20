@@ -76,11 +76,12 @@ export function PlayerDefense({ state, pid }: { state: PooleanState; pid: string
           <>
             <p>
               {name} guarded {shots(me.shots)} shots. Those shooters score {(me.expected / me.shots).toFixed(2)} a shot against everyone else and {(me.allowed / me.shots).toFixed(2)} against{" "}
-              {name}: <span className={cn("font-semibold", me.saved10 > 0 && "text-pos")}>{signed(me.saved10)} points</span> per 10 shots guarded
+              {name}: {signed(me.saved10)} points per 10 shots guarded. With every shooter and defender fitted together, so the shooters'
+              other defenders count too: <span className={cn("font-semibold", me.adjusted10 > 0 && "text-pos")}>{signed(me.adjusted10)}</span>
               {d.rank ? `, ${ordinalOf(d.rank)} of ${d.ranked} with ${MIN_RANK_SHOTS}+ shots guarded` : `. With fewer than ${MIN_RANK_SHOTS} shots guarded, it is an early read`}.
             </p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Tile label="Saved per 10 shots" value={signed(me.saved10)} good={me.saved10 > 0} note="against their usual" />
+              <Tile label="Saved per 10 shots" value={signed(me.adjusted10)} good={me.adjusted10 > 0} note={`adjusted; ${signed(me.saved10)} against their usual`} />
               <Tile label="Shots guarded" value={shots(me.shots)} />
               <Tile label="Beaten on" value={`${Math.round((me.beaten / me.shots) * 100)}%`} note="shooter got past" />
               <Tile label="Heavy contests" value={me.contested ? `${Math.round((me.heavy / me.contested) * 100)}%` : "-"} note="of shots with a contest logged" />
@@ -107,7 +108,9 @@ export function PlayerDefense({ state, pid }: { state: PooleanState; pid: string
         </div>
         <Hint className="text-xs" text={<>
           Usual is the shooter's points per shot when anyone else guarded them, leaning on the league's as if they had {PRIOR_SHOTS} more shots, so one hot night does not decide it.
-          Saved is the points kept off the board against that. A shot guarded by two people counts half for each; with no defender tagged, the game's matchups list says who was on the shooter, but only on a contested shot (an
+          Saved is the points kept off the board against that. The adjusted number fits every shot at once, each shooter's skill and each
+          defender's together, leaning everyone toward average as if they had {PRIOR_SHOTS} more shots, so drawing the best shooters, or
+          shooters who only scored on weak defenders, is taken into account; the ranking uses it. A shot guarded by two people counts half for each; with no defender tagged, the game's matchups list says who was on the shooter, but only on a contested shot (an
           uncontested one usually means the listed defender was not there, so nobody is charged). Pairs with at least {MIN_PAIR_SHOTS} shots are listed; italic rows have fewer than {THIN}.
         </>} />
       </CardContent>

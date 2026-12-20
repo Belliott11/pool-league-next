@@ -33,4 +33,12 @@ describe("who stops whom", () => {
     expect(d.guardedBy.map((p) => p.defenderId)).toEqual(["b1", "b2"])
     expect(playerDefense(t, "b1").guarding[0].scorerId).toBe("a1")
   })
+  it("fits every shooter and defender together for the adjusted number", () => {
+    const b1 = t.defenders.find((d) => d.id === "b1")!
+    const b2 = t.defenders.find((d) => d.id === "b2")!
+    expect(b1.adjusted10).toBeGreaterThan(0)
+    expect(b2.adjusted10).toBeLessThan(0)
+    // Leaning toward average: smaller than the plain comparison.
+    expect(b1.adjusted10).toBeLessThan(b1.saved10)
+  })
 })
