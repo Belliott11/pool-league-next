@@ -44,6 +44,39 @@ export function cameraOf(c: { time: number; track?: TrackPoint[]; frame?: { z: n
   return zoom >= 1.05 ? { track: [{ t: c.time, x: fr.x, y: typeof fr.y === "number" ? fr.y : 0.5 }], zoom } : null
 }
 
+// A clip shown behind a tall card (Season Wrapped, the night story) is a wide picture under a portrait window. "cover" fills the window and
+// throws away the sides, which is only safe when the follow camera is already in the picture and keeps the ball in the middle; any other clip
+// shows whole ("contain", over its own blurred picture), so the ball and the basket can never leave the screen (Adam, 2026-12-20, Season
+// Wrapped: "the camera doesn't do a good enough job of following the ball all the way into the basket the ball ends up going off screen").
+export const SOURCE_ASPECT = 16 / 9 // the recordings' shape, and so the cuts'
+export const CARD_ASPECT = 0.8 // a Wrapped card: about 360 wide by 450 tall
+const FOLLOW_SLACK = 0.5 // seconds the path may stop short of the logged moment
+const SEE_BEFORE = 2 // seconds of the approach that must stay in the window
+const KEEP_INSIDE = 0.8 // the ball stays inside this share of the half-window, so it is never at the edge
+
+/** True when the follow camera holds the ball inside a window of `aspect` (width over height) from the approach to the basket. The path
+ *  has to reach the logged moment, and at every saved point from SEE_BEFORE seconds before it the ball sits, in the cut's own picture
+ *  (the zoomed window; its width is 1/zoom of the recording's), within the middle of what the window shows. */
+export function ballStaysInView(c: { time: number; track?: TrackPoint[]; frame?: { z: number } }, aspect = CARD_ASPECT): boolean {
+  const f = followOf(c)
+  if (!f) return false
+  const last = f.track[f.track.length - 1]
+  if (last.t < c.time - FOLLOW_SLACK) return false
+  const half = Math.min(1, aspect / SOURCE_ASPECT) / 2
+  const camera = smooth(f.track)
+  for (const p of f.track) {
+    if (p.t < c.time - SEE_BEFORE) continue
+    const cam = atTime(camera, p.t)!
+    if (Math.abs(p.x - cam.x) * f.zoom > half * KEEP_INSIDE) return false
+  }
+  return true
+}
+
+/** How a clip fills a tall backdrop: "cover" only for a cut that has the follow camera in it and keeps the ball in the window. */
+export function backdropFit(c: { time: number; track?: TrackPoint[]; frame?: { z: number } }, followed: boolean, aspect = CARD_ASPECT): "cover" | "contain" {
+  return followed && ballStaysInView(c, aspect) ? "cover" : "contain"
+}
+
 // A short tag for a follow path and zoom, so a cut is made again when either changes.
 export function followTag(f: { track: TrackPoint[]; zoom: number }): string {
   let h = 0x811c9dc5
