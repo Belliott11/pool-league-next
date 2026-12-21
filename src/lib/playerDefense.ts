@@ -122,6 +122,17 @@ export function playerDefense(t: DefenseTable, id: string) {
 // those came against other defenders too; fitting everyone at once takes that out, so a defender who drew the best shooters, or whose
 // shooters were only good against weak defenders, is judged fairly. Points kept off per shot guarded (positive is good).
 export function adjustedDefense(gs: Game[]): Map<string, number> {
+  return adjustedFit(gs).def
+}
+
+// Both sides of that one fit. `shoot`: each shooter's points a shot over the league's for the shot's value, against average defenders.
+// `faced`: the average of the defenders' adjusted defense over the shots each shooter took (share-weighted), so how hard their guarding
+// was. `shots`: 2s and 3s each shooter took in the fit.
+export interface AdjustedFit { def: Map<string, number>; shoot: Map<string, number>; faced: Map<string, number>; shots: Map<string, number> }
+const fitKept = new WeakMap<Game[], AdjustedFit>()
+export function adjustedFit(gs: Game[]): AdjustedFit {
+  const have = fitKept.get(gs)
+  if (have) return have
   const rows: { cols: [string, number][]; y: number }[] = []
   const val = { 2: { n: 0, p: 0 }, 3: { n: 0, p: 0 } }
   for (const g of gs)
@@ -142,7 +153,7 @@ export function adjustedDefense(gs: Game[]): Map<string, number> {
       rows.push({ cols: [[`s|${e.scorerId}`, 1], ...guards.map((d) => [`d|${d}`, share] as [string, number])], y: ptsOf(e) - v.p / v.n })
     }
   const keys = [...new Set(rows.flatMap((r) => r.cols.map((c) => c[0])))].sort()
-  if (!keys.length) return new Map()
+  if (!keys.length) return { def: new Map(), shoot: new Map(), faced: new Map(), shots: new Map() }
   const at = new Map(keys.map((k, i) => [k, i]))
   const A = keys.map((_, i) => keys.map((__, j) => (i === j ? PRIOR_SHOTS : 0)))
   const b = keys.map(() => 0)
@@ -153,5 +164,18 @@ export function adjustedDefense(gs: Game[]): Map<string, number> {
       for (const [k2, w2] of r.cols) A[i][at.get(k2)!] += w * w2
     }
   const { x } = solve(A, b)
-  return new Map(keys.filter((k) => k.startsWith("d|")).map((k) => [k.slice(2), -x[at.get(k)!]]))
+  const def = new Map(keys.filter((k) => k.startsWith("d|")).map((k) => [k.slice(2), -x[at.get(k)!]]))
+  const shoot = new Map(keys.filter((k) => k.startsWith("s|")).map((k) => [k.slice(2), x[at.get(k)!]]))
+  const sum = new Map<string, { w: number; v: number; n: number }>()
+  for (const r of rows) {
+    const id = r.cols[0][0].slice(2)
+    const f = sum.get(id) ?? sum.set(id, { w: 0, v: 0, n: 0 }).get(id)!
+    f.n++
+    for (const [k, w] of r.cols.slice(1)) { f.w += w; f.v += w * (def.get(k.slice(2)) ?? 0) }
+  }
+  const faced = new Map([...sum].map(([id, f]) => [id, f.w ? f.v / f.w : 0]))
+  const shots = new Map([...sum].map(([id, f]) => [id, f.n]))
+  const out = { def, shoot, faced, shots }
+  fitKept.set(gs, out)
+  return out
 }

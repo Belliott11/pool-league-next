@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { defenseTable, playerDefense, PRIOR_SHOTS } from "@/lib/playerDefense"
+import { adjustedFit, defenseTable, playerDefense, PRIOR_SHOTS } from "@/lib/playerDefense"
 import type { Game, PooleanState, ScoringEvent } from "@/lib/types"
 
 let n = 0
@@ -40,5 +40,13 @@ describe("who stops whom", () => {
     expect(b2.adjusted10).toBeLessThan(0)
     // Leaning toward average: smaller than the plain comparison.
     expect(b1.adjusted10).toBeLessThan(b1.saved10)
+  })
+  it("gives the shooter's side of the same fit, and how tough the defenders they drew were", () => {
+    const f = adjustedFit([g])
+    // a1 went 4 of 8 at 2s, below the league's 5 of 9, so a little under average.
+    expect(f.shoot.get("a1")!).toBeLessThan(0)
+    expect(f.shots.get("a1")).toBe(8)
+    // Half of a1's shots were against b1 (good) and half against b2 (bad): faced is their average.
+    expect(f.faced.get("a1")!).toBeCloseTo((f.def.get("b1")! + f.def.get("b2")!) / 2, 10)
   })
 })

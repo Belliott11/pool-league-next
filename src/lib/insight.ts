@@ -161,6 +161,40 @@ export function marginBreakdown(state: PooleanState, only?: string): Breakdown {
   return out
 }
 
+// Did the better team win? (asked 2026-12-21, a view of What decided games.) Each game's margin without the shot-making part: the score
+// the shots, turnovers and rebounds would have given at average shooting. A game "went to shooting" when that expected margin and the
+// real one point to different winners. Each player's record, the record the expected margins give (a game within half a point counts
+// half a win), and the games won or lost to shooting.
+export interface GameCall { id: string; date: string; teamA: string[]; teamB: string[]; margin: number; expected: number; flipped: boolean }
+export interface LuckRow { id: string; games: number; wins: number; xWins: number; luckyWins: number; unluckyLosses: number }
+export interface BetterTeam { games: GameCall[]; flipped: number; rows: LuckRow[] }
+export const CLOSE_CALL = 0.5
+export function betterTeam(state: PooleanState): BetterTeam {
+  const expect = leagueYardstick(state)
+  const calls: GameCall[] = []
+  for (const g of games(state)) {
+    const p = partsOf(g, expect)
+    if (!p) continue
+    const expected = p.margin - p.parts.making
+    calls.push({ id: g.id, date: g.date, teamA: g.teamA, teamB: g.teamB, margin: p.margin, expected, flipped: Math.abs(expected) >= CLOSE_CALL && Math.sign(expected) !== Math.sign(p.margin) })
+  }
+  const by = new Map<string, LuckRow>()
+  for (const c of calls)
+    for (const [team, sign] of [[c.teamA, 1], [c.teamB, -1]] as const)
+      for (const id of team) {
+        const r = by.get(id) ?? by.set(id, { id, games: 0, wins: 0, xWins: 0, luckyWins: 0, unluckyLosses: 0 }).get(id)!
+        const won = c.margin * sign > 0
+        const x = c.expected * sign
+        r.games++
+        if (won) r.wins++
+        r.xWins += Math.abs(x) < CLOSE_CALL ? 0.5 : x > 0 ? 1 : 0
+        if (c.flipped && won) r.luckyWins++
+        if (c.flipped && !won) r.unluckyLosses++
+      }
+  const rows = [...by.values()].sort((a, b) => b.wins - b.xWins - (a.wins - a.xWins) || b.games - a.games)
+  return { games: calls.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)), flipped: calls.filter((c) => c.flipped).length, rows }
+}
+
 // 2. Shots created ------------------------------------------------------------------------------------------------
 export interface Creator {
   id: string

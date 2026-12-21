@@ -4,6 +4,7 @@ import { ShotVolumeCard } from "@/components/ShotVolume"
 import { GuardedShootingCard } from "@/components/GuardedShooting"
 import { ShotQualityCard } from "@/components/ShotQuality"
 import { ScoreSplitsCard } from "@/components/ScoreSplits"
+import { TripPaceCard } from "@/components/TripPace"
 import { ValueMapCard } from "@/components/ValueMap"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { MissMapCard } from "@/components/MissMap"
@@ -344,6 +345,7 @@ export function PlayerDetailPage({
               {k === "shooting" && <GuardedShootingCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ShotQualityCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ScoreSplitsCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "shooting" && <TripPaceCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ValueMapCard state={season} pid={pid} />}
               {k === "shooting" && <ThreeWorth state={state} pid={pid} />}
               {k === "shooting" && <MissMapCard state={state} pid={pid} />}

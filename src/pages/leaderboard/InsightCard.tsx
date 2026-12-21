@@ -2,7 +2,8 @@ import { Lightbulb } from "lucide-react"
 import { useMemo } from "react"
 import { ViewTabs } from "@/components/PanelGroup"
 import { Section } from "@/components/Section"
-import { FACTORS, FACTOR_HINT, FACTOR_LABEL, marginBreakdown, passBlame, shotsCreated, turnoverCost, type Breakdown } from "@/lib/insight"
+import { betterTeam, CLOSE_CALL, FACTORS, FACTOR_HINT, FACTOR_LABEL, marginBreakdown, passBlame, shotsCreated, turnoverCost, type Breakdown } from "@/lib/insight"
+import { formatDateDisplay } from "@/lib/format"
 import { PER } from "@/lib/per"
 import type { PooleanState } from "@/lib/types"
 import { DecidedPlayers } from "./PlayerTables"
@@ -49,7 +50,48 @@ function Decided({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (
       <FactorBars b={b} side="the winner's" />
       {b.games < EARLY && <Hint>Only {b.games} games so far, so one game can swing any of these.</Hint>}
       <DecidedPlayers state={state} onOpenPlayer={onOpenPlayer} />
+      <BetterTeam state={state} onOpenPlayer={onOpenPlayer} />
     </div>
+  )
+}
+
+// Did the better team win? (insight.ts betterTeam): each game's expected margin without shot making, the games shooting flipped, and each
+// player's record against the record the expected margins give.
+function BetterTeam({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (id: string) => void }) {
+  const b = useMemo(() => betterTeam(state), [state])
+  if (b.games.length === 0) return null
+  const name = (id: string) => state.players.find((p) => p.id === id)?.name ?? id
+  const team = (ids: string[]) => ids.map(name).join(", ")
+  const flips = b.games.filter((g) => g.flipped)
+  return (
+    <section className="flex flex-col gap-2">
+      <h4 className="text-sm font-semibold">Did the better team win?</h4>
+      <Hint>
+        Each game's margin without the shot-making part: what the shots, turnovers and rebounds would have given at average shooting. When
+        that and the real score point to different winners, shooting decided it. The better team on that count won {b.games.length - b.flipped} of{" "}
+        {b.games.length} games. Expected wins count a game within {CLOSE_CALL} of even as half a win.
+      </Hint>
+      {flips.length > 0 && (
+        <ul className="flex flex-col gap-1 text-sm">
+          {flips.map((g) => {
+            const [w, l] = g.margin > 0 ? [g.teamA, g.teamB] : [g.teamB, g.teamA]
+            return (
+              <li key={g.id}>
+                <span className="text-muted-foreground">{formatDateDisplay(g.date)}:</span> {team(w)} won by {Math.abs(g.margin)}, but the shots and possessions had{" "}
+                {team(l)} ahead by {Math.abs(g.expected).toFixed(1)}.
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <Grid
+        head={["Player", "Record", "Expected", "Won on shooting", "Lost on shooting", "Sample"]}
+        rows={b.rows.map((r) => ({
+          key: r.id,
+          cells: [<Who key="w" state={state} id={r.id} onOpenPlayer={onOpenPlayer} />, `${r.wins}-${r.games - r.wins}`, `${r.xWins}-${r.games - r.xWins}`, String(r.luckyWins), String(r.unluckyLosses), <TrustChip key="t" t={trustOf(r.games, "games")} />],
+        }))}
+      />
+    </section>
   )
 }
 

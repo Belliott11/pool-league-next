@@ -49,3 +49,16 @@ test("each player's points a game split into shot choice and shot making, which 
   expect(b.choice).toBeLessThan(0) // guarded long 2s are not
   expect(a.pps).toBeCloseTo(28 / 20)
 })
+
+test("shot choice by night: the first half of a player's nights against the second, the middle night of an odd count in neither", async () => {
+  const { MIN_HALF } = await import("@/lib/shotQuality")
+  const mk = (id: string, date: string, loc: Ev["shotLocation"], k: number) =>
+    ({ ...(game(id, Array.from({ length: k }, (_, j) => ({ id: `${id}e${j}`, scorerId: "a", points: 2, made: j % 2 === 0, assistId: null, contestLevel: "none", shotLocation: loc, videoTime: null }))) as object), date }) as never
+  const games = [mk("n1", "2026-08-01", far, MIN_HALF), mk("n2", "2026-08-02", near, 5), mk("n3", "2026-08-03", near, MIN_HALF + 12)]
+  const state = { players: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }], games } as unknown as PooleanState
+  const r = shotQuality(state).rows.find((x) => x.id === "a")!
+  expect(r.early).toMatchObject({ nights: 1, shots: MIN_HALF })
+  expect(r.late).toMatchObject({ nights: 1, shots: MIN_HALF + 12 })
+  // Close 2s are worth more than far ones here, so the later shots were better looks.
+  expect(r.late!.xpps).toBeGreaterThan(r.early!.xpps)
+})

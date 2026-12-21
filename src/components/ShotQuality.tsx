@@ -1,8 +1,8 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { CLOSE, LEAN, MIN_SHOTS, shotQuality, THIN } from "@/lib/shotQuality"
+import { CLOSE, LEAN, MIN_HALF, MIN_SHOTS, shotQuality, THIN } from "@/lib/shotQuality"
 import { signed } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { PooleanState } from "@/lib/types"
@@ -14,7 +14,9 @@ const tone = (n: number) => (n >= 0 ? "text-pos" : "text-neg")
 
 export function ShotQualityCard({ state, onOpenPlayer, highlight }: { state: PooleanState; onOpenPlayer?: (id: string) => void; highlight?: string }) {
   const q = useMemo(() => shotQuality(state), [state])
+  const [view, setView] = useState<"season" | "nights">("season")
   if (q.rows.length < 3) return null
+  const trend = q.rows.filter((r) => r.early && r.late).sort((a, b) => b.late!.xpps - b.early!.xpps - (a.late!.xpps - a.early!.xpps))
   const me = highlight ? q.rows.find((r) => r.id === highlight) : undefined
   return (
     <Card>
@@ -29,6 +31,15 @@ export function ShotQualityCard({ state, onOpenPlayer, highlight }: { state: Poo
         </>} />
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
+        <div className="flex gap-2" role="group" aria-label="View">
+          {(["season", "nights"] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+              className={cn("min-h-11 rounded-md border px-3 text-sm", view === v ? "border-foreground font-semibold" : "border-border text-muted-foreground")}>
+              {v === "season" ? "Season" : "By night"}
+            </button>
+          ))}
+        </div>
+        {view === "nights" ? <NightsView rows={trend} highlight={highlight} onOpenPlayer={onOpenPlayer} /> : <>
         {me && (
           <p>
             <span className="font-semibold">{me.name}</span>'s shots are worth {me.xpps.toFixed(2)} a shot to an average shooter, and they score{" "}
@@ -63,7 +74,53 @@ export function ShotQualityCard({ state, onOpenPlayer, highlight }: { state: Poo
             ))}
           </TableBody>
         </Table>
+        </>}
       </CardContent>
     </Card>
+  )
+}
+
+// Shot choice by night: each player's first half of filmed nights against the second, the expected points a shot of the shots they took.
+function NightsView({ rows, highlight, onOpenPlayer }: { rows: ReturnType<typeof shotQuality>["rows"]; highlight?: string; onOpenPlayer?: (id: string) => void }) {
+  const me = highlight ? rows.find((r) => r.id === highlight) : undefined
+  return (
+    <>
+      <Hint className="text-sm" text={<>
+        Are they taking better shots lately? Each player's filmed nights split in two, earlier against later (the middle night of an odd
+        count in neither), and what an average shooter would score on the shots they took in each. Up means better looks. Each half needs{" "}
+        {MIN_HALF} shots.
+      </>} />
+      {rows.length === 0 && <p className="text-muted-foreground">Needs two filmed nights with {MIN_HALF}+ shots each for someone. It fills in as nights are added.</p>}
+      {me && me.early && me.late && (
+        <p>
+          <span className="font-semibold">{me.name}</span>'s shots were worth {me.early.xpps.toFixed(2)} a shot in their earlier nights and{" "}
+          {me.late.xpps.toFixed(2)} lately: <span className={cn("font-semibold", tone(me.late.xpps - me.early.xpps))}>{signed(me.late.xpps - me.early.xpps, 2)}</span>.
+        </p>
+      )}
+      {rows.length > 0 && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Player</TableHead>
+              <TableHead className="text-right">Earlier</TableHead>
+              <TableHead className="text-right">Later</TableHead>
+              <TableHead className="text-right">Change</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((r) => (
+              <TableRow key={r.id} className={cn(r.id === highlight && "bg-muted/60")}>
+                <TableCell>
+                  <button type="button" className="text-left font-medium hover:underline" onClick={() => onOpenPlayer?.(r.id)}>{r.name}</button>
+                </TableCell>
+                <TableCell className="text-right tabular-nums">{r.early!.xpps.toFixed(2)}<span className="block text-xs text-muted-foreground">{r.early!.nights} {r.early!.nights === 1 ? "night" : "nights"}, {r.early!.shots} shots</span></TableCell>
+                <TableCell className="text-right tabular-nums">{r.late!.xpps.toFixed(2)}<span className="block text-xs text-muted-foreground">{r.late!.nights} {r.late!.nights === 1 ? "night" : "nights"}, {r.late!.shots} shots</span></TableCell>
+                <TableCell className={cn("text-right tabular-nums font-semibold", tone(r.late!.xpps - r.early!.xpps))}>{signed(r.late!.xpps - r.early!.xpps, 2)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </>
   )
 }

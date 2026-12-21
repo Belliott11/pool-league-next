@@ -1,5 +1,5 @@
 import { describe, expect, it, afterAll } from "vitest"
-import { FACTORS, marginBreakdown, passBlame, shotsCreated, shotZone, targetOf, turnoverCost, winChance, winProbAdded, yardstick } from "@/lib/insight"
+import { betterTeam, FACTORS, marginBreakdown, passBlame, shotsCreated, shotZone, targetOf, turnoverCost, winChance, winProbAdded, yardstick } from "@/lib/insight"
 import { DEFAULT_TRIPS } from "@/lib/per"
 import type { Game, PooleanState, ScoringEvent } from "@/lib/types"
 import { DEFAULT_FILTERS, setFilters } from "@/lib/filters"
@@ -197,5 +197,18 @@ describe("race to the target", () => {
     expect(targetOf(g({ liveTarget: 16 }))).toBeNull() // never got there
     expect(targetOf(g({ liveTarget: 4, stoppedEarly: true }))).toBeNull()
     expect(targetOf(g({}))).toBeNull()
+  })
+})
+
+describe("did the better team win?", () => {
+  const b = betterTeam(state)
+  it("takes shot making out of the margin and counts each player's expected record", () => {
+    const p = marginBreakdown(state)
+    expect(b.games).toHaveLength(1)
+    expect(b.games[0].margin).toBe(4)
+    expect(b.games[0].expected).toBeCloseTo(4 - p.edge.making, 6)
+    const a1 = b.rows.find((r) => r.id === "a1")!
+    expect(a1.wins).toBe(1)
+    expect(a1.luckyWins + a1.unluckyLosses).toBe(b.games[0].flipped ? 1 : 0)
   })
 })

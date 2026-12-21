@@ -1,3 +1,5 @@
+import { countsForBeatRate } from "@/lib/beatRate"
+import { adjustedFit } from "@/lib/playerDefense"
 import { qualifyingGamesForPlayer } from "@/lib/stats"
 import type { PooleanState, ScoringEvent } from "@/lib/types"
 
@@ -14,7 +16,11 @@ export const OPEN_LEVELS: readonly string[] = ["none", "light", "beat"]
 export const GUARDED_LEVELS: readonly string[] = ["medium", "heavy"]
 
 export interface Side { shots: number; points: number; pps: number }
-export interface GuardedRow { id: string; name: string; open: Side; guarded: Side; change: number; leaned: number; thin: boolean }
+// Adjusted shooting (asked 2026-12-21): the shooter's side of Who stops whom's adjusted defense fit, every 2 and 3 with the shooter and
+// each defender fitted together. `adjusted` is points a shot over the league's for the shot's value against average defenders; `faced`
+// is how many points a shot the defenders they drew keep off on average (higher is tougher guarding). The fit counts the same games as
+// Who stops whom (balanced teams, every player's games), not each player's outlier-filtered games.
+export interface GuardedRow { id: string; name: string; open: Side; guarded: Side; change: number; leaned: number; thin: boolean; adjusted: number | null; faced: number | null }
 export interface GuardedShooting { rows: GuardedRow[]; league: { open: Side; guarded: Side } }
 
 const side = (shots: ScoringEvent[]): Side => {
@@ -35,6 +41,7 @@ export function guardedShooting(state: PooleanState): GuardedShooting {
     return { p, open: side(open), guarded: side(guarded) }
   })
   const league = { open: side(all.open), guarded: side(all.guarded) }
+  const fit = adjustedFit(state.games.filter(countsForBeatRate))
   const rows = per
     .filter((r) => r.open.shots >= MIN_SIDE && r.guarded.shots >= MIN_SIDE)
     .map((r) => ({
@@ -45,6 +52,8 @@ export function guardedShooting(state: PooleanState): GuardedShooting {
       change: r.guarded.pps - r.open.pps,
       leaned: (r.guarded.points + LEAN * league.guarded.pps) / (r.guarded.shots + LEAN),
       thin: r.guarded.shots < THIN,
+      adjusted: fit.shoot.get(r.p.id) ?? null,
+      faced: fit.faced.get(r.p.id) ?? null,
     }))
     .sort((a, b) => b.leaned - a.leaned)
   return { rows, league }

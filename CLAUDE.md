@@ -1465,3 +1465,23 @@ Asked "are there any other stats like this to add", then "do all but make sure n
   whose players had more of it in earlier games won (`MIN_CALLS` 5). The Leaderboard's note adds the settle line once `NOTE_PLAYERS` (8)
   players can be checked (`settleLine`). Uses `addGame`/`boxValue`, pulled out of rankBoard.ts so both count the same way. On 2026-12-20
   only 5 players had 4+ even filmed games and 1 game could be called, so it mostly says too few. All three are in the shared copy.
+
+## Quick or patient trips, adjusted shooting, did the better team win, shot choice by night (2026-12-21)
+
+Asked "any more stats to add", then "All" of four pitched (each checked against what the site already had: shot creation, consistency, pace
+and pass quality were already answered).
+- Quick or patient trips (`src/lib/tripPace.ts`, `TripPaceCard` in `src/components/TripPace.tsx`, on the Stats page's and the Player page's
+  Shooting tabs after Shooting by the score): every 2 and 3 by the seconds of video since its team got the ball (a make, a miss the other
+  team got, or a live-ball turnover), quick under `QUICK` 6, long from `LONG` 15. Second chances after an offensive rebound, the first trip
+  and gaps over `BREAK` 60 are left out; only games with every shot timed. Also "Given back": the other team's quick points right after a
+  player's miss or turnover, per time. Ranked by long trips leaned by `LEAN` 5; `MIN_SHOTS` 10, italics under `THIN` 25. On 2026-12-21 (even
+  games): the league 0.78 a shot quick, 0.91 in between, 0.38 long.
+- Adjusted shooting (a column of Scoring when guarded): `adjustedFit` in playerDefense.ts is the one fit behind adjusted defense, now with
+  the shooter's side (`shoot`, points a shot over the league's for a 2 or 3 against average defenders) and `faced` (the defenders they drew,
+  share-weighted). On 2026-12-21: Evan +0.14, Ben +0.08, Adam +0.06 ... Ian -0.33 (who drew the easiest defenders).
+- Did the better team win? (`betterTeam` in insight.ts, a section of What decided games): each game's margin less its shot-making part, a
+  game flipped when that and the score name different winners (`CLOSE_CALL` 0.5), and each player's record against the expected record,
+  wins and losses to shooting. On 2026-12-21: 1 of 6 even games flipped (August 16, Adam and Alex won by 11 with worse shots).
+- Shot choice by night (a "By night" view of Shot choice and shot making, `early`/`late` on its rows): each player's filmed nights split in
+  half, the expected points a shot of their shots in each, `MIN_HALF` 8 shots a half.
+All four are in the shared copy for Poolean (`tripPace` in FILES; the answers include `tripPace` and `decided.better`).

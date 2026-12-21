@@ -43,6 +43,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { lineupLab } = await import("@/lib/lineupLab")
   const { netRating, holdOut } = await import("@/lib/netRating")
   const { statSignal } = await import("@/lib/statSignal")
+  const { tripPace } = await import("@/lib/tripPace")
   const bt = await import("@/lib/bets")
   const stm = await import("@/lib/seasonTeams")
   const to = await import("@/lib/titleOdds")
@@ -175,6 +176,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     // Lineup lab: pairs and trios per trip, at the card's minimum and at 1 game.
     netRating: { fit: netRating(state), any: netRating(state, 1), holdOut: holdOut(state) },
     statSignal: statSignal(state),
+    tripPace: tripPace(state),
     lineupLab: { pairs: lineupLab(state, 2), trios: lineupLab(state, 3), any: lineupLab(state, 2, 1).rows.slice(0, 20) },
     trios: { board: trioBoard(leagueResults(state)), any: trioBoard(leagueResults(state), 1).slice(0, 20) },
     // Replay the game: every game's shots in order with the score after each.
@@ -298,7 +300,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
       form: currentForm(state),
       improving: improving(state),
       reads: advancedReads(state),
-      decided: { margin: ins.marginBreakdown(state), players: ins.playerBreakdowns(state), cost: ins.turnoverCost(state), created: ins.shotsCreated(state), blame: ins.passBlame(state) },
+      decided: { margin: ins.marginBreakdown(state), players: ins.playerBreakdowns(state), cost: ins.turnoverCost(state), created: ins.shotsCreated(state), blame: ins.passBlame(state), better: ins.betterTeam(state) },
     },
   }
   fs.writeFileSync(path.join(fixtures, "shared-stats-expected.json"), JSON.stringify(out, null, 1) + "\n")

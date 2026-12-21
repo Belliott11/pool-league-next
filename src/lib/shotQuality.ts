@@ -16,7 +16,12 @@ export const THIN = 40 // fewer shots than this is an early read (italics)
 type Shot = Pick<ScoringEvent, "points" | "contestLevel" | "shotLocation"> & { shotType?: string | null }
 
 export interface Rates { value: Record<string, number>; band: Record<string, number>; cell: Record<string, number> }
-export interface QualityRow { id: string; name: string; games: number; shots: number; points: number; pps: number; xpps: number; choice: number; making: number; thin: boolean }
+// Shot choice by night (asked 2026-12-21): each player's filmed nights in order, the first half against the second half (the middle night
+// of an odd count in neither), and the expected points a shot of the shots they took in each. Up means better shots lately. Each half needs
+// MIN_HALF shots, else null.
+export const MIN_HALF = 8
+export interface Half { nights: number; shots: number; xpps: number }
+export interface QualityRow { id: string; name: string; games: number; shots: number; points: number; pps: number; xpps: number; choice: number; making: number; thin: boolean; early: Half | null; late: Half | null }
 export interface ShotQuality { rows: QualityRow[]; league: { shots: number; points: number; pps: number }; rates: Rates }
 
 const isShot = (e: ScoringEvent) => e.points === 2 || e.points === 3
@@ -56,7 +61,11 @@ export function shotValue(q: Pick<ShotQuality, "rates">, e: Shot): number {
 export function shotQuality(state: PooleanState): ShotQuality {
   const per = state.players.map((p) => {
     const games = qualifyingGamesForPlayer(state, p.id)
-    return { p, games: games.length, worth: normalGames(games), shots: games.flatMap((g) => g.scoringEvents.filter((e) => e.scorerId === p.id && isShot(e))) }
+    const mine = (g: (typeof games)[number]) => g.scoringEvents.filter((e) => e.scorerId === p.id && isShot(e))
+    const nights = [...new Set(games.map((g) => g.date))].sort()
+    const half = Math.floor(nights.length / 2)
+    const of = (ds: string[]) => ({ nights: ds.length, shots: games.filter((g) => ds.includes(g.date)).flatMap(mine) })
+    return { p, games: games.length, worth: normalGames(games), shots: games.flatMap(mine), halves: half ? [of(nights.slice(0, half)), of(nights.slice(nights.length - half))] : null }
   })
   const all = per.flatMap((r) => r.shots)
   const points = all.reduce((n, e) => n + made(e), 0)
@@ -64,9 +73,11 @@ export function shotQuality(state: PooleanState): ShotQuality {
   const q = { rates: fitRates(all) }
   const rows = per
     .filter((r) => r.shots.length >= MIN_SHOTS && r.games > 0)
-    .map(({ p, games, worth, shots }) => {
+    .map(({ p, games, worth, shots, halves }) => {
       const pts = shots.reduce((n, e) => n + made(e), 0)
       const x = shots.reduce((n, e) => n + shotValue(q, e), 0)
+      const halfOf = (h: { nights: number; shots: ScoringEvent[] } | undefined): Half | null =>
+        h && h.shots.length >= MIN_HALF ? { nights: h.nights, shots: h.shots.length, xpps: h.shots.reduce((n, e) => n + shotValue(q, e), 0) / h.shots.length } : null
       return {
         id: p.id, name: p.name, games, shots: shots.length, points: pts,
         pps: pts / shots.length, xpps: x / shots.length,
@@ -74,6 +85,8 @@ export function shotQuality(state: PooleanState): ShotQuality {
         choice: (x - shots.length * league.pps) / worth,
         making: (pts - x) / worth,
         thin: shots.length < THIN,
+        early: halfOf(halves?.[0]),
+        late: halfOf(halves?.[1]),
       }
     })
     .sort((a, b) => b.choice + b.making - (a.choice + a.making))
