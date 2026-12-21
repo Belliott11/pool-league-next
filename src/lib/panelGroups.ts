@@ -15,7 +15,9 @@ export interface GroupDef {
 // Player page panels left out because a newer card answers the same question: "Who makes <name> better" (Teammates.tsx) shows each
 // teammate's lift, the passes between them and their record together, leaned for small samples (2026-11-28).
 export const PLAYER_DROP = new Set(["Teammate Synergy (With/Without)"])
-export const LEADERBOARD_DROP = new Set(["Season Timeline", "Self-Inflicted vs. Forced Turnover Rate"])
+// "Defender-Quality-Adjusted Offense" dropped 2026-12-21: Scoring when guarded's Adjusted column answers it from one fit of every shooter and
+// defender, not contested make rates against the defenders' average.
+export const LEADERBOARD_DROP = new Set(["Season Timeline", "Self-Inflicted vs. Forced Turnover Rate", "Defender-Quality-Adjusted Offense"])
 
 export const LEADERBOARD_GROUPS: GroupDef[] = [
   { id: "recaps", title: "Recaps", home: "media", members: [["Season Recap", "Season"], ["Party Recap", "Party night"], ["Upset Tracker", "Upsets"]] },
@@ -26,7 +28,7 @@ export const LEADERBOARD_GROUPS: GroupDef[] = [
   { id: "rebounding", title: "Rebounding", home: "rebounding", members: [["Opportunity-Adjusted Rebounding", "Per chance"], ["Rebound Battle Record", "Record"], ["Rebound Battle Head-to-Head", "Head to head"]] },
   { id: "grids", title: "Matchups and teammates", home: "matchups", members: [["Teammate Lift Matrix", "Teammate lift"], ["Teammate Context", "Context"], ["Head-to-Head Matchup Grid", "Scorer vs defender"]] },
   { id: "shot-mix", title: "Shot mix", home: "shooting", members: [["Shot Distance", "Distance"], ["Shot Type Efficiency", "Shot types"], ["Shot Types: Open vs. Contested", "Open or guarded"], ["Wide-Open Shooting", "Wide open"], ["Deep Shot Check", "Deep shots"], ["Is the Move Working?", "The move"]] },
-  { id: "shooting-trends", title: "Shooting trends", home: "shooting", members: [["Shot-Making Added (xPTS)", "Shot-making"], ["TS% by Shot Distance", "TS by distance"], ["League Shot Heatmap", "Heatmap"], ["Defender-Quality-Adjusted Offense", "Vs defender quality"], ["League TS% Over Time", "TS over time"], ["Shot-Making Added, Cumulative Over the Season", "Shot-making over time"], ["Shooting & Wins by Direction", "By direction"]] },
+  { id: "shooting-trends", title: "Shooting trends", home: "shooting", members: [["Shot-Making Added (xPTS)", "Shot-making"], ["TS% by Shot Distance", "TS by distance"], ["League Shot Heatmap", "Heatmap"], ["League TS% Over Time", "TS over time"], ["Shot-Making Added, Cumulative Over the Season", "Shot-making over time"], ["Shooting & Wins by Direction", "By direction"]] },
   { id: "shape", title: "Player shape", home: "comparison", members: [["Two-Way Quadrant", "Offense vs defense"], ["Stat Strengths", "Strengths"], ["Volume vs. Efficiency", "Volume vs efficiency"], ["Consistency", "Consistency"]] },
   { id: "season", title: "Over the season", home: "comparison", members: [["Two-Way/G Rank Over the Season", "Rank"], ["Power Ranking vs. Performance", "Power vs play"], ["Closed Seasons in This App (League)", "Closed seasons"]] },
   { id: "turnovers", title: "Turnovers", home: "passing", members: [["TOV Recomputed", "TOV%"], ["Turnover Type Breakdown", "Types"], ["Forced Turnover Credit", "Forced credit"], ["Self-Creation Full Accounting", "Self-creation"], ["Turnover Type Mix", "Mix"], ["Turnover Type vs. Shot Type", "Vs shot type"], ["Turnover Type Over Time", "Over time"], ["Out-of-Bounds Misses", "Out of bounds"]] },
