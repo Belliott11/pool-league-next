@@ -1485,3 +1485,25 @@ and pass quality were already answered).
 - Shot choice by night (a "By night" view of Shot choice and shot making, `early`/`late` on its rows): each player's filmed nights split in
   half, the expected points a shot of their shots in each, `MIN_HALF` 8 shots a half.
 All four are in the shared copy for Poolean (`tripPace` in FILES; the answers include `tripPace` and `decided.better`).
+
+## Six pictures: trip flow, player shape, passing web, every game at a glance, summer calendar, bounce-back (2026-12-21)
+
+Asked "any other stats or ways to visualize data", then "All" of six pitched.
+- Where a trip goes (`src/lib/tripFlow.ts`, `TripFlowCard` in `src/components/TripFlow.tsx`, Stats and Player Winning tabs after What decided
+  games and Net rating): a flow chart from every trip's first ending (a 2, a 3, a live-ball turnover) to what the shot did (made, kept,
+  the defense's ball, out of bounds) and what a kept miss led to. `orderedActions` (video order when every shot and turnover is timed, else
+  the shot log's order) is shared with bounce-back. A player's version is the trips they ended first. On 2026-12-21: 238 trips, 0.63 a
+  trip, 24% made on the first shot, 28% turnovers, 16% missed out of bounds (25 of 72 3s).
+- Player shape (`src/lib/playerShape.ts`, `PlayerShapeCard` in `src/components/PlayerShape.tsx`): the eight "Plays like" traits as a radar,
+  the league as the dashed ring, on the Player page's Overview after the scouting card, and on Settle it with both players (the page syncs the
+  classic layer from App's toggles, passed through GamesPage, since the traits read it).
+- Passing web (`src/lib/passWeb.ts`, `PassingWebCard` in `src/components/PassingWeb.tsx`, Stats and Player Passing tabs): every assisted make
+  as a line passer to scorer, thicker for more, tap a name for only theirs. A picture of the classic Passing Chemistry grid.
+- Every game at a glance (`src/lib/nightGlance.ts`, `NightGlance` in `src/components/NightGlance.tsx`, the night recap above Results): each
+  game's win-chance line from `timelineOf`, small and side by side, with the comeback or lead changes.
+- A player's summer (`src/lib/summerCalendar.ts`, `SummerCalendarCard`, Player History tab after milestones): a tile per league night, the
+  record that night, the grade on filmed nights, dashed when missed; every result counts whatever the filters.
+- Bounce-back (`src/lib/bounceBack.ts`, `BounceBackCard`, a view beside Do players tire? and Ring rust, and on the Player History tab): the
+  player's own next shot after a miss or turnover against their usual, leaning by `LEAN` 8, and how often a mistake follows a mistake. On
+  2026-12-21 the league scored 0.75 a shot after a mistake against 0.76 overall: no carry-over.
+All six libs are in the shared copy for Poolean.

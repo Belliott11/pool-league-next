@@ -1,3 +1,4 @@
+import type { Toggles } from "@/lib/toggles"
 import { Suspense, type ReactNode } from "react"
 import { lazyPage } from "@/lib/lazyPage"
 import { Award, BookOpen, Newspaper, Calculator, CalendarDays, Crown, Dices, History, Radio, Shield, Swords, Trophy } from "lucide-react"
@@ -60,8 +61,10 @@ export function GamesPage({
   go,
   goBack,
   openRequest,
+  toggles,
 }: {
   state: PooleanState
+  toggles?: Toggles
   pastSeasons?: boolean
   update: Update
   onOpenPlayer: (id: string) => void
@@ -91,7 +94,7 @@ export function GamesPage({
   }
 
   if (kind === "h2h") {
-    return <Lazy><HeadToHeadPage state={state} ids={arg} onBack={goBack} onOpenGame={open} onOpenPlayer={onOpenPlayer} onPick={(ids) => go("h2h:" + ids, true)} /></Lazy>
+    return <Lazy><HeadToHeadPage state={state} toggles={toggles} ids={arg} onBack={goBack} onOpenGame={open} onOpenPlayer={onOpenPlayer} onPick={(ids) => go("h2h:" + ids, true)} /></Lazy>
   }
 
   if (kind === "dream") {

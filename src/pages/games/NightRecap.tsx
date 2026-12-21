@@ -26,6 +26,7 @@ import { usePublishedNight } from "@/lib/published"
 import type { Update } from "@/lib/store"
 import { NightReelButton } from "@/components/ReelButton"
 import { NightGrades } from "@/components/NightGrades"
+import { NightGlance } from "@/components/NightGlance"
 import { trialOn } from "@/lib/ruleTrials"
 import { playerName } from "@/lib/players"
 import { shareNightCard, shareNightStory } from "@/lib/shareCard"
@@ -229,6 +230,8 @@ export function NightRecap({ state, update, onBack, onOpenGame, onStatEntry, onO
           <DramaList state={state} onOpenGame={onOpenGame} date={date} limit={1} names={(g) => `${names(g.teamA)} against ${names(g.teamB)}`} />
         </section>
       )}
+
+      <NightGlance state={state} ids={s.games.map((g) => g.id)} onOpenGame={onOpenGame} />
 
       <section className="flex flex-col gap-2" aria-label="Results">
         <h3 className="font-display text-lg font-bold">Results</h3>

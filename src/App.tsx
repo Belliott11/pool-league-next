@@ -532,6 +532,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
           <GamesPage
             state={shown}
             pastSeasons={toggles.pastSeasons}
+            toggles={toggles}
             update={update}
             sub={view.tab === "games" ? view.sub : ""}
             go={setSub}

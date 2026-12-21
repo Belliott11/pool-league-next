@@ -12,6 +12,9 @@ import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import type { Game, PooleanState } from "@/lib/types"
 import { HeadToHeadCard } from "./HeadToHeadCard"
+import { PlayerShapeCard } from "@/components/PlayerShape"
+import { syncLegacyFor } from "@/lib/legacy"
+import type { Toggles } from "@/lib/toggles"
 
 // "Settle it" at #/games/h2h/<a>,<b> (from the Games home, search, or "Ben vs Zach" in search): two players for an argument. Their record
 // over every result, the stats side by side with who each one favors (src/lib/debate.ts), their best games against each other, and the
@@ -60,14 +63,18 @@ export function HeadToHeadPage({
   onOpenGame,
   onOpenPlayer,
   onPick,
+  toggles,
 }: {
   state: PooleanState
+  toggles?: Toggles
   ids: string
   onBack: () => void
   onOpenGame: (g: Game) => void
   onOpenPlayer: (id: string) => void
   onPick?: (ids: string) => void
 }) {
+  // The shapes read the classic layer, which only the Stats and Player pages sync otherwise.
+  if (toggles) syncLegacyFor(state, toggles)
   const known = (id?: string) => !!id && state.players.some((p) => p.id === id)
   const fallback = useMemo(() => mostMetPair(state), [state])
   const [ga, gb] = ids ? ids.split(",") : (fallback ?? ["", ""])
@@ -179,6 +186,8 @@ export function HeadToHeadPage({
               </Button>
             </CardContent>
           </Card>
+
+          {toggles && <PlayerShapeCard state={state} pid={a} other={b} />}
 
           {best.length > 0 && (
             <Card>

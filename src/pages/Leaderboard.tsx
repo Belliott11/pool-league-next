@@ -37,6 +37,9 @@ import { GuardedShootingCard } from "@/components/GuardedShooting"
 import { ShotQualityCard } from "@/components/ShotQuality"
 import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { TripPaceCard } from "@/components/TripPace"
+import { TripFlowCard } from "@/components/TripFlow"
+import { PassingWebCard } from "@/components/PassingWeb"
+import { BounceBackCard } from "@/components/BounceBack"
 import { PointsAddedCard } from "@/components/PointsAdded"
 import { WinChancePlaysCard } from "@/components/WinChancePlays"
 import { FormRatingCard } from "@/components/FormRating"
@@ -153,10 +156,12 @@ export function LeaderboardPage({
         {k === "shooting" && <MissMapCard state={state} />}
         {k === "passing" && <PassingInsightCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <TurnoverKindsCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "passing" && <PassingWebCard state={season} />}
         {k === "winning" && <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <WinChancePlaysCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <NetRatingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <DecidedCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "winning" && <TripFlowCard state={season} />}
         {k === "matchups" && (
           <ViewTabs
             tabs={[
@@ -180,6 +185,7 @@ export function LeaderboardPage({
             tabs={[
               { value: "tire", label: "Do players tire?", node: <FatigueCard state={state} onOpenPlayer={onOpenPlayer} /> },
               { value: "rust", label: "Ring rust", node: <RingRustCard state={state} onOpenPlayer={onOpenPlayer} /> },
+              { value: "bounce", label: "Bounce-back", node: <BounceBackCard state={season} onOpenPlayer={onOpenPlayer} /> },
             ]}
           />
         )}

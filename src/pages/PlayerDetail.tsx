@@ -5,6 +5,11 @@ import { GuardedShootingCard } from "@/components/GuardedShooting"
 import { ShotQualityCard } from "@/components/ShotQuality"
 import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { TripPaceCard } from "@/components/TripPace"
+import { TripFlowCard } from "@/components/TripFlow"
+import { PassingWebCard } from "@/components/PassingWeb"
+import { BounceBackCard } from "@/components/BounceBack"
+import { PlayerShapeCard } from "@/components/PlayerShape"
+import { SummerCalendarCard } from "@/components/SummerCalendar"
 import { ValueMapCard } from "@/components/ValueMap"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { MissMapCard } from "@/components/MissMap"
@@ -331,6 +336,7 @@ export function PlayerDetailPage({
             <PlayerCompare key={pid} state={season} pid={pid} />
             <Panels section="overview" pid={pid} version={version} />
             <ScoutingCard state={season} pid={pid} update={update} />
+            <PlayerShapeCard state={season} pid={pid} />
             <PlayerYearOverYear state={state} pid={pid} />
           </>
         )}
@@ -352,8 +358,10 @@ export function PlayerDetailPage({
               {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
               {k === "defense" && <PlayerDefense state={season} pid={pid} />}
               {k === "passing" && <TurnoverKindsCard state={season} pid={pid} />}
+              {k === "passing" && <PassingWebCard key={pid} state={season} pid={pid} />}
               {k === "winning" && <PlayerPointsAdded state={season} pid={pid} />}
               {k === "winning" && <NetRatingCard state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "winning" && <TripFlowCard state={season} pid={pid} />}
               {k === "winning" && <PlayerInsight state={season} pid={pid} />}
               {k === "matchups" && <PlayerTeammates state={season} pid={pid} />}
               {k === "matchups" && <TriosCard state={state} pid={pid} onOpenPlayer={onChangePlayer} />}
@@ -362,8 +370,10 @@ export function PlayerDetailPage({
               {k === "trends" && (
                 <>
                   <PlayerMilestones key={pid} state={state} pid={pid} />
+                  <SummerCalendarCard key={`cal-${pid}`} state={state} pid={pid} />
                   <PlayerFormCard state={season} pid={pid} />
                   <PlayerFatigue state={season} pid={pid} />
+                  <BounceBackCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />
                   <PlayerReviews state={state} pid={pid} />
                   <PlayerGameFlow state={season} pid={pid} />
                   <PlayerOldSite state={state} pid={pid} />
