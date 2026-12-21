@@ -39,6 +39,9 @@ import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { TripPaceCard } from "@/components/TripPace"
 import { TripFlowCard } from "@/components/TripFlow"
 import { PassingWebCard } from "@/components/PassingWeb"
+import { WinRaceCard } from "@/components/WinRace"
+import { PointsRecipeCard } from "@/components/PointsRecipe"
+import { PartnerGridCard } from "@/components/PartnerGrid"
 import { BounceBackCard } from "@/components/BounceBack"
 import { PointsAddedCard } from "@/components/PointsAdded"
 import { WinChancePlaysCard } from "@/components/WinChancePlays"
@@ -152,6 +155,7 @@ export function LeaderboardPage({
         {k === "shooting" && <ShotQualityCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ScoreSplitsCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <TripPaceCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "shooting" && <PointsRecipeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <MissMapCard state={state} />}
         {k === "passing" && <PassingInsightCard state={season} onOpenPlayer={onOpenPlayer} />}
@@ -169,6 +173,7 @@ export function LeaderboardPage({
               { value: "schedule", label: "Strength of schedule", node: <ScheduleCard state={state} onOpenPlayer={onOpenPlayer} /> },
               { value: "trios", label: "Best trios", node: <TriosCard state={state} onOpenPlayer={onOpenPlayer} /> },
               { value: "lab", label: "Lineup lab", node: <LineupLabCard state={season} onOpenPlayer={onOpenPlayer} /> },
+              { value: "partners", label: "Partner grid", node: <PartnerGridCard state={state} /> },
             ]}
           />
         )}
@@ -190,6 +195,7 @@ export function LeaderboardPage({
           />
         )}
         {k === "comparison" && <WeatherCard state={state} />}
+        {k === "media" && <WinRaceCard state={state} />}
         {k === "comparison" && <RuleChangeCard state={state} />}
         {k === "style" && <OddsScoreCard state={state} />}
         {k === "style" && <CalibrationCard state={state} />}

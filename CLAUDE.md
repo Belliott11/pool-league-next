@@ -1507,3 +1507,20 @@ Asked "any other stats or ways to visualize data", then "All" of six pitched.
   player's own next shot after a miss or turnover against their usual, leaning by `LEAN` 8, and how often a mistake follows a mistake. On
   2026-12-21 the league scored 0.75 a shot after a mistake against 0.76 overall: no carry-over.
 All six libs are in the shared copy for Poolean.
+
+## Summer race, points recipe, partner grid (2026-12-21)
+
+Asked "plan and make more of these fun charts while I sleep". Pitched four; "when they score" (early, middle or late in a game) was dropped
+because Shooting by the score already splits late in games.
+- The summer race (`src/lib/winRace.ts`, `WinRaceCard` in `src/components/WinRace.tsx`, Stats History tab and Player History tab after the
+  summer calendar): each player's wins added up night by night through a summer, the five ahead in colour, "Over .500" for wins less losses,
+  `nightsInFront` for nights in the lead. Every result counts whatever the filters; `MIN_GAMES` 5. On 2026-12-21: Ben 33, Adam 27, Zach 17;
+  Ben led after all 10 nights on wins, 6 of 10 on over .500 (Viraj 5).
+- Points recipe (`src/lib/pointsRecipe.ts`, `PointsRecipeCard`, Stats and Player Shooting tabs after Quick or patient trips): a normal-length
+  game's points split into 2s and 3s on their own or off a pass, and free throws, one bar a player. `MIN_GAMES` 3, filmed games under the
+  Filters. On 2026-12-21 (even games) 48% of league points came without a pass; Evan 6.9 a game (64% off passes), Adam 41% from assisted 3s.
+- Partner grid (`src/lib/partnerGrid.ts`, `PartnerGridCard`, a view in the Stats Matchups block and on the Player Matchups tab): every pair of
+  regulars' record on the same team, coloured by the win rate leaned to even by `LEAN` 5 (as lineups.ts), plain under `MIN_PAIR` 3, players
+  with `MIN_PLAYER` 8 results (at most 12). Uneven games only when the Filters include them. The player's row and column are outlined, never
+  faded. On 2026-12-21: Ben and Evan 7-0, Ben and Lukas 7-1, Adam and Zach 2-11.
+All three are in the shared copy for Poolean.

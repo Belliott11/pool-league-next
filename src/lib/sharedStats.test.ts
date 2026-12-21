@@ -47,6 +47,9 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { tripFlow } = await import("@/lib/tripFlow")
   const { passWeb } = await import("@/lib/passWeb")
   const { bounceBack } = await import("@/lib/bounceBack")
+  const { winRace } = await import("@/lib/winRace")
+  const { pointsRecipe } = await import("@/lib/pointsRecipe")
+  const { partnerGrid } = await import("@/lib/partnerGrid")
   const bt = await import("@/lib/bets")
   const stm = await import("@/lib/seasonTeams")
   const to = await import("@/lib/titleOdds")
@@ -183,6 +186,9 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     tripFlow: tripFlow(state),
     passWeb: passWeb(state),
     bounceBack: bounceBack(state),
+    winRace: winRace(state),
+    pointsRecipe: pointsRecipe(state),
+    partnerGrid: (({ ids, cells }) => ({ ids, cells: [...cells].sort(([a], [b]) => a.localeCompare(b)) }))(partnerGrid(state)),
     lineupLab: { pairs: lineupLab(state, 2), trios: lineupLab(state, 3), any: lineupLab(state, 2, 1).rows.slice(0, 20) },
     trios: { board: trioBoard(leagueResults(state)), any: trioBoard(leagueResults(state), 1).slice(0, 20) },
     // Replay the game: every game's shots in order with the score after each.
