@@ -17,13 +17,13 @@ describe("what the Poolean bridge relies on", () => {
   })
 
   it("keeps the live-score actions and fields the bridge sends", () => {
-    const fn = read("supabase/functions/live-score/index.ts")
+    const fn = read("supabase/functions/live-score/apply.ts")
     for (const action of ["start", "add", "undo", "finish", "review"]) expect(fn).toContain(`body.action === "${action}"`)
     for (const field of ["gameId", "pid", "points", "bid", "at", "pA", "teamA", "teamB", "target", "date", "note"]) expect(fn).toMatch(new RegExp(`\\b${field}\\?:`))
   })
 
   it("marks the live game with liveInProgress", () => {
-    expect(read("supabase/functions/live-score/index.ts")).toContain("liveInProgress: true")
+    expect(read("supabase/functions/live-score/apply.ts")).toContain("liveInProgress: true")
     expect(read("src/lib/types.ts")).toContain("liveInProgress")
   })
 })

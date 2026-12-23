@@ -133,7 +133,7 @@ export function LiveWatch({ state, onClose, onRecap }: { state: PooleanState; on
       )}
       {isLive && game.streamUrl && <LiveStream url={game.streamUrl} control={stream} />}
       {isLive ? (
-        <Scorekeeper game={game} state={state} pops={pops} a={a} b={b}>
+        <Scorekeeper game={game} state={state} pops={pops}>
         <div className="grid grid-cols-2 gap-3">
           <Side side="A" ids={game.teamA} total={a} other={b} game={game} state={state} pops={pops} />
           <Side side="B" ids={game.teamB} total={b} other={a} game={game} state={state} pops={pops} />

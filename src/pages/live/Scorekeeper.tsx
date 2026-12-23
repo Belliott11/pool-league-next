@@ -1,5 +1,5 @@
 import { Flag, Minus, PenLine, Plus, Undo2 } from "lucide-react"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { getClient } from "@/lib/cloud"
 import { haptic } from "@/lib/haptics"
@@ -7,7 +7,9 @@ import { VoiceScore } from "@/components/VoiceScore"
 import { uid } from "@/lib/format"
 import { DEFAULT_TARGET } from "@/lib/live"
 import { pregamePrediction } from "@/lib/scorecard"
-import { finishGame, sendBasket, sendEmptyTrip, startGame, undoBasket } from "@/lib/scorekeeper"
+import { finishGame, startGame, undoBasket } from "@/lib/scorekeeper"
+import { newest, overlay, scoreQueue, useScoreQueue } from "@/lib/scoreQueue"
+import { today } from "@/lib/fantasy"
 import { EmptyTrips } from "@/pages/live/EmptyTrips"
 import { liveScoreOf } from "@/lib/stats"
 import type { Game, PooleanState } from "@/lib/types"
@@ -15,70 +17,21 @@ import { TeamColumn, type Pop } from "./LiveGamePage"
 
 // For anyone watching a live game who wants to help keep score: tap Keep score, then add baskets. It shows
 // the scoreboard in place of the read-only view while it is on. No sign-in or code.
-type Pending = { bid: string; pid: string; points: number; at: number } // at: when it was tapped, sent along even if it goes out late
 
-export function Scorekeeper({ game, state, pops, a, b, children }: { game: Game; state: PooleanState; pops: Pop[]; a: number; b: number; children: ReactNode }) {
+export function Scorekeeper({ game, state, pops, children }: { game: Game; state: PooleanState; pops: Pop[]; children: ReactNode }) {
   const [keeping, setKeeping] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [sel, setSel] = useState<string | null>(null)
-  // Baskets tapped here show on the scoreboard right away, then go out one at a time, in order. A basket that cannot
-  // be sent (no signal) stays queued and is retried, so a spotty connection never loses a score. Each carries an id so
-  // a retry the server already received is not counted twice.
-  const [queue, setQueue] = useState<Pending[]>([])
-  const sending = useRef(false)
-  const [offline, setOffline] = useState(false)
-  const seen = new Set((game.scorekeeperScores ?? []).map((s) => s.bid))
-  const waiting = queue.filter((p) => !seen.has(p.bid))
-
-  // Drops a basket from the queue once the shared copy shows it.
-  useEffect(() => {
-    if (queue.some((p) => seen.has(p.bid))) setQueue((q) => q.filter((p) => !seen.has(p.bid)))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game.scorekeeperScores])
-
-  const sentRef = useRef(new Set<string>())
-  useEffect(() => {
-    if (sending.current) return
-    const next = queue.find((p) => !sentRef.current.has(p.bid))
-    if (!next) return
-    sending.current = true
-    let timer: ReturnType<typeof setTimeout> | undefined
-    void sendBasket(game.id, next.pid, next.points, next.bid, next.at).then((r) => {
-      sending.current = false
-      if (r.ok) {
-        sentRef.current.add(next.bid)
-        setOffline(false)
-        setError("")
-        window.dispatchEvent(new Event("poolean-refresh"))
-        setQueue((q) => [...q]) // wake the loop for the next basket
-      } else if (r.retry) {
-        setOffline(true)
-        setError(r.error)
-        timer = setTimeout(() => setQueue((q) => [...q]), 2500)
-      } else {
-        // The server said no (the game ended, for example): this basket will never be accepted.
-        setError(r.error)
-        haptic("warn")
-        setQueue((q) => q.filter((p) => p.bid !== next.bid))
-      }
-    })
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queue])
-
-  // Closing the page with baskets still waiting would lose them.
-  useEffect(() => {
-    if (waiting.length === 0) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [waiting.length])
+  // Taps show on the scoreboard right away, then go out one at a time and in order, kept on the phone until they have (scoreQueue.ts).
+  const { ops, offline } = useScoreQueue()
+  useEffect(() => scoreQueue.settle(game), [game])
+  const waiting = ops.filter((o) => o.gameId === game.id && !o.sentAt)
 
   // Without the shared-data cloud there is nowhere to send baskets.
   if (!getClient()) return <>{children}</>
 
-  async function run(action: () => ReturnType<typeof sendBasket>, feel: Parameters<typeof haptic>[0]) {
+  async function run(action: () => ReturnType<typeof finishGame>, feel: Parameters<typeof haptic>[0]) {
     if (busy) return
     setBusy(true)
     setError("")
@@ -94,8 +47,7 @@ export function Scorekeeper({ game, state, pops, a, b, children }: { game: Game;
   }
 
   if (keeping) {
-    // The scoreboard shows the basket right away, before the server has confirmed it.
-    const shown: Game = { ...game, liveScores: [...(game.liveScores ?? []), ...waiting] }
+    const shown = overlay(game, ops)
     const side = (ids: string[]) => liveScoreOf(shown, ids)
     const col = {
       game: shown,
@@ -105,7 +57,7 @@ export function Scorekeeper({ game, state, pops, a, b, children }: { game: Game;
       pops,
       add: (pid: string, pts: number) => {
         haptic(pts === 3 ? "medium" : pts === 2 ? "light" : "tick")
-        setQueue((q) => [...q, { bid: uid("b"), pid, points: pts, at: Date.now() }])
+        scoreQueue.basket(game.id, uid("b"), pid, pts)
       },
     }
     return (
@@ -116,10 +68,15 @@ export function Scorekeeper({ game, state, pops, a, b, children }: { game: Game;
           <TeamColumn side="B" ids={game.teamB} total={side(game.teamB)} other={side(game.teamA)} {...col} />
         </div>
         <VoiceScore state={state} ids={[...game.teamA, ...game.teamB]} add={col.add} />
-        <EmptyTrips disabled={busy || waiting.length > 0} onTap={(team, kind) => void run(() => sendEmptyTrip(game.id, team, kind, uid("e")), "tick")} />
+        <EmptyTrips
+          onTap={(team, kind) => {
+            haptic("tick")
+            scoreQueue.empty(game.id, uid("e"), team, kind)
+          }}
+        />
         {waiting.length > 0 && (
           <p role="status" className="text-center text-xs text-muted-foreground">
-            {offline ? "No signal. " : ""}{waiting.length} basket{waiting.length === 1 ? "" : "s"} sending{offline ? ", will keep trying" : ""}.
+            {offline ? "No signal. " : ""}{waiting.length} tap{waiting.length === 1 ? "" : "s"} waiting to send{offline ? ". They stay on this phone and go by themselves" : ""}.
           </p>
         )}
         {error && (
@@ -129,7 +86,7 @@ export function Scorekeeper({ game, state, pops, a, b, children }: { game: Game;
         )}
         <Button
           className="h-12"
-          disabled={busy || waiting.length > 0 || (!game.test && a === 0 && b === 0)}
+          disabled={busy || waiting.length > 0 || (!game.test && side(game.teamA) === 0 && side(game.teamB) === 0)}
           onClick={() => {
             const ask = game.test ? "End this test game? It is thrown away, not saved." : `Finish the game at ${side(game.teamA)} to ${side(game.teamB)}? It is saved to the game list.`
             if (confirm(ask)) void run(() => finishGame(game.id), "success").then(() => setKeeping(false))
@@ -141,13 +98,14 @@ export function Scorekeeper({ game, state, pops, a, b, children }: { game: Game;
           <Button
             variant="outline"
             className="h-12"
-            disabled={busy || (!(game.scorekeeperScores ?? []).length && !(game.scorekeeperEmpty ?? []).length && waiting.length === 0)}
+            disabled={busy || !newest(shown)}
             onClick={() => {
-              // A basket that has not gone out yet is simply cancelled; otherwise the last added one is undone on the server.
-              const unsent = [...queue].reverse().find((p) => !sentRef.current.has(p.bid) && !seen.has(p.bid))
-              if (unsent) return setQueue((q) => q.filter((p) => p.bid !== unsent.bid))
-              if (waiting.length > 0) return setError("Wait for the last basket to send, then undo.")
-              void run(() => undoBasket(game.id), "tick")
+              const last = newest(shown)
+              if (!last) return
+              // One with no id came from an older page: the server takes back the newest.
+              if (!last.id) return void run(() => undoBasket(game.id), "tick")
+              haptic("tick")
+              scoreQueue.undo(game.id, last.id)
             }}
           >
             <Undo2 /> Undo last added
@@ -190,7 +148,7 @@ export function ViewerSetup({ state, onClose }: { state: PooleanState; onClose: 
     setBusy(true)
     setError("")
     haptic("medium")
-    const r = await startGame(uid("game"), new Date().toISOString().slice(0, 10), teamA, teamB, target, pregamePrediction(teamA, teamB)?.pA)
+    const r = await startGame(uid("game"), today(), teamA, teamB, target, pregamePrediction(teamA, teamB)?.pA)
     setBusy(false)
     if (!r.ok) return setError(r.error)
     window.dispatchEvent(new Event("poolean-refresh"))

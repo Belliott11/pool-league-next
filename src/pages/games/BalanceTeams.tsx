@@ -1,3 +1,4 @@
+import { today } from "@/lib/fantasy"
 import { EmptyState } from "@/components/EmptyState"
 import { Hint } from "@/components/Hint"
 import { useState } from "react"
@@ -292,7 +293,7 @@ export function BalanceTeams({
   const [teamSize, setTeamSize] = useState(3)
   const [results, setResults] = useState<BalanceOption[]>([])
   const [random, setRandom] = useState<[string[], string[]] | null>(null)
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [date, setDate] = useState(() => today())
   const rsvps = [...(state.rsvps ?? [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""))
   const [rsvpId, setRsvpId] = useState("")
   const qualityMap = computeBalanceQualityMap(state)

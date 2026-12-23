@@ -1,5 +1,6 @@
 import { forVisitors } from "@/lib/visibility"
 import { PreviewBar } from "@/components/PreviewNote"
+import { RefusedBaskets } from "@/components/RefusedBaskets"
 import { previewEdit, previewOn, usePreview, withPreview } from "@/lib/preview"
 import { growPage, installGrow } from "./lib/feel"
 import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
@@ -454,6 +455,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       {preview && <PreviewBar />}
       {/* Not on a shared play or Wrapped: the visitor came for that. */}
       {readOnly && cloud && <SavedCopyNote cloud={cloud} />}
+      {readOnly && cloud && <RefusedBaskets state={state} />}
       {/* A first visit gets the full-screen welcome, except on a shared play, Wrapped or film link: the visitor came for that, so they
           get the small bar instead. */}
       {!/^(clip|wrapped|film)/.test(view.sub) ? <Welcome state={state} /> : view.sub.startsWith("film") && <WhoPrompt state={state} />}

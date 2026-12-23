@@ -283,6 +283,16 @@ function, version 4, which takes the phone's tap time when it is within the last
 is never moved). "Use the live baskets" in stat entry then gives each shot its video time (1.5 s before the tap). Finding game breaks
 from motion in the video was tried: right on one recording, wrong on one of two breaks on another, so it is not used.
 
+## Keeping score on a bad signal (2026-12-23)
+
+`src/lib/scoreQueue.ts` holds everything a friend taps while keeping score (baskets, "Missed", "Turnover", undo) and sends it one at a time in
+order, kept on the phone (localStorage `pooleanScoreQueue`) through no signal, leaving the page or closing the site. The `live-score` function
+(version 9; its rules are in `supabase/functions/live-score/apply.ts`, which the site's tests run as they are) counts each id once, and an undo
+names what it takes back (`target_id`), so one sent twice takes back one basket; an undo with no id (Poolean's) still takes the newest. A busy
+server answers 503 and the phone sends again. Baskets the game ended without show in `RefusedBaskets` for the editor to add. When a friend
+finishes a game while the editor has something unsaved, `adoptScorekeeperScores` keeps it finished (before, the editor's save started it again
+without the friends' baskets). New live games are dated by New York time (`today` in fantasy.ts). `src/lib/scoreQueue.test.ts` rehearses it.
+
 ## Reviews (instant replay, after the game)
 
 "Review that" on the live screens (`src/components/ReviewThat.tsx`: the editor's scoring screen saves it directly; friends' watch screen

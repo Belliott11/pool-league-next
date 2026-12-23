@@ -60,11 +60,23 @@ export function adoptScorekeeperScores(local: PooleanState, remote: PooleanState
   const games = local.games.map((g) => {
     if (!g.liveInProgress) return g
     const r = remote.games.find((x) => x.id === g.id)
+    // A friend finished it: keep it finished. Saving this copy as it is would start the game again without the friends' baskets. Baskets
+    // the editor tapped that never went out are added, and the winner follows the score.
+    if (r && !r.liveInProgress) {
+      changed = true
+      const key = (s: { pid: string; points: number; at?: number }) => `${s.pid}|${s.points}|${s.at ?? ""}`
+      const had = new Set((r.liveScores ?? []).map(key))
+      const extra = (g.liveScores ?? []).filter((s) => s.at && !had.has(key(s)))
+      if (!extra.length) return r
+      const done = { ...r, liveScores: [...(r.liveScores ?? []), ...extra] }
+      const [a, b] = liveTotals(done)
+      return { ...done, winner: a > b ? ("A" as const) : b > a ? ("B" as const) : null }
+    }
     const theirs = r?.scorekeeperScores ?? []
     const mine = g.scorekeeperScores ?? []
     const theirEmpty = r?.scorekeeperEmpty ?? []
     const myEmpty = g.scorekeeperEmpty ?? []
-    const sameScores = theirs.length === mine.length && theirs.every((s, i) => s.pid === mine[i].pid && s.points === mine[i].points)
+    const sameScores = theirs.length === mine.length && theirs.every((s, i) => s.pid === mine[i].pid && s.points === mine[i].points && s.bid === mine[i].bid)
     const sameEmpty = theirEmpty.length === myEmpty.length && theirEmpty.every((t, i) => t.at === myEmpty[i].at && t.team === myEmpty[i].team)
     if (!r || (sameScores && sameEmpty)) return g
     changed = true

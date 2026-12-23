@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { currentSet } from "@/lib/seasonTeams"
 import { uid } from "@/lib/format"
+import { today } from "@/lib/fantasy"
 import { PickChips, type PickMethodKey } from "@/components/GameTags"
 import {
   DEFAULT_TARGET, addLiveScore, discardLive, finishLive, findLiveGame, liveTargetOf, liveTotals, markTest, startLive,
@@ -162,7 +163,7 @@ function Setup({ state, update, onClose }: { state: PooleanState; update: Update
       <Button
         className="h-14 text-lg"
         disabled={!ok}
-        onClick={() => update((s) => startLive(s, uid("game"), new Date().toISOString().slice(0, 10), teamA, teamB, target, picked, test))}
+        onClick={() => update((s) => startLive(s, uid("game"), today(), teamA, teamB, target, picked, test))}
       >
         {test ? "Start test game" : "Start game"}
       </Button>
