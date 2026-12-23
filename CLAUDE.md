@@ -1524,3 +1524,24 @@ because Shooting by the score already splits late in games.
   with `MIN_PLAYER` 8 results (at most 12). Uneven games only when the Filters include them. The player's row and column are outlined, never
   faded. On 2026-12-21: Ben and Evan 7-0, Ben and Lukas 7-1, Adam and Zach 2-11.
 All three are in the shared copy for Poolean.
+
+## Shot mix by time and five more pictures (2026-12-23)
+
+Asked "shot mix by time? And plan others like the ones you've been doing", then "do all and also build a shot mix by time of possession and
+make shot mix by time person to person". All follow the Filters except the lead tracker, and all libs are in the shared copy for Poolean.
+- Shot mix by time (`src/lib/shotMix.ts`, `ShotMixCard` in `src/components/ShotMix.tsx`, Stats and Player Shooting tabs after Quick or
+  patient trips): every 2 and 3 by kind (catch and shoot, drive, own move, dunk, deep heave), split by stage of the game (thirds of the
+  target by the leading score before the shot), time on the ball (tripPace.ts's quick, in between and long) or night, for the league or one
+  player with the league's bar under it, then "Person to person": everyone's bar for one slice. `MIN_SHOTS` 20 a player, `MIN_SLICE` 4 to
+  show a slice, italics under `THIN` 12. On 2026-12-23 (even games, 196 shots): 3s went from 30% of shots in the first third to 41% in the
+  last, drives 22% to 12%, heaves 12% to 23%.
+- Where they get scored on (`src/lib/defenseMap.ts`, `DefenseMapCard`, Defense tabs): points allowed a shot by court zone against the
+  league's guarded shots there, a double team split in half, leaned by valueMap.ts's `LEAN`. `MIN_GUARDED` 8. Blue is fewer points.
+- League style map (`src/lib/styleMap.ts`, `StyleMapCard`, a view in the Stats Matchups block and the Player Matchups tab): the eight "Plays
+  like" traits flattened to two directions (principal components, signs fixed so it never flips), with the traits that make each direction.
+- Scorer or creator (`src/lib/roleMap.ts`, `RoleMapCard`, Passing tabs): shots against assists a normal-length game, lines at the middles.
+- Off a pass or on their own, by spot (`src/lib/passMap.ts`, `PassMapCard`, Passing tabs): every make on the court. The points recipe has
+  the same split by player; this one is where.
+- Lead tracker (`src/lib/leadTracker.ts`, `LeadTrackerCard`, Stats Winning tab): each filmed game's margin as a two-colour band on one
+  scale, with the winners' biggest hole. Every game counts, like records. Night at a glance shows win chance, not the score.
+`src/components/CourtMap.tsx` is the half court these draw on, and `src/lib/labelSpots.ts` keeps names on a scatter off the dots.

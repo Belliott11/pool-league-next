@@ -50,6 +50,13 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { winRace } = await import("@/lib/winRace")
   const { pointsRecipe } = await import("@/lib/pointsRecipe")
   const { partnerGrid } = await import("@/lib/partnerGrid")
+  const { mixBoard } = await import("@/lib/shotMix")
+  const { defenseMap } = await import("@/lib/defenseMap")
+  const { roleMap } = await import("@/lib/roleMap")
+  const { passMap } = await import("@/lib/passMap")
+  const { leadTracker } = await import("@/lib/leadTracker")
+  const { playerShapes } = await import("@/lib/playerShape")
+  const { styleMap, styleWords } = await import("@/lib/styleMap")
   const bt = await import("@/lib/bets")
   const stm = await import("@/lib/seasonTeams")
   const to = await import("@/lib/titleOdds")
@@ -189,6 +196,12 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     winRace: winRace(state),
     pointsRecipe: pointsRecipe(state),
     partnerGrid: (({ ids, cells }) => ({ ids, cells: [...cells].sort(([a], [b]) => a.localeCompare(b)) }))(partnerGrid(state)),
+    shotMix: mixBoard(state),
+    defenseMap: defenseMap(state),
+    roleMap: roleMap(state),
+    passMap: passMap(state),
+    leadTracker: leadTracker(state),
+    styleMap: ((shapes) => ({ map: styleMap(shapes), words: styleWords(shapes) }))(playerShapes(state, classicRows as never)),
     lineupLab: { pairs: lineupLab(state, 2), trios: lineupLab(state, 3), any: lineupLab(state, 2, 1).rows.slice(0, 20) },
     trios: { board: trioBoard(leagueResults(state)), any: trioBoard(leagueResults(state), 1).slice(0, 20) },
     // Replay the game: every game's shots in order with the score after each.

@@ -37,6 +37,12 @@ import { GuardedShootingCard } from "@/components/GuardedShooting"
 import { ShotQualityCard } from "@/components/ShotQuality"
 import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { TripPaceCard } from "@/components/TripPace"
+import { ShotMixCard } from "@/components/ShotMix"
+import { DefenseMapCard } from "@/components/DefenseMap"
+import { PassMapCard } from "@/components/PassMap"
+import { RoleMapCard } from "@/components/RoleMap"
+import { StyleMapCard } from "@/components/StyleMap"
+import { LeadTrackerCard } from "@/components/LeadTracker"
 import { TripFlowCard } from "@/components/TripFlow"
 import { PassingWebCard } from "@/components/PassingWeb"
 import { WinRaceCard } from "@/components/WinRace"
@@ -155,17 +161,22 @@ export function LeaderboardPage({
         {k === "shooting" && <ShotQualityCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ScoreSplitsCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <TripPaceCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "shooting" && <ShotMixCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <PointsRecipeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <MissMapCard state={state} />}
         {k === "passing" && <PassingInsightCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <TurnoverKindsCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <PassingWebCard state={season} />}
+        {k === "passing" && <PassMapCard state={season} />}
+        {k === "passing" && <RoleMapCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "defense" && <DefenseMapCard state={season} />}
         {k === "winning" && <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <WinChancePlaysCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <NetRatingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <DecidedCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <TripFlowCard state={season} />}
+        {k === "winning" && <LeadTrackerCard state={season} />}
         {k === "matchups" && (
           <ViewTabs
             tabs={[
@@ -174,6 +185,7 @@ export function LeaderboardPage({
               { value: "trios", label: "Best trios", node: <TriosCard state={state} onOpenPlayer={onOpenPlayer} /> },
               { value: "lab", label: "Lineup lab", node: <LineupLabCard state={season} onOpenPlayer={onOpenPlayer} /> },
               { value: "partners", label: "Partner grid", node: <PartnerGridCard state={state} /> },
+              { value: "style", label: "Style map", node: <StyleMapCard state={season} onOpenPlayer={onOpenPlayer} /> },
             ]}
           />
         )}

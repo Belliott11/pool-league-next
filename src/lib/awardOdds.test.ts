@@ -32,6 +32,5 @@ describe.skipIf(!fs.existsSync(path))("award odds (live data)", () => {
         expect(later.odds[key].slice(0, 2).map((x) => x.id)).toContain(leader)
       }
     }
-    fs.writeFileSync("/tmp/claude-0/-home-user/0452290a-e7ed-5596-989c-36610eec3ef1/scratchpad/odds.json", JSON.stringify({ race: race.filter((r) => ["mvp", "best-player", "dpoy"].includes(r.key)), later }, null, 1))
   }, 120000)
 })

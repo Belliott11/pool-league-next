@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { describe, expect, it, vi } from "vitest"
 import type { Game, PooleanState } from "@/lib/types"
 
@@ -64,7 +64,7 @@ describe("the player sim", () => {
     const state = JSON.parse(readFileSync(FILE, "utf8")) as PooleanState
     const { setPaceGames } = await import("@/lib/per")
     setPaceGames(state.games)
-    const { simCheck, leagueSimModel, READY } = await import("@/lib/playerSim")
+    const { simCheck, READY } = await import("@/lib/playerSim")
     const r = simCheck(state)
     for (const c of r.calls) expect(c.sim).toBeGreaterThanOrEqual(0) // every call is a chance
     expect(r.ready).toBe(r.games >= READY && r.simLoss < r.readLoss)
@@ -78,7 +78,5 @@ describe("the player sim", () => {
       const before = without.games.filter((x) => x.date < g.date && sizeAllowed(x))
       expect(simChance(simModel(before), g.teamA, g.teamB, g.liveTarget ?? 21, 2000, 0)).toBeCloseTo(simChance(simModel(state.games.filter((x) => x.date < g.date && sizeAllowed(x))), g.teamA, g.teamB, g.liveTarget ?? 21, 2000, 0), 6)
     }
-    const m = leagueSimModel(state)
-    writeFileSync("/tmp/claude-0/-home-user/0452290a-e7ed-5596-989c-36610eec3ef1/scratchpad/sim-report.json", JSON.stringify({ check: { ...r, calls: r.calls.map((c) => ({ ...c, sim: +c.sim.toFixed(3), read: +c.read.toFixed(3) })) }, league: m.league, ratings: [...m.ratings.values()].filter((x) => x.shots >= 10).map((x) => ({ id: x.id, g: x.games, shots: x.shots, inside: +x.inside.toFixed(2), shooting: +x.shooting.toFixed(2), perimeter: +x.perimeter.toFixed(2), rim: +x.rim.toFixed(2), handle: +x.handle.toFixed(3), boards: +x.boards.toFixed(3), usage: +x.usage.toFixed(1) })) }, null, 1))
   }, 120000)
 })
