@@ -1545,3 +1545,21 @@ make shot mix by time person to person". All follow the Filters except the lead 
 - Lead tracker (`src/lib/leadTracker.ts`, `LeadTrackerCard`, Stats Winning tab): each filmed game's margin as a two-colour band on one
   scale, with the winners' biggest hole. Every game counts, like records. Night at a glance shows win chance, not the score.
 `src/components/CourtMap.tsx` is the half court these draw on, and `src/lib/labelSpots.ts` keeps names on a scatter off the dots.
+
+## Score map, who showed up, who took it from whom, who carried, every game as a dot (2026-12-23)
+
+Asked "Keep going with visualizing data". Each was checked against what the site already had. All five libs are in the shared copy for Poolean.
+- Score map (`src/lib/scoreMap.ts`, `ScoreMapCard` in `src/components/ScoreMap.tsx`, Stats Winning tab after Lead tracker): a square for every
+  score to the target (`possessionOdds` at the league's `tripRates`, even teams, the average of having the ball and not), as win chance or as
+  "Next basket" (win chance if we score the next 2 less if they do), with dots where filmed games stood. `MIN_TRIPS` 60. On 2026-12-23, to 16:
+  the first basket is worth 19%, one at 8-8 29%; 90% sure takes a 7-point lead with them on 5, 5 with them on 10.
+- Who showed up (`src/lib/turnout.ts`, `TurnoutCard`, Stats History tab after the summer race): every player by every night of a summer with
+  the record that night. The whole league's version of a player's summer calendar. Every result counts whatever the filters.
+- Who took it from whom (`src/lib/takeaways.ts`, `TakeawaysCard`, Defense tabs): forced live-ball turnovers and blocks as a flow from who lost
+  the ball to who took it. Steals and blocks alone were too thin (21 and 7 in even games), so it counts everyone credited with forcing a
+  turnover (`opponentId`): 67 takeaways, 6 of them blocks. `MIN_TAKES` 10.
+- Who carried (`src/lib/pointShare.ts`, `PointShareCard`, Shooting tabs after the points recipe): each player's share of their team's points
+  against an even split, then each game's two bars. Stopped-early games out, `MIN_GAMES` 3.
+- Every game as a dot (`src/lib/gameDots.ts`, `GameDotsCard`, Stats Trends tab and Player History tab): points, Two-Way or Points added a
+  normal-length game, one dot a game. The average is the leaderboard's exactly (`charts4.test.ts`); games stopped early are hollow and left
+  out of the range. The picture of the classic Consistency number.

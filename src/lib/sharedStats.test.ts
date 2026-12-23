@@ -55,6 +55,11 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { roleMap } = await import("@/lib/roleMap")
   const { passMap } = await import("@/lib/passMap")
   const { leadTracker } = await import("@/lib/leadTracker")
+  const { scoreMap } = await import("@/lib/scoreMap")
+  const { turnout } = await import("@/lib/turnout")
+  const { takeaways } = await import("@/lib/takeaways")
+  const { pointShare } = await import("@/lib/pointShare")
+  const { gameDots } = await import("@/lib/gameDots")
   const { playerShapes } = await import("@/lib/playerShape")
   const { styleMap, styleWords } = await import("@/lib/styleMap")
   const bt = await import("@/lib/bets")
@@ -201,6 +206,11 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     roleMap: roleMap(state),
     passMap: passMap(state),
     leadTracker: leadTracker(state),
+    scoreMap: scoreMap(state),
+    turnout: turnout(state),
+    takeaways: takeaways(state),
+    pointShare: pointShare(state),
+    gameDots: { points: gameDots(state, "points"), twoWay: gameDots(state, "twoWay"), added: gameDots(state, "added") },
     styleMap: ((shapes) => ({ map: styleMap(shapes), words: styleWords(shapes) }))(playerShapes(state, classicRows as never)),
     lineupLab: { pairs: lineupLab(state, 2), trios: lineupLab(state, 3), any: lineupLab(state, 2, 1).rows.slice(0, 20) },
     trios: { board: trioBoard(leagueResults(state)), any: trioBoard(leagueResults(state), 1).slice(0, 20) },

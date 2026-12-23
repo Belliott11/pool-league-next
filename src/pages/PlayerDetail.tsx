@@ -7,6 +7,9 @@ import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { TripPaceCard } from "@/components/TripPace"
 import { ShotMixCard } from "@/components/ShotMix"
 import { DefenseMapCard } from "@/components/DefenseMap"
+import { GameDotsCard } from "@/components/GameDots"
+import { PointShareCard } from "@/components/PointShare"
+import { TakeawaysCard } from "@/components/Takeaways"
 import { PassMapCard } from "@/components/PassMap"
 import { RoleMapCard } from "@/components/RoleMap"
 import { StyleMapCard } from "@/components/StyleMap"
@@ -362,12 +365,14 @@ export function PlayerDetailPage({
               {k === "shooting" && <TripPaceCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ShotMixCard key={`mix-${pid}`} state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <PointsRecipeCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "shooting" && <PointShareCard key={`share-${pid}`} state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ValueMapCard state={season} pid={pid} />}
               {k === "shooting" && <ThreeWorth state={state} pid={pid} />}
               {k === "shooting" && <MissMapCard state={state} pid={pid} />}
               {k === "defense" && <PlayerBeatRate state={season} pid={pid} />}
               {k === "defense" && <PlayerDefense state={season} pid={pid} />}
               {k === "defense" && <DefenseMapCard state={season} pid={pid} />}
+              {k === "defense" && <TakeawaysCard key={`take-${pid}`} state={season} pid={pid} />}
               {k === "passing" && <TurnoverKindsCard state={season} pid={pid} />}
               {k === "passing" && <PassingWebCard key={pid} state={season} pid={pid} />}
               {k === "passing" && <PassMapCard state={season} pid={pid} />}
@@ -388,6 +393,7 @@ export function PlayerDetailPage({
                   <SummerCalendarCard key={`cal-${pid}`} state={state} pid={pid} />
                   <WinRaceCard key={`race-${pid}`} state={state} pid={pid} />
                   <PlayerFormCard state={season} pid={pid} />
+                  <GameDotsCard key={`dots-${pid}`} state={season} pid={pid} />
                   <PlayerFatigue state={season} pid={pid} />
                   <BounceBackCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />
                   <PlayerReviews state={state} pid={pid} />
