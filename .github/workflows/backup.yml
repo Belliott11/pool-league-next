@@ -3,7 +3,8 @@ name: Back up league data
 # Every night, saves a copy of the league data (the league_state row), Pick'em votes and preseason predictions as a file attached to
 # the run, kept 30 days. Only collaborators on the repository can download it (Actions tab, the run, Artifacts). The editor's private
 # labels are not included: the public key cannot read them. The run fails, and GitHub emails, if the league data comes back empty or
-# much smaller than it should, so a wiped row is noticed. To restore, see "Backups" in CLAUDE.md.
+# much smaller than it should, so a wiped row is noticed. Every column is saved: without owner_hash (the hash of the phone key a row belongs
+# to) a restored bet or roster is refused and a player cannot change a restored RSVP. To restore, see docs/restore.md.
 on:
   schedule:
     - cron: "41 6 * * *" # 1:41 AM Eastern (2:41 in summer), before the clip cuts
@@ -27,10 +28,10 @@ jobs:
           get "league_state?select=*" league_state
           get "pickem_votes?select=*" pickem_votes
           get "season_predictions?select=*" season_predictions
-          get "rsvp_replies?select=night,player,going,updated_at" rsvp_replies
-          get "prop_picks?select=game_id,pid,voter,pick,line,updated_at" prop_picks
-          get "bets?select=game_id,kind,key,voter,pick,updated_at" bets
-          get "fantasy_picks?select=week,voter,players,updated_at" fantasy_picks
+          get "rsvp_replies?select=*" rsvp_replies
+          get "prop_picks?select=*" prop_picks
+          get "bets?select=*" bets
+          get "fantasy_picks?select=*" fantasy_picks
           get "poty_votes?select=*" poty_votes
           get "season_goals?select=*" season_goals
           get "film_notes?select=*" film_notes

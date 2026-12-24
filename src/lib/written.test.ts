@@ -53,3 +53,14 @@ test("written reads and headlines step aside with Filters other than the default
   expect(p.customStories(empty, "going")).not.toBeNull()
   expect(p.customNight("2026-08-16")).not.toBeNull()
 })
+
+test("text written about last season does not read as this season's", async () => {
+  vi.resetModules()
+  const w = await import("@/lib/writtenReads")
+  const p = await import("@/lib/published")
+  const next = { players: [], games: [], currentSeasonStartedAt: "2099-06-01" } as never
+  expect(p.customStories(next, "season")).toBeNull()
+  expect(p.customStories(next, "going")).toBeNull()
+  expect(w.writtenNote(next)).toMatch(/last season/)
+  expect(w.writtenNote(empty)).not.toMatch(/last season/)
+})

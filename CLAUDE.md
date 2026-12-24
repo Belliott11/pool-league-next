@@ -522,6 +522,11 @@ clip plays from) are never touched. From opening night until a season is started
 it used to clear `masterVideos`, which on this site would have broken every game video. Rehearsed on a copy of live data (2026-11-24):
 standings and award races start empty, season panels borrow the last 10 games with a note, records and all 153 clips are unchanged.
 Season Wrapped follows the current season, so last season's Wrapped goes once the new season starts.
+Rehearsed again on every screen of both sites with the clock in 2027 (2026-12-24, asked): text written by hand before the season began steps
+aside or says it is about last season (`writtenBefore` in season.ts), `startNewSeason` drops the saved going/season/preview headlines (nights
+stay), the "also count the last N" note and This season / All time sit above every tab of the Stats and Player pages and on the Standings,
+season futures stay shut while a new season is due, the trailer button needs a play from this season, a pair is never both a best and a
+worst duo, and a player with nothing filmed reads "No filmed games yet". Poolean picks the same games with `seasonOf` (its intelLeague.ts).
 
 Pick'em also opens for live games until their first basket (`liveOpenForVotes` in `src/lib/pickem.ts`): most games go live the moment
 teams are picked, so before this Pick'em never opened on a game night. Both live screens show "Who wins this one?" (`LivePickem` in
@@ -1310,8 +1315,11 @@ owns that player's row: delete it after testing, or the real player cannot answe
 
 `.github/workflows/backup.yml` saves the league data row, Pick'em votes, preseason predictions and RSVP replies every night as a run artifact kept 30
 days (Actions tab, "Back up league data", a run, Artifacts). It fails if the league data has fewer than 5 games or players. Private labels
-are not in it (editor-only). To restore league data from one: ask the user first, insert the current row into `league_state_history`
-as a snapshot, then write the backup's `data` back to `league_state` id 1, and verify the counts.
+are not in it (editor-only). Restoring: `docs/restore.md` has the steps
+(ask the user first). `scripts/restore-backup.mjs` turns a backup folder into one SQL transaction (snapshot first, nothing deleted, stops if a
+count is wrong) and `scripts/restore-rehearsal.mjs` practices it on a throwaway local Postgres; rehearsed 2026-12-24 on that night's backup,
+which found bets and fantasy rosters could not be put back without `owner_hash` (saved since). Not in a backup: private labels, award
+ballots, alert phones, the editor's sign-in, and the videos in the bucket, which have no second copy.
 
 ## Environment
 

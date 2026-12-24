@@ -1,6 +1,7 @@
 import written from "@/data/advanced-reads.json"
 import { FORMULA_VERSION } from "@/lib/formulaVersion"
 import { isDefaultFilters } from "@/lib/filters"
+import { writtenBefore } from "@/lib/season"
 import type { PooleanState } from "@/lib/types"
 
 // Reads written by hand from the numbers, saved with the site and rewritten on request. Shown on the Leaderboard's Advanced reads and
@@ -33,5 +34,6 @@ export function writtenNote(state: PooleanState): string {
   const behind = since > 0 ? ` ${since} more ${since === 1 ? "game has" : "games have"} been filmed since, so this is behind the numbers until it is rewritten.` : ""
   const formula = readsFormulaStale() ? " A stat formula has changed since, so numbers in the text may not match the panels until it is rewritten." : ""
   if (!isDefaultFilters()) return "Your Filters are not the default ones, so this is worked out live from the numbers and follows them. The written read comes back with the default Filters."
-  return `Written ${when} from ${WRITTEN.filmedGames} filmed games.${behind}${formula}`
+  const old = writtenBefore(state, WRITTEN.writtenAt) ? " It is about last season, until it is rewritten." : ""
+  return `Written ${when} from ${WRITTEN.filmedGames} filmed games.${old || behind}${formula}`
 }

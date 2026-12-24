@@ -37,11 +37,11 @@
     "alex": {
       "headline": "Wins the boards and hands the ball back.",
       "text": [
-        "Alex is the best rebounder among players with five or more games: 3.6 a game, and 2.3 once uncontested ones count half (middle 1.9). His rebounding rating is 88, the highest of the four players rated so far.",
+        "Alex is the best rebounder among players with five or more games: 3.6 a game, and 2.3 once uncontested ones count half (middle 1.9).",
         "The shots come from hard spots: 0.10 points a shot below the league, at 29% TS. When a pass reaches him in a contest he holds the ball every time (5 of 5), and the looks he sets up for others are worth 0.26 points a shot, second lowest in the league (middle 0.68).",
         "He gives the ball away 3.2 times a game, second only to Reilly, and 23% of the trips he ends are turnovers. He is beaten on a third of shots (5 of 15), but he held Ian to 0 for 5."
       ],
-      "strengths": "Rebounding: 3.6 a game and an 88 rebounding rating, the highest of the players rated.",
+      "strengths": "Rebounding: 3.6 a game, the most of anyone with five or more games.",
       "workOn": [
         "Keep the ball: 3.2 live-ball turnovers a game against a middle of 2.2 is the biggest swing available to him.",
         "Move it on or shoot sooner on a contested catch: he held the ball first all 5 times."
@@ -53,12 +53,12 @@
       "headline": "Nobody gets past him, and he leads the MVP, Best player and Defender races.",
       "text": [
         "Ben has never been tagged as beaten, 0 of 12 shots. Opponents shoot 17% when he is in position, and Adam, one of the better scorers, is 1 of 7 against him. He leads the MVP race (23.4 over 5 games), the Defender race (10.0) and Best player (6.1 a game).",
-        "He scores at 49% TS, well above the league middle of 37%, from spots worth 0.34 points a shot more than the league's, even though only 27% of his shots are open. He gives the ball away 1.0 times a game, the fewest in the league, and his overall rating of 85 is the highest of the four players rated so far.",
+        "He scores at 49% TS, well above the league middle of 37%, from spots worth 0.34 points a shot more than the league's, even though only 27% of his shots are open. He gives the ball away 1.0 times a game, the fewest in the league.",
         "He sets up 4.1 shots a game worth 0.68 points a shot, about the league middle, but only 29% go in, and teammates held the ball first on 3 of his 7 contested set-ups. Over 55 results his teams win 7.8 points of win chance more than expected (33-22)."
       ],
       "strengths": "Defense and ball security: never beaten, opponents at 17% in position, 1.0 giveaways a game.",
       "workOn": [
-        "Rebound more: it is his lowest rating (69), and 1.7 a game once uncontested ones count half is under the league middle of 1.9.",
+        "Rebound more: 1.7 a game once uncontested ones count half is under the league middle of 1.9.",
         "Make the pass easier to finish: only 29% of his set-ups go in.",
         "Finish the close ones: 3 of 6 shots near the basket went in, against 65% for the league."
       ],
@@ -70,7 +70,7 @@
       "text": [
         "Ian is beaten on 9% of shots (1 of 11) and held Alex to 2 of 8, the second busiest matchup on film. When opponents do shoot over him, though, they hit 40%.",
         "His set-ups are worth 1.31 points a shot, the best in the league (middle 0.68), and half of them go in, but he makes only 1.8 a game. He and Adam are 3-1 together in filmed even-team games and 5-3 across every result.",
-        "He has taken 15 shots in 4 games at 27% TS, so scoring is not his job yet. His rebounds are hard-won, 71% of them contested. One more filmed game puts him in the award races and the ratings."
+        "He has taken 15 shots in 4 games at 27% TS, so scoring is not his job yet. His rebounds are hard-won, 71% of them contested. One more filmed game puts him in the award races."
       ],
       "strengths": "Staying in front and passing: beaten on 9% of shots, and his set-ups are worth 1.31 points a shot, the best in the league.",
       "workOn": [

@@ -9,6 +9,7 @@ import { getClient } from "@/lib/cloud"
 import { pulse } from "@/lib/feel"
 import { FUTURE_MARKETS, futureChance, futureKey, futureOdds, futurePoints, MARKET_TEXT, openSet, type FutureMarket } from "@/lib/futures"
 import { myPlayerId, useWho } from "@/lib/identity"
+import { seasonDue } from "@/lib/newSeason"
 import { isOffseason } from "@/lib/offseason"
 import { playerName } from "@/lib/players"
 import type { PooleanState } from "@/lib/types"
@@ -48,7 +49,7 @@ export function SeasonFuturesCard({ state }: { state: PooleanState }) {
   // Between seasons the last summer is not closed yet but long over, so there is nothing to bet on until the next one starts.
   const started = state.games.some((g) => !g.test && !g.liveInProgress && g.date >= (state.currentSeasonStartedAt ?? ""))
   const preview = usePreview() // the editor's preview of hidden features (preview.ts): shown off-season, bets kept on this phone
-  if (!client || !markets.length || (!preview && (!started || isOffseason(state)))) return null
+  if (!client || !markets.length || (!preview && (!started || isOffseason(state) || seasonDue(state)))) return null
   const name = (id: string) => (market === "title" ? (set?.teams.find((t) => t.id === id)?.name ?? id) : playerName(state, id))
   const mine = bets.find((b) => b.gameId === gameId && b.key === market && b.voter === me)
   const lines = odds ? [...odds].sort((a, b) => b[1] - a[1]) : []
@@ -89,7 +90,7 @@ export function SeasonFuturesCard({ state }: { state: PooleanState }) {
         {odds === undefined ? (
           <p className="text-muted-foreground" aria-live="polite">Working out the odds…</p>
         ) : !odds ? (
-          <p className="text-muted-foreground">No odds for this one yet: it opens after the first night.</p>
+          <p className="text-muted-foreground">{market === "title" ? "No odds for this one yet: it opens after the first night." : "No odds for this one yet: it opens once a game from this season has its stats entered."}</p>
         ) : (
           <ul className="flex flex-col gap-1.5" aria-label={`${MARKET_TEXT[market]} futures`}>
             {shown.map(([id, p]) => {

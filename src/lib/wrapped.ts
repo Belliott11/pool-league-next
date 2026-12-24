@@ -6,7 +6,8 @@ import { currentRealSeason, type RealGame } from "@/lib/real"
 import { ordinalOf } from "@/lib/ordinal"
 import { RECORD_LABEL, holders, recordBook } from "@/lib/records"
 import type { PooleanState } from "@/lib/types"
-import { writtenReadFor } from "@/lib/writtenReads"
+import { writtenBefore } from "@/lib/season"
+import { WRITTEN, writtenReadFor } from "@/lib/writtenReads"
 import { currentSet, standings, teamOf } from "@/lib/seasonTeams"
 
 // The play shown on a slide. The caller picks it (Intel's Wrapped page passes its best clip from clips.ts), so this file needs no video
@@ -116,7 +117,7 @@ export function wrappedFor<C extends SlideClip = SlideClip>(full: PooleanState, 
     .map((r) => ({ label: RECORD_LABEL[r!.key], value: r!.value, date: r!.date, tiedWith: holders(r!).filter((x) => x !== id) }))
   if (rows.length) slides.push({ kind: "records", rows })
 
-  const words = writtenReadFor(id)?.season
+  const words = writtenBefore(full, WRITTEN.writtenAt) ? undefined : writtenReadFor(id)?.season
   if (words) slides.push({ kind: "words", text: words })
   slides.push({ kind: "summary", w, l, pts: me?.pts ?? null, bestDate: best?.date ?? null })
   return slides

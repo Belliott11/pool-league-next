@@ -11,4 +11,12 @@ describe("no 1-99 ratings on screen", () => {
     const bad = [...files("src/pages"), ...files("src/components")].filter((f) => /\bratings\(|\bATTRS\b|ATTR_LABEL|\.ovr\b/.test(readFileSync(f, "utf8")))
     expect(bad).toEqual([])
   })
+
+  // The written reads quoted three of them until 2026-12-24.
+  it("no written text quotes one", () => {
+    for (const f of ["advanced-reads", "custom-headlines", "preview-reads", "clip-captions"]) {
+      const text = readFileSync(`src/data/${f}.json`, "utf8")
+      expect(text.match(/\b(?:an?|his|her|their) [4-9]\d [a-z ]*rating\b|[^".]*\brat(?:ing|ed)\b[^".]*\b[4-9]\d\b(?!%)[^".]*/g) ?? [], f).toEqual([])
+    }
+  })
 })

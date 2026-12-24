@@ -6,8 +6,11 @@ import type { PooleanState } from "./types"
 // and records and the Hall of Fame stay all-time.
 export function startNewSeason(state: PooleanState, date: string, label?: string): PooleanState {
   const name = (label ?? "").trim() || suggestSeasonName(state, date)
+  // The saved headlines about the season go with it, so nobody reads last summer's as this summer's; the editor's page saves new ones.
+  const { nights } = state.publishedStories ?? {}
   return {
     ...state,
+    ...(state.publishedStories ? { publishedStories: nights ? { nights } : {} } : {}),
     seasonHistory: [...(state.seasonHistory ?? []), { label: name, startedAt: state.currentSeasonStartedAt ?? null, endedAt: date }],
     currentSeasonStartedAt: date,
     // The ending season's teams stop counting games from the new season on (their standings are kept for the Hall of Fame). Teams set up

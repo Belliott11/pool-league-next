@@ -26,6 +26,8 @@ describe("season award race", () => {
     const games = Array.from({ length: 5 }, (_, i) => game(`g${i}`, `2026-10-0${i + 1}`, ["x", "y"], ["z"], [[i % 2 ? "y" : "x", 6], ["z", 2]]))
     const rows = awardRace(state(games))
     expect(rows.find((r) => r.key === "best-duo")!.leaders[0]).toMatchObject({ ids: ["x", "y"], value: "5-0 together" })
+    // The only pair there is cannot also be the worst one.
+    expect(rows.find((r) => r.key === "worst-duo")).toBeUndefined()
   })
 
   it("gives MVP to total two-way score over the season, from box-scored games", () => {

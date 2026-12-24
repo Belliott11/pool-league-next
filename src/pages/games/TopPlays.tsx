@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import trailer from "@/data/trailer.json"
 import { bestClips } from "@/lib/clips"
-import { seasonState } from "@/lib/offseason"
+import { seasonGames, seasonState } from "@/lib/offseason"
 import type { PooleanState } from "@/lib/types"
 import { VIDEO_HOST } from "@/lib/clipShare"
+import { gameVideoUrl } from "@/lib/videoUrl"
 
 
 // The season trailer: the season's best plays joined into one short video by the nightly clip run (scripts/cut-clips.mjs), only loaded
@@ -31,6 +32,12 @@ function Trailer() {
 // game, never one that goes badly for anyone.
 export function TopPlays({ state }: { state: PooleanState }) {
   const clips = useMemo(() => bestClips(seasonState(state), { limit: 3, perGame: 1 }), [state])
+  // The trailer is made overnight, so early in a season the one listed can still be last season's: only shown when it has a play from
+  // one of this season's recordings.
+  const ours = useMemo(() => {
+    const videos = seasonGames(state).map((g) => gameVideoUrl(state, g))
+    return trailer.clips.some((k) => videos.some((v) => v.includes(k.split("|")[0])))
+  }, [state])
   if (clips.length === 0) return null
   return (
     <Card>
@@ -41,7 +48,7 @@ export function TopPlays({ state }: { state: PooleanState }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <ClipStrip state={state} clips={clips} />
-        {trailer.file && <Trailer />}
+        {trailer.file && ours && <Trailer />}
       </CardContent>
     </Card>
   )

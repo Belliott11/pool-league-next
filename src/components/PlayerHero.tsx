@@ -64,7 +64,7 @@ export function PlayerHero({ pid, name, stats, form = [], onShare, onCard, state
               )}
             </div>
           ) : (
-            <p className="text-muted-foreground">No games yet</p>
+            <p className="text-muted-foreground">No filmed games yet</p>
           )}
         </div>
         <div className="flex gap-2 sm:flex-col">

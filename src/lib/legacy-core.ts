@@ -4943,9 +4943,9 @@ function renderPlayerRankPill(playerId) {
   if (rank) {
     const arrow = rank.delta === null || rank.delta === 0 ? "" : rank.delta > 0
       ? `<span class="player-rank-pill-up">▲${rank.delta}</span>` : `<span class="player-rank-pill-down">▼${Math.abs(rank.delta)}</span>`;
-    parts.push(`<span class="player-rank-pill-main" title="Real site power ranking for the ${escapeHtml(String(selectedPooleanSeason))} season, among the ${rank.fieldSize} players with ${rank.min}+ parties. The arrow is the move from the latest party night.">Old site power rank #${rank.rank} of ${rank.fieldSize}</span>${arrow}`);
+    parts.push(`<span class="player-rank-pill-main" title="Real site power ranking for the ${escapeHtml(String(selectedPooleanSeason))} season, among the ${rank.fieldSize} players with ${rank.min}+ parties. The arrow is the move from the latest party night.">Old site power rank #${rank.rank} of ${rank.fieldSize} in ${escapeHtml(String(selectedPooleanSeason))}</span>${arrow}`);
   }
-  if (summary) parts.push(`<span class="player-rank-pill-attendance">${icon("calendar")} ${summary.of} part${summary.of === 1 ? "y" : "ies"} this season</span>`);
+  if (summary) parts.push(`<span class="player-rank-pill-attendance">${icon("calendar")} ${summary.of} part${summary.of === 1 ? "y" : "ies"} in ${escapeHtml(String(selectedPooleanSeason))}</span>`);
   // security-ok: markup is built in this function from escaped text, numbers and ids; no raw user text is added here
   wrap.innerHTML = parts.join("");
 }

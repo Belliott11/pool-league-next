@@ -22,7 +22,7 @@ const SeasonStoriesCard = lazyPage(() => import("./SeasonCards").then((m) => ({ 
 import { distinctNumbers } from "@/lib/format"
 import { showHub } from "@/lib/offseason"
 import { MIN_GAMES as MIN_RANKED } from "@/lib/ratings"
-import { seasonView } from "@/lib/season"
+import { carryNote, seasonView } from "@/lib/season"
 import { computeLeaderboard } from "@/lib/stats"
 import type { Game, PooleanState } from "@/lib/types"
 
@@ -40,6 +40,7 @@ export function Sidebar({
   onOpenGame: (g: Game) => void
 }) {
   // The standings follow the Include past seasons filter (this season, plus a few recent games while it is young).
+  const note = carryNote(state, pastSeasons)
   const board = computeLeaderboard(seasonView(state, pastSeasons))
   const rows = board.filter((r) => r.gp >= MIN_RANKED).sort((a, b) => b.twoWayPer25 - a.twoWayPer25)
   const twoWayText = distinctNumbers(rows.map((r) => r.twoWayPer25))
@@ -53,6 +54,7 @@ export function Sidebar({
           <CardTitle className="font-display">Standings</CardTitle>
         </CardHeader>
         <CardContent>
+          {note && <p className="mb-3 text-xs text-muted-foreground">{note}</p>}
           {rows.length > 0 && (
             <>
               <details className="mb-3 text-xs text-muted-foreground">

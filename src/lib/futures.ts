@@ -66,6 +66,7 @@ export function futureOdds(state: PooleanState, gameId: string, market: string, 
     }
     if (a) odds = new Map(a.odds[market as OddsKey].map((o) => [o.id, o.chance]))
   }
+  if (odds && !odds.size) odds = null // nobody to bet on yet, such as a first night that is scored but not filmed
   cache.set(ck, odds)
   return odds
 }

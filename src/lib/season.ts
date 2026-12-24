@@ -30,6 +30,9 @@ export function carryOver(state: PooleanState): Carry | null {
   return { start, from, seasonGames, carried: before.filter((g) => (g.date || "") >= from).length }
 }
 
+// Text written by hand before this season started is about the season before it (found by the season rehearsal, 2026-12-24).
+export const writtenBefore = (state: PooleanState, writtenAt: string): boolean => (state.currentSeasonStartedAt ?? "") > writtenAt
+
 // The view a season panel reads. It keeps every game in `leagueGames`, so the shot-quality yardstick inside it stays all-time. It is
 // built for reading only and is never saved.
 export type SeasonView = PooleanState & { leagueGames?: Game[] }

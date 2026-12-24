@@ -27,6 +27,13 @@ describe("season futures", () => {
     expect(stateAt(state, "2030-06-09T03:30:00Z").games.map((x) => x.id)).toEqual(["1", "2", "3"])
   })
 
+  it("has no odds, not an empty list, after a first night that is scored but not filmed", async () => {
+    const { futureOdds } = await import("@/lib/futures")
+    const live = g("1", "2031-06-01", { teamA: ["a", "c"], teamB: ["b", "d"], liveScores: [{ pid: "a", points: 3 }, { pid: "b", points: 2 }], turnoverEvents: [], stealEvents: [], foulEvents: [] })
+    const state = { players: ["a", "b", "c", "d"].map((id) => ({ id, name: id })), games: [live], currentSeasonStartedAt: "2031-06-01" } as unknown as PooleanState
+    expect(futureOdds(state, "season:2031-06-01", "mvp", "2031-06-02T15:00:00Z")).toBeNull()
+  })
+
   it("pays 100 x (what happened less the chance it had), so a fair bettor breaks even", async () => {
     const { futurePoints } = await import("@/lib/futures")
     expect(futurePoints(0.2, 1)).toBe(80)

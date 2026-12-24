@@ -162,8 +162,11 @@ export function awardRace(state: PooleanState): RaceRow[] {
   const pairs = [...duos.values()].filter((d) => d.gp >= MIN_GAMES && d.ids.every(eligible)).map((d) => ({ ...d, rate: (d.w + 2.5) / (d.gp + 5) }))
   const fmt = (d: (typeof pairs)[number]): Leader => ({ ids: d.ids, value: `${d.w}-${d.gp - d.w} together` })
   if (pairs.length) {
-    rows.push({ key: "best-duo", label: "Best duo", basis: `Record together, ${MIN_GAMES}+ games, both with ${MIN_RANKED}+`, field: pairs.length, leaders: top([...pairs].sort((a, b) => b.rate - a.rate || b.gp - a.gp).map(fmt)) })
-    rows.push({ key: "worst-duo", label: "Worst duo", basis: `Record together, ${MIN_GAMES}+ games, both with ${MIN_RANKED}+`, field: pairs.length, leaders: top([...pairs].sort((a, b) => a.rate - b.rate || b.gp - a.gp).map(fmt)) })
+    const best = top([...pairs].sort((a, b) => b.rate - a.rate || b.gp - a.gp).map(fmt))
+    // Early in a season the same few pairs can fill both lists; a pair among the best is never also among the worst.
+    const worst = pairs.filter((d) => !best.some((l) => l.ids.join() === d.ids.join())).sort((a, b) => a.rate - b.rate || b.gp - a.gp)
+    rows.push({ key: "best-duo", label: "Best duo", basis: `Record together, ${MIN_GAMES}+ games, both with ${MIN_RANKED}+`, field: pairs.length, leaders: best })
+    if (worst.length) rows.push({ key: "worst-duo", label: "Worst duo", basis: `Record together, ${MIN_GAMES}+ games, both with ${MIN_RANKED}+`, field: pairs.length, leaders: top(worst.map(fmt)) })
   }
   void nameOf
   return rows

@@ -229,6 +229,7 @@ export function LeaderboardPage({
   }
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      <SeasonSwitch state={state} toggles={toggles} setToggles={setToggles} />
       <LeagueGlance state={state} onOpenPlayer={onOpenPlayer} />
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
@@ -239,7 +240,6 @@ export function LeaderboardPage({
       <PageTabs id="lb" label="Stats sections" tabs={tabs} value={tab} onChange={setTab}>
         {tab === "overview" ? (
           <>
-            <SeasonSwitch state={state} toggles={toggles} setToggles={setToggles} />
             <RankBoardCard state={state} onOpenPlayer={onOpenPlayer} />
             {/* The full table first and the Two-Way ranking as its second view (asked 2026-11-29: the basic numbers before the newer
                 ones); Jump to a panel still finds both. Every newer model lives in the tab for its topic, not here. */}

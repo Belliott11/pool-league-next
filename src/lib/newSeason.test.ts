@@ -27,3 +27,9 @@ test("the editor is asked from opening night until the season is started", () =>
   expect(seasonDue(startNewSeason(state, "2027-06-01"), "2027-06-20")).toBeNull()
   expect(suggestSeasonName(state, "2027-06-01")).toBe("Summer 2026")
 })
+
+test("last season's saved headlines do not carry into the new one; a night's own lines stay", () => {
+  const nights = { "2026-08-16": { quick: ["q"], full: ["f"] } }
+  const next = startNewSeason({ ...state, publishedStories: { nights, going: ["g"], season: ["Adam is 6-3 and in front"], preview: ["p"] } }, "2027-06-01")
+  expect(next.publishedStories).toEqual({ nights })
+})

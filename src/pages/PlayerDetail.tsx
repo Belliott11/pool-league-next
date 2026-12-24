@@ -278,11 +278,12 @@ export function PlayerDetailPage({
   }
   if (!player || !pid) return <p className="text-muted-foreground">No players yet. Add one in the Players tab, then pick them here.</p>
 
-  const record = row ? `${row.wins}-${row.losses}${row.ties ? `-${row.ties}` : ""}` : null
+  const played = !!row && row.wins + row.losses + row.ties > 0
+  const record = played ? `${row.wins}-${row.losses}${row.ties ? `-${row.ties}` : ""}` : null
 
   async function share() {
     const url = `${SITE}#player=${encodeURIComponent(pid!)}`
-    const text = row ? `${player!.name}: ${record}, ${fmtRate(row.twoWayPer25)} Two-Way/G` : player!.name
+    const text = played ? `${player!.name}: ${record}, ${fmtRate(row.twoWayPer25)} Two-Way/G` : player!.name
     if (navigator.share) {
       try {
         await navigator.share({ title: "Poolean Intel", text, url })
@@ -316,11 +317,13 @@ export function PlayerDetailPage({
         )}
       </div>
 
+      <SeasonSwitch state={state} toggles={toggles} setToggles={setToggles} />
+
       <PlayerHero
         pid={pid}
         name={player.name}
         form={form}
-        stats={row ? { twoWay: fmtRate(row.twoWayPer25), record: record!, pts: fmtRate(row.rate.pts), off: fmtRate(row.offRatingPer25) } : null}
+        stats={played ? { twoWay: fmtRate(row.twoWayPer25), record: record!, pts: fmtRate(row.rate.pts), off: fmtRate(row.offRatingPer25) } : null}
         onShare={share}
         onCard={() => downloadTradingCard(pid)}
         state={season}
@@ -341,7 +344,6 @@ export function PlayerDetailPage({
       <PageTabs id="player" label="Player sections" tabs={TABS} value={tab} onChange={setTab}>
         {tab === "overview" && (
           <>
-            <SeasonSwitch state={state} toggles={toggles} setToggles={setToggles} />
             <PlayerRead state={state} season={season} pid={pid} />
             <ClipStrip state={season} clips={clips.slice(1)} />
             <PlayerCompare key={pid} state={season} pid={pid} />
