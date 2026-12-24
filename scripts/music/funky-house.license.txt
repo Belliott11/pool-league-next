@@ -1,0 +1,9 @@
+Title: Funky House
+Author: Of Far Different Nature
+Source page: https://opengameart.org/content/funky-house
+File: https://opengameart.org/sites/default/files/Of%20Far%20Different%20Nature%20-%20Funky%20House%20%28CC0%29_0.mp3
+License: CC0 1.0 Universal (public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/
+Full text: CC0-1.0.txt in this folder
+Page license field on 2026-12-24: "License(s): CC0"
+The author names the file "(CC0)". No credit requirement is stated for this track.
+SHA-256: 2dac2b9ef09a6ec7c3a8fbda54f854aa976dc714f335dd329ca14631ef347967

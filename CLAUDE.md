@@ -213,7 +213,7 @@ The same script joins the season's 8 best plays (two per game at most, rough one
 `clips/trailer/season-<hash>.mp4` (`makeTrailer`): a title card ("POOLEAN, Top plays, summer <year>"), then each play at normal
 speed from 3.5 s before its logged moment to the end of its cut (no slow motion: the logged moment is often the release or a late tap,
 so the old slowed stretch around it cut plays off before the basket; removed 2026-11-26), a caption bar (what and who, the date, "Play n of 8"), a
-different xfade transition into each, light colour grading, and an end card with poolean.net. No sound. Fonts from `scripts/og-fonts`.
+different xfade transition into each, light colour grading, and an end card with poolean.net. Music since 2026-12-24 (below). Fonts from `scripts/og-fonts`.
 Reels (the trailer and mixtapes) cut each play's own stretch straight from the recording (`reelWindow` in clipCuts.ts: at least 3 s
 before the moment and 5 s after, or 1.5 s past the editor's end), with the follow camera over it, because clips' trims are often tight
 and cut plays off before the basket (2026-11-26). Rebuilt when the plays change or `TRAILER_STYLE` is bumped; `--trailer-preview` builds it into the work folder from the uploaded cuts
@@ -242,6 +242,15 @@ Commentary (2026-12-07, `NIGHT_STYLE` 2): each play is called from its play-by-p
 voice en_US-ryan-high, installed and cached by cut-clips.yml; `PIPER` and `PIPER_VOICE`). Each line starts 0.8 s before the play's moment,
 sped up to 1.3x at most to fit. Without Piper the reels are made silent as before; `voice` in night-reels.json tells `NightReelButton` to
 start with sound.
+
+### Music in the shared videos (2026-12-24)
+
+Asked by Adam (he picked royalty-free tracks). `scripts/reel-music.mjs` puts a CC0 track (`scripts/music`, each with its license) under the
+season trailer and the mixtapes (Funked Up) and both copies of each night reel (Funky House), the last step of `cut-clips`. The picture is
+copied, not made again, so it takes seconds a reel. Alone it is at -16 LUFS; under commentary -21 and lower while a line is spoken. The file
+name ends `-m<MUSIC_STYLE>.mp4` and the entry says `music`; the file without music stays in the bucket, and a new mix starts from it. The
+site still starts the trailer and mixtapes muted, with a line saying there is music. Single plays' vertical videos have none. Poolean plays
+its own copies of the tracks under Wrapped, the night story and Watch all (`MontageMusic` there).
 
 ## Clip lists for the Poolean app (2026-12-11)
 

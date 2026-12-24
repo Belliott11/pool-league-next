@@ -18,6 +18,7 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
+import { addMusic, withMusic, withoutMusic } from "./reel-music.mjs"
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const MANIFEST = path.join(root, "src/data/clip-cuts.json")
@@ -76,7 +77,8 @@ if (process.argv.includes("--trailer-preview")) {
   const origin = new URL(plan[0].url).origin
   const out = path.join(work, "trailer-preview.mp4")
   const secs = makeTrailer(list, (k) => `${origin}/${manifest[k] ?? manifest[k.split("|f")[0]]}`, out)
-  console.log(`trailer preview: ${list.length} plays, ${secs} s, ${out}`)
+  addMusic(out, withMusic(out), "trailer")
+  console.log(`trailer preview: ${list.length} plays, ${secs} s, ${withMusic(out)}`)
   process.exit(0)
 }
 
@@ -248,7 +250,8 @@ if (process.argv.includes("--night-preview")) {
   for (const vertical of [false, true]) {
     const out = path.join(work, `night-${n.date}${vertical ? "-v" : ""}.mp4`)
     const secs = makeTrailer(n.plays, () => "", out, { title: () => nightTitle(n.date), vertical, voice: VOICE && { open: n.open, close: n.close } })
-    console.log(`night preview ${n.date}${vertical ? " vertical" : ""}: ${n.plays.length} plays, ${secs} s${VOICE ? ", with commentary" : ", silent (no Piper voice)"}, ${out}`)
+    addMusic(out, withMusic(out), "night")
+    console.log(`night preview ${n.date}${vertical ? " vertical" : ""}: ${n.plays.length} plays, ${secs} s${VOICE ? ", with commentary" : ", no commentary (no Piper voice)"}, ${withMusic(out)}`)
   }
   for (const f of reelSources) if (f.startsWith(work) && fs.existsSync(f)) fs.rmSync(f)
   process.exit(0)
@@ -361,7 +364,7 @@ if (loopsOnly) (console.log("\ncommit src/data/clip-loops.json"), process.exit(0
 if (picturesOnly) (console.log(`\n${needPoster.length} pictures; commit src/data/clip-shares.json and src/data/clip-posters.json`), process.exit(0))
 // 4. The season trailer: the season's best plays (followed where the clip has a follow) as a short edit, made again when the plays or the
 // look change. A title card, then each play at normal speed from its run-up to the end of its cut, with a caption (what, who, when,
-// and which play of how many), a different transition into each one, and an end card with the site's address. No sound. Listed in
+// and which play of how many), a different transition into each one, and an end card with the site's address. Music is added in step 7. Listed in
 // src/data/trailer.json for the site. TRAILER_LOOK=1 makes it again with the same plays (to try a new look).
 const TRAILER = path.join(root, "src/data/trailer.json")
 const TRAILER_STYLE = 9 // 9 (2026-12-16): 60 frames a second. 8 8 (2026-12-16): higher quality encode. 7 7 (2026-12-15): branded POOLEAN and poolean.net. bump when the look changes, so the next run makes it again
@@ -452,6 +455,38 @@ if (!dry && nights.length) {
     console.log(`\nnight reel for ${n.date}: ${keys.length} plays, ${entry.seconds} s${VOICE ? ", with commentary" : ""}`)
   }
   fs.writeFileSync(NIGHT_REELS, JSON.stringify(Object.fromEntries(Object.entries(next).sort()), null, 1) + "\n")
+}
+
+// 7. Music under every reel listed that has none yet, or an older mix (reel-music.mjs). Takes seconds each: the picture is not made again.
+if (!dry) {
+  const origin = new URL(plan[0].url).origin
+  const score = (key, kind) => {
+    const to = withMusic(key), src = path.join(work, "score-src.mp4"), out = path.join(work, "score.mp4")
+    if (to === key) return key
+    findAccount()
+    curl(["-o", src, `${origin}/${withoutMusic(key)}`])
+    addMusic(src, out, kind)
+    upload(out, to, "video/mp4")
+    served(origin, to)
+    fs.rmSync(src)
+    fs.rmSync(out)
+    console.log(`music: ${to}`)
+    return to
+  }
+  const each = (file, kind, one) => {
+    if (!fs.existsSync(file)) return
+    const all = JSON.parse(fs.readFileSync(file, "utf8"))
+    for (const e of one ? [all] : Object.values(all)) {
+      if (!e.file) continue
+      e.file = score(e.file, kind)
+      if (e.vertical) e.vertical = score(e.vertical, kind)
+      e.music = true
+    }
+    fs.writeFileSync(file, JSON.stringify(all, null, 1) + "\n")
+  }
+  each(TRAILER, "trailer", true)
+  each(MIXTAPES, "mixtape")
+  each(NIGHT_REELS, "night")
 }
 
 // Where each part's spoken line goes in the joined reel. Part k starts where the previous ones end, less a transition each (`X`). A play's

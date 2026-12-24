@@ -23,6 +23,7 @@ function Trailer() {
       <DialogContent className="sm:max-w-3xl">
         <DialogTitle>The season so far</DialogTitle>
         <video src={`${VIDEO_HOST}/${trailer.file}`} controls autoPlay muted playsInline preload="auto" className="aspect-video w-full rounded-lg bg-black" aria-label="Season trailer: the best plays of the season" />
+        {(trailer as { music?: boolean }).music && <p className="text-muted-foreground text-xs">Starts with the sound off. Turn it on in the player for the music.</p>}
       </DialogContent>
     </Dialog>
   )

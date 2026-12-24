@@ -7,7 +7,7 @@ import nightReels from "@/data/night-reels.json"
 import { shareVideo } from "@/lib/shareFile"
 import { VIDEO_HOST } from "@/lib/clipShare"
 
-const table = mixtapes as Record<string, { file: string; seconds: number }>
+const table = mixtapes as Record<string, { file: string; seconds: number; music?: boolean }>
 const len = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
 
 // A player's mixtape (their best plays of the season, made by the nightly clip run, scripts/cut-clips.mjs), in a dialog; nothing loads
@@ -23,12 +23,13 @@ export function MixtapeButton({ pid, name }: { pid: string; name: string }) {
       <DialogContent className="sm:max-w-3xl">
         <DialogTitle>{name}'s mixtape</DialogTitle>
         <video src={`${VIDEO_HOST}/${t.file}`} controls autoPlay muted playsInline preload="auto" className="aspect-video w-full rounded-lg bg-black" aria-label={`${name}'s best plays of the season`} />
+        {t.music && <p className="text-muted-foreground text-xs">Starts with the sound off. Turn it on in the player for the music.</p>}
       </DialogContent>
     </Dialog>
   )
 }
 
-const nights = nightReels as Record<string, { file: string; vertical: string; seconds: number; voice?: boolean }>
+const nights = nightReels as Record<string, { file: string; vertical: string; seconds: number; voice?: boolean; music?: boolean }>
 
 // The night in 60 seconds (the night's best plays, made by the nightly clip run, scripts/cut-clips.mjs), in a dialog, with its vertical
 // copy for Instagram stories handed to the share sheet as a file (else downloaded). Nothing shows for a night without one. A reel with
@@ -58,7 +59,7 @@ export function NightReelButton({ date, label }: { date: string; label: string }
         <DialogContent className="sm:max-w-3xl">
           <DialogTitle>{label} in 60 seconds</DialogTitle>
           <video src={`${VIDEO_HOST}/${n.file}`} controls autoPlay muted={!n.voice} playsInline preload="auto" className="aspect-video w-full rounded-lg bg-black" aria-label={`The best plays of ${label}${n.voice ? ", with commentary" : ""}`} />
-          {n.voice && <p className="text-muted-foreground text-xs">With commentary from the play-by-play. Turn your sound up.</p>}
+          {n.voice && <p className="text-muted-foreground text-xs">With commentary from the play-by-play{n.music ? " and music" : ""}. Turn your sound up.</p>}
         </DialogContent>
       </Dialog>
       {n.vertical && (
