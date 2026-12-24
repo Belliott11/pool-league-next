@@ -2,7 +2,7 @@ import cuts from "@/data/clip-cuts.json"
 import { CUT_LEAD, CUT_TAIL, clipSource, cutKey, cutWindow, viaCache } from "@/lib/clipCuts"
 
 // Where the film viewer plays a play from. A play has its own short cut (the same stretch as a clip, 5 s before to 6 s after), or sits
-// inside another play's, the moment in it. `npm run cut-clips` cuts every filmed shot that has neither (asked 2026-12-24,
+// inside another play's, the moment in it. `npm run cut-clips` cuts every filmed shot and turnover that has neither (asked 2026-12-24,
 // AdamMirmina/poolean#276), so the viewer does not open a 150 to 280 MB recording for it. Poolean's src/lib/filmSource.ts has the same rule.
 
 const BEFORE = 2 // a cut that holds the play has at least this much of the run-up

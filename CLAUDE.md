@@ -195,11 +195,11 @@ the stretch). Styles moved to `CUT_STYLE` 3, `LOOP_STYLE` 4, `VERTICAL_STYLE` 7,
 everything is remade once. A full remake takes about 3 to 4 hours in Actions: the job may run 355 minutes, and the commit step runs even when
 the cut step times out, so whatever was cut is listed and the next night carries on.
 
-Cuts for the film viewer (2026-12-24, asked in AdamMirmina/poolean#276: "cut every filmed play and warm new cuts"): every filmed shot with a
-video time that no cut holds gets its own cut, loop and picture (`filmCuts` in `src/lib/filmCut.ts`; `film: true` in the cut plan), 102 of
-them on the first run. They are never offered as clips, reels or share links; their pictures are in clip-posters.json. Intel's film viewer
+Cuts for the film viewer (2026-12-24, asked in AdamMirmina/poolean#276: "cut every filmed play and warm new cuts"): every filmed shot and
+live-ball turnover with a video time that no cut holds gets its own cut, loop and picture (`filmCuts` in `src/lib/filmCut.ts`; `film: true` in the cut plan), 102 shots
+on the first run, turnovers since the same night (asked). They are never offered as clips, reels or share links; their pictures are in clip-posters.json. Intel's film viewer
 opens a play from its own cut or one that holds it (`filmSource`: 2 s before to 1 s after; a zoomed cut only for its own play), as Poolean's
-`src/lib/filmSource.ts` does. Turnovers get no cut of their own: on 2026-12-24, 48 of 113 still opened the recording. `served` asks for each
+`src/lib/filmSource.ts` does. `served` asks for each
 upload once through `https://poolean.net/v/`, so Cloudflare has a copy before the first viewer.
 
 ### Share links and pictures

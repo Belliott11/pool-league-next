@@ -64,7 +64,7 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
         if (!prev || c.score > prev.score) plan.set(key, { key, url: url.split("#")[0], ...w, id, follow: cutPath(c), date: c.date, frameX: c.frame && c.frame.z > 1.02 ? c.frame.x : null, still: c.kind === "still", time: c.time, title: c.caption ?? `${c.kind === "marked" ? "Highlight" : c.kind === "still" ? "Moment" : c.label}, ${playerName(state, c.playerId)}`, score: c.score, shareable: true })
       }
     }
-    // Every filmed shot with a video time that no clip's cut holds, for the film viewer only (filmCut.ts): a cut, its light copy and a
+    // Every filmed shot and live-ball turnover with a video time that no clip's cut holds, for the film viewer only (filmCut.ts): a cut, its light copy and a
     // picture, never offered as a clip or for sharing (`film`).
     const recordings = new Map<string, PooleanState["games"]>()
     for (const g of state.games) {
@@ -72,11 +72,11 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
       if (isFilmed(g) && isDirectVideoUrl(url)) recordings.set(url, [...(recordings.get(url) ?? []), g])
     }
     for (const [url, games] of recordings) {
-      const shots = playValues(state, games.map((g) => g.id)).filter((p) => p.kind === "shot" && p.t !== null)
-      for (const t of filmCuts(url, shots.map((p) => p.t!), [...plan.keys()])) {
+      const plays = playValues(state, games.map((g) => g.id)).filter((p) => p.t !== null)
+      for (const t of filmCuts(url, plays.map((p) => p.t!), [...plan.keys()])) {
         const w = cutWindow({ time: t })
         const key = cutKey(url, w)
-        plan.set(key, { key, url, ...w, id: clipId(key), follow: null, date: shots.find((p) => p.t === t)!.date, frameX: null, still: false, time: t, title: "", score: 0, shareable: false, film: true })
+        plan.set(key, { key, url, ...w, id: clipId(key), follow: null, date: plays.find((p) => p.t === t)!.date, frameX: null, still: false, time: t, title: "", score: 0, shareable: false, film: true })
       }
     }
     writeFileSync(planFile!, JSON.stringify([...plan.values()], null, 1))
