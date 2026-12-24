@@ -19,4 +19,19 @@ intel.poolean.net, open the account menu, "Past versions", and pick one. Use thi
 `supabase/functions`, and put the new address and key in `public/cloud-config.json`. Poolean reads the same address.
 
 **Not in the backup:** private labels, the secret award ballots (only an open vote matters), the phones signed up for alerts (each turns
-alerts on again), and the editor's sign-in. The videos are in the R2 bucket, not here, and have no second copy.
+alerts on again), and the editor's sign-in. The videos are in the R2 bucket, not here; see below.
+
+## Putting the videos back
+
+The game recordings have a second copy in the private repository `Belliott11/pool-league-videos`, made and checked every night. Clips,
+mixtapes, reels and pictures have none: they are cut from the recordings.
+
+1. Download the recordings from that repository's "recordings" release, and upload each to the `pooleanintel` bucket under its `key` in
+   `recordings.json`. Same names, so every game and clip finds them again.
+2. If the bucket is new and has another public address, change it in `VIDEO_BUCKET` (`src/lib/clipCuts.ts` and `vite.config.ts`), in the
+   recordings' addresses in the league data (`masterVideos`), in the `video-sign` function's settings, and in Adam's Worker that serves
+   `poolean.net/v/`. A new account also needs its id in `scripts/cut-clips.mjs` and a new `CLOUDFLARE_API_TOKEN` secret, and the new bucket
+   needs the same CORS rule for both site addresses.
+3. If the clips are gone too, empty `src/data/clip-cuts.json`, `clip-loops.json`, `clip-shares.json`, `clip-posters.json`, `mixtapes.json`,
+   `night-reels.json` and `trailer.json` to `{}`, and run "Cut new clips" from the Actions tab. A full remake
+   takes about 3 to 4 hours and carries on the next night if it runs out of time.

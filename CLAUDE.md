@@ -1319,7 +1319,10 @@ are not in it (editor-only). Restoring: `docs/restore.md` has the steps
 (ask the user first). `scripts/restore-backup.mjs` turns a backup folder into one SQL transaction (snapshot first, nothing deleted, stops if a
 count is wrong) and `scripts/restore-rehearsal.mjs` practices it on a throwaway local Postgres; rehearsed 2026-12-24 on that night's backup,
 which found bets and fantasy rosters could not be put back without `owner_hash` (saved since). Not in a backup: private labels, award
-ballots, alert phones, the editor's sign-in, and the videos in the bucket, which have no second copy.
+ballots, alert phones, the editor's sign-in, and the videos in the bucket.
+Second copy of the recordings (2026-12-24, asked): the private repository `Belliott11/pool-league-videos` copies every recording the league
+data points at (`masterVideos`, `videoUrl`) into its "recordings" release at 07:23 UTC, checks each against the bucket's ETag, and checks
+the older copies' SHA-256; it never deletes one, and fails when an original or a copy is missing. Clips are not in it (they are remade).
 
 ## Environment
 
