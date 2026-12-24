@@ -1,5 +1,5 @@
 {
- "file": "clips/trailer/season-1kken39.mp4",
+ "file": "clips/trailer/season-1kken39-m1.mp4",
  "seconds": 78,
  "style": 9,
  "clips": [
@@ -11,5 +11,6 @@
   "1791219070864-IMG_2932_1_.mp4|877.41|881.21|fvb84x8",
   "1791219070864-IMG_2932_1_.mp4|1604.41|1610.41|f1lxakk",
   "1791219070864-IMG_2932_1_.mp4|2202.43|2207.48|f1tz4so8"
- ]
+ ],
+ "music": true
 }

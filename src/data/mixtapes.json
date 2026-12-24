@@ -1,6 +1,6 @@
 {
  "adam": {
-  "file": "clips/mixtapes/adam-1dzrr9w.mp4",
+  "file": "clips/mixtapes/adam-1dzrr9w-m1.mp4",
   "seconds": 57,
   "style": 7,
   "clips": [
@@ -10,10 +10,11 @@
    "1791220425551-IMG_2770_1_.mp4|778.54|783.32|fj0q0mc",
    "1791219070864-IMG_2932_1_.mp4|877.41|881.21|fvb84x8",
    "1791219070864-IMG_2932_1_.mp4|921.83|927.83|fnk3291"
-  ]
+  ],
+  "music": true
  },
  "alex": {
-  "file": "clips/mixtapes/alex-1wx6dsg.mp4",
+  "file": "clips/mixtapes/alex-1wx6dsg-m1.mp4",
   "seconds": 63,
   "style": 7,
   "clips": [
@@ -23,10 +24,11 @@
    "1791220098199-IMG_2769_2_.mp4|1730.77|1736.27|f1s78w39",
    "1791219070864-IMG_2932_1_.mp4|1569.4|1576|f1wh7jay",
    "1791219070864-IMG_2932_1_.mp4|1988.92|1999.92"
-  ]
+  ],
+  "music": true
  },
  "ben": {
-  "file": "clips/mixtapes/ben-knav9s.mp4",
+  "file": "clips/mixtapes/ben-knav9s-m1.mp4",
   "seconds": 56,
   "style": 7,
   "clips": [
@@ -36,10 +38,11 @@
    "1791220425551-IMG_2770_1_.mp4|1489.79|1495.79|f1sa8dht",
    "1791219070864-IMG_2932_1_.mp4|559.88|563.5|f8bau2s",
    "1791219070864-IMG_2932_1_.mp4|1642.47|1648.47|fuuv9p8"
-  ]
+  ],
+  "music": true
  },
  "evan": {
-  "file": "clips/mixtapes/evan-a8ffxn.mp4",
+  "file": "clips/mixtapes/evan-a8ffxn-m1.mp4",
   "seconds": 44,
   "style": 7,
   "clips": [
@@ -47,10 +50,11 @@
    "1791220098199-IMG_2769_2_.mp4|497.1|508.5|flt7mho",
    "1791220425551-IMG_2770_1_.mp4|1254.34|1258.84|ftl640n",
    "1791220098199-IMG_2769_2_.mp4|1529.65|1533.79|f1rcz45l"
-  ]
+  ],
+  "music": true
  },
  "g-ian": {
-  "file": "clips/mixtapes/g-ian-11kn9k8.mp4",
+  "file": "clips/mixtapes/g-ian-11kn9k8-m1.mp4",
   "seconds": 63,
   "style": 7,
   "clips": [
@@ -60,10 +64,11 @@
    "1791220425551-IMG_2770_1_.mp4|1010.69|1014.89|ftcxivp",
    "1791220098199-IMG_2769_2_.mp4|1132.5|1136.58|f1gvtgob",
    "1791220098199-IMG_2769_2_.mp4|1287.35|1298.35"
-  ]
+  ],
+  "music": true
  },
  "g-lukas": {
-  "file": "clips/mixtapes/g-lukas-f2y5du.mp4",
+  "file": "clips/mixtapes/g-lukas-f2y5du-m1.mp4",
   "seconds": 56,
   "style": 7,
   "clips": [
@@ -72,30 +77,33 @@
    "1791220425551-IMG_2770_1_.mp4|1060.13|1067.03|fb5iyd4",
    "1791220425551-IMG_2770_1_.mp4|1241.96|1246.46|ff1endn",
    "1791220098199-IMG_2769_2_.mp4|1915.66|1926.66"
-  ]
+  ],
+  "music": true
  },
  "g-michael-t": {
-  "file": "clips/mixtapes/g-michael-t-1nugy8k.mp4",
+  "file": "clips/mixtapes/g-michael-t-1nugy8k-m1.mp4",
   "seconds": 42,
   "style": 7,
   "clips": [
    "1791220232138-IMG_2483_2_.mp4|202.33|213.33",
    "1791220310036-IMG_2482_1_.mp4|924.25|935.25",
    "1791220310036-IMG_2482_1_.mp4|1046.51|1057.51"
-  ]
+  ],
+  "music": true
  },
  "reilly": {
-  "file": "clips/mixtapes/reilly-1dm22wo.mp4",
+  "file": "clips/mixtapes/reilly-1dm22wo-m1.mp4",
   "seconds": 38,
   "style": 7,
   "clips": [
    "1791220098199-IMG_2769_2_.mp4|476.09|479.59|f16c4ffs",
    "1791220098199-IMG_2769_2_.mp4|1829.03|1840.03",
    "1791220098199-IMG_2769_2_.mp4|2014.38|2025.38"
-  ]
+  ],
+  "music": true
  },
  "viraj": {
-  "file": "clips/mixtapes/viraj-1qbl753.mp4",
+  "file": "clips/mixtapes/viraj-1qbl753-m1.mp4",
   "seconds": 67,
   "style": 7,
   "clips": [
@@ -105,10 +113,11 @@
    "1791220098199-IMG_2769_2_.mp4|1348.97|1354.97|f1rt4fzo",
    "1791220098199-IMG_2769_2_.mp4|1727.77|1738.77",
    "1791220098199-IMG_2769_2_.mp4|1805.6|1816.6"
-  ]
+  ],
+  "music": true
  },
  "zach": {
-  "file": "clips/mixtapes/zach-1a6x3k3.mp4",
+  "file": "clips/mixtapes/zach-1a6x3k3-m1.mp4",
   "seconds": 63,
   "style": 7,
   "clips": [
@@ -118,6 +127,7 @@
    "1791219070864-IMG_2932_1_.mp4|774.41|778.81|f1oz1bxi",
    "1791219070864-IMG_2932_1_.mp4|2202.43|2207.48|f1tz4so8",
    "1791219070864-IMG_2932_1_.mp4|2227.76|2230.85|fyn0zd1"
-  ]
+  ],
+  "music": true
  }
 }
