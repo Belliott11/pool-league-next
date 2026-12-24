@@ -4,6 +4,9 @@ import { describe, it } from "vitest"
 import { gameClips, type Clip } from "@/lib/clips"
 import { seasonState } from "@/lib/offseason"
 import { clipCutKey, cutKey, cutPath, cutWindow, reelWindow } from "@/lib/clipCuts"
+import { filmCuts } from "@/lib/filmCut"
+import { isFilmed } from "@/lib/filmed"
+import { playValues } from "@/lib/epa"
 import { clipId } from "@/lib/clipShare"
 import { mixtapePlays } from "@/lib/mixtape"
 import { playerName } from "@/lib/players"
@@ -47,7 +50,7 @@ const planFile = process.env.CLIP_PLAN
 describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
   it("lists every clip's cut", () => {
     const state = JSON.parse(readFileSync(stateFile!, "utf8")) as PooleanState
-    type Entry = { key: string; url: string; start: number; end: number; id: string; time: number; title: string; score: number; shareable: boolean; follow: ReturnType<typeof cutPath>; date: string; frameX: number | null; still: boolean }
+    type Entry = { key: string; url: string; start: number; end: number; id: string; time: number; title: string; score: number; shareable: boolean; follow: ReturnType<typeof cutPath>; date: string; frameX: number | null; still: boolean; film?: boolean }
     const plan = new Map<string, Entry>()
     for (const g of state.games) {
       const url = gameVideoUrl(state, g)
@@ -59,6 +62,21 @@ describe.skipIf(!stateFile || !planFile)("clip cut plan", () => {
         // The picture for a share link is the moment of the play; where two clips share a cut, the better one names it.
         const prev = plan.get(key)
         if (!prev || c.score > prev.score) plan.set(key, { key, url: url.split("#")[0], ...w, id, follow: cutPath(c), date: c.date, frameX: c.frame && c.frame.z > 1.02 ? c.frame.x : null, still: c.kind === "still", time: c.time, title: c.caption ?? `${c.kind === "marked" ? "Highlight" : c.kind === "still" ? "Moment" : c.label}, ${playerName(state, c.playerId)}`, score: c.score, shareable: true })
+      }
+    }
+    // Every filmed shot with a video time that no clip's cut holds, for the film viewer only (filmCut.ts): a cut, its light copy and a
+    // picture, never offered as a clip or for sharing (`film`).
+    const recordings = new Map<string, PooleanState["games"]>()
+    for (const g of state.games) {
+      const url = gameVideoUrl(state, g).split("#")[0]
+      if (isFilmed(g) && isDirectVideoUrl(url)) recordings.set(url, [...(recordings.get(url) ?? []), g])
+    }
+    for (const [url, games] of recordings) {
+      const shots = playValues(state, games.map((g) => g.id)).filter((p) => p.kind === "shot" && p.t !== null)
+      for (const t of filmCuts(url, shots.map((p) => p.t!), [...plan.keys()])) {
+        const w = cutWindow({ time: t })
+        const key = cutKey(url, w)
+        plan.set(key, { key, url, ...w, id: clipId(key), follow: null, date: shots.find((p) => p.t === t)!.date, frameX: null, still: false, time: t, title: "", score: 0, shareable: false, film: true })
       }
     }
     writeFileSync(planFile!, JSON.stringify([...plan.values()], null, 1))

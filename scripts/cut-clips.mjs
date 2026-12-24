@@ -87,14 +87,15 @@ const SHARES = path.join(root, "src/data/clip-shares.json")
 const shares = fs.existsSync(SHARES) ? JSON.parse(fs.readFileSync(SHARES, "utf8")) : {}
 // Every cut clip also gets a picture of the play, for the preview of its share link (src/lib/clipShare.ts).
 // A clip that goes badly for someone is never offered for sharing. A picture is made again when the cut changes (a follow added or moved).
-for (const c of plan) if (!c.shareable && shares[c.id]) delete shares[c.id]
+// A cut for the film viewer (`film`) may be of a play that was shared before, whose link stays.
+for (const c of plan) if (!c.shareable && !c.film && shares[c.id]) delete shares[c.id]
 // Every other clip and still gets a picture too (asked 2026-12-10: "take a picture of every clip and still, also bad ones should still show"),
 // listed apart in src/data/clip-posters.json so it is never offered for sharing. A clip that becomes shareable moves to clip-shares.json.
 const POSTERS = path.join(root, "src/data/clip-posters.json")
 const posters = fs.existsSync(POSTERS) ? JSON.parse(fs.readFileSync(POSTERS, "utf8")) : {}
 const planIds = new Set(plan.map((c) => c.id))
 for (const id of Object.keys(posters)) if (!planIds.has(id) || shares[id]) delete posters[id]
-const hasPicture = (c) => { const e = c.shareable ? shares[c.id] : posters[c.id]; return e?.key === c.key && e?.pstyle === PICTURE_STYLE }
+const hasPicture = (c) => { const e = c.shareable || (c.film && shares[c.id]) ? shares[c.id] : posters[c.id]; return e?.key === c.key && e?.pstyle === PICTURE_STYLE }
 const needPoster = plan.filter((c) => !hasPicture(c) && (manifest[c.key] || todo.includes(c)))
 // A shareable clip that knows where the play is (a follow path, or the editor's crop) also gets a vertical video for Instagram stories and
 // reels: 9:16, following the play across, with sound and a caption. Made again when the cut changes or VERTICAL_STYLE is bumped.
@@ -123,10 +124,14 @@ const upload = (file, key, type) => {
     pause(2000 * 2 ** i)
   }
 }
-// It counts once the public link serves it.
+// It counts once the public link serves it. Then it is asked for once through poolean.net/v/, where the site and the app play it from, so
+// Cloudflare has a copy before anyone opens it (asked 2026-12-24, AdamMirmina/poolean#276). A miss there only means the first viewer waits.
+const EDGE = "https://poolean.net/v"
+const warm = (key) => { try { curl(["-o", "/dev/null", "--max-time", "60", `${EDGE}/${key}`]) } catch { console.log(`\nnot warmed: ${key}`) } }
 const served = (origin, key) => {
   const head = curl(["-I", "-o", "/dev/null", "-w", "%{http_code}", `${origin}/${key}`]).toString()
   if (head !== "200") throw new Error(`${key} uploaded but the public link answered ${head}`)
+  warm(key)
 }
 // The light copy of a cut that a tile or a header loops silently (2026-12-13): 480 lines at a lower bitrate (720 for a few hours on 2026-12-16), no sound (the recordings
 // have none), a keyframe every second like the cut. About a third of the cut's size and hard to tell apart at a tile's size; a tap
@@ -301,8 +306,8 @@ for (const [url, clips] of byRec) {
       if (!dry) {
         upload(pic, key, "image/jpeg")
         served(origin, key)
-        if (c.shareable) {
-          shares[c.id] = { key: c.key, title: c.title, poster: key, pstyle: PICTURE_STYLE }
+        if (c.shareable || (c.film && shares[c.id])) {
+          shares[c.id] = c.film ? { ...shares[c.id], poster: key, pstyle: PICTURE_STYLE } : { key: c.key, title: c.title, poster: key, pstyle: PICTURE_STYLE }
           save(SHARES, shares)
         } else {
           posters[c.id] = { key: c.key, poster: key, pstyle: PICTURE_STYLE }
@@ -330,7 +335,7 @@ for (const [url, clips] of byRec) {
 // A clip's title follows its review (a new label or player), so known ones are brought up to date.
 let renamed = 0
 for (const c of plan) {
-  if (shares[c.id] && shares[c.id].title !== c.title) {
+  if (!c.film && shares[c.id] && shares[c.id].title !== c.title) {
     shares[c.id].title = c.title
     renamed++
   }

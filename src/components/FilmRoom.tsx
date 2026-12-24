@@ -5,7 +5,8 @@ import { ChevronLeft, ChevronRight, Clapperboard, ListVideo, MessageSquare, Play
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { CUT_TAIL, clipSource } from "@/lib/clipCuts"
+import { CUT_TAIL } from "@/lib/clipCuts"
+import { filmSource } from "@/lib/filmCut"
 import { getClient } from "@/lib/cloud"
 import { ownerHash } from "@/lib/deviceKey"
 import type { PlayValue } from "@/lib/epa"
@@ -127,7 +128,7 @@ function FilmViewer({ state, queue, index, onIndex, onClose, notes, pinned = fal
   const [copied, setCopied] = useState(false)
   const game = state.games.find((g) => g.id === play?.gameId)
   const url = game ? gameVideoUrl(state, game) : ""
-  const src = play && play.t !== null && url ? clipSource(url, { time: play.t }) : null
+  const src = play && play.t !== null && url ? filmSource(url, play.t) : null
   const start = src && play.t !== null ? Math.max(0, play.t - LEAD - src.offset) : 0
   const end = src && play.t !== null ? play.t + TAIL - src.offset : 0
   useEffect(() => {
