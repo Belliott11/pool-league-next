@@ -299,6 +299,12 @@ function, version 4, which takes the phone's tap time when it is within the last
 is never moved). "Use the live baskets" in stat entry then gives each shot its video time (1.5 s before the tap). Finding game breaks
 from motion in the video was tried: right on one recording, wrong on one of two breaks on another, so it is not used.
 
+Shrunk copies (2026-12-25, asked): a phone's photo picker sends a shrunk copy (all five summer 2026 recordings came as 1280x720 at about
+1 Mbps). `recordingQuality` in recordingTime.ts judges a picked file before the upload by bits a second for each pixel, and `GameVideoPanel`
+asks: pick the original (Photos, Share, Save to Files, then Choose Files) or upload this copy anyway. An original filmed under 1080 lines
+uploads with a note. A 1080p iPhone original is about 60 MB a minute, so a 45-minute one is about 2.7 GB (the upload limit is 4 GB, and 4K
+passes it in about 25 minutes); the private copy in `Belliott11/pool-league-videos` splits files GitHub would refuse (2 GB each).
+
 ## Keeping score on a bad signal (2026-12-23)
 
 `src/lib/scoreQueue.ts` holds everything a friend taps while keeping score (baskets, "Missed", "Turnover", undo) and sends it one at a time in

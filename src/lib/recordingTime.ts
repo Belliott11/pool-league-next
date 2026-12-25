@@ -36,18 +36,33 @@ export function recordingStartOf(state: PooleanState, game: Game): number | null
   return at ? Date.parse(at) : null
 }
 
-// Reads a video file's length in seconds without uploading it. Null if the browser cannot tell within a few seconds.
-export function fileDuration(file: File): Promise<number | null> {
+export type VideoFacts = { duration: number | null; width: number; height: number }
+
+// Reads a video file's length and size in pixels without uploading it. Nulls and zeros if the browser cannot tell within a few seconds.
+export function videoFacts(file: File): Promise<VideoFacts> {
   return new Promise((resolve) => {
     const v = document.createElement("video")
     const url = URL.createObjectURL(file)
-    const done = (d: number | null) => (URL.revokeObjectURL(url), resolve(d))
-    const timer = setTimeout(() => done(null), 8000)
+    const done = (f: VideoFacts) => (clearTimeout(timer), URL.revokeObjectURL(url), resolve(f))
+    const timer = setTimeout(() => done({ duration: null, width: 0, height: 0 }), 8000)
     v.preload = "metadata"
-    v.onloadedmetadata = () => (clearTimeout(timer), done(Number.isFinite(v.duration) ? v.duration : null))
-    v.onerror = () => (clearTimeout(timer), done(null))
+    v.onloadedmetadata = () => done({ duration: Number.isFinite(v.duration) ? v.duration : null, width: v.videoWidth, height: v.videoHeight })
+    v.onerror = () => done({ duration: null, width: 0, height: 0 })
     v.src = url
   })
+}
+
+const FULL_LINES = 1080
+const THIN = 4e6 / (1920 * 1080) // bits a second for each pixel: an iPhone original keeps about twice this, a shrunk copy a quarter to a half
+
+// Whether a picked recording looks shrunk by the phone: too little kept a second for its size. "low" is an original filmed under 1080 lines.
+// Every summer 2026 recording arrived as 1280x720 at about 1 Mbps, and no clip can be sharper than its recording. Null when unknown.
+export function recordingQuality(f: VideoFacts & { size: number }): { kind: "good" | "shrunk" | "low"; lines: number; mbps: number } | null {
+  if (!f.duration || !f.width || !f.height) return null
+  const bits = (f.size * 8) / f.duration
+  const lines = Math.min(f.width, f.height)
+  const kind = bits / (f.width * f.height) < THIN ? "shrunk" : lines < FULL_LINES ? "low" : "good"
+  return { kind, lines, mbps: Math.round(bits / 1e5) / 10 }
 }
 
 const BEFORE = 20 // seconds of run-up kept before a game's first moment
