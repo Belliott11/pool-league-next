@@ -6,12 +6,15 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { getClient } from "@/lib/cloud"
 import { GOALS, MAX_GOALS, goalDef, goalSeason, lastSeason, loadGoals, progress, saveGoal, type Goal, type GoalKind } from "@/lib/goals"
+import { goalIdeas, type GoalIdea } from "@/lib/goalIdeas"
 import { myPlayerId, useWho } from "@/lib/identity"
+import { workOnLabels } from "@/lib/playerGlance"
 import { playerName } from "@/lib/players"
 import type { PooleanState } from "@/lib/types"
 
 // Summer goals on the Player page (src/lib/goals.ts): up to MAX_GOALS (five), set from the player's own phone, with how close they are.
-export function SummerGoals({ state, pid }: { state: PooleanState; pid: string }) {
+// `scouted` is the league data the scouting report above it reads (the classic layer is synced to it), for the suggested goals.
+export function SummerGoals({ state, pid, scouted = state }: { state: PooleanState; pid: string; scouted?: PooleanState }) {
   const client = getClient()
   const who = useWho()
   const mine = myPlayerId(who, state.players) === pid
@@ -22,6 +25,23 @@ export function SummerGoals({ state, pid }: { state: PooleanState; pid: string }
     if (client) void loadGoals(client, season).then((all) => setGoals(all.filter((g) => g.player === pid)))
   }, [client, season, pid])
   useEffect(refresh, [refresh])
+  const [failed, setFailed] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const ideas = useMemo(
+    () => (mine && goals && goals.length < MAX_GOALS ? goalIdeas(state, pid, season, workOnLabels(scouted, pid), goals.map((g) => g.goal)) : []),
+    [state, scouted, pid, season, mine, goals],
+  )
+  const add = async (g: GoalIdea, el: Element) => {
+    if (!client || !goals) return
+    const slot = Array.from({ length: MAX_GOALS }, (_, i) => i + 1).find((n) => !goals.some((x) => x.slot === n))
+    if (!slot) return
+    setAdding(true)
+    const ok = await saveGoal(client, season, pid, slot, g.kind, g.target)
+    setAdding(false)
+    setFailed(!ok)
+    if (ok) pulse(el.closest('[data-slot="card"]'))
+    if (ok) refresh()
+  }
   if (!client || goals === null) return null
   if (!goals.length && !mine) return null
   const name = playerName(state, pid)
@@ -62,6 +82,27 @@ export function SummerGoals({ state, pid }: { state: PooleanState; pid: string }
                 </div>
               )
             })}
+        {!editing && ideas.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-xs text-muted-foreground">From your scouting report. Tap one to add it.</p>
+            {ideas.map((g) => (
+              <button
+                key={g.kind}
+                type="button"
+                disabled={adding}
+                onClick={(e) => void add(g, e.currentTarget)}
+                className="flex min-h-11 items-center gap-3 rounded-md border border-dashed px-3 py-2 text-left text-sm hover:bg-muted disabled:opacity-60"
+              >
+                <Plus aria-hidden className="size-4 shrink-0 text-primary" />
+                <span>
+                  <span className="block font-medium">{g.label}</span>
+                  <span className="block text-xs text-muted-foreground">{g.why}</span>
+                </span>
+              </button>
+            ))}
+            {failed && <p role="alert" className="text-sm text-destructive">That goal did not save. If your goals were set on another phone, add it there.</p>}
+          </div>
+        )}
         {editing && <Editor state={state} pid={pid} season={season} goals={goals} onDone={() => (setEditing(false), refresh())} />}
       </CardContent>
     </Card>

@@ -1,5 +1,5 @@
 import { beatRates, countsForBeatRate } from "@/lib/beatRate"
-import type { PooleanState } from "@/lib/types"
+import type { PooleanState, ScoringEvent } from "@/lib/types"
 
 // A scouting card for one player: where they sit against the league's middle on each stat, in plain words. It reads the same rates the
 // leaderboard shows (per game) and the zone splits, and never boils a player down to one grade.
@@ -12,6 +12,9 @@ const MIN_SHARE_GAP = 0.15 // a shot-mix share this far from the league's middle
 // The leaderboard's calibrated close band is narrower and left most players under MIN_ZONE_SHOTS, so missed close shots never showed.
 const CLOSE_RANGE = 30
 export const MIN_CLOSE_MISSES = 3
+/** A 2 from inside CLOSE_RANGE, or a dunk, made or missed. */
+export const isCloseShot = (e: ScoringEvent) =>
+  e.points === 2 && (e.dunk === true || e.shotType === "dunk" || (!!e.shotLocation && Math.hypot(e.shotLocation.x - 50, e.shotLocation.y) <= CLOSE_RANGE))
 
 // The leaderboard row fields this needs, so the card can be built (and tested) without the classic compute layer.
 export interface BoardRow {
@@ -92,7 +95,7 @@ export function metricsFor(state: PooleanState, rows: BoardRow[]): Metrics[] {
       if (e.points !== 2 && e.points !== 3) continue
       const s = shots.get(e.scorerId) ?? shots.set(e.scorerId, { att: 0, made: 0, beat: 0, nbAtt: 0, nbMade: 0, closeAtt: 0, closeMade: 0 }).get(e.scorerId)!
       s.att++
-      if (e.points === 2 && (e.dunk === true || e.shotType === "dunk" || (e.shotLocation && Math.hypot(e.shotLocation.x - 50, e.shotLocation.y) <= CLOSE_RANGE))) {
+      if (isCloseShot(e)) {
         s.closeAtt++
         if (e.made !== false) s.closeMade++
       }

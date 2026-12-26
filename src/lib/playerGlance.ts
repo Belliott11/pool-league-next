@@ -47,3 +47,8 @@ export function playerGlance(state: PooleanState, pid: string): Glance | null {
     comp: nbaComps(metrics).get(pid) ?? null,
   }
 }
+
+/** The scouting report's Work on lines by name, for the suggested summer goals (goalIdeas.ts). */
+export function workOnLabels(state: PooleanState, pid: string): string[] {
+  return scoutCard(metricsFor(state, computeLeaderboard() as Row[]), pid)?.workOn.map((l) => l.label) ?? []
+}

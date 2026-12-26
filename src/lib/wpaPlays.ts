@@ -47,6 +47,7 @@ export interface PlayWpa {
   games: number // games counted (every play in order)
   skipped: number // filmed games left out for missing video times
   rows: PlayWpaRow[]
+  log: Map<string, { total: number; clutch2: number; worth: number }[]> // each player's counted games one by one (the Leaderboard's ranges)
 }
 
 type Part = "shots" | "passes" | "boards" | "defense" | "turnovers"
@@ -77,6 +78,7 @@ export function winChancePlays(state: PooleanState): PlayWpa {
   const tableFor = (target: number) => tables.get(target) ?? tables.set(target, possessionOdds(target, t2, t3)).get(target)!
 
   const by = new Map<string, PlayWpaRow>()
+  const log: PlayWpa["log"] = new Map()
   const row = (id: string) => by.get(id) ?? by.set(id, { id, games: 0, total: 0, shots: 0, passes: 0, boards: 0, defense: 0, turnovers: 0, perGame: 0, gamesWorth: 0, clutch2: 0, bigPlays: 0, biggest: 0 }).get(id)!
   // d is this person's share of a play; whole is the play's full swing from their team's side (the same as d unless it is shared).
   // Their clutch squared is their share of the whole swing squared: d times |whole|, so the sign stays with the play.
@@ -90,6 +92,8 @@ export function winChancePlays(state: PooleanState): PlayWpa {
     r[part] += d
     r.total += d
     r.clutch2 += d * Math.abs(whole) * 100
+    const o = log.get(id)?.at(-1)
+    if (o) (o.total += d), (o.clutch2 += d * Math.abs(whole) * 100)
     if (d > 0 && whole >= BIG_SWING) r.bigPlays++
     if (d > 0) r.biggest = Math.max(r.biggest, whole)
   }
@@ -104,7 +108,7 @@ export function winChancePlays(state: PooleanState): PlayWpa {
     }
     counted++
     cur = g.id
-    for (const id of [...g.teamA, ...g.teamB]) if (!out(id)) { const r = row(id); r.games++; r.gamesWorth += paceOf(g) / PER }
+    for (const id of [...g.teamA, ...g.teamB]) if (!out(id)) { const r = row(id); r.games++; r.gamesWorth += paceOf(g) / PER; (log.get(id) ?? log.set(id, []).get(id)!).push({ total: 0, clutch2: 0, worth: paceOf(g) / PER }) }
     const target = targetOf(g) ?? usual
     const W = tableFor(target)
     const score: [number, number] = [0, 0]
@@ -167,5 +171,5 @@ export function winChancePlays(state: PooleanState): PlayWpa {
     .filter((r) => r.games > 0)
     .map((r) => ({ ...r, perGame: r.gamesWorth > 0 ? r.total / r.gamesWorth : 0 }))
     .sort((a, b) => b.total - a.total)
-  return { games: counted, skipped, rows }
+  return { games: counted, skipped, rows, log }
 }

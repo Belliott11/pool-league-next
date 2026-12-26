@@ -4,8 +4,10 @@ import { currentForm } from "@/lib/form"
 import { dramaRanking } from "@/lib/drama"
 import type { Name } from "@/lib/playWords"
 import { playerLine } from "@/lib/nightRecap"
-import type { PooleanState } from "@/lib/types"
+import type { Game, PooleanState } from "@/lib/types"
 import { filmedGames } from "@/lib/filmed"
+import { normalGames } from "@/lib/stats"
+import { KINDS } from "@/lib/turnoverKinds"
 
 // A player's last filmed night, graded against their own usual level only, never against anyone else (asked 2026-11-27, so a newer or
 // weaker player is not marked down for being newer or weaker): half their Points added per game that night (epa.ts) against their form
@@ -60,6 +62,71 @@ export interface NightReport {
   formBefore: number | null
   formAfter: number | null
   gameOfNight: string | null // the night's most dramatic game, when they played in it
+  followUp: FollowUp | null // how the last filmed night's play to fix went this time
+  watch: string | null // what the next filmed night's report will look at ("bad passes")
+}
+
+// "One to fix" gets an answer (asked 2026-12-26: the report picked a play and never mentioned it again): the kind of mistake it was, and
+// how often it happened that night against this one. Turnovers are counted by their logged kind, a miss by how many of that kind of
+// shot went in.
+type FixKey = string // "tov:<kind>", "tov", "close", "2", "3"
+export interface FollowUp {
+  date: string // the earlier night
+  what: string // "bad passes"
+  shots: boolean // makes out of shots, else a count
+  before: { n: number; of: number } // of: shots taken, or games played that night
+  now: { n: number; of: number }
+  trend: "better" | "same" | "worse" | null // null when there is too little to say
+}
+const ENOUGH_SHOTS = 5
+const ENOUGH_TOV = 3
+const MANY: Record<string, string> = { badPass: "bad passes", lostHandle: "lost handles", stripped: "times stripped", driveError: "balls lost on a drive", decisionError: "bad decisions" }
+const fixWhat = (k: FixKey) => (k === "close" ? "close shots" : k === "3" ? "3s" : k === "2" ? "longer 2s" : MANY[k.slice(4)] ?? "turnovers")
+
+const typeOf = (state: PooleanState, p: PlayValue) => state.games.find((g) => g.id === p.gameId)?.turnoverEvents.find((t) => t.id === p.id)?.turnoverType ?? null
+const shotKey = (p: PlayValue): FixKey => (p.points === 3 ? "3" : p.made ? (isCloseMiss({ ...p, made: false }) ? "close" : "2") : isCloseMiss(p) ? "close" : "2")
+function fixKey(state: PooleanState, p: PlayValue): FixKey {
+  if (p.kind === "shot") return shotKey(p)
+  const t = typeOf(state, p)
+  return t && t in MANY && KINDS.some((k) => k.key === t) ? `tov:${t}` : "tov"
+}
+
+const fixOf = (plays: PlayValue[], pid: string) => plays.filter((p) => p.t !== null && p.player === pid && p.value < 0).sort((x, y) => x.value - y.value)[0] ?? null
+
+function followUp(state: PooleanState, pid: string, mine: Game[], date: string): FollowUp | null {
+  const last = mine.map((g) => g.date).filter((d) => d < date).sort().at(-1)
+  if (!last) return null
+  const on = (d: string) => mine.filter((g) => g.date === d)
+  const plays = (d: string) => playValues(state, on(d).map((g) => g.id)).filter((p) => p.player === pid)
+  const old = plays(last)
+  const fix = fixOf(old, pid)
+  if (!fix) return null
+  const key = fixKey(state, fix)
+  const shots = !key.startsWith("tov")
+  const tally = (d: string, ps: PlayValue[]) => {
+    if (!shots) return { n: ps.filter((p) => p.kind === "turnover" && (key === "tov" || fixKey(state, p) === key)).length, of: on(d).length }
+    const taken = ps.filter((p) => p.kind === "shot" && shotKey(p) === key)
+    return { n: taken.filter((p) => p.made).length, of: taken.length }
+  }
+  const before = tally(last, old)
+  const now = tally(date, plays(date))
+  // Turnovers a normal-length game (fewer is better), or the share made.
+  const rate = (x: { n: number; of: number }, d: string) => (shots ? x.n / x.of : -x.n / normalGames(on(d)))
+  // A verdict needs a little to go on: ENOUGH_SHOTS each night, or ENOUGH_TOV between the two. Under that, only the numbers.
+  const thin = shots ? Math.min(before.of, now.of) < ENOUGH_SHOTS : before.n + now.n < ENOUGH_TOV
+  const gain = thin ? null : rate(now, date) - rate(before, last)
+  const same = shots ? 0.1 : 0.5
+  return { date: last, what: fixWhat(key), shots, before, now, trend: gain === null ? null : Math.abs(gain) < same ? "same" : gain > 0 ? "better" : "worse" }
+}
+
+/** "Bad passes: 3 in 2 games on August 10, 1 in 4 games this time. Better." */
+export function followWords(f: FollowUp, day: (date: string) => string): string {
+  const what = f.what[0].toUpperCase() + f.what.slice(1)
+  const g = (n: number) => `${n} ${n === 1 ? "game" : "games"}`
+  const line = f.shots
+    ? `${what}: ${f.before.n} of ${f.before.of} on ${day(f.date)}, ${f.now.of ? `${f.now.n} of ${f.now.of}` : "none taken"} this time.`
+    : `${what}: ${f.before.n} in ${g(f.before.of)} on ${day(f.date)}, ${f.now.n} in ${g(f.now.of)} this time.`
+  return line + (f.trend === "better" ? " Better." : f.trend === "same" ? " About the same." : f.trend === "worse" ? " Still one to work on." : "")
 }
 
 // Every player-night's Points added per game, for the grade's scale.
@@ -186,7 +253,7 @@ export function nightReport(state: PooleanState, pid: string, on?: string): Nigh
   // Their plays that night with video: the best as shooter or passer, the one to fix as shooter or who lost the ball.
   const plays = playValues(state, tonight.map((g) => g.id)).filter((p) => p.t !== null)
   const best = plays.filter((p) => (p.player === pid || p.passer === pid) && p.value > 0).sort((x, y) => y.value - x.value)[0] ?? null
-  const fix = plays.filter((p) => p.player === pid && p.value < 0).sort((x, y) => x.value - y.value)[0] ?? null
+  const fix = fixOf(plays, pid)
   const miss = plays.filter((p) => p.player === pid && isCloseMiss(p)).sort((x, y) => x.value - y.value)[0] ?? null
   const closeMiss = miss && miss !== fix ? miss : null
   // The form rating just before this night and after it.
@@ -194,7 +261,7 @@ export function nightReport(state: PooleanState, pid: string, on?: string): Nigh
   const after = row?.history.filter((h) => h.date <= date).at(-1)?.mean ?? null
   const ofNight = dramaRanking(state, date)
   const gameOfNight = ofNight.length > 1 && tonight.some((g) => g.id === ofNight[0].gameId) ? ofNight[0].gameId : null
-  return { pid, date, games: tonight.map((g) => g.id), wins, losses, points, added, twoWay, twoUsual, twoBar, usual: prior?.mean ?? null, bar: prior ? bar : null, beat, grade: prior ? gradeFor(beat) : null, nights, best, fix, closeMiss, formBefore: before, formAfter: after, gameOfNight }
+  return { pid, date, games: tonight.map((g) => g.id), wins, losses, points, added, twoWay, twoUsual, twoBar, usual: prior?.mean ?? null, bar: prior ? bar : null, beat, grade: prior ? gradeFor(beat) : null, nights, best, fix, closeMiss, formBefore: before, formAfter: after, gameOfNight, followUp: followUp(state, pid, mine, date), watch: fix ? fixWhat(fixKey(state, fix)) : null }
 }
 
 export const playLine = (p: PlayValue, name: Name) => describe(p, name)

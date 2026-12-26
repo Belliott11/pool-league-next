@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PlaysToWatch } from "@/components/FilmRoom"
 import { formatDateDisplay, signed } from "@/lib/format"
 import { myPlayerId, useWho } from "@/lib/identity"
-import { nightGrade, nightReport, nightsOf, playLine } from "@/lib/nightReport"
+import { followWords, nightGrade, nightReport, nightsOf, playLine } from "@/lib/nightReport"
 import { playerName } from "@/lib/players"
 import { cn } from "@/lib/utils"
 import type { PooleanState } from "@/lib/types"
@@ -107,6 +107,12 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
             )}
           </p>
         </div>
+        {r.followUp && (
+          <p>
+            <span className="text-muted-foreground">Since last time: </span>
+            {followWords(r.followUp, formatDateDisplay)}
+          </p>
+        )}
         {r.best && (
           <div className="flex flex-col gap-1">
             <p>
@@ -123,6 +129,11 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
               {playLine(r.fix, name)}
             </p>
             <PlaysToWatch state={state} plays={[r.fix]} label="Watch it" />
+            {r.watch && r.date === nights[0] && (
+              <p className="text-xs text-muted-foreground">
+                The next filmed night&apos;s report checks {own ? "your" : "their"} {r.watch}.
+              </p>
+            )}
           </div>
         )}
         {r.closeMiss && (

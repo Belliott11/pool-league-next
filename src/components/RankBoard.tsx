@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from "react"
 import { ListOrdered } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { places } from "@/lib/closeCall"
+import { Hint } from "@/components/Hint"
 import { filters } from "@/lib/filters"
 import { useFlip } from "@/lib/flip"
 import { playerName } from "@/lib/players"
-import { boardNote, boardSeasons, formatStat, minWords, rankBoard, STAT_GROUPS, STATS, type StatKey } from "@/lib/rankBoard"
+import { boardNote, boardSeasons, formatStat, minWords, rangeWords, rankBoard, STAT_GROUPS, STATS, type StatKey } from "@/lib/rankBoard"
 import { settleLine, statSignal } from "@/lib/statSignal"
 import type { PooleanState } from "@/lib/types"
 
@@ -47,6 +49,8 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
   useFlip(list, rows)
   const ranked = rows.filter((r) => r.qualified)
   const rest = rows.filter((r) => !r.qualified)
+  const at = places(ranked)
+  const ranges = ranked.some((r) => r.se !== null)
   const select = "h-10 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm"
   return (
     <Card>
@@ -89,12 +93,21 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
           <ol ref={list} className="flex flex-col">
             {ranked.map((r, i) => (
               <li key={r.id} data-flip={r.id} className="flex items-center gap-3 border-t py-1.5 first:border-t-0">
-                <span className="w-6 text-right tabular-nums text-muted-foreground">{i + 1}</span>
+                <span className="w-7 text-right tabular-nums text-muted-foreground">
+                  <span aria-hidden>
+                    {at[i].tied ? "T" : ""}
+                    {at[i].place}
+                  </span>
+                  <span className="sr-only">{at[i].tied ? `Tied for ${at[i].place}` : at[i].place}</span>
+                </span>
                 <button type="button" className="min-w-0 flex-1 truncate text-left font-medium hover:underline" onClick={() => onOpenPlayer(r.id)}>
                   {playerName(state, r.id)}
                 </button>
                 <span className="hidden text-xs text-muted-foreground sm:inline">{r.sample}</span>
-                <span className="w-16 text-right font-display text-base font-bold tabular-nums">{formatStat(def, r.value)}</span>
+                <span className="min-w-16 text-right">
+                  <span className="block font-display text-base font-bold tabular-nums">{formatStat(def, r.value)}</span>
+                  {r.se !== null && <span className="block text-xs whitespace-nowrap tabular-nums text-muted-foreground">{rangeWords(def, r)}</span>}
+                </span>
               </li>
             ))}
           </ol>
@@ -115,6 +128,12 @@ export function RankBoardCard({ state, onOpenPlayer }: { state: PooleanState; on
               ))}
             </ul>
           </details>
+        )}
+        {ranges && (
+          <Hint
+            className="text-xs"
+            text="T means too close to call with the first player at that place. The small numbers are the range each player's number likely sits in (4 times in 5), going by how much games swing. More games make it tighter."
+          />
         )}
         <p className="text-xs text-muted-foreground">
           {boardNote(def)}

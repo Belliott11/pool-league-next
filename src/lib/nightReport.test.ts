@@ -34,6 +34,23 @@ describe("night report", () => {
     expect(nightReport(first, "a")!.grade).toBeNull() // a first night has no usual level to compare with
   })
 
+  it("says how the last night's play to fix went, with a verdict only once there is enough to go on", async () => {
+    const { followWords, nightReport } = await import("@/lib/nightReport")
+    const names = (n: number, kind: string, g: string) => Array.from({ length: n }, (_, i) => ({ id: `${g}${kind}${i}`, playerId: "a", turnoverType: kind, videoTime: 20 + i }))
+    const night = (id: string, date: string, bad: number, other = 0): Game =>
+      ({
+        id, date, liveTarget: 50, teamA: ["a"], teamB: ["b"], stats: [], stealEvents: [], foulEvents: [], turnoverEvents: [...names(bad, "badPass", id), ...names(other, "lostHandle", id)],
+        scoringEvents: [{ id: `${id}s`, scorerId: "a", points: 2, made: true, videoTime: 1 }, { id: `${id}q`, scorerId: "a", points: 2, made: true, videoTime: 3 }, { id: `${id}r`, scorerId: "b", points: 2, made: true, videoTime: 2 }],
+      }) as unknown as Game
+    const at = (...games: Game[]) => nightReport({ players: [{ id: "a", name: "A" }, { id: "b", name: "B" }], games } as unknown as PooleanState, "a")!
+    expect(at(night("g1", "2026-07-01", 3)).followUp).toBeNull() // a first night has nothing to follow up
+    expect(at(night("g1", "2026-07-01", 3)).watch).toBe("bad passes")
+    const r = at(night("g1", "2026-07-01", 3), night("g2", "2026-07-08", 1, 2)).followUp!
+    expect(r).toMatchObject({ what: "bad passes", before: { n: 3, of: 1 }, now: { n: 1, of: 1 }, trend: "better" }) // the lost handles are not counted
+    expect(followWords(r, (d) => d)).toBe("Bad passes: 3 in 1 game on 2026-07-01, 1 in 1 game this time. Better.")
+    expect(at(night("g1", "2026-07-01", 1), night("g2", "2026-07-08", 0)).followUp!.trend).toBeNull()
+  })
+
   it("grades only against the player's own level, asking below-average players for a small step up", async () => {
     const { barFor, normalCdf } = await import("@/lib/nightReport")
     expect(barFor(-2)).toBeCloseTo(-1.5, 9) // a quarter of the way toward the league average

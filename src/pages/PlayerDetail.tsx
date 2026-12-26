@@ -332,7 +332,7 @@ export function PlayerDetailPage({
 
       <PlayerGlance state={season} pid={pid} />
       <NightReportCard state={state} pid={pid} />
-      <SummerGoals state={state} pid={pid} />
+      <SummerGoals state={state} pid={pid} scouted={season} />
 
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">

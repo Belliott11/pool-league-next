@@ -3,6 +3,7 @@ import { realSeasonsInOrder } from "@/lib/real"
 import { count } from "@/lib/beatRate"
 import { pointsAdded } from "@/lib/epa"
 import { countsForPlayer, defensiveRating, paceOf, gameDefenseStats, getGameStats, offensiveRating, outlierGames, outOfBoundsMisses, shootingStats } from "@/lib/stats"
+import { errors, RANGE_Z, type Obs } from "@/lib/closeCall"
 import { filters } from "@/lib/filters"
 import { PER } from "@/lib/per"
 import { winChancePlays } from "@/lib/wpaPlays"
@@ -93,7 +94,10 @@ export function formatStat(def: StatDef, v: number): string {
   if (def.kind === "pct") return `${Math.round(v * 100)}%`
   if (def.kind === "count") return String(Math.round(v))
   if (def.kind === "ratio") return v.toFixed(2)
-  if (def.kind === "signed") return `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(def.dp ?? 1)}`
+  if (def.kind === "signed") {
+    const size = Math.abs(v).toFixed(def.dp ?? 1)
+    return `${Number(size) === 0 ? "" : v > 0 ? "+" : "-"}${size}` // nothing in front of a number that rounds to zero
+  }
   return v.toFixed(1)
 }
 
@@ -102,6 +106,7 @@ export interface BoardRow {
   value: number
   sample: string // what the number rests on: "12-4", "40 shots"
   qualified: boolean
+  se: number | null // how far the number is likely off (closeCall.ts); null for plain counts and when there are too few games to tell
 }
 
 export type Acc = {
@@ -178,6 +183,48 @@ export function boxValue(stat: StatKey, a: Acc, leagueRate: number): number {
   }
 }
 
+// One game's part of a box-score stat, as a total over a total (closeCall.ts): summed over a player's games they give boxValue's number.
+function boxParts(stat: StatKey, a: Acc, leagueRate: number): Obs {
+  const g = a.pace / PER
+  switch (stat) {
+    case "ppg": return { x: a.pts, w: g }
+    case "fga": return { x: a.fga, w: g }
+    case "fgPct": return { x: a.fgm, w: a.fga }
+    case "tpm": return { x: a.tpm, w: g }
+    case "tpPct": return { x: a.tpm, w: a.tpa }
+    case "efg": return { x: a.fgm + 0.5 * a.tpm, w: a.fga }
+    case "ts": return { x: a.pts, w: 2 * (a.fga + 0.44 * a.fta) }
+    case "ptsOver": return { x: a.pts - (a.fga + 0.44 * a.fta) * leagueRate, w: g }
+    case "twoPct": return { x: a.fgm - a.tpm, w: a.fga - a.tpa }
+    case "threeShare": return { x: a.tpa, w: a.fga }
+    case "apg": return { x: a.ast, w: g }
+    case "astTov": return { x: a.ast, w: a.tov }
+    case "tovpg": return { x: a.tov, w: g }
+    case "oobpg": return { x: a.oob, w: g }
+    case "rpg": return { x: a.reb, w: g }
+    case "orpg": return { x: a.oreb, w: g }
+    case "spg": return { x: a.stl, w: g }
+    case "bpg": return { x: a.blk, w: g }
+    case "stocks": return { x: a.stl + a.blk, w: g }
+    case "stopsPg": return { x: a.stops, w: g }
+    case "allowedPerShot": return { x: a.allowed, w: a.guarded }
+    case "twoWay": return { x: a.two, w: g }
+    case "offPg": return { x: a.off, w: g }
+    case "defPg": return { x: a.def, w: g }
+    default: return { x: NaN, w: 0 }
+  }
+}
+
+// The likely range of a row's number, in the board's own format ("4.1 to 6.3"), kept to what the stat can be (no share under 0 or over
+// 100%, no negative count). Null when there is nothing to say.
+export function rangeWords(def: StatDef, r: BoardRow): string | null {
+  if (r.se === null) return null
+  const low = def.kind === "signed" ? -Infinity : 0
+  const high = def.kind === "pct" ? 1 : Infinity
+  const at = (v: number) => formatStat(def, Math.min(high, Math.max(low, v)))
+  return `${at(r.value - RANGE_Z * r.se)} to ${at(r.value + RANGE_Z * r.se)}`
+}
+
 const yearOf = (date: string) => date.slice(0, 4)
 
 // The seasons there are results for, newest first.
@@ -191,6 +238,14 @@ export function boardSeasons(state: PooleanState): string[] {
 export function rankBoard(state: PooleanState, stat: StatKey, season: string | "all"): BoardRow[] {
   const inSeason = (date: string) => season === "all" || yearOf(date) === season
   const acc = new Map<string, Acc>()
+  const def = STATS.find((s) => s.key === stat)!
+  const results = new Map<string, Obs[]>() // each result, for win rate's range
+  const lines = new Map<string, Acc[]>() // each filmed game's line, for the box-score stats' ranges
+  const push = <T,>(m: Map<string, T[]>, id: string, v: T) => void (m.get(id) ?? m.set(id, []).get(id)!).push(v)
+  const result = (id: string, won: boolean) => {
+    won ? get(id).w++ : get(id).l++
+    push(results, id, { x: won ? 1 : 0, w: 1 })
+  }
   const get = (id: string) => acc.get(id) ?? acc.set(id, blank()).get(id)!
 
   // Results: the old site's list, then this site's games after its last date (each game once).
@@ -204,21 +259,25 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
   const counts = (g: Game, id: string) => countsForPlayer(g, skipOf(id))
   for (const r of old) {
     if (!inSeason(r.date) || (!uneven && r.a.length !== r.b.length)) continue
-    for (const id of r.a) r.w === "A" ? get(id).w++ : get(id).l++
-    for (const id of r.b) r.w === "B" ? get(id).w++ : get(id).l++
+    for (const id of r.a) result(id, r.w === "A")
+    for (const id of r.b) result(id, r.w === "B")
   }
   const finished = (g: Game) => !g.test && !g.liveInProgress && !!g.date && inSeason(g.date)
   for (const g of state.games) {
     if (!finished(g) || g.date <= cutoff || (g.winner !== "A" && g.winner !== "B")) continue
-    for (const id of g.teamA) if (counts(g, id)) g.winner === "A" ? get(id).w++ : get(id).l++
-    for (const id of g.teamB) if (counts(g, id)) g.winner === "B" ? get(id).w++ : get(id).l++
+    for (const id of g.teamA) if (counts(g, id)) result(id, g.winner === "A")
+    for (const id of g.teamB) if (counts(g, id)) result(id, g.winner === "B")
   }
   // Box scores: filmed games.
   for (const g of state.games) {
     if (!finished(g) || g.scoringEvents.length === 0) continue
     for (const id of [...g.teamA, ...g.teamB]) {
       if (!counts(g, id)) continue
-      addGame(get(id), g, id)
+      const line = blank()
+      if (!addGame(line, g, id)) { get(id); continue }
+      const a = get(id)
+      for (const k of Object.keys(line) as (keyof Acc)[]) a[k] += line[k]
+      push(lines, id, line)
     }
   }
 
@@ -230,16 +289,27 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
   for (const a of acc.values()) (lp += a.pts), (ls += a.fga + 0.44 * a.fta)
   const leagueRate = ls ? lp / ls : 0
 
-  const def = STATS.find((s) => s.key === stat)!
   const ids = new Set(state.players.map((p) => p.id))
   // The models (Points added, win chance added) over the season's games only, worked out only when one of them is picked.
   const model = new Map<string, number>()
   const modelGames = new Map<string, number>() // the games the model counted for them (even teams unless the filters say otherwise)
+  const modelObs = new Map<string, Obs[]>()
   if (def.filtered) {
     const seasonState = season === "all" ? state : { ...state, games: state.games.filter((g) => !!g.date && inSeason(g.date)) }
-    if (stat === "pointsAdded") for (const r of pointsAdded(seasonState).rows) model.set(r.id, r.perGame), modelGames.set(r.id, r.games)
-    else for (const r of winChancePlays(seasonState).rows) model.set(r.id, r.gamesWorth > 0 ? (stat === "winChance" ? r.total * 100 : r.clutch2) / r.gamesWorth : NaN), modelGames.set(r.id, r.games)
+    if (stat === "pointsAdded") {
+      for (const r of pointsAdded(seasonState).rows) model.set(r.id, r.perGame), modelGames.set(r.id, r.games)
+      for (const g of seasonState.games)
+        if (countsForPlayer(g, null) && g.scoringEvents.length > 0)
+          for (const r of pointsAdded(state, { only: g.id }).rows) if (counts(g, r.id)) push(modelObs, r.id, { x: r.total, w: r.gamesWorth })
+    }
+    else {
+      const w = winChancePlays(seasonState)
+      for (const [id, gs] of w.log) for (const o of gs) push(modelObs, id, { x: stat === "winChance" ? o.total * 100 : o.clutch2, w: o.worth })
+      for (const r of w.rows) model.set(r.id, r.gamesWorth > 0 ? (stat === "winChance" ? r.total * 100 : r.clutch2) / r.gamesWorth : NaN), modelGames.set(r.id, r.games)
+    }
   }
+  const off = def.kind === "count" ? new Map<string, number>()
+    : errors(def.filtered ? modelObs : stat === "winPct" ? results : new Map([...lines].map(([id, gs]) => [id, gs.map((a) => boxParts(stat, a, leagueRate))])))
   const rows: BoardRow[] = []
   for (const [id, a] of acc) {
     if (!ids.has(id)) continue
@@ -278,7 +348,7 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
                     : stat === "astTov"
                       ? `${a.ast} to ${a.tov}`
                       : `${filmed} filmed ${filmed === 1 ? "game" : "games"}`
-    rows.push({ id, value: v, sample, qualified })
+    rows.push({ id, value: v, sample, qualified, se: off.get(id) ?? null })
   }
   const sign = def.low ? -1 : 1
   return rows.sort((x, y) => Number(y.qualified) - Number(x.qualified) || sign * (y.value - x.value) || x.id.localeCompare(y.id))

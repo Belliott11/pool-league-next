@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Share2 } from "lucide-react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { bestAgainst, taleOfTheTape, type TapeRow } from "@/lib/debate"
+import { bestAgainst, rowWinner, taleOfTheTape, verdictWords, type TapeRow } from "@/lib/debate"
 import { formatDateDisplay } from "@/lib/format"
 import { mostMetPair, pairRecord } from "@/lib/headToHead"
 import { playerName } from "@/lib/players"
@@ -35,9 +35,7 @@ function Picker({ state, value, onChange, label }: { state: PooleanState; value:
 }
 
 function TapeLine({ r }: { r: TapeRow }) {
-  const both = r.a !== null && r.b !== null && Math.abs(r.a - r.b) > 1e-6
-  const aWins = both && r.a! > r.b! === r.higher
-  const bWins = both && !aWins
+  const to = rowWinner(r)
   const cell = (v: number | null, win: boolean, right: boolean) => (
     <span className={cn("w-16 shrink-0 tabular-nums", right ? "text-right" : "text-left", win ? "font-display text-base font-bold" : v === null ? "text-muted-foreground" : "")}>
       {v === null ? "-" : r.text(v)}
@@ -46,12 +44,12 @@ function TapeLine({ r }: { r: TapeRow }) {
   )
   return (
     <li className="flex items-center gap-2 border-t py-2 first:border-t-0">
-      {cell(r.a, aWins, false)}
+      {cell(r.a, to === "a", false)}
       <span className="min-w-0 flex-1 text-center">
         <span className="block text-sm font-medium">{r.label}</span>
-        <span className="block text-xs text-muted-foreground">{r.note}</span>
+        <span className="block text-xs text-muted-foreground">{to === "close" ? "Too close to call" : r.note}</span>
       </span>
-      {cell(r.b, bWins, true)}
+      {cell(r.b, to === "b", true)}
     </li>
   )
 }
@@ -91,11 +89,7 @@ export function HeadToHeadPage({
   const tape = useMemo(() => (ok ? taleOfTheTape(state, a, b) : null), [state, a, b, ok])
   const best = useMemo(() => (ok ? bestAgainst(state, a, b) : []), [state, a, b, ok])
   const name = (id: string) => playerName(state, id)
-  const verdict = tape
-    ? tape.aWins === tape.bWins
-      ? `Dead even, ${tape.aWins} to ${tape.bWins}.`
-      : `The stats favor ${name(tape.aWins > tape.bWins ? a : b)}, ${Math.max(tape.aWins, tape.bWins)} to ${Math.min(tape.aWins, tape.bWins)}.`
-    : ""
+  const verdict = tape ? verdictWords(tape, name(a), name(b)) : ""
   const share = async () => {
     if (!ok || !r || !tape) return
     const lines = [
@@ -177,8 +171,8 @@ export function HeadToHeadPage({
                 ))}
               </ul>
               <Hint className="text-xs" text={<>
-                The better number in each row is in bold. A dash means not enough games yet (3 filmed games, 10 trips used, or 5 shots guarded). Filmed stats come from
-                last summer's filmed games, so a few nights can still swing them.
+                The better number is in bold when the gap is bigger than chance would make on this many games (about 9 times in 10, the one ahead really is better). The
+                rest are too close to call and count for nobody. A dash means not enough games yet: 3 filmed games, 10 trips used, or 5 shots guarded.
               </>} />
               <Button size="sm" variant="outline" className="self-start" onClick={() => void share()}>
                 {copied ? <Check aria-hidden /> : <Share2 aria-hidden />}

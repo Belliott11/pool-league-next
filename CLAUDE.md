@@ -1606,3 +1606,22 @@ Asked "Keep going with visualizing data". Each was checked against what the site
 - Every game as a dot (`src/lib/gameDots.ts`, `GameDotsCard`, Stats Trends tab and Player History tab): points, Two-Way or Points added a
   normal-length game, one dot a game. The average is the leaderboard's exactly (`charts4.test.ts`); games stopped early are hollow and left
   out of the range. The picture of the classic Consistency number.
+
+## Too close to call, one to fix followed up, goals that suggest themselves (2026-12-26)
+
+Asked "1-3" of a list of upgrades to what is already here.
+- Too close to call (`src/lib/closeCall.ts`): every rate on the Leaderboard has `se` on its `BoardRow`, from how far each game strays from the
+  player's own number, pooled over everyone (`errors`; nothing under `MIN_SPARE` 5 spare games). `rangeWords` is the middle 80%
+  (`RANGE_Z` 1.28) and `places` gives a row the place of the first in its group ("T1") until one is clearly behind that first one. Games won
+  and played are facts and tie only when equal. Settle it (`debate.ts`): each row has `close`, `rowWinner` and `verdictWords` give the
+  verdict, and close rows count for nobody. Win rate and head to head go by coin-flip spread, defense by `SHOT_SD` a shot. On 2026-12-26 Ben
+  against Zach was 7 to 0 with 3 too close; Ben against Adam and Evan against Ben had no clear row at all.
+- One to fix, followed up (`followUp` and `watch` on `NightReport`, `followWords`): the kind of mistake the last filmed night's play to fix
+  was (a turnover by its logged kind, a miss as close shots, longer 2s or 3s), counted that night against this one. "Better", "About the
+  same" or "Still one to work on" only with `ENOUGH_SHOTS` 5 each night or `ENOUGH_TOV` 3 between them; otherwise just the numbers. The
+  latest night says what the next report will check.
+- Suggested goals (`src/lib/goalIdeas.ts`, in the Summer goals card on your own page): the scouting report's Work on lines (`workOnLabels`)
+  that a goal can measure, aimed at the league's number from last summer, or half again their own (`REACH` 1.5) when that is nearer. One
+  tap saves it to the next free slot. New goal kinds `closePct` (`isCloseShot` in scouting.ts) and `tovpg` (`low`: met by staying under);
+  `save_season_goal` accepts both (migration `season_goals_close_shots_and_turnovers`), and `goalIdeas.test.ts` checks that supabase/goals.sql
+  lists every kind. Poolean's goals are stored by its own server, whose hook has its own list.

@@ -38,7 +38,7 @@ begin
   if coalesce(p_season, '') !~ '^\d{4}$' or p_slot is null or p_slot not between 1 and 5 or length(coalesce(p_key, '')) < 16 or length(p_key) > 200
      or length(coalesce(p_player, '')) = 0 or length(p_player) > 80
      or (p_target is not null and (p_target < 0 or p_target > 1000
-         or coalesce(p_goal, '') not in ('ppg', 'apg', 'rpg', 'threePct', 'ts', 'winPct', 'gamePts', 'gameAst', 'games'))) then
+         or coalesce(p_goal, '') not in ('ppg', 'apg', 'rpg', 'threePct', 'ts', 'winPct', 'gamePts', 'gameAst', 'games', 'closePct', 'tovpg'))) then
     return false;
   end if;
   h := encode(sha256(convert_to(p_key, 'UTF8')), 'hex');
