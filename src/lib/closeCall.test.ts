@@ -39,7 +39,7 @@ it("covers the truth about as often as it says", () => {
 
 it("shares a place with the top of the group until someone is clearly behind", () => {
   const r = (value: number, se: number | null = 1) => ({ value, se })
-  expect(places([r(10), r(9), r(8.5), r(5), r(1)]).map((p) => `${p.tied ? "T" : ""}${p.place}`)).toEqual(["T1", "T1", "T1", "4", "5"])
+  expect(places([r(10), r(9.5), r(9.2), r(5), r(1)]).map((p) => `${p.tied ? "T" : ""}${p.place}`)).toEqual(["T1", "T1", "T1", "4", "5"])
   // Plain counts tie only when equal; smaller-is-better lists work the same way round.
   expect(places([r(12, null), r(9, null), r(9, null)]).map((p) => p.place)).toEqual([1, 2, 2])
   expect(places([r(1), r(1.5), r(6)]).map((p) => p.place)).toEqual([1, 1, 3])

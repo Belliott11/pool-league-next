@@ -7,9 +7,11 @@
 // is off by about sqrt(s2 / W). More games, or more shots for a percentage, make a tighter range.
 //
 // The range is the middle 80% (RANGE_Z, as on Net rating and the form rating). Two players are too close to call when their gap is within
-// RANGE_Z times the two uncertainties together: at that line the one ahead is truly ahead about 9 times in 10.
+// TIE_Z times the two uncertainties together: at that line the one ahead is truly ahead about 3 times in 4. It was RANGE_Z (9 in 10) for
+// a few hours on 2026-12-26, which tied most of the league (Ben: "Make the threshold for ties tighter").
 
 export const RANGE_Z = 1.28
+export const TIE_Z = 0.67
 export const MIN_SPARE = 5 // games beyond each player's first, over everyone, before a stat's swing can be measured at all
 
 export interface Obs { x: number; w: number }
@@ -38,7 +40,7 @@ export function tooClose(a: { value: number; se: number | null }, b: { value: nu
   const gap = Math.abs(a.value - b.value)
   if (gap < 1e-9) return true
   if (a.se === null || b.se === null) return false
-  return gap < RANGE_Z * Math.hypot(a.se, b.se)
+  return gap < TIE_Z * Math.hypot(a.se, b.se)
 }
 
 export interface Place { place: number; tied: boolean }

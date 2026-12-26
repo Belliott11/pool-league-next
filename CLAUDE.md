@@ -1612,10 +1612,11 @@ Asked "Keep going with visualizing data". Each was checked against what the site
 Asked "1-3" of a list of upgrades to what is already here.
 - Too close to call (`src/lib/closeCall.ts`): every rate on the Leaderboard has `se` on its `BoardRow`, from how far each game strays from the
   player's own number, pooled over everyone (`errors`; nothing under `MIN_SPARE` 5 spare games). `rangeWords` is the middle 80%
-  (`RANGE_Z` 1.28) and `places` gives a row the place of the first in its group ("T1") until one is clearly behind that first one. Games won
+  (`RANGE_Z` 1.28) and `places` gives a row the place of the first in its group ("T1") until one is clearly behind that first one (`TIE_Z` 0.67 of their joint error, about 3 in 4 sure; 1.28 for a few hours, until "Make the
+  threshold for ties tighter"). Games won
   and played are facts and tie only when equal. Settle it (`debate.ts`): each row has `close`, `rowWinner` and `verdictWords` give the
   verdict, and close rows count for nobody. Win rate and head to head go by coin-flip spread, defense by `SHOT_SD` a shot. On 2026-12-26 Ben
-  against Zach was 7 to 0 with 3 too close; Ben against Adam and Evan against Ben had no clear row at all.
+  against Zach was 9 to 0 with 1 too close, Ben against Adam 4 to 0 with 6 too close.
 - One to fix, followed up (`followUp` and `watch` on `NightReport`, `followWords`): the kind of mistake the last filmed night's play to fix
   was (a turnover by its logged kind, a miss as close shots, longer 2s or 3s), counted that night against this one. "Better", "About the
   same" or "Still one to work on" only with `ENOUGH_SHOTS` 5 each night or `ENOUGH_TOV` 3 between them; otherwise just the numbers. The

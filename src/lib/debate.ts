@@ -1,4 +1,4 @@
-import { RANGE_Z, tooClose } from "@/lib/closeCall"
+import { TIE_Z, tooClose } from "@/lib/closeCall"
 import { pointsAdded } from "@/lib/epa"
 import { headToHead, pairRecord } from "@/lib/headToHead"
 import { winChancePlays } from "@/lib/wpaPlays"
@@ -132,8 +132,8 @@ export function taleOfTheTape(state: PooleanState, a: string, b: string): Tape {
     { label: "Live-ball turnovers a game", a: filmed(a, (r) => r.liveTovPer25), b: filmed(b, (r) => r.liveTovPer25), text: one, higher: false, note: "Fewer is better" },
   ]
   const by: Record<string, (r: Omit<TapeRow, "close">) => boolean> = {
-    // Out of n meetings between two even players, one leads by more than RANGE_Z * sqrt(n) about one time in five.
-    "Against each other": (r) => Math.abs(r.a! - r.b!) < RANGE_Z * Math.sqrt(r.a! + r.b!),
+    // Out of n meetings between two even players, the lead passes TIE_Z * sqrt(n) about half the time, each side a quarter.
+    "Against each other": (r) => Math.abs(r.a! - r.b!) < TIE_Z * Math.sqrt(r.a! + r.b!),
     "Win rate, all time": nearRecords,
     "Two-Way a game": (r) => near("twoWay", r.a, r.b),
     "Points added a game": (r) => near("pointsAdded", r.a, r.b),

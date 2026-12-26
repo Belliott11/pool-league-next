@@ -171,7 +171,7 @@ export function HeadToHeadPage({
                 ))}
               </ul>
               <Hint className="text-xs" text={<>
-                The better number is in bold when the gap is bigger than chance would make on this many games (about 9 times in 10, the one ahead really is better). The
+                The better number is in bold when the gap is bigger than chance would make on this many games (about 3 times in 4, the one ahead really is better). The
                 rest are too close to call and count for nobody. A dash means not enough games yet: 3 filmed games, 10 trips used, or 5 shots guarded.
               </>} />
               <Button size="sm" variant="outline" className="self-start" onClick={() => void share()}>
