@@ -5,12 +5,14 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { getClient } from "@/lib/cloud"
-import { GOALS, MAX_GOALS, goalDef, goalSeason, lastSeason, loadGoals, progress, saveGoal, type Goal, type GoalKind } from "@/lib/goals"
+import { GOALS, MAX_GOALS, goalDef, goalSeason, lastSummerWords, loadGoals, progress, saveGoal, type Goal, type GoalKind } from "@/lib/goals"
 import { goalIdeas, type GoalIdea } from "@/lib/goalIdeas"
 import { myPlayerId, useWho } from "@/lib/identity"
 import { workOnLabels } from "@/lib/playerGlance"
 import { playerName } from "@/lib/players"
 import type { PooleanState } from "@/lib/types"
+
+const GROUPS = [...new Set(GOALS.map((g) => g.group))] // the picker's headings, in order
 
 // Summer goals on the Player page (src/lib/goals.ts): up to MAX_GOALS (five), set from the player's own phone, with how close they are.
 // `scouted` is the league data the scouting report above it reads (the classic layer is synced to it), for the suggested goals.
@@ -121,12 +123,7 @@ function Editor({ state, pid, season, goals, onDone }: { state: PooleanState; pi
   const [busy, setBusy] = useState(false)
   const hints = useMemo(
     () =>
-      rows.map((r) => {
-        if (!r.kind) return ""
-        const v = lastSeason(state, r.kind, pid, season)
-        const def = goalDef(r.kind)!
-        return v === null ? "" : `Last summer: ${def.pct ? `${Math.round(v)}%` : Number.isInteger(v) ? v : v.toFixed(1)}`
-      }),
+      rows.map((r) => (r.kind ? lastSummerWords(state, r.kind, pid, season) : "")),
     [rows, state, pid, season],
   )
   const save = async (el?: Element) => {
@@ -159,10 +156,14 @@ function Editor({ state, pid, season, goals, onDone }: { state: PooleanState; pi
               className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm"
             >
               <option value="">Pick a goal</option>
-              {GOALS.map((g) => (
-                <option key={g.kind} value={g.kind}>
-                  {g.name}
-                </option>
+              {GROUPS.map((group) => (
+                <optgroup key={group} label={group}>
+                  {GOALS.filter((g) => g.group === group).map((g) => (
+                    <option key={g.kind} value={g.kind}>
+                      {g.name}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
             <Input

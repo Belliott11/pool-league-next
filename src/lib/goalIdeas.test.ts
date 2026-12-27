@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { expect, it } from "vitest"
 import { GOALS, progress } from "./goalDefs"
 import { goalIdeas } from "./goalIdeas"
+import { setPaceGames } from "./per"
 import type { Game, PooleanState } from "./types"
 
 const close = (id: string, scorerId: string, made: boolean) => ({ id, scorerId, points: 2, made, shotLocation: { x: 50, y: 10 } })
@@ -19,6 +20,8 @@ const league = (rows: Record<string, { made: number; taken: number; tov: number 
 }
 const state = league({ p: { made: 1, taken: 4, tov: 4 }, q: { made: 3, taken: 4, tov: 1 }, r: { made: 2, taken: 4, tov: 1 }, s: { made: 2, taken: 4, tov: 2 } })
 
+setPaceGames(state.games) // every game here is a normal length
+
 it("turns what the scouting report says to work on into a goal, no further than half again", () => {
   const [a] = goalIdeas(state, "p", "2027", ["Finishing close shots"], [])
   expect(a).toMatchObject({ kind: "closePct", target: 38, label: "38% on close shots", why: "Last summer: 25%. The league: 50%." })
@@ -35,7 +38,7 @@ it("aims turnovers down", () => {
 it("skips goals already set, repeats, lines no goal measures, and anyone already past the league", () => {
   expect(goalIdeas(state, "p", "2027", ["Finishing close shots"], ["closePct"])).toEqual([])
   expect(goalIdeas(state, "p", "2027", ["Finishing at the rim", "Finishing close shots"], [])).toHaveLength(1)
-  expect(goalIdeas(state, "p", "2027", ["Steals", "Staying in front"], [])).toEqual([])
+  expect(goalIdeas(state, "p", "2027", ["Contesting shots", "Staying in front"], [])).toEqual([])
   expect(goalIdeas(state, "q", "2027", ["Finishing close shots", "Live-ball turnovers"], [])).toEqual([])
 })
 

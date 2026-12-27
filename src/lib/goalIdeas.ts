@@ -11,6 +11,7 @@ const FROM: Record<string, GoalKind> = {
   Rebounding: "rpg",
   Passing: "apg",
   "Live-ball turnovers": "tovpg",
+  Steals: "stocks",
   Shooting: "ts",
   "Finishing at the rim": "closePct",
   "Finishing close shots": "closePct",

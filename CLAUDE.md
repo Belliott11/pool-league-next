@@ -1626,3 +1626,13 @@ Asked "1-3" of a list of upgrades to what is already here.
   tap saves it to the next free slot. New goal kinds `closePct` (`isCloseShot` in scouting.ts) and `tovpg` (`low`: met by staying under);
   `save_season_goal` accepts both (migration `season_goals_close_shots_and_turnovers`), and `goalIdeas.test.ts` checks that supabase/goals.sql
   lists every kind. Poolean's goals are stored by its own server, whose hook has its own list.
+
+## More summer goals (2026-12-27)
+
+Asked "Add more goal options": 14 more kinds, 25 in all, under headings in the picker (`group` in goalDefs.ts). New: points and 3s all summer,
+percent on 2s, 3s in one game, misses out of bounds a game, games without a turnover, offensive rebounds, rebounds in one game, steals and
+blocks, stops, Two-Way, games won, wins in a row, nights played. `total` goals add up over the summer and need no sample; `best` ones are one
+game's mark. Per-game goals are now per normal-length game (`perGame`), checked equal to the Leaderboard on live data. The "Last summer"
+hint (`lastSummerWords`) counts every result for wins, streaks, games and nights (`results`, the old site's list too), and says how many
+filmed games a film total comes from. "Steals" on the scouting report now suggests steals and blocks. A new kind goes in goalDefs.ts,
+supabase/goals.sql (apply it before pushing) and `GOAL_KINDS` in Poolean's web/pb_hooks/poolean_lib.js; tests on both sides check the lists match.
