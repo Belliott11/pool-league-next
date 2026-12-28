@@ -6,6 +6,7 @@ intel.poolean.net, open the account menu, "Past versions", and pick one. Use thi
 **From a nightly backup**, when the history is no help or other tables were lost too:
 
 1. On GitHub, Actions, "Back up league data", open the run for the night you want, and download its artifact (kept 30 days). Unzip it.
+   Every night's copy has already been put back into a throwaway database on GitHub; a red run means that one failed.
 2. Practise first. This builds a throwaway database on your own computer and touches nothing online:
    `node scripts/restore-rehearsal.mjs <folder>`
 3. Make the restore file: `node scripts/restore-backup.mjs <folder> > restore.sql`. To put back only some tables, name them after the

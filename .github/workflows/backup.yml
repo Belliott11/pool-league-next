@@ -3,7 +3,8 @@ name: Back up league data
 # Every night, saves a copy of the league data (the league_state row), Pick'em votes and preseason predictions as a file attached to
 # the run, kept 30 days. Only collaborators on the repository can download it (Actions tab, the run, Artifacts). The editor's private
 # labels are not included: the public key cannot read them. The run fails, and GitHub emails, if the league data comes back empty or
-# much smaller than it should, so a wiped row is noticed. Every column is saved: without owner_hash (the hash of the phone key a row belongs
+# much smaller than it should, so a wiped row is noticed. Once the copy is saved it is put back into a throwaway database on the runner
+# (scripts/restore-rehearsal.mjs), and the run fails if anything does not come back. Every column is saved: without owner_hash (the hash of the phone key a row belongs
 # to) a restored bet or roster is refused and a player cannot change a restored RSVP. To restore, see docs/restore.md.
 on:
   schedule:
@@ -46,3 +47,5 @@ jobs:
           name: league-backup-${{ github.run_number }}
           path: backup/
           retention-days: 30
+      - name: Put it back into a throwaway database
+        run: node scripts/restore-rehearsal.mjs backup "$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"

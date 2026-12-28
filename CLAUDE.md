@@ -1342,7 +1342,8 @@ days (Actions tab, "Back up league data", a run, Artifacts). It fails if the lea
 are not in it (editor-only). Restoring: `docs/restore.md` has the steps
 (ask the user first). `scripts/restore-backup.mjs` turns a backup folder into one SQL transaction (snapshot first, nothing deleted, stops if a
 count is wrong) and `scripts/restore-rehearsal.mjs` practices it on a throwaway local Postgres; rehearsed 2026-12-24 on that night's backup,
-which found bets and fantasy rosters could not be put back without `owner_hash` (saved since). Not in a backup: private labels, award
+which found bets and fantasy rosters could not be put back without `owner_hash` (saved since). The nightly workflow runs the
+rehearsal on each copy after saving it (asked 2026-12-28), so a copy that cannot be put back turns the run red. Not in a backup: private labels, award
 ballots, alert phones, the editor's sign-in, and the videos in the bucket.
 Second copy of the recordings (2026-12-24, asked): the private repository `Belliott11/pool-league-videos` copies every recording the league
 data points at (`masterVideos`, `videoUrl`) into its "recordings" release at 07:23 UTC, checks each against the bucket's ETag, and checks
