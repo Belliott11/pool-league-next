@@ -1208,7 +1208,7 @@ there is one season, so it is hidden; `yearOverYear.test.ts` splits live data at
 
 ## Award race and projected finish (2026-11-28)
 
-The Season award race card (`src/pages/games/AwardRace.tsx`, `awardRace` in `src/lib/awardRace.ts`) shows every award, no fold: MVP race,
+The Season award race card (`src/pages/games/AwardRace.tsx`, `awardRace` in `src/lib/awardRace.ts`) shows the MVP race, with the other awards behind "N more awards" since 2026-12-28 (asked): MVP race,
 Best player, First and second team (`teams`: the six best by two-way per game, 1 to 3 and 4 to 6, like the vote), Defender, Clutch, Most
 improved, Most improved since last season (`mip-yoy`: two-way per game against the previous season in `seasonHistory`, 3+ box scores in
 each; only once a season has been closed), Teammate (how much better teammates play with them than without, the average of each
@@ -1638,3 +1638,10 @@ game's mark. Per-game goals are now per normal-length game (`perGame`), checked 
 hint (`lastSummerWords`) counts every result for wins, streaks, games and nights (`results`, the old site's list too), and says how many
 filmed games a film total comes from. "Steals" on the scouting report now suggests steals and blocks. A new kind goes in goalDefs.ts,
 supabase/goals.sql (apply it before pushing) and `GOAL_KINDS` in Poolean's web/pb_hooks/poolean_lib.js; tests on both sides check the lists match.
+
+## Fewer things on screen (2026-12-28)
+
+Asked "can you simplify anything else", then "Go all" of three. The Games page was 9.3 phone screens long, now 7.3: before opening night "Who makes a
+jump?" and "Preseason predictions" are each one line until tapped (`PickFold` in Predictions.tsx, "Pick now" or "You're in"), and the award race
+shows MVP with the rest folded. In Poolean: chart notes keep to two lines with More (`src/components/MoreNote.tsx` there), and the live screen
+tells the scorer only "Tap +1, +2 or +3 when someone scores." (tapping a name still opens the other stats).

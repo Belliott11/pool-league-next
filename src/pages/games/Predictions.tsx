@@ -1,7 +1,7 @@
-import { Rocket, Target } from "lucide-react"
+import { ChevronRight, Rocket, Target } from "lucide-react"
 import { pulse } from "@/lib/feel"
 import { Hint } from "@/components/Hint"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { IdentityPrompt } from "@/components/WhoAmI"
 import { Button } from "@/components/ui/button"
@@ -62,6 +62,23 @@ function PlayerSelect({ state, value, onChange, label, taken = [] }: { state: Po
   )
 }
 
+// One of the two preseason forms, closed to a line saying whether you are in yet (Ben, 2026-12-28).
+function PickFold({ icon, title, label, done, children }: { icon: ReactNode; title: string; label: string; done: boolean; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border bg-card" aria-label={label}>
+      <details>
+        <summary className="flex min-h-14 cursor-pointer items-center gap-2 px-4 py-3">
+          {icon}
+          <h3 className="min-w-0 flex-1 font-display text-lg font-bold">{title}</h3>
+          <span className="shrink-0 text-sm text-muted-foreground">{done ? "You're in" : "Pick now"}</span>
+          <ChevronRight aria-hidden className="size-4 shrink-0 transition-transform [details[open]>summary>&]:rotate-90" />
+        </summary>
+        <div className="flex flex-col gap-3 px-4 pb-4">{children}</div>
+      </details>
+    </section>
+  )
+}
+
 // Before opening night everyone names up to three players they think will make a jump; the group's tally shows under the picks. Once the
 // season starts, PredictionsCard's "Picked to make a jump" takes over (with how each is doing).
 export function JumpPicksCard({ state, p, onOpenPlayer }: { state: PooleanState; p: PredictionsData; onOpenPlayer: (id: string) => void }) {
@@ -88,10 +105,7 @@ export function JumpPicksCard({ state, p, onOpenPlayer }: { state: PooleanState;
   }
   const inSoFar = entries.filter((e) => (e.picks.jumps ?? []).length > 0).length
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4" aria-label="Pick who makes a jump">
-      <h3 className="flex items-center gap-2 font-display text-lg font-bold">
-        <Rocket aria-hidden className="size-4 text-accent" /> Who makes a jump?
-      </h3>
+    <PickFold icon={<Rocket aria-hidden className="size-4 shrink-0 text-accent" />} title="Who makes a jump?" label="Pick who makes a jump" done={Boolean(mine?.picks.jumps?.length)}>
       <p className="text-sm text-muted-foreground">
         Pick up to {MAX_JUMPS} players you think will make a jump next season. {inSoFar} {inSoFar === 1 ? "person" : "people"} in so far.
       </p>
@@ -132,7 +146,7 @@ export function JumpPicksCard({ state, p, onOpenPlayer }: { state: PooleanState;
           </ul>
         </div>
       )}
-    </section>
+    </PickFold>
   )
 }
 
@@ -167,37 +181,38 @@ export function PredictionsCard({ state, p }: { state: PooleanState; p: Predicti
     if (ok) pulse(el)
   }
 
+  if (open)
+    return (
+      <PickFold icon={<Target aria-hidden className="size-4 shrink-0 text-accent" />} title="Preseason predictions" label="Preseason predictions" done={Boolean(mine?.picks.mvp || (mine?.picks.top3 ?? []).length)}>
+        <Hint className="text-sm" text={<>
+          Call the award winners and the season's top three players before opening night. Awards are worth 2 points, a top three spot 3 if exact and 1 if in the wrong spot. {entries.filter((e) => e.picks.mvp || (e.picks.top3 ?? []).length).length} in so far.
+        </>} />
+        {!me ? (
+          <IdentityPrompt state={state} text="Who are you? Pick yourself to make your picks." />
+        ) : (
+          <div className="flex flex-col gap-2">
+            {AWARD_PICKS.map((a) => (
+              <PlayerSelect key={a.key} state={state} value={draft[a.key]} onChange={(v) => setDraft((cur) => ({ ...cur, [a.key]: v || undefined }))} label={a.label} />
+            ))}
+            <PlayerSelect state={state} value={duo[0] || undefined} onChange={(v) => setDuo([v, duo[1]])} label="Best duo" taken={[duo[1]]} />
+            <PlayerSelect state={state} value={duo[1] || undefined} onChange={(v) => setDuo([duo[0], v])} label="and" taken={[duo[0]]} />
+            {[0, 1, 2].map((i) => (
+              <PlayerSelect key={i} state={state} value={top[i] || undefined} onChange={(v) => setTop(i, v)} label={`Top 3, ${ordinalOf(i + 1)}`} taken={top} />
+            ))}
+            <Button className="self-start" onClick={(e) => void submit(e.currentTarget)}>
+              {mine?.picks.mvp || (mine?.picks.top3 ?? []).length ? "Update my picks" : "Save my picks"}
+            </Button>
+            {status && <p className="text-xs text-muted-foreground">{status}</p>}
+          </div>
+        )}
+      </PickFold>
+    )
   return (
     <section className="flex flex-col gap-3 rounded-xl border bg-card p-4" aria-label="Preseason predictions">
       <h3 className="flex items-center gap-2 font-display text-lg font-bold">
         <Target aria-hidden className="size-4 text-accent" /> Preseason predictions
       </h3>
-      {open ? (
-        <>
-          <Hint className="text-sm" text={<>
-            Call the award winners and the season's top three players before opening night. Awards are worth 2 points, a top three spot 3 if exact and 1 if in the wrong spot. {entries.filter((e) => e.picks.mvp || (e.picks.top3 ?? []).length).length} in so far.
-          </>} />
-          {!me ? (
-            <p className="text-sm text-muted-foreground">Pick who you are above to make your picks.</p>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {AWARD_PICKS.map((a) => (
-                <PlayerSelect key={a.key} state={state} value={draft[a.key]} onChange={(v) => setDraft((cur) => ({ ...cur, [a.key]: v || undefined }))} label={a.label} />
-              ))}
-              <PlayerSelect state={state} value={duo[0] || undefined} onChange={(v) => setDuo([v, duo[1]])} label="Best duo" taken={[duo[1]]} />
-              <PlayerSelect state={state} value={duo[1] || undefined} onChange={(v) => setDuo([duo[0], v])} label="and" taken={[duo[0]]} />
-              {[0, 1, 2].map((i) => (
-                <PlayerSelect key={i} state={state} value={top[i] || undefined} onChange={(v) => setTop(i, v)} label={`Top 3, ${ordinalOf(i + 1)}`} taken={top} />
-              ))}
-              <Button className="self-start" onClick={(e) => void submit(e.currentTarget)}>
-                {mine?.picks.mvp || (mine?.picks.top3 ?? []).length ? "Update my picks" : "Save my picks"}
-              </Button>
-              {status && <p className="text-xs text-muted-foreground">{status}</p>}
-            </div>
-          )}
-        </>
-      ) : (
-        actual && (
+      {actual && (
           <>
             <p className="text-sm text-muted-foreground">Scored against the leaders right now. It changes as the season goes.</p>
             <ol className="flex flex-col gap-1 text-sm">
@@ -212,7 +227,6 @@ export function PredictionsCard({ state, p }: { state: PooleanState; p: Predicti
             </ol>
             <JumpsSoFar state={state} entries={entries} jumps={actual.jumps} />
           </>
-        )
       )}
     </section>
   )

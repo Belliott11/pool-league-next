@@ -1,4 +1,4 @@
-import { Medal } from "lucide-react"
+import { ChevronRight, Medal } from "lucide-react"
 import { useMemo } from "react"
 import { ClipButton } from "@/components/ClipTile"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -56,7 +56,53 @@ export function AwardRaceCard({ state, onOpenPlayer }: { state: PooleanState; on
     return out
   }, [all, state])
   if (all.length === 0) return null
-  const rows = all
+  // MVP shows; the other awards fold behind one line (Ben, 2026-12-28: the Games page was nine phone screens long).
+  const first = all[0]
+  const rest = all.slice(1)
+  const section = (r: (typeof all)[number]) => (
+      <section key={r.key} aria-label={r.label} className="flex flex-col gap-0.5">
+      <h4 className="text-sm font-semibold">{r.label}</h4>
+      <p className="text-xs text-muted-foreground">{r.basis}</p>
+      <ol className="flex flex-col gap-0.5 text-sm">
+        {r.leaders.map((l, i) => (
+          <li key={l.ids.join("|")} className="flex justify-between gap-2">
+            <span>
+              {i + 1}.{" "}
+              {l.ids.map((id, k) => (
+                <span key={id}>
+                  {k > 0 && " and "}
+                  <button type="button" className="inline-flex min-h-6 items-center hover:underline" onClick={() => onOpenPlayer(id)}>
+                    {playerName(state, id)}
+                  </button>
+                </span>
+              ))}
+              {i === 0 && clipOf.get(`${r.key}|${l.ids[0]}`) && <ClipButton compact state={state} clip={clipOf.get(`${r.key}|${l.ids[0]}`)!} label={`Watch ${playerName(state, l.ids[0])}'s best play`} />}
+            </span>
+            <span className="tabular-nums text-muted-foreground">{l.value}</span>
+          </li>
+        ))}
+      </ol>
+      {live && (ODDS_KEYS as readonly string[]).includes(r.key) && live.odds[r.key as OddsKey].length > 0 && (
+        <div className="mt-1 flex flex-col gap-0.5 rounded-md border border-dashed p-2 text-xs">
+          <p className="font-medium">{over ? `Had it run ${AFTER} more nights` : "Projected finish"}</p>
+          <p>
+            <span className="text-muted-foreground">Chance to lead it at the end: </span>
+            {live.odds[r.key as OddsKey]
+              .filter((x) => x.chance >= 0.02)
+              .slice(0, SHOWN)
+              .map((x) => `${playerName(state, x.id)} ${pct(x.chance)}`)
+              .join(", ")}
+          </p>
+          {voteOf(r.key) && (
+            <p>
+              <span className="text-muted-foreground">Projected vote: </span>
+              {voteOf(r.key)}
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  )
   return (
     <Card>
       <CardHeader>
@@ -65,50 +111,16 @@ export function AwardRaceCard({ state, onOpenPlayer }: { state: PooleanState; on
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {rows.map((r) => (
-          <section key={r.key} aria-label={r.label} className="flex flex-col gap-0.5">
-            <h4 className="text-sm font-semibold">{r.label}</h4>
-            <p className="text-xs text-muted-foreground">{r.basis}</p>
-            <ol className="flex flex-col gap-0.5 text-sm">
-              {r.leaders.map((l, i) => (
-                <li key={l.ids.join("|")} className="flex justify-between gap-2">
-                  <span>
-                    {i + 1}.{" "}
-                    {l.ids.map((id, k) => (
-                      <span key={id}>
-                        {k > 0 && " and "}
-                        <button type="button" className="inline-flex min-h-6 items-center hover:underline" onClick={() => onOpenPlayer(id)}>
-                          {playerName(state, id)}
-                        </button>
-                      </span>
-                    ))}
-                    {i === 0 && clipOf.get(`${r.key}|${l.ids[0]}`) && <ClipButton compact state={state} clip={clipOf.get(`${r.key}|${l.ids[0]}`)!} label={`Watch ${playerName(state, l.ids[0])}'s best play`} />}
-                  </span>
-                  <span className="tabular-nums text-muted-foreground">{l.value}</span>
-                </li>
-              ))}
-            </ol>
-            {live && (ODDS_KEYS as readonly string[]).includes(r.key) && live.odds[r.key as OddsKey].length > 0 && (
-              <div className="mt-1 flex flex-col gap-0.5 rounded-md border border-dashed p-2 text-xs">
-                <p className="font-medium">{over ? `Had it run ${AFTER} more nights` : "Projected finish"}</p>
-                <p>
-                  <span className="text-muted-foreground">Chance to lead it at the end: </span>
-                  {live.odds[r.key as OddsKey]
-                    .filter((x) => x.chance >= 0.02)
-                    .slice(0, SHOWN)
-                    .map((x) => `${playerName(state, x.id)} ${pct(x.chance)}`)
-                    .join(", ")}
-                </p>
-                {voteOf(r.key) && (
-                  <p>
-                    <span className="text-muted-foreground">Projected vote: </span>
-                    {voteOf(r.key)}
-                  </p>
-                )}
-              </div>
-            )}
-          </section>
-        ))}
+        {section(first)}
+        {rest.length > 0 && (
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+              <ChevronRight aria-hidden className="size-4 shrink-0 transition-transform [details[open]>summary>&]:rotate-90" />
+              {rest.length} more {rest.length === 1 ? "award" : "awards"}
+            </summary>
+            <div className="mt-2 flex flex-col gap-3">{rest.map(section)}</div>
+          </details>
+        )}
         {live && !over && proj && proj.milestones.length > 0 && (
           <section aria-label="Next points milestone" className="flex flex-col gap-0.5 rounded-md border border-dashed p-2 text-xs">
             <p className="font-medium">Next points milestone, if the season runs 20 more filmed games</p>
