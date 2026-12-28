@@ -26,6 +26,10 @@ describe("the security policy", () => {
     expect(read("src/lib/weather.ts")).toContain("api.open-meteo.com")
     expect(config).toContain("https://api.open-meteo.com")
   })
+  it("allows Poolean's public game list", () => {
+    expect(read("src/lib/pooledCloud.ts")).toContain('"https://poolean.net/api/v1"')
+    expect(config).toMatch(/connect-src [^`]*https:\/\/poolean\.net /)
+  })
   it("keeps inline scripts out of the page", () => {
     expect(read("index.html")).not.toMatch(/<script>/)
   })

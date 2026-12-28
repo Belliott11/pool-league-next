@@ -2,7 +2,7 @@ import { playerLine } from "@/lib/nightRecap"
 import { realSeasonsInOrder } from "@/lib/real"
 import { count } from "@/lib/beatRate"
 import { pointsAdded } from "@/lib/epa"
-import { countsForPlayer, defensiveRating, paceOf, gameDefenseStats, getGameStats, offensiveRating, outlierGames, outOfBoundsMisses, shootingStats } from "@/lib/stats"
+import { countsForPlayer, defensiveRating, isLiveScoreOnly, liveScoreOf, paceOf, gameDefenseStats, getGameStats, offensiveRating, outlierGames, outOfBoundsMisses, shootingStats } from "@/lib/stats"
 import { errors, RANGE_Z, type Obs } from "@/lib/closeCall"
 import { filters } from "@/lib/filters"
 import { PER } from "@/lib/per"
@@ -83,7 +83,9 @@ export function boardNote(def: StatDef): string {
   const min = def.min ? `Ranked from ${def.min.n}+ ${minWords(def)}. ` : ""
   const from = def.key === "wins" || def.key === "winPct" || def.key === "games"
     ? "Every result on record, following the Filters menu."
-    : "From filmed games, following the Filters menu."
+    : def.key === "ppg"
+      ? "From filmed games and games scored live, following the Filters menu."
+      : "From filmed games, following the Filters menu."
   const what = def.key === "ptsOver" ? "Points less what the league's points a shot would make of the same shots. " : ""
   const per = def.kind === "rate" || def.kind === "signed" ? " A game means a normal-length game, so long and short games count by their length." : ""
   return what + min + from + per + (def.low ? " Lower is better." : "")
@@ -269,8 +271,24 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
     for (const id of g.teamB) if (counts(g, id)) result(id, g.winner === "B")
   }
   // Box scores: filmed games.
+  const scoredOnly = new Set<string>() // players with a game that was only scored live
   for (const g of state.games) {
-    if (!finished(g) || g.scoringEvents.length === 0) continue
+    if (!finished(g)) continue
+    // Points a game also counts a game scored live and not filmed (asked 2026-12-28): who scored is all it needs, and with no trips to
+    // measure, the game's length is its points (per.ts).
+    if (g.scoringEvents.length === 0) {
+      if (stat !== "ppg" || !isLiveScoreOnly(g)) continue
+      const pace = liveScoreOf(g, [...g.teamA, ...g.teamB])
+      for (const id of [...g.teamA, ...g.teamB]) {
+        if (!counts(g, id)) continue
+        const line = { ...blank(), filmed: 1, pts: liveScoreOf(g, [id]), pace }
+        const a = get(id)
+        a.filmed++, (a.pts += line.pts), (a.pace += pace)
+        push(lines, id, line)
+        scoredOnly.add(id)
+      }
+      continue
+    }
     for (const id of [...g.teamA, ...g.teamB]) {
       if (!counts(g, id)) continue
       const line = blank()
@@ -347,7 +365,7 @@ export function rankBoard(state: PooleanState, stat: StatKey, season: string | "
                     ? `${count(a.guarded)} shots guarded`
                     : stat === "astTov"
                       ? `${a.ast} to ${a.tov}`
-                      : `${filmed} filmed ${filmed === 1 ? "game" : "games"}`
+                      : `${filmed} ${scoredOnly.has(id) ? "scored" : "filmed"} ${filmed === 1 ? "game" : "games"}`
     rows.push({ id, value: v, sample, qualified, se: off.get(id) ?? null })
   }
   const sign = def.low ? -1 : 1

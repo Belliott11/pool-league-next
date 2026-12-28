@@ -2,7 +2,7 @@
 // (see dashboard/README.md "Data schema (JSON)"). Only the fields this app's first slice reads
 // are typed strictly; everything else stays loosely typed so a real export round-trips untouched.
 
-import type { TradeOffer } from "@/lib/seasonTrades"
+import type { TradeOffer } from "./seasonTrades.ts"
 
 export interface Player {
   id: string
@@ -11,6 +11,7 @@ export interface Player {
   pronouns?: "he" | "she"
   // The editor's own notes on the player's Scouting Card, one per section, saved with the player.
   scout?: { strengths?: string; workOn?: string; guard?: string; sample?: string }
+  fromPoolean?: boolean // on Poolean's roster only (pooleanGames.ts); never saved
 }
 
 export interface PlayerGameStats {
@@ -105,6 +106,7 @@ export interface Game {
   videoStart?: number
   masterVideoId?: string | null
   liveInProgress?: boolean
+  fromPoolean?: boolean // logged in the Poolean app and laid over the league data (pooleanGames.ts); never saved
   // The model's call, saved when the game was set up: team A's chance to win. Never filled in after the fact.
   prediction?: { pA: number; at: string }
   liveScores?: { pid: string; points: number; bid?: string; at?: number }[] // at: when it was scored (ms since 1970), for placing it in a recording later

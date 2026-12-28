@@ -1,4 +1,6 @@
 import { forVisitors } from "@/lib/visibility"
+import { dropPooled, settlePooled } from "@/lib/pooleanGames"
+import { usePooled } from "@/lib/pooledCloud"
 import { PreviewBar } from "@/components/PreviewNote"
 import { RefusedBaskets } from "@/components/RefusedBaskets"
 import { previewEdit, previewOn, usePreview, withPreview } from "@/lib/preview"
@@ -122,7 +124,9 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
   // The editor's preview of hidden features (preview.ts): pages see an example-filled copy, and edits stay on this phone.
   const preview = usePreview() && mode === "admin"
   const [previewRun, setPreviewRun] = useState(0)
-  const state = useMemo(() => (preview ? withPreview(real) : real), [preview, real, previewRun])
+  // Games logged in the Poolean app count here too (pooleanGames.ts): laid over what the pages read, never part of `real` or of a save.
+  const pooled = usePooled(real)
+  const state = useMemo(() => (preview ? withPreview(pooled) : pooled), [preview, pooled, previewRun])
   // The header menus: opening one closes the others, and touching anywhere outside closes the open one.
   useEffect(() => {
     const open = () => [...document.querySelectorAll<HTMLDetailsElement>("[data-header-menus] details[data-menu][open]")]
@@ -376,7 +380,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
     const onChanged = async () => {
       const { getLegacyState } = await import("@/lib/legacy-core")
       if (readOnly || previewOn()) return // the classic tools' copy holds the preview's example data then: never save it
-      const next = structuredClone(getLegacyState()) as PooleanState
+      const next = dropPooled(structuredClone(getLegacyState()) as PooleanState)
       persist(next)
       setState(next)
     }
@@ -387,11 +391,12 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
     if (readOnly) return
     // Every edit also corrects any winner flag that contradicts a game's score (see syncWinnerFlags).
     if (preview) {
-      previewEdit(real, (s) => syncWinnerFlags(fn(s)))
+      previewEdit(pooled, (s) => syncWinnerFlags(fn(s)))
       setPreviewRun((n) => n + 1)
       return
     }
-    const next = syncWinnerFlags(fn(real))
+    // The edit sees what is on screen, Poolean's games included; one it changed joins the league data, the rest are left out of the save.
+    const next = syncWinnerFlags(pooled === real ? fn(real) : settlePooled(pooled, fn(pooled)))
     persist(next)
     setState(next)
   }

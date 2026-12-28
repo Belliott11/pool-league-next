@@ -1645,3 +1645,17 @@ Asked "can you simplify anything else", then "Go all" of three. The Games page w
 jump?" and "Preseason predictions" are each one line until tapped (`PickFold` in Predictions.tsx, "Pick now" or "You're in"), and the award race
 shows MVP with the rest folded. In Poolean: chart notes keep to two lines with More (`src/components/MoreNote.tsx` there), and the live screen
 tells the scorer only "Tap +1, +2 or +3 when someone scores." (tapping a name still opens the other stats).
+
+## Games logged in Poolean count here (2026-12-28)
+
+Asked "1-4" of a plan for the app. Poolean keeps its games in its own database and every stat reads this league row, so a win logged there next
+summer would have counted for nothing until it was entered here again. `src/lib/pooleanGames.ts` (`withPooled`, in the shared copy) lays
+Poolean's finished games over the league data as it is read, on both sides; nothing is written. Each game counts once: the same id (Intel's
+games kept Poolean's ids), else the same teams on the same day, the same winner first; games up to the old results' last day are left out. A
+live-scored one brings its baskets as `liveScores`. Here `usePooled` (`src/lib/pooledCloud.ts`) reads `https://poolean.net/api/v1/games` 1.2 s
+after opening, every 5 minutes and on coming back, keeps them on the phone (localStorage `pooleanPooledGames`), and names newcomers from
+`/players`. The build's `fetchLeague` does the same. They carry `fromPoolean` and are never saved: `update` in App runs an edit on the
+laid-over data and `settlePooled` keeps only the ones the edit changed (adding a video or stats makes it an ordinary game, so "Use the live
+baskets" works), and the classic tools' copy goes through `dropPooled`. `real` in App never holds them. The game log has no Delete on one
+(delete it in Poolean). The Leaderboard's Points a game counts live-scored games that were not filmed ("3 scored games"); every other box
+stat still needs film. On 2026-12-28 there was nothing to add, so every number was the same.

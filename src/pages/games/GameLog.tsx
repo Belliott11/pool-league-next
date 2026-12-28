@@ -355,7 +355,7 @@ export function GameLog({
             state={state}
             game={g}
             onOpen={() => onOpen(g)}
-            onDelete={readOnly ? undefined : () => {
+            onDelete={readOnly || g.fromPoolean ? undefined : () => {
               if (!confirm("Delete this game and all its stats?")) return
               setUndo({ game: g, index: state.games.findIndex((x) => x.id === g.id) })
               update((s) => ({ ...s, games: s.games.filter((x) => x.id !== g.id) }))
