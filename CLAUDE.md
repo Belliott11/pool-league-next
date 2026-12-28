@@ -1647,6 +1647,17 @@ jump?" and "Preseason predictions" are each one line until tapped (`PickFold` in
 shows MVP with the rest folded. In Poolean: chart notes keep to two lines with More (`src/components/MoreNote.tsx` there), and the live screen
 tells the scorer only "Tap +1, +2 or +3 when someone scores." (tapping a name still opens the other stats).
 
+## Tonight counts in fair teams (2026-12-28)
+
+Asked "can days performance effect balanced teams semi heavily", "even though we only have points", then "just do however much it helps".
+`src/lib/tonightForm.ts` (in the shared copy): each finished game that day gives a player two numbers, their result less what the odds said and
+their points against an even share of the game's, each averaged with one empty game (`LEAN`). How far each moves the odds is measured, not
+picked: `nightWeights` fits both on every past game with an earlier one the same night (`pastCalls`, odds from earlier nights only), zero or
+more, leaning to zero by `PRIOR_SD` 1, and refits with every new game. On 2026-12-28, 38 games: results 0.3, points 0 (they made the calls
+worse), log loss 0.434 against 0.438, about 3 points of win chance for someone who has won three straight. The balancer (`nightFormOn` in
+balance.ts, by the card's game date) ranks and shows odds with it and names who is up and down; Poolean's Who's next does the same. No other
+odds use it.
+
 ## Games logged in Poolean count here (2026-12-28)
 
 Asked "1-4" of a plan for the app. Poolean keeps its games in its own database and every stat reads this league row, so a win logged there next

@@ -4,6 +4,8 @@
 import { formGapOf, formLeads, formOf } from "./formTeams"
 import { usualTarget } from "./winsAdded"
 import { predictRealMatchup, getRealMatchupModel, powerOf, ratingsFromResults, worstPairingGap, UNKNOWN_PLAYER_PCT } from "./matchup"
+import { playerLine } from "./nightRecap"
+import { nightWeights, tonightForm, withTonight } from "./tonightForm"
 import { currentRealSeason } from "./real"
 import {
   computeLeaderboard,
@@ -415,9 +417,18 @@ export interface BalanceOption {
   oddsGap?: number
 }
 
+// How each player's night is going on `date`, from that day's finished games (tonightForm.ts). Empty before the first one ends.
+export function nightFormOn(state: PooleanState, date: string): Map<string, number> {
+  if (!getRealMatchupModel()) return new Map()
+  const games = state.games
+    .filter((g) => g.date === date && !g.test && !g.liveInProgress && (g.winner === "A" || g.winner === "B"))
+    .map((g) => ({ a: g.teamA, b: g.teamB, w: g.winner as "A" | "B", points: Object.fromEntries([...g.teamA, ...g.teamB].map((id) => [id, playerLine(g, id).pts])) }))
+  return tonightForm(games, (g) => predictRealMatchup(g.a, g.b)?.pA ?? null, nightWeights(state))
+}
+
 // Runs one seeded snake-draft candidate plus 300 randomized ones, dedupes, refines the best, and
 // returns the 5 best splits (ranked by the Matchup Predictor's odds when it has enough games).
-export function generateBalancedTeamSets(state: PooleanState, attendeeIds: string[], teamSize: number): BalanceOption[] {
+export function generateBalancedTeamSets(state: PooleanState, attendeeIds: string[], teamSize: number, tonight: Map<string, number> = new Map()): BalanceOption[] {
   const qualityMap = computeBalanceQualityMap(state)
   const qualityById: Record<string, number> = {}
   Object.entries(qualityMap).forEach(([id, v]) => {
@@ -479,7 +490,8 @@ export function generateBalancedTeamSets(state: PooleanState, attendeeIds: strin
   if (getRealMatchupModel()) {
     const byForm = formLeads(state)
     const target = byForm ? usualTarget(state) : 0
-    const pairingGap = (t: string[][]) => (byForm ? formGapOf(t, formOf(state), target) : worstPairingGap(t))
+    const adjust = (p: number, a: string[], b: string[]) => (tonight.size ? withTonight(p, a, b, tonight) : p)
+    const pairingGap = (t: string[][]) => (byForm ? formGapOf(t, formOf(state), target, adjust) : worstPairingGap(t, adjust))
     const ODDS_TIE_POINTS = 2
     const all = new Map<string, BalanceOption>()
     ;[...scored, ...refined].forEach((e) => all.set(teamSetSignature(e.teams), { ...e, oddsGap: pairingGap(e.teams) }))

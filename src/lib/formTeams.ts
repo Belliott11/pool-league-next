@@ -63,10 +63,10 @@ export function formLeads(state: PooleanState): boolean {
   if (v === undefined) leadCache.set(state, (v = formLeadsAfter(formVsRead(state))))
   return v
 }
-export function formGapOf(teams: string[][], form: Map<string, number>, target: number): number {
+export function formGapOf(teams: string[][], form: Map<string, number>, target: number, adjust: (pA: number, a: string[], b: string[]) => number = (p) => p): number {
   const sum = (t: string[]) => t.reduce((a, id) => a + (form.get(id) ?? 0), 0)
   let worst = 0
   for (let i = 0; i < teams.length; i++)
-    for (let j = i + 1; j < teams.length; j++) worst = Math.max(worst, Math.abs(winChanceWith(sum(teams[i]) - sum(teams[j]), target) - 0.5) * 100)
+    for (let j = i + 1; j < teams.length; j++) worst = Math.max(worst, Math.abs(adjust(winChanceWith(sum(teams[i]) - sum(teams[j]), target), teams[i], teams[j]) - 0.5) * 100)
   return worst
 }

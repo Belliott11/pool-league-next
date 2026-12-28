@@ -20,6 +20,7 @@ import {
   EFFORT_LABELS,
   formatHeightIn,
   generateBalancedTeamSets,
+  nightFormOn,
   getPlayerPhysicalData,
   PHYSICAL_ROLE_LABELS,
   teamChemistryAdjustment,
@@ -27,12 +28,13 @@ import {
   type BalanceOption,
 } from "@/lib/balance"
 import { formatDateDisplay, uid, signed } from "@/lib/format"
-import { predictRealMatchup, predictTeamWinChances, getRealMatchupModel, ratingsFromResults, realMatchupAccuracyText } from "@/lib/matchup"
+import { predictTeamWinChances, getRealMatchupModel, ratingsFromResults, realMatchupAccuracyText } from "@/lib/matchup"
 import { playerName } from "@/lib/players"
 import { poolNameOf } from "@/lib/real"
 import { newGame, type Update } from "@/lib/store"
 import { pct } from "@/lib/stats"
 import type { Game, PooleanState } from "@/lib/types"
+import { nightMovers, withTonight } from "@/lib/tonightForm"
 import { MatchupAdvice } from "./MatchupAdvice"
 import { nativeSelect } from "./GameLog"
 
@@ -206,6 +208,7 @@ function OptionCard({
   winRateMap,
   qualityMap,
   date,
+  tonight,
   onUse,
 }: {
   state: PooleanState
@@ -216,12 +219,14 @@ function OptionCard({
   winRateMap: ReturnType<typeof computeTeamWinRateMap>
   qualityMap: ReturnType<typeof computeBalanceQualityMap>
   date: string
+  tonight: Map<string, number>
   onUse: (a: string[], b: string[]) => void
 }) {
   const [preview, setPreview] = useState(false)
   const [advice, setAdvice] = useState(false)
-  const winProbs = predictTeamWinChances(option.teams)
-  const realPred = option.teams.length === 2 && winProbs ? predictRealMatchup(option.teams[0], option.teams[1]) : null
+  const adjust = (p: number, a: string[], b: string[]) => (tonight.size ? withTonight(p, a, b, tonight) : p)
+  const winProbs = predictTeamWinChances(option.teams, adjust)
+  const realPred = option.teams.length === 2 && winProbs ? winProbs[0] : null
   const warnings = computeCrossTeamRivalryWarnings(option.teams)
   void anyEstimated
   return (
@@ -229,7 +234,7 @@ function OptionCard({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <strong className="font-display">{index === 0 ? "Most Balanced" : `Option ${index + 1}`}</strong>
         <span className="text-sm text-muted-foreground">
-          {realPred ? `Predicted ${Math.round(realPred.pA * 100)}% / ${100 - Math.round(realPred.pA * 100)}% · ` : ""}
+          {realPred !== null ? `Predicted ${Math.round(realPred * 100)}% / ${100 - Math.round(realPred * 100)}% · ` : ""}
           &Delta;{option.spread.toFixed(1)} Two-Way/G between strongest and weakest team
         </span>
       </div>
@@ -292,6 +297,10 @@ export function BalanceTeams({
 }) {
   const [teamSize, setTeamSize] = useState(3)
   const [results, setResults] = useState<BalanceOption[]>([])
+  // How the day's games had gone when these splits were made, so the odds beside them match how they were ranked.
+  const [shownNight, setShownNight] = useState<Map<string, number>>(new Map())
+  const movers = nightMovers(shownNight, attendees)
+  const list = (ids: string[]) => ids.map((id) => playerName(state, id)).join(" and ")
   const [random, setRandom] = useState<[string[], string[]] | null>(null)
   const [date, setDate] = useState(() => today())
   const rsvps = [...(state.rsvps ?? [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""))
@@ -321,7 +330,9 @@ export function BalanceTeams({
   const winRateMap = computeTeamWinRateMap(state, attendees)
 
   function generate() {
-    setResults(generateBalancedTeamSets(state, attendees, Math.max(1, teamSize || 3)))
+    const night = nightFormOn(state, date)
+    setShownNight(night)
+    setResults(generateBalancedTeamSets(state, attendees, Math.max(1, teamSize || 3), night))
   }
 
   // Teams drawn from a hat. Games with random teams are the cleanest test of who actually helps a team win, because nobody
@@ -423,6 +434,13 @@ export function BalanceTeams({
             </Button>
           </div>
         )}
+        {results.length > 0 && movers.up.length + movers.down.length > 0 && (
+          <p className="text-sm">
+            The day&apos;s games count, as much as they have helped on past nights.
+            {movers.up.length ? ` ${list(movers.up)} ${movers.up.length > 1 ? "are" : "is"} up.` : ""}
+            {movers.down.length ? ` ${list(movers.down)} ${movers.down.length > 1 ? "are" : "is"} down.` : ""}
+          </p>
+        )}
         {results.map((r, i) => (
           <OptionCard
             key={i}
@@ -434,6 +452,7 @@ export function BalanceTeams({
             winRateMap={winRateMap}
             qualityMap={qualityMap}
             date={date}
+            tonight={shownNight}
             onUse={createGameWith}
           />
         ))}

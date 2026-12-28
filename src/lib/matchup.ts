@@ -568,12 +568,14 @@ export function backtestPick(g: Game): number | undefined {
 // ---------- Balance Teams: win chances ----------
 // Each team's chance to win. Two teams play one game, so the two chances sum to 100%. With three
 // or more teams, each team's number is its average chance against every other team in the split.
-export function predictTeamWinChances(teams: string[][]): number[] | null {
+// `adjust` moves each pairing's chance (tonight's form in the team balancer, tonightForm.ts).
+export type Adjust = (pA: number, a: string[], b: string[]) => number
+export function predictTeamWinChances(teams: string[][], adjust: Adjust = (p) => p): number[] | null {
   if (teams.length < 2 || !getRealMatchupModel()) return null
   const vs: number[][] = teams.map(() => [])
   for (let i = 0; i < teams.length; i++) {
     for (let j = i + 1; j < teams.length; j++) {
-      const p = predictRealMatchup(teams[i], teams[j])!.pA
+      const p = adjust(predictRealMatchup(teams[i], teams[j])!.pA, teams[i], teams[j])
       vs[i].push(p)
       vs[j].push(1 - p)
     }
@@ -582,11 +584,11 @@ export function predictTeamWinChances(teams: string[][]): number[] | null {
 }
 
 // How far the least even pairing in a split sits from 50/50, in percentage points.
-export function worstPairingGap(teams: string[][]): number {
+export function worstPairingGap(teams: string[][], adjust: Adjust = (p) => p): number {
   let worst = 0
   for (let i = 0; i < teams.length; i++) {
     for (let j = i + 1; j < teams.length; j++) {
-      worst = Math.max(worst, Math.abs(predictRealMatchup(teams[i], teams[j])!.pA - 0.5) * 100)
+      worst = Math.max(worst, Math.abs(adjust(predictRealMatchup(teams[i], teams[j])!.pA, teams[i], teams[j]) - 0.5) * 100)
     }
   }
   return worst
