@@ -10,7 +10,6 @@ import { pregamePrediction } from "@/lib/scorecard"
 import { finishGame, startGame, undoBasket } from "@/lib/scorekeeper"
 import { newest, overlay, scoreQueue, useScoreQueue } from "@/lib/scoreQueue"
 import { today } from "@/lib/fantasy"
-import { EmptyTrips } from "@/pages/live/EmptyTrips"
 import { liveScoreOf } from "@/lib/stats"
 import type { Game, PooleanState } from "@/lib/types"
 import { TeamColumn, type Pop } from "./LiveGamePage"
@@ -68,12 +67,6 @@ export function Scorekeeper({ game, state, pops, children }: { game: Game; state
           <TeamColumn side="B" ids={game.teamB} total={side(game.teamB)} other={side(game.teamA)} {...col} />
         </div>
         <VoiceScore state={state} ids={[...game.teamA, ...game.teamB]} add={col.add} />
-        <EmptyTrips
-          onTap={(team, kind) => {
-            haptic("tick")
-            scoreQueue.empty(game.id, uid("e"), team, kind)
-          }}
-        />
         {waiting.length > 0 && (
           <p role="status" className="text-center text-xs text-muted-foreground">
             {offline ? "No signal. " : ""}{waiting.length} tap{waiting.length === 1 ? "" : "s"} waiting to send{offline ? ". They stay on this phone and go by themselves" : ""}.

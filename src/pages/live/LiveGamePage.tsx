@@ -3,8 +3,7 @@ import { GuardPlanCard } from "@/components/GuardPlan"
 import { PregameFilm } from "@/components/PregameFilm"
 import { Announcer } from "@/components/Announcer"
 import { VoiceScore } from "@/components/VoiceScore"
-import { EmptyTrips } from "@/pages/live/EmptyTrips"
-import { addEmptyTrip, undoLast } from "@/lib/liveTrips"
+import { undoLast } from "@/lib/liveTrips"
 import { LiveStream } from "@/components/LiveStream"
 import { StreamLink } from "@/components/StreamLink"
 import type { PlayerControl } from "@/components/YouTubePlayer"
@@ -398,14 +397,6 @@ function Board({ game, state, update, onClose, onRecap }: { game: Game; state: P
         <TeamColumn side="B" ids={game.teamB} total={b} other={a} {...col} />
       </div>
       {!over && <VoiceScore state={state} ids={[...game.teamA, ...game.teamB]} add={add} />}
-      {!over && (
-        <EmptyTrips
-          onTap={(team, kind) => {
-            haptic("tick")
-            update((s) => addEmptyTrip(s, game.id, team, kind))
-          }}
-        />
-      )}
       <LivePickem state={state} game={game} />
       <LiveProps state={state} game={game} />
       <LiveMoreProps state={state} game={game} />

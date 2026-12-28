@@ -307,7 +307,7 @@ passes it in about 25 minutes); the private copy in `Belliott11/pool-league-vide
 
 ## Keeping score on a bad signal (2026-12-23)
 
-`src/lib/scoreQueue.ts` holds everything a friend taps while keeping score (baskets, "Missed", "Turnover", undo) and sends it one at a time in
+`src/lib/scoreQueue.ts` holds everything a friend taps while keeping score (baskets, undo) and sends it one at a time in
 order, kept on the phone (localStorage `pooleanScoreQueue`) through no signal, leaving the page or closing the site. The `live-score` function
 (version 9; its rules are in `supabase/functions/live-score/apply.ts`, which the site's tests run as they are) counts each id once, and an undo
 names what it takes back (`target_id`), so one sent twice takes back one basket; an undo with no id (Poolean's) still takes the newest. A busy
@@ -1315,7 +1315,9 @@ live-ball turnovers, free throws all with video times), so the Odds tab (says so
 summary's biggest basket (`swingOf`, now read off the same timeline) agree; other games fall back to the score-only odds. Checked against
 who won at every play of the 6 complete games: log loss 0.438 against 0.451 (0.442 against 0.450 at baskets alone), better in 5 of 6,
 PRIOR_TRIPS 25 to 100 all better; `src/lib/liveBall.test.ts` reruns it with live data and says what to do when it fails. Live
-screens (2026-12-16, asked "do all" of the odds ideas): "Missed" and "Turnover" buttons per team (`src/pages/live/EmptyTrips.tsx`) save
+screens: the "Missed" and "Turnover" buttons per team were cut on 2026-12-28 (asked: "Just cut missed and turnover", too much for people
+scoring live for the first time; do not re-pitch them, or tapping the passer, for live scoring), so live games use the score-only odds.
+What they saved still works for a phone on an older page. As built (2026-12-16, asked "do all" of the odds ideas): they saved
 trips that ended with nothing (`game.liveEmpty`, type `EmptyTrip`; friends' go to `scorekeeperEmpty` through the `live-score` function,
 version 8, action `empty`, folded in at finish, and its undo takes back the newer of the last basket and the last empty trip). Once a game
 has one, `liveOdds` (`src/lib/liveTrips.ts`, baskets and empty trips in tap order, rates from `setLiveRatesFrom` in App) uses the odds with
