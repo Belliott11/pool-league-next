@@ -637,6 +637,8 @@ the same wording). Lobs are a `ruleNotes` line: once a teammate reaches for the 
 above the rim. Rules for deciding close replays without a ref were pitched and turned down the same day: do not re-pitch them.
 With a ref (asked the same day, a `ruleNotes` line under Fouls and penalties): one review a team per game, kept if the call is overturned, and the
 ref's call stands unless the video clearly shows it was wrong. The app does not count reviews.
+Contact (asked the same day, a `ruleNotes` line): shoving a player off the ball with extended arms is a foul; leaning and boxing out are fine. Limits on
+on-ball hugs and a written penalty for off-ball contact were pitched and not picked.
 
 ## Points against true shooting (2026-11-30)
 
