@@ -634,7 +634,9 @@ Unnecessary roughness is one free throw (Ben, 2026-12-09 and again 2026-12-29, "
 Goaltending (Ben, 2026-12-29): the rulebook's "downward path, or with a reasonable chance" made every block goaltending, so the 2026-12-29 version says on
 its way down, above the rim and with a chance, and a rising shot can be blocked (the published copy before it is in `book.ignored` until Adam merges
 the same wording). Lobs are a `ruleNotes` line: once a teammate reaches for the ball it is a lob and either team can play it anywhere but on or right
-above the rim. Rules for deciding close replays were pitched and turned down the same day: do not re-pitch them.
+above the rim. Rules for deciding close replays without a ref were pitched and turned down the same day: do not re-pitch them.
+With a ref (asked the same day, a `ruleNotes` line under Fouls and penalties): one review a team per game, kept if the call is overturned, and the
+ref's call stands unless the video clearly shows it was wrong. The app does not count reviews.
 
 ## Points against true shooting (2026-11-30)
 
