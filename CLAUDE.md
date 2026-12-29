@@ -627,6 +627,9 @@ ball once a shot touches the rim (FIBA's rule), goaltending by the shooter's own
 head and shoulders behind the line, a 2 if in doubt. When Poolean's rulebook picks them up, give that version `sameMath: true`: the Scoring line
 only says how a 3 is judged. There are no shooting fouls, and the fouled team keeps the ball after the free throw to put people off fouling:
 do not suggest changing either.
+Unnecessary roughness is one free throw (Ben, 2026-12-09 and again 2026-12-29, "should stay 1"). Poolean's published copy went back to two on
+2026-12-09, so the 2026-12-09 version here is corrected by hand (the one before it then matched 2026-12-08 and was dropped) and those copies' hashes are in `book.ignored`. The no-shooting-fouls line is a
+`ruleNotes` entry too.
 
 ## Points against true shooting (2026-11-30)
 
