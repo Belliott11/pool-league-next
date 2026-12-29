@@ -622,6 +622,12 @@ Trends tab shows "Did the rule change work?" and the How page shows what changed
 `src/lib/ruleImpact.ts`: fouls, roughness free throws, steals and live-ball turnovers per 10 trips, heavy contests, defenders beaten,
 shooting, points per trip, offensive rebounds, out of bounds, trips per game, over every filmed game, with gameFlow.ts verdicts).
 
+League rules added 2026-12-29 (asked: "are there any NBA vs FIBA rules we should clarify", then "3 4 and 5"), as `ruleNotes`: anyone can play the
+ball once a shot touches the rim (FIBA's rule), goaltending by the shooter's own team is no basket and the other team's ball, and a 3 needs the
+head and shoulders behind the line, a 2 if in doubt. When Poolean's rulebook picks them up, give that version `sameMath: true`: the Scoring line
+only says how a 3 is judged. There are no shooting fouls, and the fouled team keeps the ball after the free throw to put people off fouling:
+do not suggest changing either.
+
 ## Points against true shooting (2026-11-30)
 
 `src/lib/shotVolume.ts`, card `ShotVolumeCard` (`src/components/ShotVolume.tsx`) on the Stats page's and the Player page's Shooting tabs,
