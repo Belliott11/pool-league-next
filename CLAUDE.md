@@ -591,14 +591,11 @@ editor; once he publishes, scripts/rulebook.mjs picks it up within the hour. A r
 
 ## Rule suggestions from players (2026-12-29)
 
-Asked "Add a rule recommendation or clarification form for non admins". Everyone but the editor gets "Suggest or ask about a rule" at the end of
-the Rules page (`SuggestRuleCard` in `src/components/RuleSuggestions.tsx`, `src/lib/ruleSuggestions.ts`): a change or a question, a section, up
-to 400 characters, signed with "Who are you?". Kept in `rule_suggestions` (`supabase/ruleSuggestions.sql`), private: a phone reads only its own
-through `my_rule_suggestions` and can take one back while it waits; sending is `send_rule_suggestion` (10 a day per phone, 100 in all). The
-editor's Rules page has "Suggestions from players" (`SuggestionInbox`): Add as a rule (a `ruleNotes` line, so it reaches Poolean's rulebook),
-Just reply, or Not this time; the answer shows to the sender. The Rules tile on the editor's Games home says how many wait. Not in the nightly
-backup, since the table is closed to it. Poolean's Rules tab sends to the same list (`src/screens/rules/SuggestRule.tsx` there); its admins get a
-link here, since answering needs an Intel editor account. A sit-out in place of the three-foul ejection and a hands-on-the-ball line for
+Asked "Add a rule recommendation or clarification form for non admins", then "Can't we make it completely in poolean": players send, take back and
+get answers, and admins answer, in Poolean's Rules tab on Poolean's own server (AdamMirmina/poolean#294, live 2026-12-29). The form, the
+editor's inbox and the count on the Rules tile here were taken down the same day; the Rules page links there. The old list
+(`rule_suggestions`, `supabase/ruleSuggestions.sql`) was empty and is still up, since a phone on that morning's version sends to it: check it for
+rows, and ask, before dropping it. A sit-out in place of the three-foul ejection and a hands-on-the-ball line for
 held balls were pitched the same day and turned down: do not re-pitch them.
 
 ## Trial rules (2026-11-28)
