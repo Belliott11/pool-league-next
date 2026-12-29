@@ -1,5 +1,5 @@
 import type { Toggles } from "@/lib/toggles"
-import { Suspense, type ReactNode } from "react"
+import { Suspense, useEffect, useState, type ReactNode } from "react"
 import { lazyPage } from "@/lib/lazyPage"
 import { Award, BookOpen, Newspaper, Calculator, CalendarDays, Crown, Dices, History, Radio, Shield, Swords, Trophy } from "lucide-react"
 import { PageSkeleton } from "@/components/PageSkeleton"
@@ -9,6 +9,7 @@ import type { Update } from "@/lib/store"
 import type { Game, PooleanState } from "@/lib/types"
 import { GameLog } from "./games/GameLog"
 import { Section } from "@/components/Section"
+import { openSuggestions } from "@/lib/ruleSuggestions"
 import { useReadOnly } from "@/lib/mode"
 import { Sidebar } from "./games/Sidebar"
 import { LiveBanner } from "./live/LiveBanner"
@@ -52,6 +53,16 @@ const HeadToHeadPage = lazyPage(() => import("./games/HeadToHeadPage").then((m) 
 const ClipPage = lazyPage(() => import("./games/ClipPage").then((m) => ({ default: m.ClipPage })))
 const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={<PageSkeleton label="Loading" />}>{children}</Suspense>
 
+// How many rule suggestions are waiting, for the editor's Rules tile. Nothing is asked for a visitor (the database would refuse).
+function useWaitingSuggestions(on: boolean): number {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const c = on ? getClient() : null
+    if (c) void openSuggestions(c).then((l) => setN(l?.length ?? 0))
+  }, [on])
+  return on ? n : 0
+}
+
 export function GamesPage({
   state,
   pastSeasons = false,
@@ -75,6 +86,7 @@ export function GamesPage({
   openRequest?: { id: string; time: number | null; n: number } | null
 }) {
   const readOnly = useReadOnly()
+  const waiting = useWaitingSuggestions(!readOnly && !sub)
   const [kind, ...rest] = sub.split(":")
   const arg = rest.join(":")
   const liveOpen = kind === "live"
@@ -196,7 +208,7 @@ export function GamesPage({
             state.players.length > 1 && { key: "dream", Icon: Dices, title: "Dream matchup", text: "Pick any two teams: who wins, and one game played out.", onClick: () => go("dream") },
             state.games.some((g) => g.scoringEvents.length > 0) && { key: "then", Icon: History, title: "Then against now", text: "Anyone at their start, their peak or now. Even against themselves.", onClick: () => go("then") },
             showHub(state) && { key: "preview", Icon: Newspaper, title: "Season preview", text: "Every regular's story going into opening night.", onClick: () => go("preview") },
-            { key: "rules", Icon: BookOpen, title: "Rules", text: "The rulebook, the league's rulings, and ideas to make them better.", onClick: () => go("rules") },
+            { key: "rules", Icon: BookOpen, title: "Rules", text: waiting ? `${waiting} ${waiting === 1 ? "suggestion" : "suggestions"} from players waiting.` : readOnly ? "The rulebook and the league's rulings. Suggest a change or ask about one." : "The rulebook, the league's rulings, and ideas to make them better.", onClick: () => go("rules") },
             state.games.length > 0 && { key: "hall", Icon: Crown, title: "Hall of fame", text: "Records, champions and the best games ever played.", onClick: () => go("hall") },
             state.games.some((g) => g.scoringEvents.length > 0) && { key: "how", Icon: Calculator, title: "How the numbers work", text: "The odds, runs and Two-Way explained on real moments.", onClick: () => go("how") },
           ]}

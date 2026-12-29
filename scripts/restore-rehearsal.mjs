@@ -41,7 +41,7 @@ const load = (d) =>
       }
     }),
   )
-const FILES = ["schema", "history", "labels", "storage", "pickem", "predictions", "rsvp", "props", "poty", "goals", "filmNotes", "bets", "fantasy", "awards", "alerts", "rls-initplan"]
+const FILES = ["schema", "history", "labels", "storage", "pickem", "predictions", "rsvp", "props", "poty", "goals", "filmNotes", "bets", "fantasy", "awards", "alerts", "ruleSuggestions", "rls-initplan"]
 const build = (db) => {
   sql(`create database ${db}`, "postgres")
   // What Supabase itself provides, as far as these files use it.

@@ -19,7 +19,7 @@ intel.poolean.net, open the account menu, "Past versions", and pick one. Use thi
 `scripts/restore-rehearsal.mjs`), restore as above, make the editor account again (docs/cloud-setup.md), deploy the functions in
 `supabase/functions`, and put the new address and key in `public/cloud-config.json`. Poolean reads the same address.
 
-**Not in the backup:** private labels, the secret award ballots (only an open vote matters), the phones signed up for alerts (each turns
+**Not in the backup:** private labels, rule suggestions (an accepted one is a league rule by then), the secret award ballots (only an open vote matters), the phones signed up for alerts (each turns
 alerts on again), and the editor's sign-in. The videos are in the R2 bucket, not here; see below.
 
 ## Putting the videos back

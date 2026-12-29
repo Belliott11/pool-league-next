@@ -14,7 +14,7 @@ it("the backup saves every column of every table the restore puts back", () => {
 it("a new table is either backed up or left out on purpose", () => {
   const sql = readdirSync("supabase").filter((f) => f.endsWith(".sql")).map((f) => readFileSync(`supabase/${f}`, "utf8")).join("\n")
   const tables = [...new Set([...sql.matchAll(/create table if not exists public\.(\w+)/g)].map((m) => m[1]))]
-  const leftOut = ["admins", "award_votes", "league_state_history", "private_labels", "push_sent", "push_subscriptions", "push_vapid"]
+  const leftOut = ["admins", "award_votes", "league_state_history", "private_labels", "push_sent", "push_subscriptions", "push_vapid", "rule_suggestions"]
   expect(tables.filter((t) => !leftOut.includes(t)).sort()).toEqual(Object.keys(KEYS).sort())
 })
 

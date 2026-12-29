@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { ArrowLeft, Lightbulb, Send, Trash2 } from "lucide-react"
 import { ReviewRecord } from "@/components/ReviewRecord"
+import { SuggestionInbox, SuggestRuleCard } from "@/components/RuleSuggestions"
 import { RuleTrials } from "@/components/RuleTrials"
 import { WhatIfRulesCard } from "@/components/WhatIfRules"
 import { Button } from "@/components/ui/button"
@@ -73,6 +74,7 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
   const notes = state.ruleNotes ?? []
   const [sent, setSent] = useState("")
   const forAdam = rulesForAdam(state)
+  const sections = useMemo(() => (rules?.sections ?? []).map((s) => s.title), [rules])
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <div className="flex items-center gap-2">
@@ -81,6 +83,8 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
         </Button>
         <h2 className="font-display text-2xl font-bold">Rules</h2>
       </div>
+
+      {editor && sections.length > 0 && <SuggestionInbox state={state} update={update!} sections={sections} />}
 
       {editor && (gaps.length > 0 || ideas.length > 0) && (
         <Card>
@@ -198,6 +202,8 @@ export function RulesPage({ state, update, onBack, onOpenPlayer }: { state: Pool
           </CardContent>
         </Card>
       )}
+
+      {!editor && <SuggestRuleCard state={state} sections={sections} />}
     </div>
   )
 }

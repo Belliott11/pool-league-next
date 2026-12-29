@@ -589,6 +589,18 @@ to the rulebook in Poolean as well). A note whose text is already in a section's
 editor; once he publishes, scripts/rulebook.mjs picks it up within the hour. A real suggestion inbox would need an endpoint in his app. On 2026-11-28: 3s are worth 0.50 points a shot against
 0.80 for 2s, and 44% of missed 3s go out of bounds against 21% of 2s.
 
+## Rule suggestions from players (2026-12-29)
+
+Asked "Add a rule recommendation or clarification form for non admins". Everyone but the editor gets "Suggest or ask about a rule" at the end of
+the Rules page (`SuggestRuleCard` in `src/components/RuleSuggestions.tsx`, `src/lib/ruleSuggestions.ts`): a change or a question, a section, up
+to 400 characters, signed with "Who are you?". Kept in `rule_suggestions` (`supabase/ruleSuggestions.sql`), private: a phone reads only its own
+through `my_rule_suggestions` and can take one back while it waits; sending is `send_rule_suggestion` (10 a day per phone, 100 in all). The
+editor's Rules page has "Suggestions from players" (`SuggestionInbox`): Add as a rule (a `ruleNotes` line, so it reaches Poolean's rulebook),
+Just reply, or Not this time; the answer shows to the sender. The Rules tile on the editor's Games home says how many wait. Not in the nightly
+backup, since the table is closed to it. Poolean's Rules tab sends to the same list (`src/screens/rules/SuggestRule.tsx` there); its admins get a
+link here, since answering needs an Intel editor account. A sit-out in place of the three-foul ejection and a hands-on-the-ball line for
+held balls were pitched the same day and turned down: do not re-pitch them.
+
 ## Trial rules (2026-11-28)
 
 `src/lib/ruleTrials.ts`, card `src/components/RuleTrials.tsx` on the Rules page (editor starts a trial with a name, what changes and a first
