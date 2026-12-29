@@ -640,7 +640,7 @@ ref's call stands unless the video clearly shows it was wrong. The app does not 
 Contact (asked the same day, a `ruleNotes` line): shoving a player off the ball with extended arms is a foul; leaning and boxing out are fine. Limits on
 on-ball hugs and a written penalty for off-ball contact were pitched and not picked.
 No hugs is the first trial rule (`ruleTrials`, `trial-nohugs-20261229`, asked the same day), set for opening night, 2027-06-01: hugging on the ball had become
-the only defense and wore people out. Off-ball contact rules everywhere, one warning each, then a hug is a foul. If the league keeps it, the cuddle bear
+the only defense and wore people out. Pushing the player with the ball is allowed, holding them is not (Ben: "cut just one of pushing or hugging"); one warning each, then a hug is a foul. If the league keeps it, the cuddle bear
 rule comes out of Poolean's rulebook (Ben: it "doesn't need to survive"). If opening night moves, the trial's date must be moved by hand.
 
 ## Points against true shooting (2026-11-30)
