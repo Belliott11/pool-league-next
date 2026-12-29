@@ -8,7 +8,8 @@
  "1084880": {
   "key": "1791220425551-IMG_2770_1_.mp4|459.5|471.5",
   "title": "Highlight, Zach",
-  "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__459.5-471.5.jpg"
+  "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__459.5-471.5-c3.jpg",
+  "pstyle": 2
  },
  "10k2z7x": {
   "key": "1791220232138-IMG_2483_2_.mp4|264.2|275.2",
@@ -86,7 +87,7 @@
  },
  "14mv56r": {
   "key": "1791220098199-IMG_2769_2_.mp4|2021.87|2032.87",
-  "title": "Assist to Ben, Reilly",
+  "title": "Contested bucket, Ben",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__2021.87-2032.87-c3.jpg",
   "pstyle": 2
  },
@@ -98,7 +99,7 @@
  },
  "159vx5t": {
   "key": "1791220098199-IMG_2769_2_.mp4|731.72|742.72",
-  "title": "Assist to Adam for 3, Evan",
+  "title": "Contested three, Adam",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__731.72-742.72-c3.jpg",
   "pstyle": 2
  },
@@ -110,7 +111,7 @@
  },
  "15himyz": {
   "key": "1791220098199-IMG_2769_2_.mp4|1727.77|1738.77",
-  "title": "Assist to Alex, Viraj",
+  "title": "Contested bucket, Alex",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1727.77-1738.77-c3.jpg",
   "pstyle": 2
  },
@@ -154,7 +155,7 @@
  },
  "16rccy7": {
   "key": "1791220425551-IMG_2770_1_.mp4|690.11|701.11",
-  "title": "Assist to Zach, Adam",
+  "title": "Beat the defender and finished, Zach",
   "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__690.11-701.11-c3.jpg",
   "pstyle": 2
  },
@@ -196,13 +197,13 @@
  },
  "17tsxl": {
   "key": "1791220098199-IMG_2769_2_.mp4|1960.66|1971.66",
-  "title": "Assist to Ben, Reilly",
+  "title": "Beat the defender and finished, Ben",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1960.66-1971.66-c3.jpg",
   "pstyle": 2
  },
  "186xj6c": {
   "key": "1791220425551-IMG_2770_1_.mp4|532.43|543.43",
-  "title": "Stop on Viraj, Zach",
+  "title": "Missed shot out of bounds, Viraj",
   "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__532.43-543.43-c3.jpg",
   "pstyle": 2
  },
@@ -213,6 +214,18 @@
   "pstyle": 2,
   "vertical": "clips/jmyhhago9gvrteb/1791220310036-IMG_2482_1__464.69-469.69_f1bsf53s-c3_v.mp4",
   "vstyle": 7
+ },
+ "18eno79": {
+  "key": "1791219070864-IMG_2932_1_.mp4|2028.76|2039.76",
+  "title": "Steal from Sean, Zach",
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2028.76-2039.76-c3.jpg",
+  "pstyle": 2
+ },
+ "18gkaks": {
+  "key": "1791220425551-IMG_2770_1_.mp4|446.55|457.55",
+  "title": "Steal from Zach, Viraj",
+  "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__446.55-457.55-c3.jpg",
+  "pstyle": 2
  },
  "18gs740": {
   "key": "1791220425551-IMG_2770_1_.mp4|506.45|517.45",
@@ -230,7 +243,7 @@
  },
  "197ws26": {
   "key": "1791220425551-IMG_2770_1_.mp4|910.28|921.28",
-  "title": "Assist to Adam, Zach",
+  "title": "Beat the defender and finished, Adam",
   "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__910.28-921.28-c3.jpg",
   "pstyle": 2
  },
@@ -248,7 +261,7 @@
  },
  "1aebsor": {
   "key": "1791220098199-IMG_2769_2_.mp4|991.17|1002.17",
-  "title": "Assist to Viraj, Alex",
+  "title": "Contested bucket, Viraj",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__991.17-1002.17-c3.jpg",
   "pstyle": 2
  },
@@ -284,7 +297,7 @@
  },
  "1c5uywt": {
   "key": "1791220098199-IMG_2769_2_.mp4|765.29|776.29",
-  "title": "Assist to Evan, Ian",
+  "title": "Beat the defender and finished, Evan",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__765.29-776.29-c3.jpg",
   "pstyle": 2
  },
@@ -322,19 +335,19 @@
  },
  "1d3x1tz": {
   "key": "1791220098199-IMG_2769_2_.mp4|426.34|437.34",
-  "title": "Assist to Lukas for the dunk, Reilly",
+  "title": "Dunk, Lukas",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__426.34-437.34-c3.jpg",
   "pstyle": 2
  },
  "1d8wui1": {
   "key": "1791220098199-IMG_2769_2_.mp4|446.77|457.77",
-  "title": "Assist to Evan for the dunk, Ian",
+  "title": "Dunk, Evan",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__446.77-457.77-c3.jpg",
   "pstyle": 2
  },
  "1dads40": {
   "key": "1791220098199-IMG_2769_2_.mp4|1079.57|1090.57",
-  "title": "Assist to Evan for the dunk, Adam",
+  "title": "Dunk, Evan",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1079.57-1090.57-c3.jpg",
   "pstyle": 2
  },
@@ -360,7 +373,7 @@
  },
  "1e72ny0": {
   "key": "1791220232138-IMG_2483_2_.mp4|398.25|409.25",
-  "title": "Assist to Ben for 3, Zach",
+  "title": "Contested three, Ben",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__398.25-409.25-c3.jpg",
   "pstyle": 2
  },
@@ -436,7 +449,7 @@
  },
  "1geo8h9": {
   "key": "1791220232138-IMG_2483_2_.mp4|361.67|372.67",
-  "title": "Assist to Zach, Ben",
+  "title": "Contested bucket, Zach",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__361.67-372.67-c3.jpg",
   "pstyle": 2
  },
@@ -457,7 +470,8 @@
  "1gmfehq": {
   "key": "1791220232138-IMG_2483_2_.mp4|810.6|822.6",
   "title": "Rough moment, Ian",
-  "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__810.6-822.6.jpg"
+  "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__810.6-822.6-c3.jpg",
+  "pstyle": 2
  },
  "1grchhh": {
   "key": "1791220425551-IMG_2770_1_.mp4|1459.92|1470.92",
@@ -467,7 +481,7 @@
  },
  "1h4c8ul": {
   "key": "1791220098199-IMG_2769_2_.mp4|674.48|685.48",
-  "title": "Assist to Evan, Ian",
+  "title": "Beat the defender and finished, Evan",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__674.48-685.48-c3.jpg",
   "pstyle": 2
  },
@@ -489,6 +503,12 @@
   "key": "1791220098199-IMG_2769_2_.mp4|1022.42|1033.42",
   "title": "Dunk, Evan",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1022.42-1033.42-c3.jpg",
+  "pstyle": 2
+ },
+ "1hpnvub": {
+  "key": "1791220098199-IMG_2769_2_.mp4|536.1|547.1",
+  "title": "Missed shot out of bounds, Lukas",
+  "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__536.1-547.1-c3.jpg",
   "pstyle": 2
  },
  "1hqrvjv": {
@@ -519,7 +539,7 @@
  },
  "1irwv6t": {
   "key": "1791220098199-IMG_2769_2_.mp4|2055.6|2066.6",
-  "title": "Assist to Lukas for the dunk, Reilly",
+  "title": "Dunk, Lukas",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__2055.6-2066.6-c3.jpg",
   "pstyle": 2
  },
@@ -569,6 +589,12 @@
   "vertical": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__778.54-783.32_fj0q0mc-c3_v.mp4",
   "vstyle": 7
  },
+ "1kezga7": {
+  "key": "1791220098199-IMG_2769_2_.mp4|965.17|976.17",
+  "title": "Missed shot out of bounds, Zach",
+  "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__965.17-976.17-c3.jpg",
+  "pstyle": 2
+ },
  "1kthjdr": {
   "key": "1791219070864-IMG_2932_1_.mp4|1014.23|1025.23",
   "title": "Bucket, Alex",
@@ -577,7 +603,7 @@
  },
  "1kzfh3i": {
   "key": "1791220310036-IMG_2482_1_.mp4|1019.8|1030.8",
-  "title": "Assist to Zach for the dunk, Ben",
+  "title": "Dunk, Zach",
   "poster": "clips/jmyhhago9gvrteb/1791220310036-IMG_2482_1__1019.8-1030.8-c3.jpg",
   "pstyle": 2
  },
@@ -701,7 +727,7 @@
  },
  "1o3gsc1": {
   "key": "1791220098199-IMG_2769_2_.mp4|1857.54|1868.54",
-  "title": "Stop on Lukas, Viraj",
+  "title": "Missed shot out of bounds, Lukas",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1857.54-1868.54-c3.jpg",
   "pstyle": 2
  },
@@ -743,13 +769,13 @@
  },
  "1pwf9ml": {
   "key": "1791220232138-IMG_2483_2_.mp4|505.96|516.96",
-  "title": "Assist to Adam, Ian",
+  "title": "Beat the defender and finished, Adam",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__505.96-516.96-c3.jpg",
   "pstyle": 2
  },
  "1pwl9d1": {
   "key": "1791220098199-IMG_2769_2_.mp4|548.8|559.8",
-  "title": "Assist to Ian, Adam",
+  "title": "Beat the defender and finished, Ian",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__548.8-559.8-c3.jpg",
   "pstyle": 2
  },
@@ -778,6 +804,12 @@
   "pstyle": 2,
   "vertical": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2227.76-2230.85_fyn0zd1-c3_v.mp4",
   "vstyle": 7
+ },
+ "1r272a5": {
+  "key": "1791219070864-IMG_2932_1_.mp4|1900.97|1911.97",
+  "title": "Steal from Adam, Ben",
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1900.97-1911.97-c3.jpg",
+  "pstyle": 2
  },
  "1rv1016": {
   "key": "1791219070864-IMG_2932_1_.mp4|1557.88|1563.88|f166hhux",
@@ -843,7 +875,7 @@
  },
  "1tmurk4": {
   "key": "1791220310036-IMG_2482_1_.mp4|590.97|601.97",
-  "title": "Stop on Michael T, Ben",
+  "title": "Missed shot out of bounds, Michael T",
   "poster": "clips/jmyhhago9gvrteb/1791220310036-IMG_2482_1__590.97-601.97-c3.jpg",
   "pstyle": 2
  },
@@ -915,10 +947,22 @@
   "poster": "clips/jmyhhago9gvrteb/1791220310036-IMG_2482_1__406.78-417.78-c3.jpg",
   "pstyle": 2
  },
+ "1vj343v": {
+  "key": "1791219070864-IMG_2932_1_.mp4|2021.76|2032.76",
+  "title": "Steal from Alex, Sean",
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2021.76-2032.76-c3.jpg",
+  "pstyle": 2
+ },
  "1vmm7nn": {
   "key": "1791220232138-IMG_2483_2_.mp4|650.16|661.16",
   "title": "Steal from Ian, Zach",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__650.16-661.16-c3.jpg",
+  "pstyle": 2
+ },
+ "1vuoh8a": {
+  "key": "1791220425551-IMG_2770_1_.mp4|1089.84|1100.84",
+  "title": "Steal from Lukas, Adam",
+  "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__1089.84-1100.84-c3.jpg",
   "pstyle": 2
  },
  "1w1q119": {
@@ -995,7 +1039,7 @@
  },
  "1xw5hdp": {
   "key": "1791220232138-IMG_2483_2_.mp4|699.23|710.23",
-  "title": "Assist to Ben for the dunk, Zach",
+  "title": "Dunk, Ben",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__699.23-710.23-c3.jpg",
   "pstyle": 2
  },
@@ -1081,7 +1125,7 @@
  },
  "2wsfj": {
   "key": "1791220232138-IMG_2483_2_.mp4|582.06|593.06",
-  "title": "Assist to Zach for the dunk, Ben",
+  "title": "Dunk, Zach",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__582.06-593.06-c3.jpg",
   "pstyle": 2
  },
@@ -1093,7 +1137,7 @@
  },
  "35ni8g": {
   "key": "1791220098199-IMG_2769_2_.mp4|1829.03|1840.03",
-  "title": "Assist to Ben for the dunk, Reilly",
+  "title": "Dunk, Ben",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1829.03-1840.03-c3.jpg",
   "pstyle": 2
  },
@@ -1125,7 +1169,7 @@
  },
  "3iwnkt": {
   "key": "1791220098199-IMG_2769_2_.mp4|905.36|916.36",
-  "title": "Assist to Evan, Adam",
+  "title": "Beat the defender and finished, Evan",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__905.36-916.36-c3.jpg",
   "pstyle": 2
  },
@@ -1249,7 +1293,7 @@
  },
  "5f3r8p": {
   "key": "1791220310036-IMG_2482_1_.mp4|770.79|781.79",
-  "title": "Assist to Zach for the dunk, Ben",
+  "title": "Dunk, Zach",
   "poster": "clips/jmyhhago9gvrteb/1791220310036-IMG_2482_1__770.79-781.79-c3.jpg",
   "pstyle": 2
  },
@@ -1325,7 +1369,7 @@
  },
  "753ijw": {
   "key": "1791220425551-IMG_2770_1_.mp4|270.31|281.31",
-  "title": "Assist to Zach, Adam",
+  "title": "Beat the defender and finished, Zach",
   "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__270.31-281.31-c3.jpg",
   "pstyle": 2
  },
@@ -1333,6 +1377,12 @@
   "key": "1791220232138-IMG_2483_2_.mp4|300.99|311.99",
   "title": "Steal from Zach, Adam",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__300.99-311.99-c3.jpg",
+  "pstyle": 2
+ },
+ "7dqdi5": {
+  "key": "1791220098199-IMG_2769_2_.mp4|1775.54|1786.54",
+  "title": "Missed shot out of bounds, Viraj",
+  "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1775.54-1786.54-c3.jpg",
   "pstyle": 2
  },
  "7n2e1x": {
@@ -1345,6 +1395,12 @@
   "key": "1791220232138-IMG_2483_2_.mp4|322.65|333.65",
   "title": "Block on Adam, Ben",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__322.65-333.65-c3.jpg",
+  "pstyle": 2
+ },
+ "8cgpzp": {
+  "key": "1791220098199-IMG_2769_2_.mp4|705.94|716.94",
+  "title": "Missed shot out of bounds, Adam",
+  "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__705.94-716.94-c3.jpg",
   "pstyle": 2
  },
  "8si1ee": {
@@ -1440,12 +1496,10 @@
   "pstyle": 2
  },
  "ah0blx": {
-  "key": "1791220425551-IMG_2770_1_.mp4|348.07|358.07|f6mwzrj",
-  "title": "Four misses in one trip, then Ian scores the other way",
-  "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__348.07-358.07_f6mwzrj-c3.jpg",
-  "pstyle": 2,
-  "vertical": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__348.07-358.07_f6mwzrj-c3_v.mp4",
-  "vstyle": 7
+  "key": "1791220425551-IMG_2770_1_.mp4|348.07|358.07",
+  "title": "Rough moment, Viraj",
+  "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__348.07-358.07-c3.jpg",
+  "pstyle": 2
  },
  "ahe85w": {
   "key": "1791220425551-IMG_2770_1_.mp4|1486.79|1497.79",
@@ -1455,7 +1509,7 @@
  },
  "alcpfn": {
   "key": "1791220098199-IMG_2769_2_.mp4|1561.45|1572.45",
-  "title": "Assist to Adam, Evan",
+  "title": "Contested bucket, Adam",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1561.45-1572.45-c3.jpg",
   "pstyle": 2
  },
@@ -1487,7 +1541,7 @@
  },
  "au9iwn": {
   "key": "1791220098199-IMG_2769_2_.mp4|1767.22|1778.22",
-  "title": "Assist to Reilly, Ben",
+  "title": "Beat the defender and finished, Reilly",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1767.22-1778.22-c3.jpg",
   "pstyle": 2
  },
@@ -1530,7 +1584,8 @@
  "cz6yj3": {
   "key": "1791220310036-IMG_2482_1_.mp4|692.78|702.78",
   "title": "Rough moment, Michael T",
-  "poster": "clips/jmyhhago9gvrteb/1791220310036-IMG_2482_1__692.78-702.78.jpg"
+  "poster": "clips/jmyhhago9gvrteb/1791220310036-IMG_2482_1__692.78-702.78-c3.jpg",
+  "pstyle": 2
  },
  "d2ml2p": {
   "key": "1791219070864-IMG_2932_1_.mp4|2186.72|2197.72",
@@ -1578,6 +1633,12 @@
   "vertical": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1348.97-1354.97_f1rt4fzo-c3_v.mp4",
   "vstyle": 7
  },
+ "f89lh9": {
+  "key": "1791219070864-IMG_2932_1_.mp4|889.86|900.86",
+  "title": "Steal from Adam, Zach",
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__889.86-900.86-c3.jpg",
+  "pstyle": 2
+ },
  "g8pk2z": {
   "key": "1791220098199-IMG_2769_2_.mp4|720.08|726.08|f10197tp",
   "title": "Ben gets shoved twice, keeps the ball and scores 2",
@@ -1588,7 +1649,7 @@
  },
  "gal60i": {
   "key": "1791220425551-IMG_2770_1_.mp4|572.17|583.17",
-  "title": "Stop on Adam, Reilly",
+  "title": "Missed shot out of bounds, Adam",
   "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__572.17-583.17-c3.jpg",
   "pstyle": 2
  },
@@ -1624,7 +1685,7 @@
  },
  "hdt0tn": {
   "key": "1791220098199-IMG_2769_2_.mp4|1805.6|1816.6",
-  "title": "Assist to Alex, Viraj",
+  "title": "Contested bucket, Alex",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__1805.6-1816.6-c3.jpg",
   "pstyle": 2
  },
@@ -1692,7 +1753,7 @@
  },
  "k732xk": {
   "key": "1791220425551-IMG_2770_1_.mp4|512.29|523.29",
-  "title": "Assist to Zach for the dunk, Ian",
+  "title": "Dunk, Zach",
   "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__512.29-523.29-c3.jpg",
   "pstyle": 2
  },
@@ -1806,7 +1867,7 @@
  },
  "no3ivg": {
   "key": "1791220425551-IMG_2770_1_.mp4|854.44|865.44",
-  "title": "Assist to Zach for the dunk, Adam",
+  "title": "Dunk, Zach",
   "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__854.44-865.44-c3.jpg",
   "pstyle": 2
  },
@@ -1819,7 +1880,8 @@
  "nslckp": {
   "key": "1791220098199-IMG_2769_2_.mp4|497.1|507.1",
   "title": "Highlight, Evan",
-  "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__497.1-507.1.jpg"
+  "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__497.1-507.1-c3.jpg",
+  "pstyle": 2
  },
  "o9fr2v": {
   "key": "1791220098199-IMG_2769_2_.mp4|986.17|990.56|ffdb9or",
@@ -1853,6 +1915,12 @@
   "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__372.3-383.3_fth24ya-c3.jpg",
   "pstyle": 2
  },
+ "ph7sbc": {
+  "key": "1791220425551-IMG_2770_1_.mp4|1057.13|1068.13",
+  "title": "Steal from Ian, Lukas",
+  "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__1057.13-1068.13-c3.jpg",
+  "pstyle": 2
+ },
  "pln60t": {
   "key": "1791219070864-IMG_2932_1_.mp4|471.79|482.79",
   "title": "Stop on Ben, Adam",
@@ -1875,7 +1943,7 @@
  },
  "q52u5t": {
   "key": "1791220098199-IMG_2769_2_.mp4|943.92|954.92",
-  "title": "Assist to Evan for the dunk, Adam",
+  "title": "Dunk, Evan",
   "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__943.92-954.92-c3.jpg",
   "pstyle": 2
  },
@@ -1899,8 +1967,14 @@
  },
  "qiwbif": {
   "key": "1791220232138-IMG_2483_2_.mp4|102.55|113.55",
-  "title": "Assist to Ben, Zach",
+  "title": "Contested bucket, Ben",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__102.55-113.55-c3.jpg",
+  "pstyle": 2
+ },
+ "r0tkt": {
+  "key": "1791220098199-IMG_2769_2_.mp4|981.56|992.56",
+  "title": "Missed shot out of bounds, Ian",
+  "poster": "clips/ctqc73n67cph45y/1791220098199-IMG_2769_2__981.56-992.56-c3.jpg",
   "pstyle": 2
  },
  "raaier": {
@@ -1949,6 +2023,12 @@
   "key": "1791219070864-IMG_2932_1_.mp4|679.33|690.33",
   "title": "Stop on Ben, Adam",
   "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__679.33-690.33-c3.jpg",
+  "pstyle": 2
+ },
+ "sqjw1n": {
+  "key": "1791220425551-IMG_2770_1_.mp4|313|325",
+  "title": "Rough moment, Alex",
+  "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__313-325-c3.jpg",
   "pstyle": 2
  },
  "sqralp": {
@@ -2005,6 +2085,12 @@
   "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__2055.36-2066.36-c3.jpg",
   "pstyle": 2
  },
+ "u1tqqw": {
+  "key": "1791220425551-IMG_2770_1_.mp4|301.78|312.78",
+  "title": "Steal from Reilly, Adam",
+  "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__301.78-312.78-c3.jpg",
+  "pstyle": 2
+ },
  "u771uh": {
   "key": "1791219070864-IMG_2932_1_.mp4|768.41|779.41",
   "title": "Assist to Zach for 3, Ben",
@@ -2025,7 +2111,7 @@
  },
  "ujw7v5": {
   "key": "1791220310036-IMG_2482_1_.mp4|425.4|436.4",
-  "title": "Stop on Adam, Ben",
+  "title": "Missed shot out of bounds, Adam",
   "poster": "clips/jmyhhago9gvrteb/1791220310036-IMG_2482_1__425.4-436.4-c3.jpg",
   "pstyle": 2
  },
@@ -2045,7 +2131,7 @@
  },
  "v1rl7r": {
   "key": "1791220232138-IMG_2483_2_.mp4|230.07|241.07",
-  "title": "Assist to Adam, Ian",
+  "title": "Beat the defender and finished, Adam",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__230.07-241.07-c3.jpg",
   "pstyle": 2
  },
@@ -2063,7 +2149,7 @@
  },
  "vfdmxu": {
   "key": "1791220425551-IMG_2770_1_.mp4|428.65|439.65",
-  "title": "Assist to Alex for the dunk, Reilly",
+  "title": "Dunk, Alex",
   "poster": "clips/g7ko31w6njargwe/1791220425551-IMG_2770_1__428.65-439.65-c3.jpg",
   "pstyle": 2
  },
@@ -2215,6 +2301,12 @@
   "key": "1791220232138-IMG_2483_2_.mp4|224.76|235.76",
   "title": "Offensive rebound off Adam's miss, Ian",
   "poster": "clips/wurjg3g9xhehuka/1791220232138-IMG_2483_2__224.76-235.76-c3.jpg",
+  "pstyle": 2
+ },
+ "zuin7v": {
+  "key": "1791219070864-IMG_2932_1_.mp4|1665.12|1676.12",
+  "title": "Steal from Ben, Adam",
+  "poster": "clips/cmgf3z9rea2l7rc/1791219070864-IMG_2932_1__1665.12-1676.12-c3.jpg",
   "pstyle": 2
  }
 }
