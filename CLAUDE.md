@@ -631,6 +631,10 @@ do not suggest changing either.
 Unnecessary roughness is one free throw (Ben, 2026-12-09 and again 2026-12-29, "should stay 1"). Poolean's published copy went back to two on
 2026-12-09, so the 2026-12-09 version here is corrected by hand (the one before it then matched 2026-12-08 and was dropped) and those copies' hashes are in `book.ignored`. The no-shooting-fouls line is a
 `ruleNotes` entry too.
+Goaltending (Ben, 2026-12-29): the rulebook's "downward path, or with a reasonable chance" made every block goaltending, so the 2026-12-29 version says on
+its way down, above the rim and with a chance, and a rising shot can be blocked (the published copy before it is in `book.ignored` until Adam merges
+the same wording). Lobs are a `ruleNotes` line: once a teammate reaches for the ball it is a lob and either team can play it anywhere but on or right
+above the rim. Rules for deciding close replays were pitched and turned down the same day: do not re-pitch them.
 
 ## Points against true shooting (2026-11-30)
 
