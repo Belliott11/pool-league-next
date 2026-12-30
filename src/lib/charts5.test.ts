@@ -2,6 +2,7 @@ import { expect, test } from "vitest"
 import fs from "node:fs"
 import { clock, heartbeatOf } from "@/lib/heartbeat"
 import { hotCold, WINDOW } from "@/lib/hotCold"
+import { netRating } from "@/lib/netRating"
 import { rankBoard } from "@/lib/rankBoard"
 import { LADDER, rankLadder } from "@/lib/rankLadder"
 import { resultStrip } from "@/lib/resultStrip"
@@ -66,7 +67,9 @@ test.skipIf(!fs.existsSync(live))("on the live league each agrees with the numbe
   }
   const d = rankLadder(state)!
   for (const [i, s] of LADDER.entries()) {
-    const board = new Map(rankBoard(state, s.key, d.season).map((r) => [r.id, r]))
+    const board = s.key === "net"
+      ? new Map(netRating(state, 3).rows.map((r) => [r.id, { value: r.net, qualified: true }]))
+      : new Map(rankBoard(state, s.key, d.season).map((r) => [r.id, { value: r.value, qualified: r.qualified }]))
     const placed = d.rows.filter((r) => r.places[i] !== null).sort((a, b) => a.places[i]! - b.places[i]!)
     expect(placed[0].places[i]).toBe(1)
     for (const r of d.rows) expect(r.values[i]).toBe(board.get(r.id)?.qualified ? board.get(r.id)!.value : null)

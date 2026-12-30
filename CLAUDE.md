@@ -1757,7 +1757,9 @@ where every one answers a tap. `src/lib/charts5.test.ts` checks them.
 - Every result (`src/lib/resultStrip.ts`, `ResultStripCard`, History tabs after the summer race): a mark a game, up for a win, with the longest
   runs each way in full color. Every result counts whatever the filters; `MIN_GAMES` 8.
 - Where everyone ranks (`src/lib/rankLadder.ts`, `RankLadderCard`, Stats Overview after Rankings, Player Overview after Player shape): a line a
-  player across eight Leaderboard stats (`LADDER`), for anyone who qualifies in `MIN_STATS` 6 of them, a gap where they do not.
+  player down sixteen stats, first at the left: eight from the box score, then eight advanced (asked the same day: "Add points added and the
+  other advanced stats"): Two-Way and its halves, Points added, points over average, win chance, Clutch squared and net rating. The
+  Leaderboard's numbers (`LADDER`), for anyone who qualifies in `MIN_STATS` 12 of them, a gap where they do not.
 - What was riding on it (`src/lib/ridingOn.ts`, `RidingOnCard`, Winning tabs): a dot a play by the gap in win chance between what happened and
   the other way it could have gone (the Odds tab's `whatIfs`), `BIG` 0.2 marked. A missed 3 sits further right than a made 2 partly because it was
   worth more, so "in of big" is not a clutch rate. `MIN_PLAYS` 15.
