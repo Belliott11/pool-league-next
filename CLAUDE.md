@@ -1071,6 +1071,18 @@ a time, last pick first; phones refresh every 4 s meanwhile. The teams are only 
 and "Call off the lottery" before the first reveal. The order sits in the public league data from the draw, so a curious friend could
 read it early.
 
+## Draft night rehearsed on several phones (2026-12-30)
+
+`scripts/season-rehearsal.mjs` (after `npm run build`; give it a league data file, `public/test-data.json`) opens an editor and four captains side by
+side against a made-up server that runs the real `season-draft` code: lottery, draft, trades. What it found, fixed the same day:
+- An editor's change made as a captain picked, offered or answered was refused, and the page asked whose copy to throw away. `src/lib/draftMerge.ts`
+  now keeps both: `useCloud` remembers the copy its edits started from (`base`), and when only the season teams changed elsewhere each side's
+  changes are taken (three-way, by id). The editor is still asked when both changed the same thing or anything else moved.
+- A captain's link on a phone new to the site showed the full-screen welcome over the draft; it gets the small bar now, like a film link.
+- Phones follow a draft every 4 s (was 10), a refused pick refreshes the page, and a captain's open Season teams page looks for offers every 10 s
+  (was a minute).
+Awards, Play of the Year, fantasy and a bad night (restarts, a dead phone, a slow signal) are rehearsed in Poolean's repo.
+
 ## Trade offers between captains (2026-11-27)
 
 Rules in `src/lib/seasonTrades.ts` (no imports: the `season-draft` function, version 3, runs a byte-for-byte copy,

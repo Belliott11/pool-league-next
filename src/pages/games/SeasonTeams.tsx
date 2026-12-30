@@ -16,7 +16,7 @@ import { captainOrder, currentSet, draftPick, MIN_COUNTED, movePlayer, newSet, n
 import { powerOf, ratingsFromResults } from "@/lib/matchup"
 import { DEFAULT_NIGHTS, titleOdds } from "@/lib/titleOdds"
 import { SEASON_TEAMS_PUBLIC } from "@/lib/visibility"
-import { makeCaptainLinks, parseCaptainLink, saveCaptainLink, savedCaptainLink, sendPick, sendUndo, type CaptainLink } from "@/lib/draftRoom"
+import { askRefresh, makeCaptainLinks, parseCaptainLink, saveCaptainLink, savedCaptainLink, sendPick, sendUndo, type CaptainLink } from "@/lib/draftRoom"
 import type { Update } from "@/lib/store"
 import { DraftLottery } from "./DraftLottery"
 import { Trades } from "./Trades"
@@ -720,6 +720,12 @@ export function SeasonTeamsPage({ state, update, onBack, onOpenPlayer, onOpenGam
     setCaptain(l)
     onLinked?.()
   }, [link, onLinked])
+  // A captain with this page open hears about an offer or an answer within seconds, not at the next minute's poll (2026-12-30).
+  useEffect(() => {
+    if (!captain || !readOnly || !set || set.to) return
+    const id = setInterval(() => document.visibilityState === "visible" && askRefresh(), 10_000)
+    return () => clearInterval(id)
+  }, [captain, readOnly, set])
   const openGame = (id: string) => {
     const g = state.games.find((x) => x.id === id)
     if (g) onOpenGame(g)

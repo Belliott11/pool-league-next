@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { connect, fetchPublic, fetchRemote, isEditor, loadCloudConfig, saveRemote, type Remote } from "./cloud"
 import { adoptScorekeeperScores } from "./live"
 import { keepCloudMarks } from "./keepCloudMarks"
+import { adoptDraftRoom, mergeTeamSets } from "./draftMerge"
 import { liveVoting } from "./playOfYear"
 import { revealing } from "./awardVote"
 import { loadViewerCopy, saveViewerCopy, withoutLiveGames } from "./viewerCopy"
@@ -70,7 +71,11 @@ export function useCloud() {
   const [watchLive, setWatchLive] = useState(false)
   const watchRef = useRef(false)
   watchRef.current = watchLive
-  const [external, setExternal] = useState<Remote | null>(null)
+  // `base`: the copy this device's edits started from, when it is known, so the page can take the change in beside its own edits.
+  const [external, setExternal] = useState<(Remote & { base?: PooleanState | null }) | null>(null)
+  // The shared data as it was at `version` (draftMerge.ts works out who changed what from it).
+  const base = useRef<Remote | null>(null)
+  const baseState = () => (base.current && base.current.updatedAt === version.current ? base.current.state : null)
   const inflight = useRef(false)
   const mergeTries = useRef(0)
 
@@ -81,6 +86,7 @@ export function useCloud() {
     try {
       const r = early ?? (await fetchRemote(c))
       version.current = r?.updatedAt ?? null
+      base.current = r
       lsSet(VERSION_KEY, version.current)
       setRemote(r)
       setError(null)
@@ -169,7 +175,8 @@ export function useCloud() {
     }
   }, [evaluateSession, refresh, attempt])
 
-  // A season team draft running (captains pick from their phones): poll as fast as during a live game.
+  // A season team draft running (captains pick from their phones): phones follow it as closely as a live vote, so a captain hears at once
+  // that it is their turn.
   const drafting = !!remote?.state.seasonTeamSets?.some((s) => s.drafting)
   const adminPoll = useCallback(async () => {
     const c = clientRef.current
@@ -177,9 +184,11 @@ export function useCloud() {
     try {
       const r = await fetchRemote(c)
       if (!r || pending.current || inflight.current || r.updatedAt === version.current) return
+      const was = baseState()
       version.current = r.updatedAt
+      base.current = r
       lsSet(VERSION_KEY, r.updatedAt)
-      setExternal(r)
+      setExternal({ ...r, base: was })
     } catch {
       /* no signal: try again next time */
     }
@@ -201,8 +210,8 @@ export function useCloud() {
   }, [status, admin, adminPoll, refresh])
 
   // A live Play of the Year vote, or a draft lottery being revealed: phones follow each step within a few seconds.
-  const potyLive = liveVoting(remote?.state.playOfYear?.at(-1)) || !!remote?.state.seasonTeamSets?.some((s) => s.lottery && s.lottery.revealed < s.lottery.order.length) || revealing(remote?.state.awardBallots?.at(-1))
-  const liveNow = !!remote?.state.games.some((g) => g.liveInProgress) || drafting
+  const potyLive = drafting || liveVoting(remote?.state.playOfYear?.at(-1)) || !!remote?.state.seasonTeamSets?.some((s) => s.lottery && s.lottery.revealed < s.lottery.order.length) || revealing(remote?.state.awardBallots?.at(-1))
+  const liveNow = !!remote?.state.games.some((g) => g.liveInProgress)
   // Viewers pick up the editor's changes: every minute, and whenever the tab comes back into view.
   useEffect(() => {
     if (status !== "ready" || admin) return
@@ -230,21 +239,27 @@ export function useCloud() {
     if (r.ok) {
       mergeTries.current = 0
       version.current = r.updatedAt
+      base.current = { state: next, updatedAt: r.updatedAt }
       lsSet(VERSION_KEY, r.updatedAt)
       retryMs.current = RETRY_START_MS
       if (!pending.current) lsSet(UNSENT_KEY, "0")
       setSync(pending.current ? "saving" : "saved")
       setSyncMessage("")
     } else {
-      // During a live game a conflict is usually a friend's basket: take their baskets and save again.
-      if (r.conflict && watchRef.current && mergeTries.current < 3) {
+      // During a live game a conflict is usually a friend's basket: take their baskets and save again. Otherwise it may be a captain's
+      // pick, offer or answer: keep both when only the season teams changed and the two do not clash (draftMerge.ts).
+      if (r.conflict && mergeTries.current < 3) {
         mergeTries.current++
         try {
           const latest = await fetchRemote(c)
-          if (latest) {
-            pending.current = keepCloudMarks(adoptScorekeeperScores(pending.current ?? next, latest.state), latest.state)
+          const mine = pending.current ?? next, from = baseState()
+          const sets = latest && from ? mergeTeamSets(from.seasonTeamSets, mine.seasonTeamSets, latest.state.seasonTeamSets) : null
+          const both = !latest ? null : watchRef.current ? keepCloudMarks(adoptScorekeeperScores(sets ? { ...mine, seasonTeamSets: sets } : mine, latest.state), latest.state) : adoptDraftRoom(mine, from, latest.state)
+          if (latest && both) {
+            pending.current = both
             version.current = latest.updatedAt
-            setExternal(latest)
+            base.current = latest
+            setExternal({ ...latest, base: from })
             setSync("saving")
             void flush()
             return

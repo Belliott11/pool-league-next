@@ -73,7 +73,10 @@ async function call(body: Record<string, unknown>): Promise<string | null> {
   if (res && typeof res.json === "function") {
     try {
       const j = (await res.json()) as { error?: string }
-      if (j.error) return j.error
+      if (j.error) {
+        askRefresh() // refused: this phone is behind, so show it where the draft is now
+        return j.error
+      }
     } catch {
       /* not json */
     }

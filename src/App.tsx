@@ -39,6 +39,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { installDataViz } from "@/lib/dataViz"
 import { keepCloudMarks } from "@/lib/keepCloudMarks"
+import { savedCaptainLink } from "@/lib/draftRoom"
+import { mergeTeamSets } from "@/lib/draftMerge"
 import { adoptScorekeeperScores, findLiveGame } from "@/lib/live"
 import { isOpeningNight } from "@/lib/offseason"
 import { syncWinnerFlags } from "@/lib/winner"
@@ -201,7 +203,9 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
     // with edits in flight, only take friends' baskets so the editor's own changes are never overwritten.
     const idle = cloud.sync === "idle" || cloud.sync === "saved"
     setState((s) => {
-      const next = idle ? ext.state : keepCloudMarks(adoptScorekeeperScores(s, ext.state), ext.state)
+      // and what a captain did in the draft room meanwhile (draftMerge.ts).
+      const sets = idle || !ext.base ? null : mergeTeamSets(ext.base.seasonTeamSets, s.seasonTeamSets, ext.state.seasonTeamSets)
+      const next = idle ? ext.state : keepCloudMarks(adoptScorekeeperScores(sets ? { ...s, seasonTeamSets: sets } : s, ext.state), ext.state)
       if (next !== s) saveState(next)
       return next
     })
@@ -463,7 +467,8 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       {readOnly && cloud && <RefusedBaskets state={state} />}
       {/* A first visit gets the full-screen welcome, except on a shared play, Wrapped or film link: the visitor came for that, so they
           get the small bar instead. */}
-      {!/^(clip|wrapped|film)/.test(view.sub) ? <Welcome state={state} /> : view.sub.startsWith("film") && <WhoPrompt state={state} />}
+      {/* A captain's draft link too: the welcome covered the board on their turn (2026-12-30). */}
+      {!/^(clip|wrapped|film)/.test(view.sub) && !(view.sub.startsWith("teams") && (view.sub !== "teams" || savedCaptainLink())) ? <Welcome state={state} /> : /^(film|teams)/.test(view.sub) && <WhoPrompt state={state} />}
       {/* One prompt at a time: the home screen tip waits until "Who are you?" has been answered or put off. */}
       {view.tab === "games" && view.sub === "" && who !== null && <HomeScreenTip />}
       {mode === "admin" && cloud && cloud.sync === "conflict" && (
