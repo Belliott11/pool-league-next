@@ -3,6 +3,7 @@ import fs from "node:fs"
 import { clock, heartbeatOf } from "@/lib/heartbeat"
 import { hotCold, WINDOW } from "@/lib/hotCold"
 import { netRating } from "@/lib/netRating"
+import { defenseTable } from "@/lib/playerDefense"
 import { rankBoard } from "@/lib/rankBoard"
 import { LADDER, rankLadder } from "@/lib/rankLadder"
 import { resultStrip } from "@/lib/resultStrip"
@@ -69,6 +70,7 @@ test.skipIf(!fs.existsSync(live))("on the live league each agrees with the numbe
   for (const [i, s] of LADDER.entries()) {
     const board = s.key === "net"
       ? new Map(netRating(state, 3).rows.map((r) => [r.id, { value: r.net, qualified: true }]))
+      : s.key === "saved" ? new Map(defenseTable(state).defenders.map((r) => [r.id, { value: r.adjusted10, qualified: r.shots >= 10 }]))
       : new Map(rankBoard(state, s.key, d.season).map((r) => [r.id, { value: r.value, qualified: r.qualified }]))
     const placed = d.rows.filter((r) => r.places[i] !== null).sort((a, b) => a.places[i]! - b.places[i]!)
     expect(placed[0].places[i]).toBe(1)
