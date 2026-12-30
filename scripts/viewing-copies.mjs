@@ -3,10 +3,10 @@
 // H.264, at most 1080 lines, at most 4 Mbps, normal colors, the same times. Listed in src/data/viewing-copies.json by the recording's path
 // in the bucket; a recording that is already light (every summer 2026 one) is listed with no file and plays as it is.
 //
-// Run nightly before cut-clips (.github/workflows/cut-clips.yml) with CLOUDFLARE_API_TOKEN. `--check` sends a made-up 1-minute video the
-// whole way up in parts, reads it back and deletes it: it proves big uploads work before there is an original to lose a night over.
+// Run nightly before cut-clips (.github/workflows/cut-clips.yml) with CLOUDFLARE_API_TOKEN. `--check` sends 60 MB of made-up bytes the
+// whole way up in parts, checks what the public link serves and deletes it: it proves big uploads work before there is an original to lose a night over.
 import { execFileSync } from "node:child_process"
-import { createHash } from "node:crypto"
+import { createHash, randomBytes } from "node:crypto"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -65,7 +65,7 @@ function main() {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "viewing-"))
   if (process.argv.includes("--check")) {
     const file = path.join(work, "check.mp4"), key = `views/check-${Date.now()}.mp4`
-    execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=60", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "12", "-pix_fmt", "yuv420p", file])
+    fs.writeFileSync(file, randomBytes(60e6))
     const aws = s3()
     send(aws, file, key)
     aws("rm", `s3://${BUCKET}/${key}`)

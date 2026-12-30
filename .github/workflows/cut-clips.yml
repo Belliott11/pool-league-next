@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       check_uploads:
-        description: "Only check that big uploads work (sends a made-up video, then deletes it)"
+        description: "Only check that big uploads work (sends a made-up file, then deletes it)"
         type: boolean
         default: false
 
@@ -32,7 +32,6 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v7
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: node scripts/viewing-copies.mjs --check
   cut:
     if: ${{ !inputs.check_uploads }}
