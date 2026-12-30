@@ -304,6 +304,11 @@ play saves after 2.5 s; "Fix it" changes only what is said. The box takes the se
 where the browser cannot listen. `voicePlay.test.ts` says every logged play (365 shots in three word orders, 113 turnovers on 2026-12-30) and must
 rebuild it exactly. It cannot test a real microphone: names the phone mishears go in `SOUNDS`, phrases in `PHRASES`. Before it a game took 108
 to 522 taps, about 7 a play. `src/lib/speech.ts` is the browser's recognition, shared with voice scoring.
+Buttons (2026-12-30, asked "can you have more buttons and interactable features"): the whole play can be tapped instead of said (`startPlay`: tap the
+player, then the same questions, plus the pass, who took it and on whom, `unasked`), every part of the play on screen is a button (`partsOf`; a
+part changed by a tap waits for Save), film buttons sit above the court (a direct video only), "Listen when I tap" turns the microphone off
+(localStorage `pooleanSayListens`), and "Change one of the last plays" opens the last 5 again (`playOf`) and saves over them in place with the same
+ids (`replacePlay`), so clips, reviews and notes keep pointing at them. The test opens and saves every logged play and must change nothing.
 
 ## Original recordings (2026-12-30)
 

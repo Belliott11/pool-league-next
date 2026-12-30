@@ -4,7 +4,8 @@
 // opponent guarded, blocked or rebounded. What was not said is asked for (`asks`), never guessed, except what stat entry already fills in:
 // the defender from the matchups list, 2 or 3 from the spot, no pass when none was said, and nobody contesting a rebound.
 import { THREE_LINE } from "./court"
-import { addShot, addTagged, editTagged } from "./statEntry"
+import { recomputeDerivedStats } from "./legacy-core"
+import { addShot, addTagged, deleteEvent, editTagged, type EventRef } from "./statEntry"
 import type { Game, ScoringEvent } from "./types"
 import type { Who } from "./voiceScore"
 
@@ -26,6 +27,7 @@ export interface ShotPlay {
   shotType: string | null
   dunk: boolean
   catchAndShoot: boolean | null
+  unasked?: true // started by a tap, and the pass has not come up yet
 }
 export interface TovPlay {
   kind: "tov"
@@ -33,11 +35,13 @@ export interface TovPlay {
   opponentId: string | null
   steal: boolean
   type: string | null
+  unasked?: true // started by a tap: did anyone take it or force it?
 }
 export interface FoulPlay {
   kind: "pf"
   playerId: string
   opponentId: string | null
+  unasked?: true // started by a tap: on whom?
 }
 export type Play = ShotPlay | TovPlay | FoulPlay
 
@@ -54,6 +58,7 @@ export interface Ctx {
   spot: Spot | null
   guarding: (shooter: string) => string[] // the matchups list at that moment
   base?: Play | null // the play on screen, when this adds to it or corrects it
+  expect?: "tov" | "pf" // the button tapped, for words that could be anything ("Ian on Ben")
 }
 
 // ---- words to tokens
@@ -197,7 +202,7 @@ export function parsePlay(text: string, ctx: Ctx): Heard {
   const base = ctx.base ?? null
   const shotWords = has("good", "miss", "catch", "heave", "dunk", "1", "2", "3", "reb", "rebby", "block", "blockby", "light", "medium", "heavy", "open")
   const loseWords = has("steal", "stolen", "strips", "tov", ...TOV)
-  const kind = base ? base.kind : loseWords && !shotWords ? "tov" : has("foul", "fouledby") && !shotWords ? "pf" : "shot"
+  const kind = base ? base.kind : loseWords && !shotWords ? "tov" : has("foul", "fouledby") && !shotWords ? "pf" : ctx.expect && !shotWords ? ctx.expect : "shot"
   const done = (play: Play | string): Heard => (typeof play === "string" ? no(play) : { ok: true, play, asks: asksFor(play, ctx), heard })
   if (kind === "tov") return done(lostBall(toks, ctx, base as TovPlay | null))
   if (kind === "pf") return done(foul(toks, ctx, base as FoulPlay | null))
@@ -327,6 +332,7 @@ function shot(toks: Tok[], ctx: Ctx, base: ShotPlay | null): ShotPlay | string {
     kind: "shot", scorerId, points: points as 1 | 2 | 3, made, defenderIds, contest: defenderIds.length || contest === null ? contest : contest === "none" ? "none" : contest, passerId,
     rebounderId: reb, contesterIds: reb ? (has("free") ? [] : contesters.length ? [...new Set(contesters)].filter((c) => teamsOf(ctx.game, reb).opps.includes(c)) : reb === base?.rebounderId ? base.contesterIds : []) : [],
     out, blockerId: made === true ? null : (blocker ?? base?.blockerId ?? null), shotType, dunk: has("dunk") || (base?.dunk ?? false), catchAndShoot: motion,
+    ...(base?.unasked && !passer && !has("solo") ? { unasked: true as const } : {}),
   }
 }
 
@@ -335,16 +341,132 @@ function shot(toks: Tok[], ctx: Ctx, base: ShotPlay | null): ShotPlay | string {
 const TYPES: [string, string][] = [["catchAndShoot", "Catch and shoot"], ["drive", "Drive"], ["move", "Move"], ["deepHeave", "Deep heave"]]
 const LEVEL_WORDS: Record<Level, string> = { beat: "Got beat", light: "Light", medium: "Medium", heavy: "Heavy" }
 
+const LOST: [string, string][] = [["badPass", "Bad pass"], ["lostHandle", "Lost handle"], ["stripped", "Stripped"], ["driveError", "Drive error"], ["decisionError", "Decision"], ["other", "Other"]]
+
+export interface Option {
+  label: string
+  play: Play
+  on: boolean // what the play says now
+}
+const answered = <T extends Play>(p: T): T => {
+  const { unasked: _, ...rest } = p
+  return rest as T
+}
+const passes = (p: ShotPlay, ctx: Ctx): Option[] => [
+  { label: "No pass", play: { ...answered(p), passerId: null }, on: !p.passerId && !p.unasked },
+  ...teamsOf(ctx.game, p.scorerId).mates.map((m) => ({ label: nameOf(ctx, m), play: { ...answered(p), passerId: m }, on: p.passerId === m })),
+]
+const takers = (p: TovPlay, ctx: Ctx): Option[] => [
+  { label: "Nobody", play: { ...answered(p), opponentId: null, steal: false }, on: !p.opponentId && !p.unasked },
+  ...teamsOf(ctx.game, p.playerId).opps.flatMap((o) => [
+    { label: `${nameOf(ctx, o)} stole it`, play: { ...answered(p), opponentId: o, steal: true }, on: p.opponentId === o && p.steal },
+    { label: `${nameOf(ctx, o)} forced it`, play: { ...answered(p), opponentId: o, steal: false }, on: p.opponentId === o && !p.steal },
+  ]),
+]
+const fouled = (p: FoulPlay, ctx: Ctx): Option[] => [
+  { label: "Nobody", play: { ...answered(p), opponentId: null }, on: !p.opponentId && !p.unasked },
+  ...teamsOf(ctx.game, p.playerId).opps.map((o) => ({ label: nameOf(ctx, o), play: { ...answered(p), opponentId: o }, on: p.opponentId === o })),
+]
+
+/** A play started by tapping a player instead of saying one: the shooter when the court was tapped, else who lost it or who fouled. */
+export function startPlay(kind: Play["kind"], pid: string, ctx: Ctx): Play {
+  if (kind === "pf") return { kind, playerId: pid, opponentId: null, unasked: true }
+  if (kind === "tov") return { kind, playerId: pid, opponentId: null, steal: false, type: null, unasked: true }
+  const { opps } = teamsOf(ctx.game, pid)
+  return {
+    kind, scorerId: pid, points: ctx.spot && ctx.spot.y >= THREE_LINE ? 3 : 2, made: null, defenderIds: ctx.guarding(pid).filter((d) => opps.includes(d)), contest: null, passerId: null,
+    rebounderId: null, contesterIds: [], out: false, blockerId: null, shotType: null, dunk: false, catchAndShoot: null, unasked: true,
+  }
+}
+
+/** One part of the play on screen, as a button: what it says now and what it could say instead. */
+export interface Part {
+  key: string
+  label: string
+  value: string
+  options: Option[]
+  many?: boolean // more than one can be picked, so the list stays open
+}
+
+export function partsOf(p: Play, ctx: Ctx): Part[] {
+  const everyone = [...ctx.game.teamA, ...ctx.game.teamB]
+  const part = (key: string, label: string, options: Option[], many = false): Part => ({ key, label, options, ...(many ? { many } : {}), value: options.filter((o) => o.on).map((o) => o.label).join(" and ") || "Not set" })
+  // A different player: whoever is no longer possible beside them goes.
+  if (p.kind !== "shot") {
+    const who = part("who", p.kind === "pf" ? "Fouled by" : "Lost by", everyone.map((id) => ({
+      label: nameOf(ctx, id), on: id === p.playerId,
+      play: { ...p, playerId: id, ...(p.opponentId && !teamsOf(ctx.game, id).opps.includes(p.opponentId) ? { opponentId: null, ...(p.kind === "tov" ? { steal: false } : {}) } : {}) } as Play,
+    })))
+    if (p.kind === "pf") return [who, part("on", "On", fouled(p, ctx))]
+    return [who, part("type", "How", LOST.map(([k, label]) => ({ label, play: { ...p, type: k }, on: p.type === k }))), part("taker", "Taken by", takers(p, ctx))]
+  }
+  const { mates, opps } = teamsOf(ctx.game, p.scorerId)
+  const shooter = (id: string): ShotPlay => {
+    if (id === p.scorerId) return p
+    const now = teamsOf(ctx.game, id)
+    if (now.opps.includes(p.scorerId)) return { ...p, scorerId: id, passerId: null, defenderIds: ctx.guarding(id).filter((d) => now.opps.includes(d)), contest: null, blockerId: null }
+    return { ...p, scorerId: id, passerId: p.passerId === id ? null : p.passerId }
+  }
+  const parts = [part("who", "Shooter", everyone.map((id) => ({ label: nameOf(ctx, id), play: shooter(id), on: id === p.scorerId })))]
+  parts.push(part("made", "Result", [
+    { label: "Good", play: { ...p, made: true, rebounderId: null, contesterIds: [], out: false, blockerId: null }, on: p.made === true },
+    { label: "Miss", play: { ...p, made: false }, on: p.made === false },
+  ]))
+  const by = ctx.spot ? (ctx.spot.y >= THREE_LINE ? 3 : 2) : null
+  parts.push(part("points", "Worth", ([2, 3, 1] as const).filter((n) => n === 1 || !by || n === by).map((n) => ({ label: n === 1 ? "Free throw" : `${n}`, play: { ...p, points: n }, on: p.points === n }))))
+  if (p.points === 1) return parts
+  parts.push(part("pass", "Pass from", passes(p, ctx)))
+  parts.push(part("guard", "Guarded by", [
+    { label: "Open", play: { ...p, defenderIds: [], contest: "none" }, on: !p.defenderIds.length && p.contest === "none" },
+    ...opps.map((d) => {
+      const on = p.defenderIds.includes(d)
+      const now = on ? p.defenderIds.filter((x) => x !== d) : [...p.defenderIds, d]
+      return { label: nameOf(ctx, d), on, play: { ...p, defenderIds: now, contest: !now.length || p.contest === "none" ? null : p.contest } }
+    }),
+  ], true))
+  if (p.defenderIds.length) parts.push(part("contest", "How close", LEVELS.map((l) => ({ label: LEVEL_WORDS[l], play: { ...p, contest: l }, on: p.contest === l }))))
+  const type = (shotType: string, catchAndShoot: boolean | null) => ({ ...p, shotType, catchAndShoot, dunk: false })
+  const held = p.shotType === "catchAndShoot" && p.catchAndShoot === false
+  parts.push(part("type", "Kind", [
+    ...TYPES.map(([k, label]) => ({ label, play: type(k, k === "catchAndShoot"), on: !p.dunk && p.shotType === k && !(k === "catchAndShoot" && held) })),
+    { label: "Held it", play: type("catchAndShoot", false), on: !p.dunk && held },
+    { label: "Dunk", play: { ...p, dunk: true }, on: p.dunk },
+  ]))
+  if (p.made !== false) return parts
+  parts.push(part("block", "Blocked by", [
+    { label: "Nobody", play: { ...p, blockerId: null }, on: !p.blockerId },
+    ...opps.map((d) => ({ label: nameOf(ctx, d), on: p.blockerId === d, play: { ...p, blockerId: d, ...(p.defenderIds.length ? {} : { defenderIds: [d], contest: "heavy" as const }) } })),
+  ]))
+  parts.push(part("reb", "Rebound", [
+    ...[p.scorerId, ...mates, ...opps].map((id) => ({ label: nameOf(ctx, id), on: p.rebounderId === id, play: { ...p, rebounderId: id, out: false, contesterIds: p.contesterIds.filter((c) => teamsOf(ctx.game, id).opps.includes(c)) } })),
+    { label: "Out of bounds", play: { ...p, out: true, rebounderId: null, contesterIds: [] }, on: p.out },
+  ]))
+  if (p.rebounderId)
+    parts.push(part("over", "Rebound over", [
+      { label: "Nobody", play: { ...p, contesterIds: [] }, on: !p.contesterIds.length },
+      ...teamsOf(ctx.game, p.rebounderId).opps.map((id) => {
+        const on = p.contesterIds.includes(id)
+        return { label: nameOf(ctx, id), on, play: { ...p, contesterIds: on ? p.contesterIds.filter((x) => x !== id) : [...p.contesterIds, id] } }
+      }),
+    ], true))
+  return parts
+}
+
 export function asksFor(p: Play, ctx: Ctx): Ask[] {
   const name = (id: string) => nameOf(ctx, id)
-  if (p.kind === "tov")
-    return p.type ? [] : [{ q: "How was it lost?", options: ([["badPass", "Bad pass"], ["lostHandle", "Lost handle"], ["stripped", "Stripped"], ["driveError", "Drive error"], ["decisionError", "Decision"], ["other", "Other"]] as const).map(([k, label]) => ({ label, play: { ...p, type: k } })) }]
-  if (p.kind === "pf") return []
+  if (p.kind === "tov") {
+    const asks: Ask[] = []
+    if (!p.type) asks.push({ q: "How was it lost?", options: LOST.map(([k, label]) => ({ label, play: { ...p, type: k } })) })
+    if (p.unasked) asks.push({ q: "Did anyone take it?", options: takers(p, ctx).map(({ label, play }) => ({ label, play })) })
+    return asks
+  }
+  if (p.kind === "pf") return p.unasked ? [{ q: "On whom?", options: fouled(p, ctx).map(({ label, play }) => ({ label, play })) }] : []
   const asks: Ask[] = []
   const { mates, opps } = teamsOf(ctx.game, p.scorerId)
   if (!ctx.spot && p.points !== 1) asks.push({ q: "Tap where the shot went up.", options: [] })
   if (p.made === null) asks.push({ q: "Good or a miss?", must: true, options: [{ label: "Good", play: { ...p, made: true } }, { label: "Miss", play: { ...p, made: false } }] })
   if (p.points === 1) return asks
+  if (p.unasked) asks.push({ q: "Off a pass?", options: passes(p, ctx).map(({ label, play }) => ({ label, play })) })
   if (!p.defenderIds.length && p.contest !== "none")
     asks.push({ q: "Who was guarding?", options: [...opps.map((d) => ({ label: name(d), play: { ...p, defenderIds: [d] } })), { label: "Open", play: { ...p, contest: "none" as const } }] })
   else if (p.contest === null)
@@ -367,7 +489,7 @@ export function playLine(p: Play, ctx: Ctx): string {
   if (p.points !== 1) {
     if (p.dunk) bits.push("dunk")
     else if (p.shotType) bits.push(TYPES.find(([k]) => k === p.shotType)![1].toLowerCase() + (p.shotType === "catchAndShoot" && p.catchAndShoot === false ? " (held it)" : ""))
-    bits.push(p.passerId ? `off ${name(p.passerId)}` : "no pass")
+    if (!p.unasked) bits.push(p.passerId ? `off ${name(p.passerId)}` : "no pass")
     if (p.contest === "none") bits.push("open")
     else if (p.defenderIds.length) bits.push(`${p.defenderIds.map(name).join(" and ")}${p.contest ? ` ${LEVEL_WORDS[p.contest].toLowerCase()}` : " guarding"}`)
   }
@@ -391,4 +513,62 @@ export function savePlay(game: Game, p: Play, spot: Spot | null, videoTime: numb
     assistId: p.made ? p.passerId : null, passerId: p.passerId ?? "none", catchAndShoot: close && p.passerId ? p.catchAndShoot : null,
     blockerId: p.blockerId, outOfBounds: p.out, rebounderId: p.rebounderId, reboundContesterIds: p.contesterIds, reboundNoContest: !!p.rebounderId && !p.contesterIds.length,
   })
+}
+
+/** A play already in the log, back as the play on screen, to change by voice or by tapping its parts. */
+export function playOf(game: Game, ref: EventRef): { play: Play; spot: Spot | null; time: number | null } | null {
+  if (ref.kind === "shot") {
+    const e = game.scoringEvents.find((x) => x.id === ref.id)
+    if (!e) return null
+    const defenderIds = [...(e.defenderIds ?? [])]
+    return {
+      spot: e.shotLocation ?? null, time: e.videoTime ?? null,
+      play: {
+        kind: "shot", scorerId: e.scorerId, points: e.points, made: e.made !== false, defenderIds, contest: defenderIds.length ? (e.contestLevel === "none" ? null : (e.contestLevel ?? null)) : (e.contestLevel ?? null),
+        passerId: e.passerId && e.passerId !== "none" ? e.passerId : (e.assistId ?? null), rebounderId: e.rebounderId ?? null, contesterIds: [...(e.reboundContesterIds ?? [])], out: !!e.turnoverEventId,
+        blockerId: e.blockerId ?? null, shotType: e.shotType ?? null, dunk: !!e.dunk, catchAndShoot: e.catchAndShoot ?? null,
+      },
+    }
+  }
+  if (ref.kind === "pf") {
+    const e = game.foulEvents.find((x) => x.id === ref.id)
+    return e ? { spot: null, time: e.videoTime ?? null, play: { kind: "pf", playerId: e.playerId, opponentId: e.opponentId ?? null } } : null
+  }
+  const e = game.turnoverEvents.find((x) => (ref.kind === "stl" ? x.stealEventId === ref.id : x.id === ref.id))
+  return e && !e.missEventId ? { spot: null, time: e.videoTime ?? null, play: { kind: "tov", playerId: e.playerId, opponentId: e.opponentId ?? null, steal: !!e.stealEventId, type: e.turnoverType ?? null } } : null
+}
+
+const LISTS = ["scoringEvents", "turnoverEvents", "stealEvents", "foulEvents"] as const
+
+/** Saves a changed play over the one it came from: the same place in the log and the same ids, so its clips, reviews and notes stay with it. */
+export function replacePlay(game: Game, ref: EventRef, p: Play, spot: Spot | null, videoTime: number | null): Game {
+  const without = deleteEvent(game, ref)
+  const g = savePlay(without, p, spot, videoTime)
+  const renamed = new Map<string, string>()
+  for (const k of LISTS) {
+    const list = g[k] as { id: string }[]
+    const kept = new Set((without[k] as { id: string }[]).map((e) => e.id))
+    const at = (game[k] as { id: string }[]).findIndex((e) => !kept.has(e.id))
+    if (at < 0 || list.length === kept.size) continue
+    const old = game[k][at], fresh = list.pop()!
+    renamed.set(fresh.id, old.id)
+    list.splice(at, 0, { ...old, ...fresh, id: old.id })
+  }
+  const link = (id: string | null | undefined) => (id ? (renamed.get(id) ?? id) : (id ?? null))
+  for (const e of g.scoringEvents) if (e.turnoverEventId) e.turnoverEventId = link(e.turnoverEventId)
+  for (const t of g.turnoverEvents) {
+    if (t.missEventId) t.missEventId = link(t.missEventId)
+    if (t.stealEventId) t.stealEventId = link(t.stealEventId)
+  }
+  // What this card does not show stays as it was logged while the parts it hangs on are unchanged.
+  const was = ref.kind === "shot" ? game.scoringEvents.find((e) => e.id === ref.id) : undefined
+  const now = was && g.scoringEvents.find((e) => e.id === ref.id)
+  if (was && now) {
+    if (was.shotType === now.shotType && was.passerId === now.passerId && was.contestLevel === now.contestLevel && now.catchAndShoot === null) now.catchAndShoot = was.catchAndShoot ?? null
+    const old = game.turnoverEvents.find((t) => t.missEventId === was.id), t = g.turnoverEvents.find((x) => x.missEventId === was.id)
+    if (old && t && was.videoTime === now.videoTime) t.videoTime = old.videoTime
+    if (old && t && was.blockerId === now.blockerId && String(was.defenderIds) === String(now.defenderIds)) t.opponentId = old.opponentId
+  }
+  recomputeDerivedStats(g)
+  return g
 }

@@ -240,13 +240,20 @@ function idTime(id: string): number {
   return m && m[1].length > 5 ? parseInt(m[1].slice(0, -5), 36) : -1
 }
 
-export function lastEvent(game: Game): EventRef | null {
-  const all: EventRef[] = [
+// Every play once: a steal stands for its turnover, and a miss out of bounds is its shot.
+const everyEvent = (game: Game): EventRef[] => [
     ...game.scoringEvents.map((e) => ({ kind: "shot" as const, id: e.id })),
     ...game.turnoverEvents.filter((e) => !e.stealEventId && !e.missEventId).map((e) => ({ kind: "tov" as const, id: e.id })),
     ...game.stealEvents.map((e) => ({ kind: "stl" as const, id: e.id })),
     ...game.foulEvents.map((e) => ({ kind: "pf" as const, id: e.id })),
-  ]
+]
+
+/** The plays logged most recently, newest first. */
+export const recentEvents = (game: Game, n: number): EventRef[] =>
+  everyEvent(game).map((ref, i) => ({ ref, t: idTime(ref.id), i })).sort((a, b) => b.t - a.t || b.i - a.i).slice(0, n).map((x) => x.ref)
+
+export function lastEvent(game: Game): EventRef | null {
+  const all = everyEvent(game)
   if (all.length === 0) return null
   let best: EventRef | null = null
   let bestT = -1

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { beforeAll, describe, expect, it, vi } from "vitest"
-import type { Game, PooleanState } from "./types"
+import type { Game, PooleanState, ScoringEvent } from "./types"
 import type { Ctx, Play, ShotPlay, TovPlay } from "./voicePlay"
 
 let v: typeof import("./voicePlay")
@@ -124,9 +124,105 @@ describe("turnovers, steals and fouls", () => {
   })
 })
 
+describe("buttons instead of words", () => {
+  const tap = (p: Play, key: string, label: string, c = ctx()): Play => {
+    const part = v.partsOf(p, c).find((x) => x.key === key)
+    const o = part?.options.find((x) => x.label === label)
+    if (!o) throw new Error(`no ${key} ${label}`)
+    return o.play
+  }
+  it("logs a whole shot by tapping, the pass asked for too", () => {
+    const c = ctx({ spot: FAR })
+    let p = v.startPlay("shot", "zach", c)
+    const answer = (q: string, label: string) => {
+      const a = v.asksFor(p, c)[0]
+      expect(a.q).toBe(q)
+      p = a.options.find((o) => o.label === label)!.play
+    }
+    answer("Good or a miss?", "Miss")
+    answer("Off a pass?", "Ben")
+    answer("Who was guarding?", "Ian")
+    answer("How close was Ian?", "Heavy")
+    answer("Where did it go?", "Lukas rebound")
+    answer("What kind of shot?", "Catch and shoot")
+    expect(v.asksFor(p, c)).toEqual([])
+    expect(p).toEqual(shot("Zach miss off Ben Ian heavy Lukas rebound catch and shoot", c))
+  })
+  it("logs a steal and a foul by tapping, and hears bare names after the button", () => {
+    const c = ctx({ spot: null })
+    let p = v.startPlay("tov", "zach", c)
+    p = v.asksFor(p, c)[0].options.find((o) => o.label === "Bad pass")!.play
+    p = v.asksFor(p, c)[0].options.find((o) => o.label === "Ian stole it")!.play
+    expect(p).toEqual({ kind: "tov", playerId: "zach", opponentId: "ian", steal: true, type: "badPass" })
+    let f = v.startPlay("pf", "ian", c)
+    f = v.asksFor(f, c)[0].options.find((o) => o.label === "Zach")!.play
+    expect(f).toEqual({ kind: "pf", playerId: "ian", opponentId: "zach" })
+    expect(hear("Ian on Zach", { ...c, expect: "pf" }).play).toEqual(f)
+  })
+  it("changes one part and drops only what no longer fits", () => {
+    const p = shot("Zach miss off Ben Ian heavy drive Evan rebound over Ben")
+    expect(tap(p, "who", "Adam")).toMatchObject({ scorerId: "adam", passerId: "ben", defenderIds: ["ian"], contest: "heavy" })
+    expect(tap(p, "who", "Ben")).toMatchObject({ scorerId: "ben", passerId: null })
+    expect(tap(p, "who", "Lukas")).toMatchObject({ scorerId: "lukas", passerId: null, defenderIds: [], contest: null, blockerId: null })
+    expect(tap(p, "guard", "Evan")).toMatchObject({ defenderIds: ["ian", "evan"], contest: "heavy" })
+    expect(tap(p, "guard", "Ian")).toMatchObject({ defenderIds: [], contest: null })
+    expect(tap(p, "made", "Good")).toMatchObject({ made: true, rebounderId: null, contesterIds: [] })
+    expect(tap(p, "reb", "Adam")).toMatchObject({ rebounderId: "adam", contesterIds: [] })
+    expect(tap(p, "reb", "Out of bounds")).toMatchObject({ out: true, rebounderId: null })
+    expect(v.partsOf(p, ctx()).map((x) => x.value)).toEqual(["Zach", "Miss", "2", "Ben", "Ian", "Heavy", "Drive", "Nobody", "Evan", "Ben"])
+  })
+  it("changes a saved play in place", () => {
+    let g = game()
+    for (const t of ["Zach good open drive", "Adam heave out of bounds Ian light", "Zach bad pass Ian steal", "Ben good open drive"]) g = v.savePlay(g, hear(t).play, NEAR, 10)
+    const [, miss, last] = g.scoringEvents
+    const out = v.playOf(g, { kind: "shot", id: miss.id })!
+    const a = v.replacePlay(g, { kind: "shot", id: miss.id }, tap(out.play, "reb", "Evan"), out.spot, 11)
+    expect(a.scoringEvents.map((e) => e.id)).toEqual(g.scoringEvents.map((e) => e.id))
+    expect(a.scoringEvents[1]).toMatchObject({ rebounderId: "evan", turnoverEventId: null, videoTime: 11 })
+    expect(a.turnoverEvents).toHaveLength(1)
+    // And back out of bounds: the shot and its new out-of-bounds record point at each other.
+    const b = v.replacePlay(a, { kind: "shot", id: miss.id }, out.play, out.spot, 11)
+    expect(b.turnoverEvents.find((t) => t.missEventId === miss.id)?.id).toBe(b.scoringEvents[1].turnoverEventId)
+    const stl = g.stealEvents[0]
+    const st = v.playOf(g, { kind: "stl", id: stl.id })!
+    const d = v.replacePlay(g, { kind: "stl", id: stl.id }, tap(st.play, "taker", "Evan stole it"), null, 12)
+    expect(d.stealEvents).toMatchObject([{ id: stl.id, playerId: "evan" }])
+    expect(d.turnoverEvents.find((t) => t.stealEventId)).toMatchObject({ stealEventId: stl.id, opponentId: "evan", turnoverType: "badPass" })
+    expect(d.stats.find((s) => s.playerId === "evan")?.stl).toBe(1)
+    const e = v.replacePlay(g, { kind: "stl", id: stl.id }, tap(st.play, "taker", "Nobody"), null, 12)
+    expect(e.stealEvents).toEqual([])
+    expect(e.turnoverEvents.at(-1)).toMatchObject({ stealEventId: null, opponentId: null })
+    expect(last.id).toBe(a.scoringEvents[2].id)
+  })
+})
+
 // Every play already logged by hand, said out loud in a few different orders, has to come back as the same play.
 const LIVE = "public/test-data.json"
 describe.skipIf(!existsSync(LIVE))("the plays already logged", () => {
+  it("open and save again without changing", () => {
+    const raw = JSON.parse(readFileSync(LIVE, "utf8")) as PooleanState & { data?: PooleanState }
+    let n = 0
+    const wrong: string[] = []
+    for (const g of (raw.data ?? raw).games.filter((x) => x.scoringEvents.length)) {
+      const refs = [
+        ...g.scoringEvents.map((e) => ({ kind: "shot" as const, id: e.id })),
+        ...g.turnoverEvents.filter((t) => !t.missEventId).map((t) => ({ kind: (t.stealEventId ? "stl" : "tov") as "stl" | "tov", id: t.stealEventId ?? t.id })),
+      ]
+      // A dunk's second kind and an unset passer or rebound contest are filled in the way the form does now.
+      const say = (x: Game) => JSON.stringify([x.scoringEvents, x.turnoverEvents, x.stealEvents].map((l) => (l as object[]).map((e) => {
+        const s = e as ScoringEvent
+        return Object.entries({ ...e, ...(s.scorerId ? { passerId: s.passerId ?? "none", shotType: s.dunk ? null : (s.shotType ?? null), dunk: !!s.dunk, reboundNoContest: null } : {}) }).filter(([, w]) => w !== null && w !== undefined && w !== false && !(Array.isArray(w) && !w.length)).sort()
+      })))
+      for (const ref of refs) {
+        const o = v.playOf(g, ref)!
+        n++
+        const got = say(v.replacePlay(g, ref, o.play, o.spot, o.time)), want = say(g)
+        if (got !== want) wrong.push(`${ref.id}: ${want.slice([...want].findIndex((ch, i) => ch !== got[i]) - 60).slice(0, 160)} -> ${got.slice([...want].findIndex((ch, i) => ch !== got[i]) - 60).slice(0, 160)}`)
+      }
+    }
+    expect(wrong).toEqual([])
+    expect(n).toBeGreaterThan(400)
+  })
   it("rebuild the same games", () => {
     const raw = JSON.parse(readFileSync(LIVE, "utf8")) as PooleanState & { data?: PooleanState }
     const state = raw.data ?? raw

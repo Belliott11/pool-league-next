@@ -18,7 +18,7 @@ import type { Update } from "@/lib/store"
 import type { Game, PooleanState } from "@/lib/types"
 import { EventForm, type Apply, type Draft } from "./EventForm"
 import { QuickAdd } from "./QuickAdd"
-import { SayThePlay } from "./SayThePlay"
+import { SayThePlay, type Film } from "./SayThePlay"
 import { EventLog } from "./EventLog"
 import { Untagged } from "./Untagged"
 import { tagsLeft } from "@/lib/tagQueue"
@@ -91,6 +91,23 @@ export function StatEntryPage({ state, game, update, onBack }: { state: PooleanS
     v.currentTime = Math.max(0, t - JUMP_LEAD_SECONDS)
     void v.play().catch(() => {})
   }
+  const [playing, setPlaying] = useState(false)
+  const film: Film | null = direct
+    ? {
+        playing,
+        toggle: () => {
+          const v = videoRef.current
+          if (v) void (v.paused ? v.play().catch(() => {}) : v.pause())
+        },
+        skip: (s) => {
+          if (videoRef.current) videoRef.current.currentTime = Math.max(0, videoRef.current.currentTime + s)
+        },
+        speed: (r) => {
+          if (videoRef.current) videoRef.current.playbackRate = r
+        },
+        watch: seek,
+      }
+    : null
   const remove = (r: EventRef) => {
     apply((g) => deleteEvent(g, r))
     if (draft?.edit?.ev.id === r.id) setDraft(null)
@@ -149,6 +166,8 @@ export function StatEntryPage({ state, game, update, onBack }: { state: PooleanS
           playsInline
           preload="metadata"
           className="max-h-[40vh] w-full rounded-xl bg-muted"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
           onLoadedMetadata={(e) => {
             if (game.videoStart) e.currentTarget.currentTime = game.videoStart
           }}
@@ -173,7 +192,7 @@ export function StatEntryPage({ state, game, update, onBack }: { state: PooleanS
           Pause the film while adding an event
         </label>
       )}
-      <SayThePlay state={state} game={game} apply={apply} captureTime={captureTime} filmPause={filmPause} filmPlay={filmPlay} />
+      <SayThePlay state={state} game={game} apply={apply} captureTime={captureTime} filmPause={filmPause} filmPlay={filmPlay} film={film} />
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {ADD.map((a) => (
           <Button key={a.kind} type="button" variant={draft?.kind === a.kind && !draft.edit ? "default" : "outline"} className="h-12 text-base" onClick={() => {
