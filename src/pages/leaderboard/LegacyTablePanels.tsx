@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Panel } from "@/components/Panel"
 import { PanelGroup } from "@/components/PanelGroup"
 import { arrange, LEADERBOARD_DROP, LEADERBOARD_GROUPS } from "@/lib/panelGroups"
+import { enoughFilm, WAITING } from "@/lib/enoughFilm"
 import { useReadOnly } from "@/lib/mode"
 import { PanelBoundary } from "@/components/PanelBoundary"
 import { DataTable } from "@/components/DataTable"
@@ -11,7 +12,7 @@ import hints from "@/data/panel-hints.json"
 import { BEAT_TIP, BeatRatePanel } from "./BeatRatePanel"
 import { MATCHUP_TIP, MatchupRecordPanel } from "./MatchupRecordPanel"
 import { AwardsVsStats, PassingChemistryPair, PlayerComparison, PowerRankingVsPerformance } from "./native"
-import { LeagueHeatmap, PassingChemistryGrid, TwoWayRankChart } from "./charts2"
+import { LeagueHeatmap, PassingChemistryGrid } from "./charts2"
 import { PlayStyleClusters, ShotMakingAddedChart } from "./charts3"
 import { LeagueTsOverTime, TsByZone, TwoWayQuadrant, VolumeEfficiency } from "./charts"
 import type { PooleanState } from "@/lib/types"
@@ -129,7 +130,6 @@ function nativePanel(title: string, state: PooleanState, open: (id: string) => v
     case "Volume vs. Efficiency": return <VolumeEfficiency onOpen={open} />
     case "League TS% Over Time": return <LeagueTsOverTime />
     case "League Shot Heatmap": return <LeagueHeatmap state={state} />
-    case "Two-Way/G Rank Over the Season": return <TwoWayRankChart state={state} />
     case "League Passing Chemistry Grid": return <PassingChemistryGrid onOpen={open} />
     case "Shot-Making Added, Cumulative Over the Season": return <ShotMakingAddedChart state={state} />
     case "Stat Strengths": return <PlayStyleClusters onOpen={open} />
@@ -139,6 +139,9 @@ function nativePanel(title: string, state: PooleanState, open: (id: string) => v
     default: return null
   }
 }
+
+/** The panels without enough film behind them yet (enoughFilm.ts), left out of the page and of Jump to a panel. */
+export const waitingPanels = () => WAITING.filter((t) => !enoughFilm(t, () => TABLES.find((s) => s.title === t)?.rows() ?? []))
 
 export function LegacyPanels({
   state,
@@ -152,7 +155,8 @@ export function LegacyPanels({
   version: unknown
 }) {
   const readOnly = useReadOnly()
-  const layout = useMemo(() => arrange([...TABLES, ...MOUNTS, BEAT_SPEC, MATCHUP_SPEC] as { title: string; section: string; order: number }[], LEADERBOARD_GROUPS, { drop: LEADERBOARD_DROP, editor: !readOnly }), [readOnly])
+  // `version` stands for the data the classic layer holds, which is what a waiting panel's rows come from.
+  const layout = useMemo(() => arrange([...TABLES, ...MOUNTS, BEAT_SPEC, MATCHUP_SPEC] as { title: string; section: string; order: number }[], LEADERBOARD_GROUPS, { drop: new Set([...LEADERBOARD_DROP, ...waitingPanels()]), editor: !readOnly }), [readOnly, version]) // eslint-disable-line react-hooks/exhaustive-deps
   const specOf = (title: string) => [...TABLES, ...MOUNTS, BEAT_SPEC, MATCHUP_SPEC].find((s) => s.title === title)!
   // A panel's body without its card, for use as a tab; or the whole card when it stands alone.
   const bodyOf = (title: string, bare: boolean) => {

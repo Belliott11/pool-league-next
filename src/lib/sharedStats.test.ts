@@ -60,6 +60,9 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { resultStrip } = await import("@/lib/resultStrip")
   const { rankLadder } = await import("@/lib/rankLadder")
   const { ridingOn } = await import("@/lib/ridingOn")
+  const { defenseLoad } = await import("@/lib/defenseLoad")
+  const { shotGrid } = await import("@/lib/shotGrid")
+  const { waterfall } = await import("@/lib/waterfall")
   const { scoreMap } = await import("@/lib/scoreMap")
   const { turnout } = await import("@/lib/turnout")
   const { takeaways } = await import("@/lib/takeaways")
@@ -217,6 +220,9 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     resultStrip: resultStrip(state),
     rankLadder: rankLadder(state),
     ridingOn: ridingOn(state).map((r) => ({ ...r, plays: r.plays.slice(0, 4) })),
+    defenseLoad: defenseLoad(state),
+    shotGrid: shotGrid(state),
+    waterfall: pointsAdded(state).rows.map((r) => waterfall(r.perGameParts)),
     scoreMap: scoreMap(state),
     turnout: turnout(state),
     takeaways: takeaways(state),

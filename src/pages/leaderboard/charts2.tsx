@@ -1,22 +1,16 @@
 import { EmptyState } from "@/components/EmptyState"
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { showTick } from "@/lib/axis"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import {
   HEATMAP_ROW_BOUNDARIES,
   computeHeatmapCells,
   computeLeagueZonePointsPerAttempt,
   computePassingChemistryGrid,
-  computeTwoWayRankOverSeason,
   computeXptsCombos,
-  formatDateDisplay,
   isQualifyingGame,
 } from "@/lib/legacy-core"
 import { heatFill } from "@/lib/heat"
 import type { PooleanState } from "@/lib/types"
-import { useWidth } from "@/lib/useWidth"
-
-const tickText = "fill-muted-foreground text-[10px]"
 
 function HeatLegend({ mean, unit }: { mean: string; unit: string }) {
   return (
@@ -94,93 +88,6 @@ export function LeagueHeatmap({ state }: { state: PooleanState }) {
       </div>
       <HeatLegend mean={`${Math.round(mean * 100)}% FG`} unit="FG%" />
       <p className="mt-1 text-xs text-muted-foreground">{shots.length} shots plotted. The bold number is attempts.</p>
-    </div>
-  )
-}
-
-/* ---------- Two-Way/G Rank Over the Season: rank 1 on top, every night on an even grid ---------- */
-export function TwoWayRankChart({ state }: { state: PooleanState }) {
-  const [ref, W] = useWidth()
-  const { dates, series } = computeTwoWayRankOverSeason() as { dates: string[]; series: Record<string, { date: string; rank: number; twoWay: number }[]> }
-  const ids = Object.keys(series).filter((id) => state.players.some((p) => p.id === id))
-  if (dates.length === 0 || ids.length === 0) return <EmptyState title="No games logged yet" hint="Log a few games and this trend fills in." />
-  const nameOf = (id: string) => state.players.find((p) => p.id === id)?.name ?? id
-  const maxRank = Math.max(...ids.flatMap((id) => series[id].map((p) => p.rank)))
-  const L = 34
-  const R = W < 420 ? 60 : 96
-  const T = 26
-  const rowH = 26
-  const B = 34
-  const H = T + (maxRank - 1) * rowH + B
-  const x = (i: number) => (dates.length === 1 ? (L + W - R) / 2 : L + (i / (dates.length - 1)) * (W - L - R))
-  const y = (rank: number) => T + (rank - 1) * rowH
-  const idx: Record<string, number> = Object.fromEntries(dates.map((d, i) => [d, i]))
-  const last = (id: string) => series[id][series[id].length - 1]
-  const move = (id: string) => (series[id].length > 1 ? series[id][0].rank - last(id).rank : 0)
-  const climber = ids.reduce((a, b) => (move(b) > move(a) ? b : a), ids[0])
-  const faller = ids.reduce((a, b) => (move(b) < move(a) ? b : a), ids[0])
-  const roleOf = (id: string) => (last(id).rank === 1 ? "lead" : id === climber && move(id) > 0 ? "up" : id === faller && move(id) < 0 ? "down" : "rest")
-  const stroke: Record<string, string> = { lead: "stroke-primary", up: "stroke-pos", down: "stroke-neg", rest: "stroke-muted-foreground/45" }
-  const fill: Record<string, string> = { lead: "fill-primary", up: "fill-pos", down: "fill-neg", rest: "fill-muted-foreground/60" }
-  const rank = ["rest", "down", "up", "lead"]
-  const order = [...ids].sort((a, b) => rank.indexOf(roleOf(a)) - rank.indexOf(roleOf(b)))
-  return (
-    <div>
-      <div ref={ref} className="w-full rounded-xl border bg-card p-2">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Two-Way rating rank by night">
-          {Array.from({ length: maxRank }, (_, i) => i + 1).map((r) => (
-            <g key={r}>
-              <line x1={L} x2={W - R} y1={y(r)} y2={y(r)} className="stroke-border" />
-              <text x={L - 8} y={y(r) + 3} textAnchor="end" className={tickText}>
-                #{r}
-              </text>
-            </g>
-          ))}
-          {dates.map((d, i) => (
-            <g key={d}>
-              <line x1={x(i)} x2={x(i)} y1={T} y2={y(maxRank)} className="stroke-border" />
-              {showTick(i, dates.length, W - L - R) && (
-                <text x={x(i)} y={H - B + 16} textAnchor={i === 0 ? "start" : i === dates.length - 1 ? "end" : "middle"} className={tickText}>
-                  {formatDateDisplay(d)}
-                </text>
-              )}
-            </g>
-          ))}
-          {order.map((id) => {
-            const role = roleOf(id)
-            const pts = series[id]
-            const d = pts.map((p, i) => `${i ? "L" : "M"}${x(idx[p.date])},${y(p.rank)}`).join(" ")
-            const end = last(id)
-            return (
-              <g key={id}>
-                <path d={d} className={`fill-none ${stroke[role]}`} strokeWidth={role === "rest" ? 1.5 : 2.5} strokeLinejoin="round" />
-                {pts.map((p) => (
-                  <circle key={p.date} cx={x(idx[p.date])} cy={y(p.rank)} r={role === "rest" ? 2.5 : 3.5} className={`${fill[role]} stroke-card`} strokeWidth={1.5}>
-                    <title>{`${nameOf(id)}: #${p.rank} on ${formatDateDisplay(p.date)} (${p.twoWay.toFixed(1)} Two-Way/G)`}</title>
-                  </circle>
-                ))}
-                <text x={x(idx[end.date]) + 9} y={y(end.rank) + 3} className={`text-[10px] ${role === "rest" ? "fill-muted-foreground" : "fill-foreground font-bold"}`}>
-                  {nameOf(id)}
-                </text>
-              </g>
-            )
-          })}
-        </svg>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded-full bg-primary" />
-          Currently first
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded-full bg-pos" />
-          Biggest climb
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded-full bg-neg" />
-          Biggest drop
-        </span>
-      </div>
     </div>
   )
 }

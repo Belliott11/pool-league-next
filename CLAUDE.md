@@ -1764,3 +1764,17 @@ where every one answers a tap. `src/lib/charts5.test.ts` checks them.
 - What was riding on it (`src/lib/ridingOn.ts`, `RidingOnCard`, Winning tabs): a dot a play by the gap in win chance between what happened and
   the other way it could have gone (the Odds tab's `whatIfs`), `BIG` 0.2 marked. A missed 3 sits further right than a made 2 partly because it was
   worth more, so "in of big" is not a clutch rate. `MIN_PLAYS` 15.
+
+## Clearer charts in place of tables (2026-12-30)
+
+Asked "Any other graphs that would be insightful or replace worse looking data?", then "Do all of it". `src/lib/charts6.test.ts` checks them; in the shared copy.
+- Who takes on the most (`src/lib/defenseLoad.ts`, `DefenseLoadCard`, first on the Stats Defense tab): share of the guarding against points saved
+  (Who stops whom's), in place of the classic Defensive Load table. The load is the classic one exactly; the Player page keeps the classic panel.
+- Net rating's Net view is a dot on its likely range for each player; Offense and Defense are views of their own (bars from zero, no range).
+- Shot types (`src/lib/shotGrid.ts`, `ShotGridCard`, Shooting tab, in place of Shot Type Efficiency): a square a player and kind, size how often, color points a
+  shot against the league's average shot leaned by `LEAN` 6. Tap one for its shots.
+- How the ball gets lost has one bar a player split by kind, in place of Turnover Type Breakdown and Turnover Type Mix; tap a player for the plays.
+- Lineup lab is a scatter of points scored against points allowed, the best and worst three named, every group a row under it.
+- A player's Points added is a waterfall (`src/lib/waterfall.ts`, `PartsWaterfall`), in place of the list of parts.
+- Two-Way/G Rank Over the Season is gone (two dates of flat lines). Second-Chance Points Allowed and Points off Takeaways are hidden until 4 players have 8
+  plays each (`src/lib/enoughFilm.ts`, `waitingPanels`), from the page and Jump, and come back on their own.

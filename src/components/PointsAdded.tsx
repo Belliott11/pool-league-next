@@ -1,10 +1,12 @@
 import { useMemo } from "react"
 import { Hint } from "@/components/Hint"
+import { PartsWaterfall } from "@/components/PartsWaterfall"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { pointsAdded, type Epa, type Parts } from "@/lib/epa"
+import { pointsAdded, type Epa } from "@/lib/epa"
 import { playerName } from "@/lib/players"
 import { cn } from "@/lib/utils"
+import { PART_STEPS } from "@/lib/waterfall"
 import { filmedGameCount } from "@/lib/filters"
 import { useReadOnly } from "@/lib/mode"
 import { THIN_GAMES, usualTarget, WINS_SHOW_AT, winsAdded, type WinsRow } from "@/lib/winsAdded"
@@ -76,13 +78,7 @@ function ShotValues({ epa }: { epa: Epa }) {
   )
 }
 
-const PARTS: [keyof Parts, string][] = [
-  ["shots", "Shots"],
-  ["passes", "Passes"],
-  ["turnovers", "Turnovers"],
-  ["boards", "Off. rebounds"],
-  ["defense", "Defense"],
-]
+const PARTS = PART_STEPS
 
 function Intro({ epa }: { epa: Epa }) {
   return (
@@ -214,16 +210,8 @@ export function PlayerPointsAdded({ state, pid }: { state: PooleanState; pid: st
           </p>
         )}
         {wins.show && w && <WinsNote preview={wins.preview} target={wins.target} />}
-        <Table>
-          <TableBody>
-            {PARTS.map(([k, l]) => (
-              <TableRow key={k}>
-                <TableCell>{l}</TableCell>
-                <TableCell className={cn("text-right tabular-nums", tone(r.perGameParts[k]))}>{signed(r.perGameParts[k], 1)} a game</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <PartsWaterfall parts={r.perGameParts} name={name} />
+        <p className="text-xs text-muted-foreground">Points a game against an average trip. Each step starts where the one above it ended.</p>
       </CardContent>
     </Card>
   )

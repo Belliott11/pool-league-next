@@ -23,7 +23,7 @@ import { LEADERBOARD_DROP, LEADERBOARD_GROUPS, placeOf } from "@/lib/panelGroups
 import { PanelSearch, type JumpItem } from "@/components/PanelSearch"
 import { useReadOnly } from "@/lib/mode"
 import { StatLegend } from "@/components/StatLegend"
-import { LegacyPanels } from "./leaderboard/LegacyTablePanels"
+import { LegacyPanels, waitingPanels } from "./leaderboard/LegacyTablePanels"
 import { LaneBars } from "./leaderboard/LaneBars"
 import { SeasonRates } from "./leaderboard/SeasonRates"
 import { GameFlowCard } from "./leaderboard/GameFlowCard"
@@ -38,6 +38,8 @@ import { ShotQualityCard } from "@/components/ShotQuality"
 import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { TripPaceCard } from "@/components/TripPace"
 import { ShotMixCard } from "@/components/ShotMix"
+import { ShotGridCard } from "@/components/ShotGrid"
+import { DefenseLoadCard } from "@/components/DefenseLoad"
 import { DefenseMapCard } from "@/components/DefenseMap"
 import { PassMapCard } from "@/components/PassMap"
 import { RoleMapCard } from "@/components/RoleMap"
@@ -99,6 +101,9 @@ const sectionTitle = (key: string) => SECTIONS.find((s) => s.key === key)?.title
 const JUMP_ITEMS: JumpItem[] = [
   { title: "Two-Way Ranking", group: "Top of the page", sectionId: "lb-section-overview", hint: "Every player ranked by Two-Way/G" },
   { title: "Season Rates (Individual)", group: "Top of the page", sectionId: "lb-section-overview", hint: "The full stat table" },
+  { title: "Who takes on the most", group: "Defense", sectionId: "lb-section-defense", hint: "Defensive load: share of the guarding against points saved" },
+  { title: "Shot types", group: "Shooting", sectionId: "lb-section-shooting", hint: "Points a shot by kind of shot, for every player" },
+  { title: "How the ball gets lost", group: "Passing", sectionId: "lb-section-passing", hint: "Turnovers by type, for every player" },
   ...[...(TABLE_PANELS as { title: string; section: string }[]), ...(MOUNT_PANELS as { title: string; section: string }[])]
     .filter((p) => !LEADERBOARD_DROP.has(p.title) && !placeOf(p.title, LEADERBOARD_GROUPS)?.editorOnly)
     .map((p) => {
@@ -156,6 +161,7 @@ export function LeaderboardPage({
   const teasers = computeLeaderboardSectionTeasers() as Record<string, string>
   // Panels about how players are doing now follow the season start; league-wide ones get every game (see season.ts).
   const season = useMemo(() => seasonView(state, toggles.pastSeasons), [state, toggles.pastSeasons])
+  const jumps = useMemo(() => { const out = new Set(waitingPanels()); return JUMP_ITEMS.filter((j) => !out.has(j.title)) }, [version]) // eslint-disable-line react-hooks/exhaustive-deps
   const readOnly = useReadOnly()
   const [tab, setTab] = useJumpTab("overview", tabOf)
   const tabs = TABS.filter((t) => !(readOnly && EDITOR_ONLY.has(t.key)))
@@ -165,7 +171,9 @@ export function LeaderboardPage({
     if (k === "deep") return <DeepDiveCard key={k} state={state} season={season} onOpenPlayer={onOpenPlayer} />
     return (
       <TabGroup key={k} id={`lb-section-${k}`} title={groups.length > 1 ? sectionTitle(k) : null} icon={sectionIcon(k)} teaser={k === "defense" ? DEFENSE_TEASER : (TEASERS[k] ?? teasers[k] ?? "")}>
+        {k === "defense" && <DefenseLoadCard state={season} onOpenPlayer={onOpenPlayer} />}
         <LegacyPanels state={season} section={k} onOpenPlayer={onOpenPlayer} version={version} />
+        {k === "shooting" && <ShotGridCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotVolumeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <GuardedShootingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotQualityCard state={season} onOpenPlayer={onOpenPlayer} />}
@@ -242,7 +250,7 @@ export function LeaderboardPage({
       <LeagueGlance state={state} onOpenPlayer={onOpenPlayer} />
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <PanelSearch items={JUMP_ITEMS} placeholder="Jump to a panel, such as heatmap or turnovers (press /)" />
+          <PanelSearch items={jumps} placeholder="Jump to a panel, such as heatmap or turnovers (press /)" />
         </div>
         <StatLegend />
       </div>

@@ -19,9 +19,10 @@ describe("panel groups", () => {
     expect(arrange(specs, groups).get("a")?.some((p) => p.group?.id === "dev")).toBe(false)
     expect(arrange(specs, groups, { editor: true }).get("a")?.some((p) => p.group?.id === "dev")).toBe(true)
   })
-  it("leaves a group of one panel as a plain panel", () => {
+  it("leaves a group of one panel as a plain panel, still at the group's home", () => {
     const m = arrange([spec("Two", "a", 2), spec("Three", "a", 3)], groups)
-    expect(m.get("a")?.map((p) => p.item?.title)).toEqual(["Two", "Three"])
+    expect(m.get("a")?.map((p) => p.item?.title)).toEqual(["Three"])
+    expect(m.get("b")?.map((p) => p.item?.title)).toEqual(["Two"])
   })
   it("never lists a panel in two groups", () => {
     for (const set of [LEADERBOARD_GROUPS, PLAYER_GROUPS]) {

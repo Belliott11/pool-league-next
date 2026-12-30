@@ -10,14 +10,17 @@ export interface GroupDef {
 
 // Tabs in each group run most to least important, so the first one is the one worth opening.
 // A panel belongs with the side of the ball it measures: offense next to offense, defense in Defense.
-// A panel that repeats another is dropped. The self-inflicted bars say what Turnover Type Breakdown says in a table, and
+// A panel that repeats another is dropped. The self-inflicted bars say what How the ball gets lost says, and
 // Season Timeline retells Season Recap and Upset Tracker in order.
 // Player page panels left out because a newer card answers the same question: "Who makes <name> better" (Teammates.tsx) shows each
 // teammate's lift, the passes between them and their record together, leaned for small samples (2026-11-28).
 export const PLAYER_DROP = new Set(["Teammate Synergy (With/Without)"])
 // "Defender-Quality-Adjusted Offense" dropped 2026-12-21: Scoring when guarded's Adjusted column answers it from one fit of every shooter and
 // defender, not contested make rates against the defenders' average.
-export const LEADERBOARD_DROP = new Set(["Season Timeline", "Self-Inflicted vs. Forced Turnover Rate", "Defender-Quality-Adjusted Offense"])
+export const LEADERBOARD_DROP = new Set(["Season Timeline", "Self-Inflicted vs. Forced Turnover Rate", "Defender-Quality-Adjusted Offense",
+  // Replaced by charts 2026-12-30: Who takes on the most (DefenseLoad.tsx), Shot types (ShotGrid.tsx) and the bars in How the ball gets lost
+  // (TurnoverKinds.tsx, for both turnover tables). Two-Way rank over the season went with them: two dates of flat lines, and Form says it better.
+  "Defensive Load", "Shot Type Efficiency", "Turnover Type Breakdown", "Turnover Type Mix", "Two-Way/G Rank Over the Season"])
 
 export const LEADERBOARD_GROUPS: GroupDef[] = [
   { id: "recaps", title: "Recaps", home: "media", members: [["Season Recap", "Season"], ["Party Recap", "Party night"], ["Upset Tracker", "Upsets"]] },
@@ -27,14 +30,14 @@ export const LEADERBOARD_GROUPS: GroupDef[] = [
   { id: "passing", title: "Passing", home: "passing", members: [["Assist Connections", "Assists"], ["League Passing Chemistry Grid", "Grid"], ["Passing Chemistry: Pair Detail", "Pair detail"]] },
   { id: "rebounding", title: "Rebounding", home: "rebounding", members: [["Opportunity-Adjusted Rebounding", "Per chance"], ["Rebound Battle Record", "Record"], ["Rebound Battle Head-to-Head", "Head to head"]] },
   { id: "grids", title: "Matchups and teammates", home: "matchups", members: [["Teammate Lift Matrix", "Teammate lift"], ["Teammate Context", "Context"], ["Head-to-Head Matchup Grid", "Scorer vs defender"]] },
-  { id: "shot-mix", title: "Shot mix", home: "shooting", members: [["Shot Distance", "Distance"], ["Shot Type Efficiency", "Shot types"], ["Shot Types: Open vs. Contested", "Open or guarded"], ["Wide-Open Shooting", "Wide open"], ["Deep Shot Check", "Deep shots"], ["Is the Move Working?", "The move"]] },
+  { id: "shot-mix", title: "Shot mix", home: "shooting", members: [["Shot Distance", "Distance"], ["Shot Types: Open vs. Contested", "Open or guarded"], ["Wide-Open Shooting", "Wide open"], ["Deep Shot Check", "Deep shots"], ["Is the Move Working?", "The move"]] },
   { id: "shooting-trends", title: "Shooting trends", home: "shooting", members: [["Shot-Making Added (xPTS)", "Shot-making"], ["TS% by Shot Distance", "TS by distance"], ["League Shot Heatmap", "Heatmap"], ["League TS% Over Time", "TS over time"], ["Shot-Making Added, Cumulative Over the Season", "Shot-making over time"], ["Shooting & Wins by Direction", "By direction"]] },
   { id: "shape", title: "Player shape", home: "comparison", members: [["Two-Way Quadrant", "Offense vs defense"], ["Stat Strengths", "Strengths"], ["Volume vs. Efficiency", "Volume vs efficiency"], ["Consistency", "Consistency"]] },
-  { id: "season", title: "Over the season", home: "comparison", members: [["Two-Way/G Rank Over the Season", "Rank"], ["Power Ranking vs. Performance", "Power vs play"], ["Closed Seasons in This App (League)", "Closed seasons"]] },
-  { id: "turnovers", title: "Turnovers", home: "passing", members: [["TOV Recomputed", "TOV%"], ["Turnover Type Breakdown", "Types"], ["Forced Turnover Credit", "Forced credit"], ["Self-Creation Full Accounting", "Self-creation"], ["Turnover Type Mix", "Mix"], ["Turnover Type vs. Shot Type", "Vs shot type"], ["Turnover Type Over Time", "Over time"], ["Out-of-Bounds Misses", "Out of bounds"]] },
+  { id: "season", title: "Over the season", home: "comparison", members: [["Power Ranking vs. Performance", "Power vs play"], ["Closed Seasons in This App (League)", "Closed seasons"]] },
+  { id: "turnovers", title: "Turnovers", home: "passing", members: [["TOV Recomputed", "TOV%"], ["Forced Turnover Credit", "Forced credit"], ["Self-Creation Full Accounting", "Self-creation"], ["Turnover Type vs. Shot Type", "Vs shot type"], ["Turnover Type Over Time", "Over time"], ["Out-of-Bounds Misses", "Out of bounds"]] },
   { id: "close", title: "Close games", home: "winning", members: [["Close-Game Shooting", "Shooting"], ["Game-Winning Buckets", "Game winners"], ["Comeback Tracker", "Comebacks"]] },
   { id: "second", title: "Second chances", home: "rebounding", members: [["Second-Chance Conversion", "Conversion"], ["Points off Takeaways", "Takeaways"]] },
-  { id: "defense", title: "Defense", home: "defense", members: [["Defensive Load", "Load"], ["Beat Rate", "Beat rate"], ["Matchup Record", "Matchups"], ["Shooter-Quality-Adjusted Defense", "Adjusted defense"], ["Contest Level & Defensive Engagement", "Contests"], ["Defensive Shot Distance", "Shots faced"], ["Close-Game Defense", "Close games"], ["Second-Chance Points Allowed", "Second chances allowed"]] },
+  { id: "defense", title: "Defense", home: "defense", members: [["Beat Rate", "Beat rate"], ["Matchup Record", "Matchups"], ["Shooter-Quality-Adjusted Defense", "Adjusted defense"], ["Contest Level & Defensive Engagement", "Contests"], ["Defensive Shot Distance", "Shots faced"], ["Close-Game Defense", "Close games"], ["Second-Chance Points Allowed", "Second chances allowed"]] },
   { id: "dev", title: "Developer views", home: "style", editorOnly: true, members: [["Calibrated Thresholds", "Thresholds"], ["Win Shares Model (beta)", "Win shares model"]] },
 ]
 
@@ -59,7 +62,7 @@ export interface Placed<T> {
 }
 
 // Lays the panels out by section: grouped ones become one entry at the group's home section and the earliest member's
-// position, the rest keep their own section and order. A group with one panel present is not a group.
+// position, the rest keep their own section and order. A group with one panel present is a plain panel at that home.
 export function arrange<T extends { title: string; section: string; order: number }>(specs: T[], groups: GroupDef[], opts: { drop?: Set<string>; editor?: boolean } = {}): Map<string, Placed<T>[]> {
   const live = specs.filter((s) => !opts.drop?.has(s.title))
   const byTitle = new Map(live.map((s) => [s.title, s]))
@@ -72,8 +75,13 @@ export function arrange<T extends { title: string; section: string; order: numbe
       continue
     }
     const members = g.members.filter(([t]) => byTitle.has(t) && !used.has(t)).map(([title, label]) => ({ title, label, item: byTitle.get(title)! }))
-    if (members.length < 2) continue
+    if (!members.length) continue
     members.forEach((m) => used.add(m.title))
+    // One left (the others are hidden for now): a plain panel, but at the group's home, which is where Jump looks and always has a tab.
+    if (members.length === 1) {
+      put(g.home, { order: members[0].item.order, item: members[0].item })
+      continue
+    }
     put(g.home, { order: Math.min(...members.map((m) => m.item.order)), group: g, members })
   }
   for (const s of live) if (!used.has(s.title)) put(s.section, { order: s.order, item: s })
