@@ -1745,3 +1745,19 @@ laid-over data and `settlePooled` keeps only the ones the edit changed (adding a
 baskets" works), and the classic tools' copy goes through `dropPooled`. `real` in App never holds them. The game log has no Delete on one
 (delete it in Poolean). The Leaderboard's Points a game counts live-scored games that were not filmed ("3 scored games"); every other box
 stat still needs film. On 2026-12-28 there was nothing to add, so every number was the same.
+
+## Hot and cold, the heartbeat, every result, where everyone ranks, what was riding on it (2026-12-30)
+
+Asked "Can we also get more fun graphs and charts". Five, each checked against what the site already had; all in the shared copy for Poolean,
+where every one answers a tap. `src/lib/charts5.test.ts` checks them.
+- Hot and cold (`src/lib/hotCold.ts`, `HotColdCard`, Shooting tabs after Shot mix by time): a player's points a shot over their last `WINDOW`
+  10 shots as a line round their own average, with the band ten shots swing by luck alone (`usual`). `MIN_SHOTS` 20; follows the Filters.
+- The heartbeat of a game (`src/lib/heartbeat.ts`, `HeartbeatCard`, Stats Winning tab after Lead tracker): every shot and turnover on a clock,
+  Team A up and Team B down, the longest dry spell shaded and the busiest minute in words. Gaps over `BREAK` 60 s count as 60. Every timed game.
+- Every result (`src/lib/resultStrip.ts`, `ResultStripCard`, History tabs after the summer race): a mark a game, up for a win, with the longest
+  runs each way in full color. Every result counts whatever the filters; `MIN_GAMES` 8.
+- Where everyone ranks (`src/lib/rankLadder.ts`, `RankLadderCard`, Stats Overview after Rankings, Player Overview after Player shape): a line a
+  player across eight Leaderboard stats (`LADDER`), for anyone who qualifies in `MIN_STATS` 6 of them, a gap where they do not.
+- What was riding on it (`src/lib/ridingOn.ts`, `RidingOnCard`, Winning tabs): a dot a play by the gap in win chance between what happened and
+  the other way it could have gone (the Odds tab's `whatIfs`), `BIG` 0.2 marked. A missed 3 sits further right than a made 2 partly because it was
+  worth more, so "in of big" is not a clutch rate. `MIN_PLAYS` 15.

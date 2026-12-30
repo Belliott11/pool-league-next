@@ -55,6 +55,11 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { roleMap } = await import("@/lib/roleMap")
   const { passMap } = await import("@/lib/passMap")
   const { leadTracker } = await import("@/lib/leadTracker")
+  const { hotCold } = await import("@/lib/hotCold")
+  const { heartbeats } = await import("@/lib/heartbeat")
+  const { resultStrip } = await import("@/lib/resultStrip")
+  const { rankLadder } = await import("@/lib/rankLadder")
+  const { ridingOn } = await import("@/lib/ridingOn")
   const { scoreMap } = await import("@/lib/scoreMap")
   const { turnout } = await import("@/lib/turnout")
   const { takeaways } = await import("@/lib/takeaways")
@@ -206,6 +211,12 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     roleMap: roleMap(state),
     passMap: passMap(state),
     leadTracker: leadTracker(state),
+    // Long lists trimmed to what tells a difference.
+    hotCold: ((h) => ({ ...h, rows: h.rows.map((r) => ({ ...r, shots: r.shots.length })) }))(hotCold(state)),
+    heartbeats: heartbeats(state).map((h, i) => ({ ...h, beats: i ? h.beats.length : h.beats })),
+    resultStrip: resultStrip(state),
+    rankLadder: rankLadder(state),
+    ridingOn: ridingOn(state).map((r) => ({ ...r, plays: r.plays.slice(0, 4) })),
     scoreMap: scoreMap(state),
     turnout: turnout(state),
     takeaways: takeaways(state),

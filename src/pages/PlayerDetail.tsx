@@ -6,6 +6,10 @@ import { ShotQualityCard } from "@/components/ShotQuality"
 import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { TripPaceCard } from "@/components/TripPace"
 import { ShotMixCard } from "@/components/ShotMix"
+import { HotColdCard } from "@/components/HotCold"
+import { RidingOnCard } from "@/components/RidingOn"
+import { ResultStripCard } from "@/components/ResultStrip"
+import { RankLadderCard } from "@/components/RankLadder"
 import { DefenseMapCard } from "@/components/DefenseMap"
 import { GameDotsCard } from "@/components/GameDots"
 import { PointShareCard } from "@/components/PointShare"
@@ -350,6 +354,7 @@ export function PlayerDetailPage({
             <Panels section="overview" pid={pid} version={version} />
             <ScoutingCard state={season} pid={pid} update={update} />
             <PlayerShapeCard state={season} pid={pid} />
+            <RankLadderCard key={`ladder-${pid}`} state={state} pid={pid} />
             <PlayerYearOverYear state={state} pid={pid} />
           </>
         )}
@@ -366,6 +371,7 @@ export function PlayerDetailPage({
               {k === "shooting" && <ScoreSplitsCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <TripPaceCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ShotMixCard key={`mix-${pid}`} state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "shooting" && <HotColdCard state={season} pid={pid} />}
               {k === "shooting" && <PointsRecipeCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <PointShareCard key={`share-${pid}`} state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <ValueMapCard state={season} pid={pid} />}
@@ -382,6 +388,7 @@ export function PlayerDetailPage({
               {k === "winning" && <PlayerPointsAdded state={season} pid={pid} />}
               {k === "winning" && <NetRatingCard state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "winning" && <TripFlowCard state={season} pid={pid} />}
+              {k === "winning" && <RidingOnCard key={`riding-${pid}`} state={season} pid={pid} />}
               {k === "winning" && <PlayerInsight state={season} pid={pid} />}
               {k === "matchups" && <PlayerTeammates state={season} pid={pid} />}
               {k === "matchups" && <TriosCard state={state} pid={pid} onOpenPlayer={onChangePlayer} />}
@@ -394,6 +401,7 @@ export function PlayerDetailPage({
                   <PlayerMilestones key={pid} state={state} pid={pid} />
                   <SummerCalendarCard key={`cal-${pid}`} state={state} pid={pid} />
                   <WinRaceCard key={`race-${pid}`} state={state} pid={pid} />
+                  <ResultStripCard state={state} pid={pid} />
                   <PlayerFormCard state={season} pid={pid} />
                   <GameDotsCard key={`dots-${pid}`} state={season} pid={pid} />
                   <PlayerFatigue state={season} pid={pid} />
