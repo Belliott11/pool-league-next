@@ -77,6 +77,9 @@ The Poolean theme (`data-accent="poolean"` in index.css: Adam's blue #0B63D6 and
   he, Kayla is she).
 - Push finished work to `main` without asking (Ben, 2026-12-16: "always push"). Before pushing: `npx tsc -p tsconfig.app.json --noEmit`, `npx vitest run`, `npm run build`. After pushing to `main`, check the deploy
   run passed before saying anything is live. If it fails with "No artifacts named github-pages were found", rerun it.
+- Poolean too (Ben, 2026-12-30: "always merge and publish"): once every check passes, merge Ben's own pull request there and publish it over the air
+  without asking, then check phones' update and poolean.net. Still Adam's: anything labelled `needs-build` or `needs-adam`, and changes the server
+  has to be updated for. If main has moved, or a review or comment asks for something, deal with that first.
 - League data is one `league_state` row in Supabase project `cthhlwvhmpvthpkivwps`; `league_state_history` holds snapshots. Read it over
   REST with the anon key in `public/cloud-config.json` (never print the key). Before changing or deleting league data: ask first, insert
   a snapshot into `league_state_history`, then verify counts after.
