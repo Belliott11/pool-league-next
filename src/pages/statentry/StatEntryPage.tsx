@@ -17,6 +17,7 @@ import type { Update } from "@/lib/store"
 import type { Game, PooleanState } from "@/lib/types"
 import { EventForm, type Apply, type Draft } from "./EventForm"
 import { QuickAdd } from "./QuickAdd"
+import { SayThePlay } from "./SayThePlay"
 import { EventLog } from "./EventLog"
 import { Untagged } from "./Untagged"
 import { tagsLeft } from "@/lib/tagQueue"
@@ -171,6 +172,7 @@ export function StatEntryPage({ state, game, update, onBack }: { state: PooleanS
           Pause the film while adding an event
         </label>
       )}
+      <SayThePlay state={state} game={game} apply={apply} captureTime={captureTime} filmPause={filmPause} filmPlay={filmPlay} />
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {ADD.map((a) => (
           <Button key={a.kind} type="button" variant={draft?.kind === a.kind && !draft.edit ? "default" : "outline"} className="h-12 text-base" onClick={() => {

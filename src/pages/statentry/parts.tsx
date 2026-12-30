@@ -36,7 +36,7 @@ const VB_W = 100
 const VB_H = 200
 const vbY = (y: number) => VB_H - (y / 100) * VB_H
 
-export function HalfCourt({ value, onChange }: { value: { x: number; y: number } | null; onChange: (v: { x: number; y: number } | null) => void }) {
+export function HalfCourt({ value, onChange, plain }: { value: { x: number; y: number } | null; onChange: (v: { x: number; y: number } | null) => void; plain?: boolean }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <svg
@@ -56,7 +56,7 @@ export function HalfCourt({ value, onChange }: { value: { x: number; y: number }
         <circle cx={VB_W / 2} cy={vbY(7)} r="4" className="fill-none stroke-foreground" strokeWidth="1.5" />
         {value && <circle cx={value.x} cy={vbY(value.y)} r="5" className="fill-primary stroke-background" strokeWidth="1.5" />}
       </svg>
-      {value ? (
+      {plain ? null : value ? (
         <button type="button" onClick={() => onChange(null)} className="min-h-11 text-sm text-muted-foreground underline">
           Clear location
         </button>

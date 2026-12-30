@@ -4,27 +4,11 @@ import { Button } from "@/components/ui/button"
 import { haptic } from "@/lib/haptics"
 import { playerName } from "@/lib/players"
 import type { PooleanState } from "@/lib/types"
+import { speechEngine, speechProblem, type Recognition } from "@/lib/speech"
 import { parseCall } from "@/lib/voiceScore"
 
 // Voice scoring (voiceScore.ts) on both live screens: tap, say "Zach three", and the basket goes in after a short countdown that can be
 // cancelled. Uses the phone's own speech recognition; hidden on browsers without it. Wet hands at a pool make the swipes the slow part.
-
-type Recognition = {
-  lang: string
-  interimResults: boolean
-  maxAlternatives: number
-  continuous: boolean
-  start: () => void
-  stop: () => void
-  abort: () => void
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null
-  onerror: ((e: { error: string }) => void) | null
-  onend: (() => void) | null
-}
-const Engine = (): (new () => Recognition) | null => {
-  const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition }
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
-}
 
 const WAIT = 2500 // ms before a heard basket goes in
 
@@ -35,7 +19,7 @@ export function VoiceScore({ state, ids, add }: { state: PooleanState; ids: stri
   const rec = useRef<Recognition | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => (clearTimeout(timer.current), rec.current?.abort()), [])
-  const Rec = typeof window === "undefined" ? null : Engine()
+  const Rec = speechEngine()
   if (!Rec) return null
   const players = ids.map((id) => ({ id, name: playerName(state, id) }))
 
@@ -78,7 +62,7 @@ export function VoiceScore({ state, ids, add }: { state: PooleanState; ids: stri
         setNote(first && !first.ok ? `${first.why}${first.heard ? ` Heard "${first.heard}".` : ""}` : "Did not catch that.")
       }
     }
-    r.onerror = (e) => setNote(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The microphone is off for this site. Allow it in the browser's settings." : e.error === "no-speech" ? "Did not hear anything." : "Could not listen just now. Try again.")
+    r.onerror = (e) => setNote(speechProblem(e.error))
     r.onend = () => setListening(false)
     rec.current = r
     try {
