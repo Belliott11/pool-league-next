@@ -11,7 +11,7 @@ import type { PooleanState } from "@/lib/types"
 // Adjusted net rating (src/lib/netRating.ts): on the Stats page's Winning tab after Win chance added, and on the Player page's Winning
 // tab with that player's row picked out.
 
-const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(1)}`
+const signed = (n: number) => `${n >= 0.05 ? "+" : n <= -0.05 ? "−" : ""}${Math.abs(n).toFixed(1)}`
 
 type View = "net" | "off" | "def" | "parts"
 const VIEW_LABEL: Record<View, string> = { net: "Net", off: "Offense", def: "Defense", parts: "By part" }

@@ -56,7 +56,7 @@ export function ShotGridCard({ state, onOpenPlayer }: { state: PooleanState; onO
                     <td key={k} className="h-12 p-0 text-center align-middle">
                       {c && (
                         <button type="button" aria-pressed={on} onClick={() => setAt({ id: r.id, kind: k })} className="relative inline-flex size-12 items-center justify-center"
-                          aria-label={`${name(r.id)}, ${KIND_LABEL[k].toLowerCase()}: ${c.pps.toFixed(2)} points a shot, ${c.made} of ${c.shots}, ${pct(c.share)} of their shots`}>
+                          aria-label={`${name(r.id)}, ${KIND_LABEL[k].toLowerCase()}: ${c.pps.toFixed(1)} points a shot, ${c.made} of ${c.shots}, ${pct(c.share)} of their shots`}>
                           <span aria-hidden className={cn("absolute rounded-md", on && "ring-2 ring-foreground")} style={{ width: 16 + 30 * Math.sqrt(c.share / most), height: 16 + 30 * Math.sqrt(c.share / most), background: paint(c) }} />
                           <span aria-hidden className="relative rounded-sm bg-card/85 px-0.5 text-xs font-semibold tabular-nums">{c.pps.toFixed(1)}</span>
                         </button>
