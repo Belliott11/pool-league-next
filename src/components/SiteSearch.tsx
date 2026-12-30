@@ -58,6 +58,7 @@ export function SiteSearch({ state, open, onOpenChange, go, openPlayer, readOnly
       page("then", "Then against now", "Anyone at their start, their peak or now, even against themselves", "then now past self peak start earlier version time machine dream matchup form", { tab: "games", sub: "then", player: null }),
       page("h2h", "Settle it", "Any two players side by side", "debate versus vs compare head to head who is better argument", { tab: "games", sub: "h2h", player: null }),
       page("how", "How the numbers work", "Live odds, runs and Two-Way, on real games", "method explain odds win probability momentum streak run outlier formula", { tab: "games", sub: "how", player: null }),
+      page("filming", "Film a night", "Camera settings, where to stand, and a check of your camera", "film filming record recording camera video quality 1080p iphone upload original hdr tripod", { tab: "games", sub: "filming", player: null }),
       page("live", "Live game", "Watch or keep score", "score live now stream", { tab: "games", sub: "live", player: null }),
       ...(readOnly ? [] : [page("players", "Players", "Add and edit players", "roster edit", { tab: "players", sub: "", player: null })]),
     ]

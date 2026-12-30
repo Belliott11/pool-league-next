@@ -32,8 +32,8 @@ describe("checkVideoFile", () => {
     expect(checkVideoFile({ name: "game.MOV", size: 5e6, type: "" })).toBeNull()
   })
 
-  it("refuses non-videos and files over 4 GB", () => {
+  it("refuses non-videos and files over 8 GB", () => {
     expect(checkVideoFile({ name: "notes.pdf", size: 1000, type: "application/pdf" })).toMatch(/video/)
-    expect(checkVideoFile({ name: "huge.mp4", size: 5 * 1024 ** 3, type: "video/mp4" })).toMatch(/4 GB/)
+    expect(checkVideoFile({ name: "huge.mp4", size: 9 * 1024 ** 3, type: "video/mp4" })).toMatch(/8 GB/)
   })
 })

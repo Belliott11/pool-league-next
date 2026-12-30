@@ -11,6 +11,8 @@ import { formatVideoTime, parseVideoTimeInput } from "@/lib/legacy-core"
 import type { Update } from "@/lib/store"
 import type { Game, PooleanState } from "@/lib/types"
 import { deleteGameVideo, gameVideoUrl, masterOf, uploadGameVideo, videoPathFromUrl } from "@/lib/video"
+import { loadStopped, shareDone, type StoppedUpload } from "@/lib/uploadResume"
+import { keepAwake } from "@/lib/keepAwake"
 import { placeGames, recordingQuality, recordingStart, videoFacts, type VideoFacts } from "@/lib/recordingTime"
 
 // Several games can point at one recording (a whole night on one video). Each game then keeps its own
@@ -22,6 +24,7 @@ export function GameVideoPanel({ state, game, update, readOnly, control }: { sta
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("") // what happened after an upload, such as games placed by the clock
   const [shrunk, setShrunk] = useState<{ file: File; facts: VideoFacts; lines: number; mbps: number } | null>(null) // picked, but looks shrunk: ask first
+  const [stopped, setStopped] = useState<StoppedUpload | null>(() => (readOnly ? null : loadStopped()))
   const [link, setLink] = useState("")
   const [startText, setStartText] = useState<string | null>(null)
   const [endText, setEndText] = useState<string | null>(null)
@@ -72,6 +75,8 @@ export function GameVideoPanel({ state, game, update, readOnly, control }: { sta
   async function upload(file: File, facts: VideoFacts) {
     setShrunk(null)
     setProgress(0)
+    setStopped(null)
+    const sleep = keepAwake() // a phone that locks its screen stops the upload
     try {
       const old = ownPath
       const oldUrl = url
@@ -99,6 +104,8 @@ export function GameVideoPanel({ state, game, update, readOnly, control }: { sta
     } catch (e) {
       setError(e instanceof Error ? e.message : "The upload failed.")
     } finally {
+      sleep()
+      setStopped(loadStopped())
       setProgress(null)
       if (fileRef.current) fileRef.current.value = ""
     }
@@ -195,6 +202,14 @@ export function GameVideoPanel({ state, game, update, readOnly, control }: { sta
         )}
       </div>
       {!cloudOn && <p className="text-xs text-muted-foreground">Uploads need the shared-data cloud, which is not set up here. Pasting a link still works.</p>}
+      {stopped?.gameId === game.id && !busy && (
+        <p role="status" className="rounded-lg border border-dashed p-3 text-sm">
+          The upload of <span className="font-medium">{stopped.name}</span> stopped at {Math.round(shareDone(stopped) * 100)}%. Tap {url ? "Replace video" : "Upload video"} and pick the same video within a week, and it carries on from there.
+        </p>
+      )}
+      <a href="#/games/filming" className="self-start text-sm text-primary underline underline-offset-4">
+        How to film a night, and check a camera first
+      </a>
       {checking && <p role="status" className="text-sm text-muted-foreground">Checking the video.</p>}
       {shrunk && (
         <div role="alert" className="flex flex-col gap-2 rounded-lg border border-primary p-3 text-sm">
@@ -214,6 +229,9 @@ export function GameVideoPanel({ state, game, update, readOnly, control }: { sta
             </Button>
           </div>
         </div>
+      )}
+      {progress !== null && (
+        <p className="text-sm text-muted-foreground">{Math.floor(progress * 100)}% sent. Keep this page open. If it stops, pick the same video again and it carries on.</p>
       )}
       {progress !== null && (
         <div role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="h-2 w-full overflow-hidden rounded-full bg-muted">

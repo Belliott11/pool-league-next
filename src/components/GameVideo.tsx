@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react"
 import { EmptyState } from "@/components/EmptyState"
 import { YouTubePlayer, type PlayerControl } from "@/components/YouTubePlayer"
 import { embedKind, youtubeId } from "@/lib/video"
+import { viewingUrl } from "@/lib/clipCuts"
 import { cn } from "@/lib/utils"
 
 function embedSrc(url: string, kind: "youtube" | "vimeo", start = 0): string | null {
@@ -61,7 +62,7 @@ function FileVideo({ url, videoRef, className, onTimeUpdate, start, control }: {
           if (typeof videoRef === "function") videoRef(el)
           else if (videoRef) (videoRef as MutableRefObject<HTMLVideoElement | null>).current = el
         }}
-        src={url}
+        src={viewingUrl(url)}
         controls
         playsInline
         preload="metadata"

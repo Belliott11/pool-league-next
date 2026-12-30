@@ -31,6 +31,7 @@ const LiveWatch = lazyPage(() => import("./live/LiveWatch").then((m) => ({ defau
 const SetUpTonight = lazyPage(() => import("./games/SetUpTonight").then((m) => ({ default: m.SetUpTonight })))
 const SeasonTeamsPage = lazyPage(() => import("./games/SeasonTeams").then((m) => ({ default: m.SeasonTeamsPage })))
 const HowItWorks = lazyPage(() => import("./games/HowItWorks").then((m) => ({ default: m.HowItWorks })))
+const FilmingGuide = lazyPage(() => import("@/pages/games/FilmingGuide").then((m) => ({ default: m.FilmingGuide })))
 const NightRecap = lazyPage(() => import("./games/NightRecap").then((m) => ({ default: m.NightRecap })))
 const StatEntryPage = lazyPage(() => import("./statentry/StatEntryPage").then((m) => ({ default: m.StatEntryPage })))
 const HallOfFame = lazyPage(() => import("./games/HallOfFame").then((m) => ({ default: m.HallOfFame })))
@@ -127,6 +128,10 @@ export function GamesPage({
 
   if (kind === "rules") {
     return <Lazy><RulesPage state={state} update={update} onBack={goBack} onOpenPlayer={onOpenPlayer} /></Lazy>
+  }
+
+  if (kind === "filming") {
+    return <Lazy><FilmingGuide onBack={goBack} /></Lazy>
   }
 
   if (kind === "how") {

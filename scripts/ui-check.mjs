@@ -63,6 +63,7 @@ function views(s) {
     { name: "then", route: "#/games/then" },
     { name: "head-to-head", route: "#/games/h2h" },
     { name: "how-it-works", route: "#/games/how" },
+    { name: "filming", route: "#/games/filming" },
     { name: "season-preview", route: "#/games/preview" },
   ]
   if (s.player) v.push({ name: "player", route: `#/player/${s.player}`, tabs: true })

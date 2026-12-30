@@ -55,7 +55,7 @@ function clipPages(): Plugin {
 // Every clip list in one file at clip-data.json, for the Poolean app: it reads this when it opens, so new cuts, pictures, vertical videos,
 // reels and captions reach phones the night they are made, without a new copy of shared/stats (its bundled copy is the fallback).
 // The keys match the file names in src/data. GitHub Pages sends it with CORS open, so Poolean's web build can read it too.
-const CLIP_DATA = ["clip-cuts", "clip-loops", "clip-shares", "clip-posters", "mixtapes", "night-reels", "trailer", "clip-captions"]
+const CLIP_DATA = ["viewing-copies", "clip-cuts", "clip-loops", "clip-shares", "clip-posters", "mixtapes", "night-reels", "trailer", "clip-captions"]
 function clipData(): Plugin {
   return {
     name: "clip-data",

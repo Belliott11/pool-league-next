@@ -1,3 +1,4 @@
+import { viewingUrl } from "@/lib/clipCuts"
 import { Pause, Play } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -105,7 +106,7 @@ export function CutPreview({ state, game, time, frame, from, to, still, track, o
         <video
           key={String(cors)}
           ref={v}
-          src={`${url}#t=${still ? time : from}`}
+          src={`${viewingUrl(url)}#t=${still ? time : from}`}
           crossOrigin={cors ? "anonymous" : undefined}
           muted
           playsInline

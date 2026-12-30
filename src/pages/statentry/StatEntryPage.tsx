@@ -13,6 +13,7 @@ import { JUMP_LEAD_SECONDS, TIMESTAMP_LEAD_SECONDS } from "@/lib/legacy-core"
 import { playerName } from "@/lib/players"
 import { getGameStats, teamScore } from "@/lib/stats"
 import { deleteEvent, isDirectVideoUrl, lastEvent, setStoppedEarly, undoLast, type EventRef } from "@/lib/statEntry"
+import { viewingUrl } from "@/lib/clipCuts"
 import type { Update } from "@/lib/store"
 import type { Game, PooleanState } from "@/lib/types"
 import { EventForm, type Apply, type Draft } from "./EventForm"
@@ -143,7 +144,7 @@ export function StatEntryPage({ state, game, update, onBack }: { state: PooleanS
       ) : direct ? (
         <video
           ref={videoRef}
-          src={videoUrl}
+          src={viewingUrl(videoUrl)}
           controls
           playsInline
           preload="metadata"

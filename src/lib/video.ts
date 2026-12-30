@@ -3,12 +3,13 @@
 // no issue. If that function is not set up, files under 50 MB go to Supabase Storage (bucket `game-videos`,
 // see supabase/storage.sql) instead. Both use XMLHttpRequest so the progress bar is real.
 import { getClient, loadCloudConfig } from "./cloud"
+import { loadStopped, sameFile, saveStopped } from "./uploadResume"
 import { BUCKET, videoPathFromUrl, isDirectVideoUrl, masterOf, gameVideoUrl } from "./videoUrl"
 
 export { videoPathFromUrl, isDirectVideoUrl, masterOf, gameVideoUrl }
 
 const MAX_BYTES = 50 * 1024 * 1024 // Supabase free plan, per file
-const MAX_R2_BYTES = 4 * 1024 * 1024 * 1024
+const MAX_R2_BYTES = 8 * 1024 * 1024 * 1024
 const R2_PREFIX = "r2:"
 const MIME_BY_EXT: Record<string, string> = { mp4: "video/mp4", m4v: "video/x-m4v", mov: "video/quicktime", webm: "video/webm" }
 const ALLOWED_MIME = Object.values(MIME_BY_EXT)
@@ -24,7 +25,7 @@ export function videoMime(file: { name: string; type: string }): string | null {
 // Returns a friendly message when the file cannot be uploaded, otherwise null.
 export function checkVideoFile(file: { name: string; size: number; type: string }): string | null {
   if (!videoMime(file)) return "That does not look like a video. Use an MP4, MOV, M4V or WebM file, or paste a link instead."
-  if (file.size > MAX_R2_BYTES) return "This video is over 4 GB. Trim it, or paste a link instead."
+  if (file.size > MAX_R2_BYTES) return "This video is over 8 GB. Trim it, or paste a link instead."
   return null
 }
 
@@ -89,19 +90,30 @@ function putWithProgress(url: string, file: Blob, mime: string, onProgress?: (fr
 
 const PART_BYTES = 16 * 1024 * 1024 // R2 wants equal parts of at least 5 MB (the last may be smaller)
 const MULTIPART_OVER = 64 * 1024 * 1024
-const PART_TRIES = 4
+const PART_TRIES = 6
+
+// Waits for the phone to be back online, for up to ten minutes, so a lost signal is not counted as a failed try.
+const online = () =>
+  typeof navigator === "undefined" || navigator.onLine !== false
+    ? Promise.resolve()
+    : new Promise<void>((r) => {
+        const t = setTimeout(r, 600_000)
+        window.addEventListener("online", () => (clearTimeout(t), r()), { once: true })
+      })
 
 // Sends one part, retrying a few times with a short pause so a flaky signal costs seconds, not the whole video.
 async function putPart(key: string, uploadId: string, n: number, blob: Blob, mime: string, onBytes: (loaded: number) => void): Promise<void> {
   let last: Error | null = null
   for (let attempt = 1; attempt <= PART_TRIES; attempt++) {
     try {
+      await online()
       const signed = await callSign<{ uploadUrl: string }>({ action: "mp-sign", key, uploadId, partNumber: String(n) })
       if (!signed) throw new Error("Could not start the upload.")
       await putWithProgress(signed.uploadUrl, blob, mime, (f) => onBytes(f * blob.size))
       return
     } catch (e) {
       last = e instanceof Error ? e : new Error("The upload failed.")
+      if (last.message.includes("(404)")) throw last // the unfinished upload is gone, and trying again cannot bring it back
       onBytes(0)
       if (attempt < PART_TRIES) await new Promise((r) => setTimeout(r, 1500 * attempt))
     }
@@ -110,24 +122,37 @@ async function putPart(key: string, uploadId: string, n: number, blob: Blob, mim
 }
 
 async function uploadMultipart(file: File, gameId: string, mime: string, onProgress?: (fraction: number) => void): Promise<{ url: string; path: string } | null> {
-  const started = await callSign<{ key: string; uploadId: string; publicUrl: string }>({ action: "mp-create", gameId, name: file.name, contentType: mime })
+  const old = loadStopped()
+  const again = sameFile(old, file, gameId, PART_BYTES) ? old : null
+  if (old && !again) {
+    void callSign({ action: "mp-abort", key: old.key, uploadId: old.uploadId }).catch(() => {})
+    saveStopped(null)
+  }
+  const started = again ?? (await callSign<{ key: string; uploadId: string; publicUrl: string }>({ action: "mp-create", gameId, name: file.name, contentType: mime }))
   if (!started) return null
-  const { key, uploadId } = started
+  const { key, uploadId, publicUrl } = started
   const count = Math.ceil(file.size / PART_BYTES)
-  let done = 0
+  const from = again?.done ?? 0
+  let sent = Math.min(file.size, from * PART_BYTES)
+  onProgress?.(sent / file.size)
   try {
-    for (let i = 0; i < count; i++) {
+    for (let i = from; i < count; i++) {
       const blob = file.slice(i * PART_BYTES, Math.min(file.size, (i + 1) * PART_BYTES))
-      await putPart(key, uploadId, i + 1, blob, mime, (loaded) => onProgress?.((done + loaded) / file.size))
-      done += blob.size
-      onProgress?.(done / file.size)
+      await putPart(key, uploadId, i + 1, blob, mime, (loaded) => onProgress?.((sent + loaded) / file.size))
+      sent += blob.size
+      onProgress?.(sent / file.size)
+      saveStopped({ gameId, name: file.name, size: file.size, key, uploadId, publicUrl, partBytes: PART_BYTES, done: i + 1, at: Date.now() })
     }
     await callSign({ action: "mp-complete", key, uploadId, partCount: String(count) })
   } catch (e) {
-    void callSign({ action: "mp-abort", key, uploadId }).catch(() => {})
+    // The bucket no longer has the parts, or not all of them: start over, once. Anything else keeps them for the next try.
+    const lost = e instanceof Error && /\(404\)|parts arrived/.test(e.message)
+    if (lost) saveStopped(null)
+    if (lost && again) return uploadMultipart(file, gameId, mime, onProgress)
     throw e
   }
-  return { url: started.publicUrl, path: R2_PREFIX + key }
+  saveStopped(null)
+  return { url: publicUrl, path: R2_PREFIX + key }
 }
 
 export async function uploadGameVideo(

@@ -1,3 +1,4 @@
+import { viewingUrl } from "@/lib/clipCuts"
 import { useMemo, useRef, useState } from "react"
 import { CutPreview } from "@/components/CutPreview"
 import { Button } from "@/components/ui/button"
@@ -123,7 +124,7 @@ function StillPicker({ state, game, pick }: { state: PooleanState; game: Game; p
   const people = [...game.teamA, ...game.teamB]
   return (
     <div className="flex flex-col gap-2">
-      <video ref={video} src={`${url.split("#")[0]}#t=${game.videoStart ?? 0}`} controls playsInline preload="metadata" className="aspect-video w-full max-w-xl rounded-xl bg-muted" />
+      <video ref={video} src={`${viewingUrl(url.split("#")[0])}#t=${game.videoStart ?? 0}`} controls playsInline preload="metadata" className="aspect-video w-full max-w-xl rounded-xl bg-muted" />
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <label className="flex items-center gap-1.5">
           Of

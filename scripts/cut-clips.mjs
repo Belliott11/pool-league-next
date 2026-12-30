@@ -172,6 +172,15 @@ const followCrop = (f, at) => {
 // neighbours by motion (ffmpeg's minterpolate). Applied after a crop and before scaling up, where it has the fewest pixels to move. It is
 // slow (about 15 s of work a second of video, one core each), so the cuts, vertical videos and reel stretches run on every core at once.
 const SMOOTH = "minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
+// A recording already filmed at 60 (or near it) has real in-between frames, better than made-up ones and far quicker.
+const rates = new Map()
+const smooth = (local) => {
+  if (!rates.has(local)) {
+    const [n, d] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate", "-of", "csv=p=0", local]).toString().trim().split("/").map(Number)
+    rates.set(local, n / (d || 1))
+  }
+  return rates.get(local) >= 50 ? "fps=60" : SMOOTH
+}
 const PAR = Math.max(1, os.cpus().length)
 // Runs ffmpeg argument lists side by side, PAR at a time, and waits for all. A failed one leaves no file, so the caller's own run of
 // the same command (which skips a file that exists) tries it again and shows the error.
@@ -202,7 +211,7 @@ function verticalJob(c, local, out) {
   const vf = [
     // At the editor's zoom (vShare), following the play up and down as well as across.
     vCrop(x, y, c.follow?.zoom),
-    SMOOTH,
+    smooth(local),
     "scale=1080:1920:flags=lanczos,setsar=1",
     "eq=contrast=1.05:saturation=1.15",
     `drawbox=x=0:y=0:w=iw:h=${k(110)}:color=black@0.35:t=fill`,
@@ -222,7 +231,7 @@ function makeVertical(c, local, out) {
 // A cut: the clip's stretch at 60 frames a second, a keyframe every second so a tap seeks at once. A followed clip has the follow camera
 // cut into it, scaled back to the recording's height.
 const cutJob = (c, local, out) => ["-v", "error", "-y", "-ss", String(c.start), "-i", local, "-t", String(Math.max(0.5, c.end - c.start)),
-  "-vf", c.follow ? `${followCrop(c.follow)},${SMOOTH},scale=-2:${lines(local)}:flags=lanczos,setsar=1` : SMOOTH,
+  "-vf", c.follow ? `${followCrop(c.follow)},${smooth(local)},scale=-2:${lines(local)}:flags=lanczos,setsar=1` : smooth(local),
   "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "4000k", "-bufsize", "8000k", "-pix_fmt", "yuv420p", "-r", "60", "-g", "60",
   "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out]
 const save = (file, data) => fs.writeFileSync(file, JSON.stringify(Object.fromEntries(Object.entries(data).sort()), null, 1) + "\n")
@@ -232,14 +241,18 @@ function lines(local) {
   if (!heights.has(local)) heights.set(local, Math.min(1080, Number(execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height", "-of", "csv=p=0", local]).toString().trim()) || 720))
   return heights.get(local)
 }
+// An HDR original is cut from its viewing copy, which has normal colors: cut straight from the original it would look washed out.
+const VIEWS = path.join(root, "src/data/viewing-copies.json")
+const views = fs.existsSync(VIEWS) ? JSON.parse(fs.readFileSync(VIEWS, "utf8")) : {}
 function sourceOf(url) {
+  const view = views[new URL(url).pathname.slice(1)]
   const file = decodeURIComponent(new URL(url).pathname.split("/").pop())
   let local = process.env.CLIP_SOURCES ? path.join(process.env.CLIP_SOURCES, file) : ""
   if (!local || !fs.existsSync(local)) {
     local = path.join(work, file)
     if (!fs.existsSync(local)) {
       console.log(`downloading ${file}`)
-      curl(["-o", local, url])
+      curl(["-o", local, view?.hdr ? `${new URL(url).origin}/${view.file}` : url])
     }
   }
   return { file, local, dir: new URL(url).pathname.split("/").slice(-2, -1)[0], origin: new URL(url).origin }
@@ -585,8 +598,8 @@ function makeTrailer(list, urlOf, out, style = {}) {
     const vx = p.reelFollow ? along(p.reelFollow.path, "x") : String(p.x ?? 0.5)
     const vy = p.reelFollow ? along(p.reelFollow.path, "y") : "0.5"
     const vf = V
-      ? `${vCrop(vx, vy, p.reelFollow?.zoom)},${SMOOTH},scale=720:1280:flags=lanczos,setsar=1`
-      : p.reelFollow ? `${followCrop(p.reelFollow)},${SMOOTH},scale=1280:720:flags=lanczos,setsar=1` : SMOOTH
+      ? `${vCrop(vx, vy, p.reelFollow?.zoom)},${smooth(rec)},scale=720:1280:flags=lanczos,setsar=1`
+      : p.reelFollow ? `${followCrop(p.reelFollow)},${smooth(rec)},scale=1280:720:flags=lanczos,setsar=1` : smooth(rec)
     const args = ["-ss", String(p.reel.start), "-i", rec, "-t", String(Math.max(0.5, p.reel.end - p.reel.start)), "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p"]
     let h = 0x811c9dc5
     for (const ch of JSON.stringify(args)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0

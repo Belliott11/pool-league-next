@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "23 7 * * *" # 2:23 AM Eastern (3:23 in summer), after game nights
   workflow_dispatch:
+    inputs:
+      check_uploads:
+        description: "Only check that big uploads work (sends a made-up video, then deletes it)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # commit the updated list
@@ -19,7 +24,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-uploads:
+    if: inputs.check_uploads
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: node scripts/viewing-copies.mjs --check
   cut:
+    if: ${{ !inputs.check_uploads }}
     runs-on: ubuntu-latest
     timeout-minutes: 355 # a full remake at 60 frames a second takes hours; the list is saved below even if the cutting runs out of time
     env:
@@ -51,8 +67,13 @@ jobs:
           for f in en_US-ryan-high.onnx en_US-ryan-high.onnx.json; do
             [ -s ".piper/$f" ] || curl -sSfL --retry 3 -o ".piper/$f" "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/ryan/high/$f" || echo "::warning::No voice; night reels stay silent."
           done
+      # A lighter copy of any new original recording, for watching whole games (scripts/viewing-copies.mjs). If it fails the site plays the
+      # original and the clips are still cut; it tries again the next night.
+      - run: node scripts/viewing-copies.mjs
+        timeout-minutes: 90
+        continue-on-error: true
       - run: npm run cut-clips
-        timeout-minutes: 320 # leaves time to commit what was made; the next night carries on from there
+        timeout-minutes: 250 # leaves time to commit what was made; the next night carries on from there
         env:
           PIPER: python
           PIPER_VOICE: ${{ github.workspace }}/.piper/en_US-ryan-high.onnx
@@ -61,13 +82,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- src/data/clip-cuts.json src/data/clip-loops.json src/data/clip-shares.json src/data/clip-posters.json src/data/trailer.json src/data/mixtapes.json src/data/night-reels.json && ! git status --porcelain src/data/clip-loops.json src/data/clip-posters.json src/data/trailer.json src/data/mixtapes.json src/data/night-reels.json | grep -q .; then
+          if git diff --quiet -- src/data/viewing-copies.json src/data/clip-cuts.json src/data/clip-loops.json src/data/clip-shares.json src/data/clip-posters.json src/data/trailer.json src/data/mixtapes.json src/data/night-reels.json && ! git status --porcelain src/data/clip-loops.json src/data/clip-posters.json src/data/trailer.json src/data/mixtapes.json src/data/night-reels.json | grep -q .; then
             echo "No new clips tonight."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add src/data/clip-cuts.json src/data/clip-loops.json src/data/clip-shares.json src/data/clip-posters.json src/data/trailer.json src/data/mixtapes.json src/data/night-reels.json
+          git add src/data/viewing-copies.json src/data/clip-cuts.json src/data/clip-loops.json src/data/clip-shares.json src/data/clip-posters.json src/data/trailer.json src/data/mixtapes.json src/data/night-reels.json
           git commit -m "New clip cuts"
           # Someone may push to main while this runs (a run takes minutes), so catch up and retry rather than fail.
           for i in 1 2 3 4; do

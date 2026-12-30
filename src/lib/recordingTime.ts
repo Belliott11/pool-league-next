@@ -52,6 +52,20 @@ export function videoFacts(file: File): Promise<VideoFacts> {
   })
 }
 
+/** Whether a video file is marked as HDR (its color box, "nclx" in an MP4 and "nclc" in a phone's MOV, names one of the two HDR curves). Browsers and clips show those washed out. */
+export function hdrIn(bytes: Uint8Array): boolean {
+  for (let i = 0; i + 8 < bytes.length; i++) {
+    if (bytes[i] !== 0x6e || bytes[i + 1] !== 0x63 || bytes[i + 2] !== 0x6c || (bytes[i + 3] !== 0x78 && bytes[i + 3] !== 0x63)) continue
+    const curve = (bytes[i + 6] << 8) | bytes[i + 7]
+    if (curve === 18 || curve === 16) return true
+  }
+  return false
+}
+export async function recordingIsHdr(file: File): Promise<boolean> {
+  const read = async (from: number, to: number) => hdrIn(new Uint8Array(await file.slice(from, to).arrayBuffer()))
+  return (await read(0, Math.min(CHUNK, file.size))) || (file.size > CHUNK && (await read(file.size - CHUNK, file.size)))
+}
+
 const FULL_LINES = 1080
 const THIN = 4e6 / (1920 * 1080) // bits a second for each pixel: an iPhone original keeps about twice this, a shrunk copy a quarter to a half
 

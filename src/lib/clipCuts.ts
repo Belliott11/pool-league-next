@@ -1,5 +1,6 @@
 import cuts from "@/data/clip-cuts.json"
 import loops from "@/data/clip-loops.json"
+import views from "@/data/viewing-copies.json"
 import { atTime, smooth, sortTrack, type TrackPoint } from "@/lib/trackCore"
 
 // Short files cut from the game recordings, one per clip, so a clip loads a few hundred KB instead of a 150 to 280 MB recording.
@@ -123,6 +124,15 @@ const table = cuts as Record<string, string>
 // addresses saved in the league data keep the bucket's own address.
 export const VIDEO_BUCKET = "https://pub-fe959ca0159c462e9b4e69082ac20db5.r2.dev"
 export const VIDEO_CACHED = "https://poolean.net/v"
+
+// The address a whole recording is watched at: its lighter copy when the nightly run has made one (scripts/viewing-copies.mjs: an iPhone
+// original is too heavy to stream and many browsers cannot play it), else the recording. Same times on both. Clips are cut from the original.
+export function viewingUrl(url: string, copies: Record<string, { file: string | null }> = views as Record<string, { file: string | null }>): string {
+  if (!url.startsWith(VIDEO_BUCKET + "/")) return url
+  const [bare, hash] = url.split("#")
+  const file = copies[bare.split("?")[0].slice(VIDEO_BUCKET.length + 1)]?.file
+  return file ? `${VIDEO_BUCKET}/${file}${hash ? `#${hash}` : ""}` : url
+}
 export function viaCache(url: string): string {
   return url.startsWith(VIDEO_BUCKET + "/") ? VIDEO_CACHED + url.slice(VIDEO_BUCKET.length) : url
 }
@@ -141,12 +151,12 @@ export function clipSource(
   const w = cutWindow(clip)
   const key = clipCutKey(url, clip)
   const path = table[key]
-  if (!path) return { src: viaCache(bare), offset: 0, cut: false, followed: false, loop: null }
+  if (!path) return { src: viaCache(viewingUrl(bare)), offset: 0, cut: false, followed: false, loop: null }
   try {
     const origin = new URL(bare).origin
     const loop = loopTable[key]
     return { src: viaCache(`${origin}/${path}`), offset: w.start, cut: true, followed: key.includes("|f"), loop: loop ? viaCache(`${origin}/${loop}`) : null }
   } catch {
-    return { src: viaCache(bare), offset: 0, cut: false, followed: false, loop: null }
+    return { src: viaCache(viewingUrl(bare)), offset: 0, cut: false, followed: false, loop: null }
   }
 }

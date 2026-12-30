@@ -293,6 +293,31 @@ them: the editor's mark (`state.headlineTones`, set from the clapperboard beside
 else `src/data/headline-tones.json`. Clips are never reused across headlines shown together. The dialog offers a guess for unmarked headlines
 (`src/lib/toneGuess.ts`, a word count over the marked ones, shown only when at least 80% sure); it is never applied by itself.
 
+## Voice stat entry (2026-12-30)
+
+Asked "do all" of what to plan next (a weekly "Who am I?" was turned down: do not re-pitch it). "Say the play" (`src/pages/statentry/SayThePlay.tsx`,
+above the add buttons in stat entry): tap the court where the shot went up (takes the video time, pauses the film, listens), then say the
+rest: "Zach good off Ben, Ian heavy, catch and shoot", "Adam drive, miss, Evan beat, Lukas rebound"; a button for turnovers, steals and fouls
+("Alex bad pass, Zach steal"). `src/lib/voicePlay.ts` (`parsePlay`, `asksFor`, `playLine`, `savePlay`) turns the words into the same event the form saves:
+2 or 3 comes from the spot, the defender from the matchups list when unsaid, and what is missing is asked for (answer out loud or tap). A complete
+play saves after 2.5 s; "Fix it" changes only what is said. The box takes the sentence typed, or from the phone keyboard's microphone
+where the browser cannot listen. `voicePlay.test.ts` says every logged play (365 shots in three word orders, 113 turnovers on 2026-12-30) and must
+rebuild it exactly. It cannot test a real microphone: names the phone mishears go in `SOUNDS`, phrases in `PHRASES`. Before it a game took 108
+to 522 taps, about 7 a play. `src/lib/speech.ts` is the browser's recognition, shared with voice scoring.
+
+## Original recordings (2026-12-30)
+
+- "Film a night" (`#/games/filming`, `src/pages/games/FilmingGuide.tsx`, in search and linked from the game's video panel): iPhone settings, where to put it, how
+  to send the original, and "Check your camera", which looks at a test video on the phone and never uploads it (`cameraReport`, `recordingIsHdr`).
+- Uploads carry on (`src/lib/uploadResume.ts`): a big upload that stops keeps its sent parts (Cloudflare holds them 7 days) and picking the
+  same video for the same game again sends only the rest; it waits through lost signal and keeps the screen on. The limit is 8 GB.
+- Lighter copies (`scripts/viewing-copies.mjs`, nightly before cut-clips, listed in `src/data/viewing-copies.json`): an original that is HEVC, HDR or over
+  5 Mbps gets an H.264 copy at up to 1080 lines and 4 Mbps under `views/`, with the same times. `viewingUrl` in clipCuts.ts plays it wherever a whole
+  recording plays; clips are still cut from the original (from the copy when it is HDR). A recording already filmed at 60 skips the made-up frames
+  (`smooth`). Files over 300 MB go up through the bucket's S3 address with keys made from the same token; "Cut new clips" run by hand with
+  "check_uploads" proves that path. An hour a night at 1080p 60 is about 5.5 GB plus a 1.8 GB copy; R2 is free to 10 GB, then $0.015 a GB
+  a month ($0.0185 from March 2027).
+
 ## Recordings
 
 Live games save `startedAt`, `endedAt` and an `at` time on every basket (the editor's in the site, friends' in the `live-score`
@@ -305,8 +330,7 @@ from motion in the video was tried: right on one recording, wrong on one of two 
 Shrunk copies (2026-12-25, asked): a phone's photo picker sends a shrunk copy (all five summer 2026 recordings came as 1280x720 at about
 1 Mbps). `recordingQuality` in recordingTime.ts judges a picked file before the upload by bits a second for each pixel, and `GameVideoPanel`
 asks: pick the original (Photos, Share, Save to Files, then Choose Files) or upload this copy anyway. An original filmed under 1080 lines
-uploads with a note. A 1080p iPhone original is about 60 MB a minute, so a 45-minute one is about 2.7 GB (the upload limit is 4 GB, and 4K
-passes it in about 25 minutes); the private copy in `Belliott11/pool-league-videos` splits files GitHub would refuse (2 GB each).
+uploads with a note. A 1080p iPhone original is about 60 MB a minute, so a 45-minute one is about 2.7 GB (the upload limit is 8 GB); the private copy in `Belliott11/pool-league-videos` splits files GitHub would refuse (2 GB each).
 
 ## Keeping score on a bad signal (2026-12-23)
 
