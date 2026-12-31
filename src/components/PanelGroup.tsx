@@ -18,11 +18,23 @@ export const TAB_TRIGGER = {
 
 // A few views of one thing as tabs. Only the open view is built, because the stock panels stay in the page (and visible)
 // whatever tab is selected.
-export function ViewTabs({ tabs }: { tabs: { value: string; label: string; node: ReactNode }[] }) {
+export function ViewTabs({ tabs }: { tabs: { value: string; label: string; node: ReactNode; title?: string }[] }) {
   const [active, setActive] = useState(tabs[0].value)
   const current = tabs.find((t) => t.value === active) ?? tabs[0]
+  // A view with a title can be jumped to from the panel search, like a tab of PanelGroup.
+  const ref = useRef<HTMLDivElement>(null)
+  const titled = JSON.stringify(tabs.filter((t) => t.title).map((t) => [t.title, t.value]))
+  useEffect(() => {
+    const el = ref.current
+    const on = (e: Event) => {
+      const hit = (JSON.parse(titled) as [string, string][]).find(([t]) => t === (e as CustomEvent<string>).detail)
+      if (hit) setActive(hit[1])
+    }
+    el?.addEventListener("panel-select", on)
+    return () => el?.removeEventListener("panel-select", on)
+  }, [titled])
   return (
-    <Tabs value={current.value} onValueChange={(v) => setActive(String(v))} className="gap-4">
+    <Tabs ref={ref} data-group-members={JSON.stringify(tabs.flatMap((t) => t.title ?? []))} value={current.value} onValueChange={(v) => setActive(String(v))} className="gap-4">
       <TabsList {...TAB_LIST}>
         {tabs.map((t) => (
           <TabsTrigger key={t.value} value={t.value} {...TAB_TRIGGER}>

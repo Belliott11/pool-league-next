@@ -52,6 +52,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { partnerGrid } = await import("@/lib/partnerGrid")
   const { mixBoard } = await import("@/lib/shotMix")
   const { defenseMap } = await import("@/lib/defenseMap")
+  const tableCharts = await import("@/lib/tableCharts")
   const { roleMap } = await import("@/lib/roleMap")
   const { passMap } = await import("@/lib/passMap")
   const { leadTracker } = await import("@/lib/leadTracker")
@@ -215,6 +216,11 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     shotMix: mixBoard(state),
     defenseMap: defenseMap(state),
     roleMap: roleMap(state),
+    // The redrawn tables, each row's plays as a count.
+    tableCharts: (({ missesOut, contests, selfMade, shotMaking, boards, company }) => {
+      const short = <T extends { plays: unknown[] }>(rows: T[]) => rows.map((r) => ({ ...r, plays: r.plays.length }))
+      return { missesOut: short(missesOut(state)), contests: short(contests(state)), selfMade: short(selfMade(state)), shotMaking: short(shotMaking(state)), boards: boards(state), company: company(state) }
+    })(tableCharts),
     passMap: passMap(state),
     leadTracker: leadTracker(state),
     // Long lists trimmed to what tells a difference.

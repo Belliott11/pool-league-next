@@ -1826,3 +1826,8 @@ Asked "All" of a chart plan. `src/lib/charts7.test.ts` checks them; the libs are
   with 8 strips, `enoughFilm.ts`). Do not re-pitch the two that were cut.
 - Clip reviews put back (2026-12-31, Ben: "Yes restore the data"): the 117 reviews and the August 10 video start lost to the old copy came from snapshot 190,
   and the leftover Reilly, Ben and Phillip draft was removed. Snapshot 200 is the data just before.
+- The last seven plain tables, redrawn (2026-12-31, Ben: "I like the non table charts better then the old tables", then "Yes redraw all seven"): `src/lib/tableCharts.ts`, cards in
+  `src/components/TableCharts.tsx`, on the Stats page (the Player page keeps its classic panels). Shot-making added (points every 10 shots, left and right of zero), Misses out of bounds, On their own or off a pass
+  (self-creation, with balls lost trying), How hard they contest, Rebounds won (against an even share for the team sizes played), Who they played with and against (Two-Way
+  a game of teammates across, opponents up). Turnover % joined How the ball gets lost (`rate`). A tap gives the exact numbers and the film. `tableCharts.test.ts` holds each to its old table on
+  live data; the one difference is a missed free throw, no longer counted as a miss. In the shared copy. From here on a new stat is drawn first, and a table only where exact numbers must be looked up.

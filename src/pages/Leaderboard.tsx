@@ -57,6 +57,7 @@ import { RankLadderCard } from "@/components/RankLadder"
 import { GameDotsCard } from "@/components/GameDots"
 import { PointShareCard } from "@/components/PointShare"
 import { ScoreMapCard } from "@/components/ScoreMap"
+import { BoardsCard, CompanyCard, ContestsCard, MissesOutCard, SelfMadeCard, ShotMakingCard } from "@/components/TableCharts"
 import { TakeawaysCard } from "@/components/Takeaways"
 import { TurnoutCard } from "@/components/Turnout"
 import { TripFlowCard } from "@/components/TripFlow"
@@ -114,6 +115,12 @@ const JUMP_ITEMS: JumpItem[] = [
   { title: "Second-Chance Conversion", group: "Rebounding", sectionId: "lb-section-rebounding", hint: "Offensive rebounds, and how many became a basket" },
   { title: "Lead tracker", group: "Winning", sectionId: "lb-section-winning", hint: "Who led every filmed game, and the biggest comebacks" },
   { title: "How the ball gets lost", group: "Passing", sectionId: "lb-section-passing", hint: "Turnovers by type, for every player" },
+  { title: "Shot-making added", group: "Shooting", sectionId: "lb-section-shooting", hint: "Points above or below what a player's shots were worth (xPTS)" },
+  { title: "Misses out of bounds", group: "Shooting", sectionId: "lb-section-shooting", hint: "How many of each player's misses go out" },
+  { title: "On their own or off a pass", group: "Passing", sectionId: "lb-section-passing", hint: "Self-creation: shots a player made for themselves against shots off a pass" },
+  { title: "How hard they contest", group: "Defense", sectionId: "lb-section-defense", hint: "Contest level and defensive engagement, for every player" },
+  { title: "Rebounds won", group: "Rebounding", sectionId: "lb-section-rebounding", hint: "Rebounds per chance, against an even share" },
+  { title: "Who they played with and against", group: "Matchups", sectionId: "lb-section-matchups", hint: "Teammate context: how good their teammates and opponents were" },
   ...[...(TABLE_PANELS as { title: string; section: string }[]), ...(MOUNT_PANELS as { title: string; section: string }[])]
     .filter((p) => !LEADERBOARD_DROP.has(p.title) && !placeOf(p.title, LEADERBOARD_GROUPS)?.editorOnly)
     .map((p) => {
@@ -186,7 +193,9 @@ export function LeaderboardPage({
         {k === "shooting" && <ShotGridCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <DistanceGridCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotCurveCard state={season} />}
+        {k === "shooting" && <ShotMakingCard state={season} version={version} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <DirectionCard version={version} />}
+        {k === "rebounding" && <BoardsCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "rebounding" && <SecondChancesCard state={season} version={version} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotVolumeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <GuardedShootingCard state={season} onOpenPlayer={onOpenPlayer} />}
@@ -199,11 +208,14 @@ export function LeaderboardPage({
         {k === "shooting" && <PointShareCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <MissMapCard state={state} />}
+        {k === "shooting" && <MissesOutCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <PassingInsightCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <TurnoverKindsCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "passing" && <SelfMadeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <PassingWebCard state={season} />}
         {k === "passing" && <PassMapCard state={season} />}
         {k === "passing" && <RoleMapCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "defense" && <ContestsCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "defense" && <DefenseMapCard state={season} />}
         {k === "defense" && <DistanceGridCard state={season} against onOpenPlayer={onOpenPlayer} />}
         {k === "defense" && <TakeawaysCard state={season} />}
@@ -221,6 +233,7 @@ export function LeaderboardPage({
             tabs={[
               { value: "even", label: "How even were the teams?", node: <EvenTeamsCard state={state} /> },
               { value: "schedule", label: "Strength of schedule", node: <ScheduleCard state={state} onOpenPlayer={onOpenPlayer} /> },
+              { value: "company", label: "Played with and against", title: "Who they played with and against", node: <CompanyCard state={season} onOpenPlayer={onOpenPlayer} /> },
               { value: "trios", label: "Best trios", node: <TriosCard state={state} onOpenPlayer={onOpenPlayer} /> },
               { value: "lab", label: "Lineup lab", node: <LineupLabCard state={season} onOpenPlayer={onOpenPlayer} /> },
               { value: "partners", label: "Partner grid", node: <PartnerGridCard state={state} /> },

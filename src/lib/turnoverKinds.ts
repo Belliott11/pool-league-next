@@ -23,7 +23,7 @@ export const kindLabel = (k: KindKey) => KINDS.find((x) => x.key === k)?.label ?
 export const MIN_TOV = 4 // turnovers before a player's usual kind is named
 
 export interface KindLine { kind: KindKey; n: number; share: number; stolen: number; known: number; pointsOff: number | null }
-export interface TovRow { id: string; games: number; n: number; perGame: number; kinds: Partial<Record<KindKey, number>>; usual: KindKey[]; plays: PlayValue[] }
+export interface TovRow { id: string; games: number; n: number; perGame: number; kinds: Partial<Record<KindKey, number>>; usual: KindKey[]; plays: PlayValue[]; rate: number } // rate: turnovers out of their shots, turnovers and free throws (at 0.44) together
 export interface TurnoverKinds { total: number; league: KindLine[]; rows: TovRow[] }
 
 const vt = (e: { videoTime?: number | null }) => (typeof e.videoTime === "number" ? e.videoTime : null)
@@ -97,7 +97,10 @@ export function turnoverKinds(state: PooleanState): TurnoverKinds {
     const tagged = KINDS.map((k) => k.key).filter((k) => kinds[k])
     const most = Math.max(0, ...tagged.map((k) => kinds[k]!))
     const usual = own.length >= MIN_TOV ? tagged.filter((k) => kinds[k] === most) : []
-    rows.push({ id, games: played, n: own.length, perGame: perNormalGame(own.length, theirs), kinds, usual, plays: own })
+    // The share of what they finish that ends in a turnover, the number the classic Turnovers recomputed table held.
+    let ended = own.length
+    for (const g of theirs) for (const e of g.scoringEvents) if (e.scorerId === id) ended += e.points === 1 ? 0.44 : 1
+    rows.push({ id, games: played, n: own.length, perGame: perNormalGame(own.length, theirs), kinds, usual, plays: own, rate: ended ? own.length / ended : 0 })
   }
   rows.sort((a, b) => b.n - a.n || b.perGame - a.perGame)
   const out = { total, league, rows }

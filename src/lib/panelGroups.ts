@@ -28,7 +28,10 @@ export const LEADERBOARD_DROP = new Set(["Season Timeline", "Self-Inflicted vs. 
   "Shooting & Wins by Direction", "Second-Chance Conversion",
   // Cut 2026-12-31 (asked): the first took a make rate from a true shooting rate, so nearly everyone read as above expected, and Who stops
   // whom answers it from one fit. Scoring when guarded shows open shots beside guarded ones, so Wide open said nothing new.
-  "Shooter-Quality-Adjusted Defense", "Wide-Open Shooting"])
+  "Shooter-Quality-Adjusted Defense", "Wide-Open Shooting",
+  // The last seven plain tables, redrawn 2026-12-31 (TableCharts.tsx); the turnover share joined How the ball gets lost.
+  "Shot-Making Added (xPTS)", "Out-of-Bounds Misses", "Self-Creation Full Accounting", "TOV Recomputed", "Contest Level & Defensive Engagement",
+  "Opportunity-Adjusted Rebounding", "Teammate Context"])
 
 export const LEADERBOARD_GROUPS: GroupDef[] = [
   { id: "recaps", title: "Recaps", home: "media", members: [["Season Recap", "Season"], ["Party Recap", "Party night"], ["Upset Tracker", "Upsets"]] },

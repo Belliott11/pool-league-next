@@ -136,7 +136,7 @@ function Bars({ state, rows, kinds, onOpenPlayer }: { state: PooleanState; rows:
             </button>
             {me && who === r.id && (
               <div className="flex flex-col gap-2 border-l-2 border-primary py-1 pl-3">
-                <p>{r.n} in {r.games} {r.games === 1 ? "game" : "games"}: {spoken(r)}. {onOpenPlayer && <button type="button" className="font-medium text-primary hover:underline" onClick={() => onOpenPlayer(r.id)}>Open {playerName(state, r.id)}</button>}</p>
+                <p>{r.n} in {r.games} {r.games === 1 ? "game" : "games"}: {spoken(r)}. That is {pct(r.rate)} of what {playerName(state, r.id)} finishes, shots and turnovers together. {onOpenPlayer && <button type="button" className="font-medium text-primary hover:underline" onClick={() => onOpenPlayer(r.id)}>Open {playerName(state, r.id)}</button>}</p>
                 {kinds.map((x) => {
                   const plays = r.plays.filter((p) => p.t !== null && kindOf(p.gameId, p.id) === x)
                   return plays.length ? <PlaysToWatch key={x} state={state} plays={plays} label={`Watch the ${SAY[x][1]} (${plays.length})`} /> : null
