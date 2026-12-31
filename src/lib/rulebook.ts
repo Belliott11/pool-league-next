@@ -96,10 +96,21 @@ export function ruleChanges(): RuleChange[] {
   return changesOf.list
 }
 function workChanges(): RuleChange[] {
-  return versions.slice(1).map((v, i) => {
-    const diffs = diffRules(versions[i], v)
-    return { version: v, previous: versions[i], diffs, kinds: [...new Set(diffs.map((d) => d.kind))] }
-  })
+  return versions.slice(1).map((v, i) => changeBetween(versions[i], v))
+}
+function changeBetween(previous: RuleVersion, version: RuleVersion): RuleChange {
+  const diffs = diffRules(previous, version)
+  return { version, previous, diffs, kinds: [...new Set(diffs.map((d) => d.kind))] }
+}
+
+/** A change measured from the last version anyone played under: versions with no game on `dates` between them are folded in, so several
+ *  changes in one off-season are compared as the one step the players saw (2026-12-31; five came in December 2026). */
+export function playedChange(change: RuleChange, dates: string[]): RuleChange {
+  let i = versions.indexOf(change.previous)
+  const to = (k: number) => versions[k + 1]?.from ?? ""
+  while (i > 0 && !dates.some((d) => d >= (versions[i].from ?? "") && d < to(i))) i--
+  const played = i >= 0 && dates.some((d) => d >= (versions[i].from ?? "") && d < to(i))
+  return !played || versions[i] === change.previous ? change : changeBetween(versions[i], change.version)
 }
 
 // The games played under the same math rules (scoring, possession, out of bounds) as `date`, for the league rates the models rest on.

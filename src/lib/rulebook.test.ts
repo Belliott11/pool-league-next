@@ -80,6 +80,19 @@ describe("the rulebook over time", () => {
     expect(f.before).toBe("0.0")
     expect(f.after).toBe("6.7") // 2 fouls a game over 3 trips a game, per 10 trips
   })
+  it("compares with the last rules anyone played under, past versions nobody did", () => {
+    // Five changes in one December (2026) with no games between them: before would have been 0 all the next summer.
+    const v3: RuleVersion = { ...v2, from: "2026-12-08", hash: "c", sections: [{ n: 1, title: "Scoring", lines: ["2s are worth 3."], subs: [] }, v2.sections[1]] }
+    const v4: RuleVersion = { ...v3, from: "2026-12-29", hash: "d", sections: [v3.sections[0], v1.sections[1]] }
+    setRulebook([v1, v2, v3, v4])
+    const played = (...ds: string[]) => ({ games: ds.map((d) => game(d)) }) as unknown as PooleanState
+    const r = ruleImpact(played("2026-08-01", "2026-08-12", "2026-08-13", "2026-08-14", "2027-06-01", "2027-06-02", "2027-06-03"))!
+    expect([r.before, r.after]).toEqual([3, 3])
+    expect(r.rows.length).toBeGreaterThan(0)
+    expect(r.change.previous.hash).toBe("b")
+    expect(r.change.kinds).toContain("scoring") // changed on December 8, and part of what the summer was played under
+    expect(ruleImpact(played())!.before).toBe(0)
+  })
   it("reads the rulebook the way the hourly job does", () => {
     const s = normalize([{ n: 2, title: " B ", lines: ["x", ""] }, { n: 1, title: "A", lines: ["y"], subs: [{ title: "s", lines: ["z"] }] }])
     expect(s!.map((x) => x.title)).toEqual(["A", "B"])

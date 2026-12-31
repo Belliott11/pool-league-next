@@ -666,6 +666,9 @@ Trends tab shows "Did the rule change work?" and the How page shows what changed
 `src/lib/ruleImpact.ts`: fouls, roughness free throws, steals and live-ball turnovers per 10 trips, heavy contests, defenders beaten,
 shooting, points per trip, offensive rebounds, out of bounds, trips per game, over every filmed game, with gameFlow.ts verdicts).
 
+"Did the rule change work?" compares with the last rules anyone played under (`playedChange` in rulebook.ts, 2026-12-31): versions with no filmed
+game between them are folded into one change. The rulebook changed five times in December 2026 with no games, so "before" would have stayed 0.
+
 League rules added 2026-12-29 (asked: "are there any NBA vs FIBA rules we should clarify", then "3 4 and 5"), as `ruleNotes`: nobody can
 touch the ball while it is on the rim or right above it, and anyone can once it comes off (the NBA's rule; FIBA's, free once it touches the rim, was
 up for a few hours, but on a short hoop with no 3 seconds anyone could wait there and swat it), goaltending by the shooter's own team is no basket and the other team's ball, and a 3 needs the

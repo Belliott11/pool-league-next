@@ -168,7 +168,7 @@ export function RuleHistory({ state }: { state: PooleanState }) {
 
 // For the Leaderboard's Trends tab, once the rulebook has changed.
 export function RuleChangeCard({ state }: { state: PooleanState }) {
-  const c = ruleChanges().at(-1)
+  const c = ruleImpact(state)?.change // everything that changed since the last games played, not only the newest edit
   if (!c) return null
   return (
     <Card>

@@ -1,5 +1,5 @@
 import { compareMeans, compareRates, type Mean, type Rate, type Verdict } from "@/lib/gameFlow"
-import { ruleChanges, type RuleChange } from "@/lib/rulebook"
+import { playedChange, ruleChanges, type RuleChange } from "@/lib/rulebook"
 import type { Game, PooleanState } from "@/lib/types"
 
 // "Did the rule change work?" The games before a rulebook change against the games after it, on what the change is likely to move.
@@ -118,13 +118,14 @@ const per10 = (n: number, trips: number) => (trips ? ((n / trips) * 10).toFixed(
 const avg = (m: Mean, d = 2) => (m.n ? (m.sum / m.n).toFixed(d) : "-")
 const signedPts = (d: number | null, unit: string) => (d === null ? "too few to compare" : `${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d).toFixed(1)} ${unit}`)
 
-export function ruleImpact(state: PooleanState, change: RuleChange | undefined = ruleChanges().at(-1)): RuleImpact | null {
-  if (!change?.version.from) return null
-  const from = change.version.from
-  // Only the games under the version just before this change, so an older change does not muddy it.
-  const prevFrom = change.previous.from ?? ""
+export function ruleImpact(state: PooleanState, asked: RuleChange | undefined = ruleChanges().at(-1)): RuleImpact | null {
+  if (!asked?.version.from) return null
+  const from = asked.version.from
   // Every filmed game, uneven teams included: fouls, contests and turnovers are about the rules, not about a fair matchup.
   const all = state.games.filter((g) => g.scoringEvents.length > 0 && !g.liveInProgress)
+  // Only the games under the last rules played before this change, so an older change does not muddy it.
+  const change = playedChange(asked, all.map((g) => g.date || ""))
+  const prevFrom = change.previous.from ?? ""
   const beforeGames = all.filter((g) => (g.date || "") < from && (g.date || "") >= prevFrom)
   const next = ruleChanges().find((c) => (c.version.from ?? "") > from)
   const afterGames = all.filter((g) => (g.date || "") >= from && (!next?.version.from || (g.date || "") < next.version.from))
