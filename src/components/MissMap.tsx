@@ -52,8 +52,8 @@ export function MissMapCard({ state, pid }: { state: PooleanState; pid?: string 
             const thin = c.misses < THIN
             return (
               <g key={z} aria-hidden>
-                <circle cx={px(at.x)} cy={py(at.y)} r="15" fill="var(--neg)" fillOpacity={0.08 + 0.6 * c.out} stroke="var(--neg)" strokeWidth="1.5" strokeDasharray={thin ? "3 2" : undefined} />
-                <text x={px(at.x)} y={py(at.y) + 3.5} textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor">{pct(c.out)}</text>
+                <circle cx={px(at.x)} cy={py(at.y)} r="15" fill="var(--neg)" fillOpacity={0.08 + 0.6 * c.out} />
+                <text x={px(at.x)} y={py(at.y) + 3.5} textAnchor="middle" fontSize="10" fontWeight="700" fontStyle={thin ? "italic" : undefined} fill="currentColor">{pct(c.out)}</text>
               </g>
             )
           })}

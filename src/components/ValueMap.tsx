@@ -95,8 +95,8 @@ function Bubble({ z, at, cell, most }: { z: ValueZone; at: { x: number; y: numbe
   return (
     <g aria-hidden>
       <title>{ZONE_TEXT[z]}</title>
-      <circle cx={x} cy={y} r={r} fill={color} fillOpacity={strength} stroke={color} strokeWidth="1.5" strokeDasharray={cell.shots < THIN ? "3 2" : undefined} />
-      <text x={x} y={y + 3.5} textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor">{signed(cell.vsLeague, 2)}</text>
+      <circle cx={x} cy={y} r={r} fill={color} fillOpacity={strength} />
+      <text x={x} y={y + 3.5} textAnchor="middle" fontSize="10" fontWeight="700" fontStyle={cell.shots < THIN ? "italic" : undefined} fill="currentColor">{signed(cell.vsLeague, 2)}</text>
     </g>
   )
 }

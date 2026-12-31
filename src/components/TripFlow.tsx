@@ -8,29 +8,32 @@ import type { PooleanState } from "@/lib/types"
 // Where a trip goes (src/lib/tripFlow.ts): a flow chart from every trip to how it ended. On the Stats page's and the Player page's Winning
 // tabs. Bands are coloured by what they mean: made in the better colour, lost balls in the worse one, a kept miss neutral.
 
-const W = 430
-const NODE = 10
+// Each part is a tinted box with its name and count inside, and the bands run only between boxes, so no label sits on a band (2026-12-31).
+const W = 384
 const GAP = 12
-const COLS = [0, 112, 224, 336]
+const COLS = [0, 90, 192, 322]
+const BOX = [62, 70, 92, 62]
 const SLOT = 34 // room each node's label needs, so small nodes do not overlap
 const MIN_TRIPS = 20
 
 
-const fill: Record<Tone, string> = { pos: "var(--pos)", neg: "var(--neg)", mid: "var(--chart-5)", base: "var(--muted-foreground)" }
+const fill: Record<Tone, string> = { pos: "var(--pos)", neg: "var(--neg)", mid: "var(--foreground)", base: "var(--muted-foreground)" }
 
 function Chart({ f, label }: { f: Flow; label: string }) {
   const { nodes, links } = useMemo(() => flowGraph(f), [f])
   const scale = 220 / Math.max(1, f.trips)
-  const pos = new Map<string, { x: number; y: number; h: number; outY: number; inY: number }>()
+  const pos = new Map<string, { x: number; y: number; w: number; h: number; outY: number; inY: number }>()
   let height = 0
   for (const col of [0, 1, 2, 3]) {
     let y = 0
     // The after column starts level with the kept node it comes from.
     if (col === 3) y = pos.get("kept")?.y ?? 0
     for (const n of nodes.filter((x) => x.col === col)) {
-      const h = Math.max(2, n.value * scale)
-      pos.set(n.key, { x: COLS[col], y, h, outY: y, inY: y })
-      y += Math.max(h, SLOT) + GAP
+      const band = n.value * scale
+      const h = Math.max(band, SLOT)
+      const start = y + (h - band) / 2 // a part smaller than its label has its bands in the middle of the box
+      pos.set(n.key, { x: COLS[col], y, w: BOX[col], h, outY: start, inY: start })
+      y += h + GAP
       height = Math.max(height, y)
     }
   }
@@ -45,7 +48,7 @@ function Chart({ f, label }: { f: Flow; label: string }) {
         const y1 = b.inY
         a.outY += h
         b.inY += h
-        const x0 = a.x + NODE
+        const x0 = a.x + a.w
         const x1 = b.x
         const mx = (x0 + x1) / 2
         const d = `M${x0},${y0} C${mx},${y0} ${mx},${y1} ${x1},${y1} L${x1},${y1 + h} C${mx},${y1 + h} ${mx},${y0 + h} ${x0},${y0 + h} Z`
@@ -54,12 +57,13 @@ function Chart({ f, label }: { f: Flow; label: string }) {
       {nodes.map((n) => {
         const p = pos.get(n.key)!
         const share = Math.round((n.value / Math.max(1, f.trips)) * 100)
-        const ty = p.y + Math.min(p.h, 40) / 2
+        const mid = p.x + p.w / 2
+        const cy = p.y + p.h / 2
         return (
           <g key={n.key}>
-            <rect x={p.x} y={p.y} width={NODE} height={p.h} rx={2} fill={fill[n.tone]} />
-            <text x={p.x + NODE + 4} y={ty} dy="-0.15em" fontSize={13} fontWeight={600} className="fill-foreground" style={{ paintOrder: "stroke", stroke: "var(--card)", strokeWidth: 3 }}>{n.label}</text>
-            <text x={p.x + NODE + 4} y={ty} dy="1em" fontSize={12} className="fill-muted-foreground tabular-nums" style={{ paintOrder: "stroke", stroke: "var(--card)", strokeWidth: 3 }}>{n.value} · {share}%</text>
+            <rect x={p.x} y={p.y} width={p.w} height={p.h} rx={5} style={{ fill: `color-mix(in srgb, ${fill[n.tone]} 24%, var(--card))` }} />
+            <text x={mid} y={cy - 2} textAnchor="middle" fontSize={12.5} fontWeight={600} className="fill-foreground">{n.label}</text>
+            <text x={mid} y={cy + 12} textAnchor="middle" fontSize={11.5} className="fill-foreground tabular-nums">{n.value} · {share}%</text>
           </g>
         )
       })}

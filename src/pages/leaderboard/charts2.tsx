@@ -115,12 +115,12 @@ export function PassingChemistryGrid({ onOpen }: { onOpen: (id: string) => void 
   return (
     <div>
       <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="border-collapse text-sm">
+        <table className="w-full table-fixed border-separate border-spacing-0.5 text-sm sm:w-auto sm:table-auto">
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 bg-card p-2 text-left text-xs font-medium text-muted-foreground">Passer (down), Scorer (across)</th>
+              <th scope="col" className="sticky left-0 w-14 bg-card py-2 text-left text-xs font-medium text-muted-foreground sm:w-auto sm:p-2"><span className="sm:hidden">Passer</span><span className="hidden sm:inline">Passer (down), Scorer (across)</span></th>
               {scorers.map((s) => (
-                <th key={s.id} scope="col" className="w-16 min-w-16 p-1 text-center text-xs font-semibold">
+                <th key={s.id} scope="col" className="overflow-hidden py-1 text-center text-[0.65rem] font-semibold sm:w-16 sm:min-w-16 sm:p-1 sm:text-xs">
                   <button type="button" className="hover:underline" onClick={() => onOpen(s.id)}>
                     {s.name}
                   </button>
@@ -131,9 +131,9 @@ export function PassingChemistryGrid({ onOpen }: { onOpen: (id: string) => void 
           <tbody>
             {passers.map((p) => (
               <tr key={p.id}>
-                <th scope="row" className="sticky left-0 bg-card p-2 text-left font-semibold">
+                <th scope="row" className="sticky left-0 bg-card py-2 text-left text-xs font-semibold sm:p-2 sm:text-sm">
                   <button type="button" className="flex items-center gap-2 hover:underline" onClick={() => onOpen(p.id)}>
-                    <PlayerAvatar id={p.id} name={p.name} size="sm" />
+                    <span className="hidden sm:inline"><PlayerAvatar id={p.id} name={p.name} size="sm" /></span>
                     {p.name}
                   </button>
                 </th>
@@ -141,16 +141,14 @@ export function PassingChemistryGrid({ onOpen }: { onOpen: (id: string) => void 
                   const c = cellFor(p.id, s.id)
                   if (!c)
                     return (
-                      <td key={s.id} className="h-10 w-16 border border-border/60 text-center text-muted-foreground">
-                        -
-                      </td>
+                      <td key={s.id} className="h-10" />
                     )
                   const avg = c.xptsSum / c.shots
                   return (
                     <td
                       key={s.id}
                       title={`${p.name} to ${s.name}: ${avg.toFixed(2)} xPTS per pass over ${c.shots} shot${c.shots === 1 ? "" : "s"}`}
-                      className="h-10 w-16 border border-border/60 text-center font-display font-bold tabular-nums"
+                      className="h-10 rounded text-center text-[0.68rem] font-semibold tabular-nums sm:w-16 sm:text-sm"
                       style={{ backgroundColor: heatFill(avg, mean, 0.4, c.shots, 6) }}
                     >
                       {avg.toFixed(2)}

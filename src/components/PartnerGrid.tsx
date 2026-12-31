@@ -27,7 +27,7 @@ export function PartnerGridCard({ state, pid }: { state: PooleanState; pid?: str
         <CardTitle className="font-display">Partner grid</CardTitle>
         <Hint className="text-sm" text={<>
           Every pair of regulars on the same team: the record together, blue when they win more than they lose and orange when they do not, deeper
-          the further from even (leaning toward even by {LEAN} games). A plain square is under {MIN_PAIR} games together. Every result counts; uneven
+          the further from even (leaning toward even by {LEAN} games). Italics with no color mean under {MIN_PAIR} games together. Every result counts; uneven
           games only when the Filters include them. Players need {MIN_PLAYER} games.
         </>} />
       </CardHeader>
@@ -50,8 +50,8 @@ export function PartnerGridCard({ state, pid }: { state: PooleanState; pid?: str
                     const on = !pid || r === pid || c === pid
                     const shown = cell && cell.gp >= MIN_PAIR
                     return (
-                      <td key={c} className={`size-9 rounded text-center tabular-nums ${shown ? "font-semibold" : "text-muted-foreground"}`}
-                        style={{ background: shown ? tint(cell.rate) : undefined, outline: pid && on ? "2px solid var(--foreground)" : shown ? undefined : "1px dashed var(--border)", outlineOffset: -2 }}
+                      <td key={c} className={`size-9 rounded text-center tabular-nums ${shown ? "font-semibold" : "italic text-muted-foreground"}`}
+                        style={{ background: shown ? tint(cell.rate) : undefined, outline: pid && on ? "2px solid var(--foreground)" : undefined, outlineOffset: -2 }}
                         title={cell ? `${first(r)} and ${first(c)}: ${cell.w}-${cell.gp - cell.w}` : undefined}>
                         {cell ? `${cell.w}-${cell.gp - cell.w}` : ""}
                       </td>

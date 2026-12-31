@@ -1802,3 +1802,6 @@ Asked "All" of a chart plan. `src/lib/charts7.test.ts` checks them; the libs are
   scatter. What decided games opens with its bars showing.
 - Hidden until there is more film (`enoughFilm.ts`): Close-Game Shooting and Defense (4 players with 3 close games and 8 shots) and League TS% Over
   Time (4 nights). The classic Comeback Tracker is Lead tracker's "Comebacks" view.
+- Less clutter (asked 2026-12-31, "Do all" of six): Where a trip goes has its labels inside boxes with bands only between them; the matchup grids and Passing chemistry
+  fit a phone and leave empty pairs blank; circles on the court maps have no ring and thin ones take italics; the Partner grid has no dashed boxes; players
+  short on one side of a Dumbbell fold into "Too few shots" (`src/lib/fewShots.ts`). In Poolean, table bars have no edge line and plain counts are grey (`barKind`).

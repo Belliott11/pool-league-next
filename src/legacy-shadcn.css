@@ -524,6 +524,18 @@
   box-shadow: inset 0 0 0 2px var(--card);
   text-align: center;
 }
+/* A pair with nothing between them stays blank instead of a dash on a grey block, and the columns are narrow enough for nine players to fit
+   a phone (asked 2026-12-31). */
+.legacy.legacy .matchup-grid-table .matchup-grid-empty.matchup-grid-empty { background: none; color: transparent; text-shadow: none; user-select: none; }
+@media (max-width: 640px) {
+  .legacy.legacy .matchup-grid-table { table-layout: fixed; width: 100%; min-width: 0; }
+  .legacy.legacy .matchup-grid-table .player-avatar { display: none; }
+  .legacy.legacy .matchup-grid-table .player-name-link { padding: 0; font-size: inherit; }
+  .legacy.legacy .matchup-grid-table td.matchup-grid-cell { min-width: 0; padding: 0.4rem 0; font-size: 0.66rem; }
+  .legacy.legacy .matchup-grid-table th { padding: 0.25rem 0; font-size: 0.6rem; overflow: hidden; text-overflow: clip; text-align: center; white-space: nowrap; }
+  .legacy.legacy .matchup-grid-table th.sticky-col { width: 3.4rem; white-space: normal; text-align: left; }
+  .legacy.legacy .matchup-grid-table td.sticky-col { padding: 0.4rem 0; font-size: 0.75rem; overflow: hidden; }
+}
 /* Table headers: quieter, small caps-like labels, like the newer tables. */
 .legacy.legacy th {
   font-size: 0.72rem;

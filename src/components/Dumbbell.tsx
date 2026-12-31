@@ -1,4 +1,5 @@
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
+import { splitFew } from "@/lib/fewShots"
 import { signed } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -8,6 +9,8 @@ import { cn } from "@/lib/utils"
 export interface DumbbellRow { id: string | null; name: string; from: number | null; to: number | null; thin?: boolean; note?: ReactNode; label: string } // from or to null: too few shots
 
 export function Dumbbell({ rows, from, to, highlight, onOpenPlayer }: { rows: DumbbellRow[]; from: string; to: string; highlight?: string; onOpenPlayer?: (id: string) => void }) {
+  const [all, setAll] = useState(false)
+  const { full, few } = splitFew(rows, highlight) // players short on one side fold into one line (asked 2026-12-31)
   const top = Math.ceil(Math.max(1, ...rows.flatMap((r) => [r.from ?? 0, r.to ?? 0])) * 4) / 4
   const at = (v: number) => 3 + (v / top) * 94
   const ticks = Array.from({ length: Math.floor(top / 0.5) + 1 }, (_, i) => i * 0.5)
@@ -25,7 +28,7 @@ export function Dumbbell({ rows, from, to, highlight, onOpenPlayer }: { rows: Du
         <span className="w-20 shrink-0 text-right">Change</span>
       </div>
       <ul className="flex flex-col">
-        {rows.map((r) => {
+        {(all ? [...full, ...few] : full).map((r) => {
           const both = r.from !== null && r.to !== null
           const ring = r.thin ? "bg-card" : "border-card"
           return (
@@ -48,6 +51,11 @@ export function Dumbbell({ rows, from, to, highlight, onOpenPlayer }: { rows: Du
           )
         })}
       </ul>
+      {few.length > 0 && (
+        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="min-h-11 border-t px-1 text-left text-xs text-muted-foreground">
+          {all ? "Hide the players with too few shots" : <>Too few shots: {few.map((r) => r.name).join(", ")}. <span className="font-semibold text-foreground underline">Show</span></>}
+        </button>
+      )}
     </div>
   )
 }

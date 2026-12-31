@@ -62,8 +62,8 @@ export function DefenseMapCard({ state, pid }: { state: PooleanState; pid?: stri
                 const y = courtY(m.league[z].y)
                 return (
                   <g key={z} aria-hidden>
-                    <circle cx={x} cy={y} r={9 + 9 * Math.sqrt(c.shots / most)} fill={color} fillOpacity={even ? 0.15 : Math.min(0.5, 0.2 + Math.abs(c.vsLeague))} stroke={color} strokeWidth="1.5" strokeDasharray={c.shots < THIN ? "3 2" : undefined} />
-                    <text x={x} y={y + 3.5} textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor">{signed(c.vsLeague, 2)}</text>
+                    <circle cx={x} cy={y} r={9 + 9 * Math.sqrt(c.shots / most)} fill={color} fillOpacity={even ? 0.15 : Math.min(0.5, 0.2 + Math.abs(c.vsLeague))} />
+                    <text x={x} y={y + 3.5} textAnchor="middle" fontSize="10" fontWeight="700" fontStyle={c.shots < THIN ? "italic" : undefined} fill="currentColor">{signed(c.vsLeague, 2)}</text>
                   </g>
                 )
               })}
@@ -95,7 +95,7 @@ export function DefenseMapCard({ state, pid }: { state: PooleanState; pid?: stri
             </Table>
           </>
         )}
-        <p className="text-xs text-muted-foreground">Italics and dashed circles: under {THIN} shots.</p>
+        <p className="text-xs text-muted-foreground">Italics: under {THIN} shots.</p>
       </CardContent>
     </Card>
   )
