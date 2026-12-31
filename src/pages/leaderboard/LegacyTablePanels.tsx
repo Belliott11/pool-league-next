@@ -14,9 +14,9 @@ import { MATCHUP_TIP, MatchupRecordPanel } from "./MatchupRecordPanel"
 import { AwardsVsStats, PassingChemistryPair, PlayerComparison, PowerRankingVsPerformance } from "./native"
 import { LeagueHeatmap, PassingChemistryGrid } from "./charts2"
 import { PlayStyleClusters, ShotMakingAddedChart } from "./charts3"
-import { LeagueTsOverTime, TsByZone, TwoWayQuadrant, VolumeEfficiency } from "./charts"
+import { LeagueTsOverTime, TwoWayQuadrant, VolumeEfficiency } from "./charts"
 import type { PooleanState } from "@/lib/types"
-import { MOUNT_PANELS, TABLE_PANELS } from "@/lib/legacy-core"
+import { computeLeagueTsOverTime, MOUNT_PANELS, TABLE_PANELS } from "@/lib/legacy-core"
 
 interface TableSpec {
   section: string
@@ -133,7 +133,6 @@ function nativePanel(title: string, state: PooleanState, open: (id: string) => v
     case "League Passing Chemistry Grid": return <PassingChemistryGrid onOpen={open} />
     case "Shot-Making Added, Cumulative Over the Season": return <ShotMakingAddedChart state={state} />
     case "Stat Strengths": return <PlayStyleClusters onOpen={open} />
-    case "TS% by Shot Distance": return <TsByZone />
     case "Two-Way Quadrant": return <TwoWayQuadrant onOpen={open} />
     case "Passing Chemistry: Pair Detail": return <PassingChemistryPair state={state} />
     default: return null
@@ -141,7 +140,7 @@ function nativePanel(title: string, state: PooleanState, open: (id: string) => v
 }
 
 /** The panels without enough film behind them yet (enoughFilm.ts), left out of the page and of Jump to a panel. */
-export const waitingPanels = () => WAITING.filter((t) => !enoughFilm(t, () => TABLES.find((s) => s.title === t)?.rows() ?? []))
+export const waitingPanels = () => WAITING.filter((t) => !enoughFilm(t, () => TABLES.find((s) => s.title === t)?.rows() ?? (t === "League TS% Over Time" ? (computeLeagueTsOverTime() as unknown[]) : [])))
 
 export function LegacyPanels({
   state,

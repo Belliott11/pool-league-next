@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ShotQualityMap } from "@/components/ShotQualityMap"
 import { CLOSE, LEAN, MIN_HALF, MIN_SHOTS, shotQuality, THIN } from "@/lib/shotQuality"
 import { signed } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -27,7 +28,7 @@ export function ShotQualityCard({ state, onOpenPlayer, highlight }: { state: Poo
           shot: a 2 or a 3, close to the rim (a dunk or within {CLOSE} on the shot map) or not, and open, medium or heavily guarded. Shot choice
           is those expected points against as many of the league's average shot ({q.league.pps.toFixed(2)} points); shot making is what they
           scored against the expected points. Together they are points over average on 2s and 3s. Each kind of shot leans on its wider family
-          by {LEAN} shots; players need {MIN_SHOTS} shots, and italics mean fewer than {THIN}.
+          by {LEAN} shots. Right on the chart is better shots and up is making more of them; players need {MIN_SHOTS} shots, and italics and hollow dots mean fewer than {THIN}.
         </>} />
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -47,6 +48,7 @@ export function ShotQualityCard({ state, onOpenPlayer, highlight }: { state: Poo
             <span className={cn("font-semibold", tone(me.making))}>{signed(me.making)}</span> from making them.
           </p>
         )}
+        <ShotQualityMap rows={q.rows} highlight={highlight} onOpenPlayer={onOpenPlayer} />
         <Table>
           <TableHeader>
             <TableRow>

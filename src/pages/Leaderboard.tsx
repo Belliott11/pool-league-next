@@ -38,6 +38,8 @@ import { ShotQualityCard } from "@/components/ShotQuality"
 import { ScoreSplitsCard } from "@/components/ScoreSplits"
 import { TripPaceCard } from "@/components/TripPace"
 import { ShotMixCard } from "@/components/ShotMix"
+import { DistanceGridCard } from "@/components/DistanceGrid"
+import { ShotCurveCard } from "@/components/ShotCurve"
 import { ShotGridCard } from "@/components/ShotGrid"
 import { DefenseLoadCard } from "@/components/DefenseLoad"
 import { DefenseMapCard } from "@/components/DefenseMap"
@@ -103,6 +105,10 @@ const JUMP_ITEMS: JumpItem[] = [
   { title: "Season Rates (Individual)", group: "Top of the page", sectionId: "lb-section-overview", hint: "The full stat table" },
   { title: "Who takes on the most", group: "Defense", sectionId: "lb-section-defense", hint: "Defensive load: share of the guarding against points saved" },
   { title: "Shot types", group: "Shooting", sectionId: "lb-section-shooting", hint: "Points a shot by kind of shot, for every player" },
+  { title: "Shot distance", group: "Shooting", sectionId: "lb-section-shooting", hint: "Points a shot from close, longer 2s, the line and deep, for every player" },
+  { title: "What a shot is worth by distance", group: "Shooting", sectionId: "lb-section-shooting", hint: "The league's points a shot from the rim out to deep" },
+  { title: "Shot distance against", group: "Defense", sectionId: "lb-section-defense", hint: "Points allowed a shot by distance, for every defender" },
+  { title: "Lead tracker", group: "Winning", sectionId: "lb-section-winning", hint: "Who led every filmed game, and the biggest comebacks" },
   { title: "How the ball gets lost", group: "Passing", sectionId: "lb-section-passing", hint: "Turnovers by type, for every player" },
   ...[...(TABLE_PANELS as { title: string; section: string }[]), ...(MOUNT_PANELS as { title: string; section: string }[])]
     .filter((p) => !LEADERBOARD_DROP.has(p.title) && !placeOf(p.title, LEADERBOARD_GROUPS)?.editorOnly)
@@ -174,6 +180,8 @@ export function LeaderboardPage({
         {k === "defense" && <DefenseLoadCard state={season} onOpenPlayer={onOpenPlayer} />}
         <LegacyPanels state={season} section={k} onOpenPlayer={onOpenPlayer} version={version} />
         {k === "shooting" && <ShotGridCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "shooting" && <DistanceGridCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "shooting" && <ShotCurveCard state={season} />}
         {k === "shooting" && <ShotVolumeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <GuardedShootingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotQualityCard state={season} onOpenPlayer={onOpenPlayer} />}
@@ -191,6 +199,7 @@ export function LeaderboardPage({
         {k === "passing" && <PassMapCard state={season} />}
         {k === "passing" && <RoleMapCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "defense" && <DefenseMapCard state={season} />}
+        {k === "defense" && <DistanceGridCard state={season} against onOpenPlayer={onOpenPlayer} />}
         {k === "defense" && <TakeawaysCard state={season} />}
         {k === "winning" && <PointsAddedCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <WinChancePlaysCard state={season} onOpenPlayer={onOpenPlayer} />}

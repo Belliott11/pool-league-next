@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Dumbbell } from "@/components/Dumbbell"
 import { guardedShooting, LEAN, MIN_SIDE, THIN, type Side } from "@/lib/guardedShooting"
 import { signed } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -43,43 +43,14 @@ export function GuardedShootingCard({ state, onOpenPlayer, highlight }: { state:
             </>}
           </p>
         )}
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Player</TableHead>
-              <TableHead className="text-right">Open</TableHead>
-              <TableHead className="text-right">Guarded</TableHead>
-              <TableHead className="hidden text-right sm:table-cell">Change</TableHead>
-              <TableHead className="text-right">Adjusted</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {g.rows.map((r) => (
-              <TableRow key={r.id} className={cn(r.id === highlight && "bg-muted/60")}>
-                <TableCell className={cn(r.thin && "italic")}>
-                  <button type="button" className="text-left font-medium hover:underline" onClick={() => onOpenPlayer?.(r.id)}>{r.name}</button>
-                  <span className="block text-xs text-muted-foreground sm:hidden">change {signed(r.change, 2)}</span>
-                </TableCell>
-                <TableCell className="text-right tabular-nums">{pps(r.open)}<span className="block text-xs text-muted-foreground">{r.open.shots} shots</span></TableCell>
-                <TableCell className={cn("text-right tabular-nums font-semibold", r.guarded.pps >= g.league.guarded.pps ? "text-pos" : "text-neg")}>
-                  {pps(r.guarded)}<span className="block text-xs font-normal text-muted-foreground">{r.guarded.shots} shots</span>
-                </TableCell>
-                <TableCell className="hidden text-right tabular-nums sm:table-cell">{signed(r.change, 2)}</TableCell>
-                <TableCell className={cn("text-right tabular-nums", r.adjusted === null ? "" : r.adjusted >= 0 ? "text-pos" : "text-neg")}>
-                  {r.adjusted === null ? "-" : signed(r.adjusted, 2)}
-                  {r.faced !== null && <span className="block text-xs text-muted-foreground">drew {signed(r.faced, 2)}</span>}
-                </TableCell>
-              </TableRow>
-            ))}
-            <TableRow>
-              <TableCell className="text-muted-foreground">League</TableCell>
-              <TableCell className="text-right tabular-nums text-muted-foreground">{pps(g.league.open)}</TableCell>
-              <TableCell className="text-right tabular-nums text-muted-foreground">{pps(g.league.guarded)}</TableCell>
-              <TableCell className="hidden text-right tabular-nums text-muted-foreground sm:table-cell">{signed(g.league.guarded.pps - g.league.open.pps, 2)}</TableCell>
-              <TableCell className="text-right tabular-nums text-muted-foreground">0.00</TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+        <Dumbbell from="Open" to="Guarded" highlight={highlight} onOpenPlayer={onOpenPlayer} rows={[
+          { id: null, name: "League", from: g.league.open.pps, to: g.league.guarded.pps, label: `League: ${pps(g.league.open)} open, ${pps(g.league.guarded)} guarded` },
+          ...g.rows.map((r) => ({
+            id: r.id, name: r.name, from: r.open.pps, to: r.guarded.pps, thin: r.thin,
+            label: `${r.name}: ${pps(r.open)} a shot open on ${r.open.shots}, ${pps(r.guarded)} guarded on ${r.guarded.shots}`,
+            note: <>{r.open.shots} open, {r.guarded.shots} guarded{r.adjusted !== null && <>. Adjusted {signed(r.adjusted, 2)}</>}{r.faced !== null && <>, drew {signed(r.faced, 2)}</>}</>,
+          })),
+        ]} />
       </CardContent>
     </Card>
   )

@@ -1,6 +1,6 @@
 import { EmptyState } from "@/components/EmptyState"
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { computeLeagueTsByZone, computeLeagueTsOverTime, formatDateDisplay, computeQuadrantData, computeVolumeEfficiencyData } from "@/lib/legacy-core"
+import { computeLeagueTsOverTime, formatDateDisplay, computeQuadrantData, computeVolumeEfficiencyData } from "@/lib/legacy-core"
 import { playerThumbUrl } from "@/lib/players"
 
 type Open = (id: string) => void
@@ -125,49 +125,6 @@ export function VolumeEfficiency({ onOpen }: { onOpen: Open }) {
             </text>
           </g>
         ))}
-      </svg>
-    </Frame>
-  )
-}
-
-/* ---------- TS% by Shot Distance: one bar per zone on a shared percentage scale ---------- */
-export function TsByZone() {
-  const [ref, W] = useWidth()
-  const zones = computeLeagueTsByZone() as { key: string; label: string; fga: number; ts: number | null }[]
-  if (zones.every((z) => z.fga === 0)) return <EmptyState title="No shots with a location yet" hint="Mark where each shot was taken when you log a game, and the zones fill in." />
-  const H = 230
-  const L = 40
-  const R = 12
-  const T = 22
-  const B = 48
-  const ay = axis(0, Math.max(100, ...zones.map((z) => z.ts ?? 0)), 4)
-  const y = (v: number) => H - B - ((v - ay.lo) / (ay.hi - ay.lo)) * (H - T - B)
-  const slot = (W - L - R) / zones.length
-  const barW = Math.min(56, slot * 0.6)
-  return (
-    <Frame frameRef={ref}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="True shooting percentage by shot distance">
-        {ay.ticks.map((t) => (
-          <g key={t}>
-            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className={t === 0 ? "stroke-foreground/50" : "stroke-border"} />
-            <text x={L - 5} y={y(t) + 3} textAnchor="end" className={tickText}>{t}%</text>
-          </g>
-        ))}
-        {zones.map((z, i) => {
-          const cx = L + slot * i + slot / 2
-          const top = y(z.ts ?? 0)
-          return (
-            <g key={z.key}>
-              <title>{`${z.label}: ${z.ts === null ? "no data" : `${z.ts}% TS`} (${z.fga} attempt${z.fga === 1 ? "" : "s"})`}</title>
-              {z.ts !== null && <rect x={cx - barW / 2} y={top} width={barW} height={y(0) - top} rx={3} className="fill-pos" />}
-              <text x={cx} y={(z.ts === null ? y(0) : top) - 5} textAnchor="middle" className="fill-foreground text-[11px] font-bold">
-                {z.ts === null ? "-" : `${z.ts}%`}
-              </text>
-              <text x={cx} y={H - B + 14} textAnchor="middle" className={tickText}>{z.label}</text>
-              <text x={cx} y={H - B + 27} textAnchor="middle" className={tickText}>{z.fga} att.</text>
-            </g>
-          )
-        })}
       </svg>
     </Frame>
   )

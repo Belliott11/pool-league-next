@@ -1,10 +1,9 @@
 import { useMemo } from "react"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Dumbbell } from "@/components/Dumbbell"
 import { LATE, LEAN, MIN_SHOTS, MIN_SIDE, scoreSplits, THIN, type Situation } from "@/lib/scoreSplits"
 import { signed } from "@/lib/format"
-import { cn } from "@/lib/utils"
 import type { PooleanState } from "@/lib/types"
 
 // Shooting by the score (src/lib/scoreSplits.ts), on the Stats page's and the Player page's Shooting tabs after Shot choice and shot making.
@@ -12,7 +11,6 @@ import type { PooleanState } from "@/lib/types"
 const LABEL: Record<Situation, string> = { ahead: "Ahead", tied: "Tied", behind: "Behind", late: "Late" }
 // Tied is mostly the first shot of a game, too few for anyone's own number, so it is only in the league line.
 const SITUATIONS: Situation[] = ["ahead", "behind", "late"]
-const tone = (n: number) => (Math.abs(n) < 0.05 ? "text-muted-foreground" : n > 0 ? "text-pos" : "text-neg")
 
 export function ScoreSplitsCard({ state, onOpenPlayer, highlight }: { state: PooleanState; onOpenPlayer?: (id: string) => void; highlight?: string }) {
   const s = useMemo(() => scoreSplits(state), [state])
@@ -25,8 +23,8 @@ export function ScoreSplitsCard({ state, onOpenPlayer, highlight }: { state: Poo
         <CardTitle className="font-display">Shooting by the score</CardTitle>
         <Hint className="text-sm" text={<>
           Points a shot on 2s and 3s with their team ahead or behind before the shot, and late (either team within {LATE} of the
-          target), against the player's own points a shot. The gap leans toward none by {LEAN} shots. A situation shows from {MIN_SIDE} shots,
-          players need {MIN_SHOTS}, and italics mean fewer than {THIN} in that situation. League: {(Object.keys(LABEL) as Situation[]).map((k) => `${LABEL[k].toLowerCase()} ${s.league[k].pps.toFixed(2)}`).join(", ")}.
+          target), against the player's own points a shot. The late gap leans toward none by {LEAN} shots. A situation shows from {MIN_SIDE} shots,
+          players need {MIN_SHOTS}, and italics with hollow dots mean fewer than {THIN} ahead or behind. League: {(Object.keys(LABEL) as Situation[]).map((k) => `${LABEL[k].toLowerCase()} ${s.league[k].pps.toFixed(2)}`).join(", ")}.
         </>} />
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
@@ -37,37 +35,17 @@ export function ScoreSplitsCard({ state, onOpenPlayer, highlight }: { state: Poo
             {best.length > 1 && <>, least when {LABEL[best[best.length - 1].k].toLowerCase()} ({best[best.length - 1].side!.pps.toFixed(2)} on {best[best.length - 1].side!.shots})</>}.
           </p>
         )}
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="sticky left-0 z-10 bg-card">Player</TableHead>
-                {SITUATIONS.map((k) => <TableHead key={k} className="text-right">{LABEL[k]}</TableHead>)}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {s.rows.map((r) => (
-                <TableRow key={r.id} className={cn(r.id === highlight && "bg-muted/60")}>
-                  <TableCell className={cn("sticky left-0 z-10", r.id === highlight ? "bg-muted" : "bg-card")}>
-                    <button type="button" className="text-left font-medium hover:underline" onClick={() => onOpenPlayer?.(r.id)}>{r.name}</button>
-                    <span className="block text-xs text-muted-foreground">{r.pps.toFixed(2)} a shot, {r.shots}</span>
-                  </TableCell>
-                  {SITUATIONS.map((k) => {
-                    const c = r.by[k]
-                    return (
-                      <TableCell key={k} className={cn("text-right tabular-nums", c && c.shots < THIN && "italic")}>
-                        {c ? <>
-                          <span className={tone(c.lift)}>{signed(c.lift)}</span>
-                          <span className="block text-xs text-muted-foreground">{c.pps.toFixed(2)} on {c.shots}</span>
-                        </> : <span className="text-muted-foreground">too few</span>}
-                      </TableCell>
-                    )
-                  })}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <Dumbbell from="Behind" to="Ahead" highlight={highlight} onOpenPlayer={onOpenPlayer} rows={[
+          { id: null, name: "League", from: s.league.behind.pps, to: s.league.ahead.pps, label: `League: ${s.league.behind.pps.toFixed(2)} a shot behind, ${s.league.ahead.pps.toFixed(2)} ahead`, note: <>Late {s.league.late.pps.toFixed(2)} on {s.league.late.shots}</> },
+          ...s.rows.map((r) => {
+            const { ahead, behind, late } = r.by
+            return {
+              id: r.id, name: r.name, from: behind?.pps ?? null, to: ahead?.pps ?? null, thin: Math.min(ahead?.shots ?? 0, behind?.shots ?? 0) < THIN,
+              label: `${r.name}: ${behind ? `${behind.pps.toFixed(2)} a shot behind on ${behind.shots}` : "too few behind"}, ${ahead ? `${ahead.pps.toFixed(2)} ahead on ${ahead.shots}` : "too few ahead"}`,
+              note: <>{behind ? `${behind.shots} behind` : `under ${MIN_SIDE} behind`}, {ahead ? `${ahead.shots} ahead` : `under ${MIN_SIDE} ahead`}{late && <>. Late {late.pps.toFixed(2)} on {late.shots} ({signed(late.lift)})</>}</>,
+            }
+          }),
+        ]} />
       </CardContent>
     </Card>
   )

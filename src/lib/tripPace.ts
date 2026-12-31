@@ -14,6 +14,7 @@ export const QUICK = 6
 export const LONG = 15
 export const BREAK = 60
 export const MIN_SHOTS = 10 // timed shots before a player is listed
+export const MIN_SIDE = 4 // shots quick or long before a player's dot is drawn: one quick make read as 3.00
 export const THIN = 25 // fewer than this is an early read (italics)
 export const LEAN = 5 // each bucket's points a shot leans on the league's by this many shots
 export const KINDS = ["quick", "middle", "long"] as const

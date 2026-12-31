@@ -1,10 +1,11 @@
-import { useId, useMemo } from "react"
+import { useId, useMemo, useState } from "react"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDateDisplay } from "@/lib/format"
 import { leadTracker, type Lead } from "@/lib/leadTracker"
 import { playerName } from "@/lib/players"
 import { TEAM } from "@/lib/teamColors"
+import { cn } from "@/lib/utils"
 import type { PooleanState } from "@/lib/types"
 
 // Lead tracker (src/lib/leadTracker.ts): one band a filmed game, blue above the line while Team A led and gold below while Team B did, as
@@ -32,13 +33,15 @@ function Band({ l, top }: { l: Lead; top: number }) {
 
 export function LeadTrackerCard({ state }: { state: PooleanState }) {
   const list = useMemo(() => leadTracker(state), [state])
+  const [by, setBy] = useState<"new" | "back">("new")
   if (list.length < 2) return null
+  const shown = by === "new" ? list : list.filter((l) => l.hole > 0).sort((a, b) => b.hole - a.hole)
   const top = Math.max(...list.flatMap((l) => [l.bestA, l.bestB]))
   const back = [...list].sort((a, b) => b.hole - a.hole)[0]
   const names = (ids: string[]) => ids.map((id) => playerName(state, id)).join(", ")
   const swaps = list.reduce((s, l) => s + l.changes, 0)
   return (
-    <Card>
+    <Card data-panel="Lead tracker">
       <CardHeader>
         <CardTitle className="font-display">Lead tracker</CardTitle>
         <Hint className="text-sm" text={<>
@@ -51,8 +54,14 @@ export function LeadTrackerCard({ state }: { state: PooleanState }) {
           The lead has changed hands {swaps} {swaps === 1 ? "time" : "times"} in {list.length} games.
           {back.hole > 0 && ` The biggest comeback was from ${back.hole} down, on ${formatDateDisplay(back.date)}.`}
         </p>
+        <div className="flex gap-2" role="group" aria-label="Which games">
+          {([["new", "Newest first"], ["back", "Comebacks"]] as const).map(([v, label]) => (
+            <button key={v} type="button" aria-pressed={by === v} onClick={() => setBy(v)} className={cn("min-h-11 rounded-md border px-3 text-sm", by === v ? "border-foreground font-semibold" : "border-border text-muted-foreground")}>{label}</button>
+          ))}
+        </div>
+        {shown.length === 0 && <p className="text-muted-foreground">No winner has been behind yet.</p>}
         <ul className="grid gap-2 sm:grid-cols-2">
-          {list.map((l) => {
+          {shown.map((l) => {
             const g = state.games.find((x) => x.id === l.id)!
             const most = l.a > l.b ? l.bestA : l.bestB
             const note = l.hole > 0 ? `Came back from ${l.hole} down` : "Never behind"

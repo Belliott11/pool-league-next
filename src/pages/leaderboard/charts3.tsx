@@ -1,7 +1,7 @@
 import { EmptyState } from "@/components/EmptyState"
 import { Hint } from "@/components/Hint"
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { PlayerAvatar } from "@/components/PlayerAvatar"
+import { SquareGrid } from "@/components/SquareGrid"
 import { axis, showTick } from "@/lib/axis"
 import {
   PLAY_STYLE_MIN_GP,
@@ -15,6 +15,7 @@ import {
 import type { PooleanState } from "@/lib/types"
 import { useWidth } from "@/lib/useWidth"
 
+const STRENGTH_HEAD: Record<string, string> = { "Off Rating/G": "Offense", "Def Rating/G": "Defense", "Assists/G": "Assists", "Rebounds/G": "Boards", "Stocks/G": "Stl + blk" }
 const tickText = "fill-muted-foreground text-[10px]"
 const signed = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}`
 
@@ -116,42 +117,22 @@ export function ShotMakingAddedChart({ state }: { state: PooleanState }) {
 const STAND_OUT = 0.75
 
 export function PlayStyleClusters({ onOpen }: { onOpen: (id: string) => void }) {
-  const rows = computePlayerStrengths() as { player: { id: string; name: string }; gp: number; stats: { label: string; z: number }[] }[] | null
+  const rows = computePlayerStrengths() as { player: { id: string; name: string }; gp: number; stats: { label: string; z: number; value: number }[] }[] | null
   if (!rows) {
     return <EmptyState title="Not enough players yet" hint={`Appears once at least ${PLAY_STYLE_MIN_PLAYERS} players have ${PLAY_STYLE_MIN_GP}+ qualifying games.`} />
   }
+  const words = (z: number) => (z >= STAND_OUT ? "well above average" : z <= -STAND_OUT ? "well below average" : "near average")
   return (
     <div className="flex flex-col gap-2">
-      {rows.map((r) => {
-        const up = r.stats.filter((s) => s.z >= STAND_OUT).sort((a, b) => b.z - a.z)
-        const down = r.stats.filter((s) => s.z <= -STAND_OUT).sort((a, b) => a.z - b.z)
-        return (
-          <div key={r.player.id} className="flex flex-col gap-1 rounded-xl border bg-card p-3">
-            <button type="button" className="flex items-center gap-2 self-start text-sm font-semibold hover:underline" onClick={() => onOpen(r.player.id)}>
-              <PlayerAvatar id={r.player.id} name={r.player.name} size="sm" />
-              {r.player.name}
-              <span className="text-xs font-normal text-muted-foreground">{r.gp} games</span>
-            </button>
-            {up.length === 0 && down.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Near the league average in everything.</p>
-            ) : (
-              <div className="flex flex-wrap gap-1.5 text-xs">
-                {up.map((s) => (
-                  <span key={s.label} className="rounded-md bg-chart-4/20 px-2 py-0.5 font-medium">
-                    Strong: {s.label}
-                  </span>
-                ))}
-                {down.map((s) => (
-                  <span key={s.label} className="rounded-md bg-muted px-2 py-0.5 text-muted-foreground">
-                    Room to grow: {s.label}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        )
-      })}
-      <Hint className="text-xs" text={<>Compared with the league average per game. Only stats at least 0.75 standard deviations from average are listed, and with few games a player's list can change quickly.</>} />
+      <SquareGrid
+        heads={rows[0].stats.map((s) => ({ key: s.label, text: STRENGTH_HEAD[s.label] ?? s.label, title: s.label }))}
+        rows={rows.map((r) => ({
+          id: r.player.id, name: r.player.name,
+          cells: r.stats.map((s) => ({ key: s.label, text: s.value.toFixed(1).replace("-", "−"), tone: s.z / 1.75, label: `${r.player.name}, ${s.label}: ${s.value.toFixed(1)}, ${words(s.z)}` })),
+        }))}
+        onOpenPlayer={onOpen}
+      />
+      <Hint className="text-xs" text={<>A normal-length game's numbers. Blue is above the league average and orange below, darker the further from it. With few games a player's colors can change quickly.</>} />
     </div>
   )
 }

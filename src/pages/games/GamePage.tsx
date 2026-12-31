@@ -16,6 +16,7 @@ import { ClipboardPenLine, Play, Share2 } from "lucide-react"
 import { shareGameCard } from "@/lib/shareCard"
 import { GameVideoPanel } from "@/components/GameVideoPanel"
 import { ReviewsCard } from "./ReviewsCard"
+import { DeservedScore } from "@/components/DeservedScore"
 import { RunCheck } from "@/components/RunCheck"
 import { GameSummaryCard } from "@/components/GameSummaryCard"
 import { GameDrama } from "@/components/Drama"
@@ -524,6 +525,11 @@ export function GamePage({ state, update, game, onBack, onStatEntry, onOpenGame,
               <Panel title="Replay the game" hint="Every shot in order, where it was taken.">
                 <GameReplay state={state} game={game} />
               </Panel>
+              {!game.stoppedEarly && (
+                <Panel title="Deserved score" hint="The score against what each team's shots were worth.">
+                  <DeservedScore state={state} game={game} />
+                </Panel>
+              )}
               <Panel folded title="Was that run real?" hint="The longest run of baskets, against chance.">
                 <RunCheck state={state} game={game} />
               </Panel>

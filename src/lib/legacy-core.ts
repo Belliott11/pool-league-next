@@ -4847,7 +4847,7 @@ function computePlayerStrengths() {
   return z.map(r => ({
     player: r.player,
     gp: r.gp,
-    stats: PLAY_STYLE_FEATURES.map((f, i) => ({ label: f.label, z: r.z[i] }))
+    stats: PLAY_STYLE_FEATURES.map((f, i) => ({ label: f.label, z: r.z[i], value: r.values[i] }))
   }));
 }
 

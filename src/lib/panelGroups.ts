@@ -20,7 +20,10 @@ export const PLAYER_DROP = new Set(["Teammate Synergy (With/Without)"])
 export const LEADERBOARD_DROP = new Set(["Season Timeline", "Self-Inflicted vs. Forced Turnover Rate", "Defender-Quality-Adjusted Offense",
   // Replaced by charts 2026-12-30: Who takes on the most (DefenseLoad.tsx), Shot types (ShotGrid.tsx) and the bars in How the ball gets lost
   // (TurnoverKinds.tsx, for both turnover tables). Two-Way rank over the season went with them: two dates of flat lines, and Form says it better.
-  "Defensive Load", "Shot Type Efficiency", "Turnover Type Breakdown", "Turnover Type Mix", "Two-Way/G Rank Over the Season"])
+  "Defensive Load", "Shot Type Efficiency", "Turnover Type Breakdown", "Turnover Type Mix", "Two-Way/G Rank Over the Season",
+  // Replaced 2026-12-31: Shot distance and Shot distance against (DistanceGrid.tsx), What a shot is worth by distance (ShotCurve.tsx), and
+  // the comebacks, which are a view of Lead tracker.
+  "Shot Distance", "Defensive Shot Distance", "TS% by Shot Distance", "Comeback Tracker"])
 
 export const LEADERBOARD_GROUPS: GroupDef[] = [
   { id: "recaps", title: "Recaps", home: "media", members: [["Season Recap", "Season"], ["Party Recap", "Party night"], ["Upset Tracker", "Upsets"]] },
@@ -30,14 +33,14 @@ export const LEADERBOARD_GROUPS: GroupDef[] = [
   { id: "passing", title: "Passing", home: "passing", members: [["Assist Connections", "Assists"], ["League Passing Chemistry Grid", "Grid"], ["Passing Chemistry: Pair Detail", "Pair detail"]] },
   { id: "rebounding", title: "Rebounding", home: "rebounding", members: [["Opportunity-Adjusted Rebounding", "Per chance"], ["Rebound Battle Record", "Record"], ["Rebound Battle Head-to-Head", "Head to head"]] },
   { id: "grids", title: "Matchups and teammates", home: "matchups", members: [["Teammate Lift Matrix", "Teammate lift"], ["Teammate Context", "Context"], ["Head-to-Head Matchup Grid", "Scorer vs defender"]] },
-  { id: "shot-mix", title: "Shot mix", home: "shooting", members: [["Shot Distance", "Distance"], ["Shot Types: Open vs. Contested", "Open or guarded"], ["Wide-Open Shooting", "Wide open"], ["Deep Shot Check", "Deep shots"], ["Is the Move Working?", "The move"]] },
-  { id: "shooting-trends", title: "Shooting trends", home: "shooting", members: [["Shot-Making Added (xPTS)", "Shot-making"], ["TS% by Shot Distance", "TS by distance"], ["League Shot Heatmap", "Heatmap"], ["League TS% Over Time", "TS over time"], ["Shot-Making Added, Cumulative Over the Season", "Shot-making over time"], ["Shooting & Wins by Direction", "By direction"]] },
+  { id: "shot-mix", title: "Shot mix", home: "shooting", members: [["Shot Types: Open vs. Contested", "Open or guarded"], ["Wide-Open Shooting", "Wide open"], ["Deep Shot Check", "Deep shots"], ["Is the Move Working?", "The move"]] },
+  { id: "shooting-trends", title: "Shooting trends", home: "shooting", members: [["Shot-Making Added (xPTS)", "Shot-making"], ["League Shot Heatmap", "Heatmap"], ["League TS% Over Time", "TS over time"], ["Shot-Making Added, Cumulative Over the Season", "Shot-making over time"], ["Shooting & Wins by Direction", "By direction"]] },
   { id: "shape", title: "Player shape", home: "comparison", members: [["Two-Way Quadrant", "Offense vs defense"], ["Stat Strengths", "Strengths"], ["Volume vs. Efficiency", "Volume vs efficiency"], ["Consistency", "Consistency"]] },
   { id: "season", title: "Over the season", home: "comparison", members: [["Power Ranking vs. Performance", "Power vs play"], ["Closed Seasons in This App (League)", "Closed seasons"]] },
   { id: "turnovers", title: "Turnovers", home: "passing", members: [["TOV Recomputed", "TOV%"], ["Forced Turnover Credit", "Forced credit"], ["Self-Creation Full Accounting", "Self-creation"], ["Turnover Type vs. Shot Type", "Vs shot type"], ["Turnover Type Over Time", "Over time"], ["Out-of-Bounds Misses", "Out of bounds"]] },
-  { id: "close", title: "Close games", home: "winning", members: [["Close-Game Shooting", "Shooting"], ["Game-Winning Buckets", "Game winners"], ["Comeback Tracker", "Comebacks"]] },
+  { id: "close", title: "Close games", home: "winning", members: [["Close-Game Shooting", "Shooting"], ["Game-Winning Buckets", "Game winners"]] },
   { id: "second", title: "Second chances", home: "rebounding", members: [["Second-Chance Conversion", "Conversion"], ["Points off Takeaways", "Takeaways"]] },
-  { id: "defense", title: "Defense", home: "defense", members: [["Beat Rate", "Beat rate"], ["Matchup Record", "Matchups"], ["Shooter-Quality-Adjusted Defense", "Adjusted defense"], ["Contest Level & Defensive Engagement", "Contests"], ["Defensive Shot Distance", "Shots faced"], ["Close-Game Defense", "Close games"], ["Second-Chance Points Allowed", "Second chances allowed"]] },
+  { id: "defense", title: "Defense", home: "defense", members: [["Beat Rate", "Beat rate"], ["Matchup Record", "Matchups"], ["Shooter-Quality-Adjusted Defense", "Adjusted defense"], ["Contest Level & Defensive Engagement", "Contests"], ["Close-Game Defense", "Close games"], ["Second-Chance Points Allowed", "Second chances allowed"]] },
   { id: "dev", title: "Developer views", home: "style", editorOnly: true, members: [["Calibrated Thresholds", "Thresholds"], ["Win Shares Model (beta)", "Win shares model"]] },
 ]
 

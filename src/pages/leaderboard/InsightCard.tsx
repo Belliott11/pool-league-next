@@ -49,8 +49,13 @@ function Decided({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (
       <Hint>Every finished game from the winner's side: the margin split into the parts that made it. The parts always add back to the margin. Games won by {b.margin.toFixed(1)} points on average, over {b.games} games.</Hint>
       <FactorBars b={b} side="the winner's" />
       {b.games < EARLY && <Hint>Only {b.games} games so far, so one game can swing any of these.</Hint>}
-      <DecidedPlayers state={state} onOpenPlayer={onOpenPlayer} />
-      <BetterTeam state={state} onOpenPlayer={onOpenPlayer} />
+      <details className="group/more">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium underline underline-offset-2">Player by player, and did the better team win?</summary>
+        <div className="flex flex-col gap-3 pt-2">
+          <DecidedPlayers state={state} onOpenPlayer={onOpenPlayer} />
+          <BetterTeam state={state} onOpenPlayer={onOpenPlayer} />
+        </div>
+      </details>
     </div>
   )
 }
@@ -166,7 +171,7 @@ export function PassingInsightCard({ state, onOpenPlayer }: { state: PooleanStat
 
 export function DecidedCard({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (id: string) => void }) {
   return (
-    <Section id="lb-insight" title="What decided games" icon={Lightbulb} teaser="Every game's margin split into shot quality, shot making, turnovers, rebounds and the rest.">
+    <Section open id="lb-insight" title="What decided games" icon={Lightbulb} teaser="Every game's margin split into shot quality, shot making, turnovers, rebounds and the rest.">
       <Decided state={state} onOpenPlayer={onOpenPlayer} />
     </Section>
   )
