@@ -189,7 +189,7 @@ export function CompanyCard({ state, onOpenPlayer }: CardProps) {
   const [y0, y1] = span(m.rows.map((r) => r.foes))
   const x = (v: number) => L + ((v - x0) / (x1 - x0)) * (W - L - R)
   const y = (v: number) => T + ((y1 - v) / (y1 - y0)) * (H - T - B)
-  const spots = labelSpots(m.rows.map((r) => ({ x: x(r.mates), y: y(r.foes), r: 6, text: name(r.id) })), W, H - B, 12)
+  const spots = labelSpots(m.rows.map((r) => ({ x: x(r.mates), y: y(r.foes), r: 6, text: name(r.id) })), W - R, H - B, 12)
   const word = "fill-muted-foreground"
   return (
     <Frame title="Who they played with and against" hint={`The average Two-Way a game of a player's teammates across, and of the other team up. Top left had it hardest. The dashed lines are the middle player each way. A hollow dot has under ${THIN_GAMES} filmed games.`}>
