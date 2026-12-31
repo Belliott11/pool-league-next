@@ -80,14 +80,18 @@ export function useCloud() {
   const mergeTries = useRef(0)
 
   // `early`: the data already fetched without the library on the first load, used instead of fetching again.
-  const refresh = useCallback(async (early?: Remote | null) => {
+  // Edits this device has not sent yet were made on an older copy, so the version they started from is kept until they are sent or thrown
+  // away (`take`): marking the newer copy as seen would let the old one be saved over it with no warning (2026-12-29: 117 clip reviews lost).
+  const refresh = useCallback(async (early?: Remote | null, take = false) => {
     const c = clientRef.current
     if (!c) return null
     try {
       const r = early ?? (await fetchRemote(c))
-      version.current = r?.updatedAt ?? null
+      if (take || lsGet(UNSENT_KEY) !== "1") {
+        version.current = r?.updatedAt ?? null
+        lsSet(VERSION_KEY, version.current)
+      }
       base.current = r
-      lsSet(VERSION_KEY, version.current)
       setRemote(r)
       setError(null)
       if (r) {
@@ -159,7 +163,7 @@ export function useCloud() {
       // based on, so if the cloud changed meanwhile it shows as a conflict instead of overwriting.
       if (unsent) {
         setRecoverLocal(true)
-        if (!first || first.updatedAt !== cachedVersion) version.current = cachedVersion
+        version.current = cachedVersion
       } else if (!first && cachedVersion) version.current = cachedVersion
       if (dead) return
       setStatus("ready")
@@ -308,7 +312,7 @@ export function useCloud() {
     async (state: PooleanState) => {
       clearTimeout(timer.current)
       setSync("saving")
-      const latest = await refresh()
+      const latest = await refresh(undefined, true)
       const merged = keepCloudMarks(state, latest?.state)
       pending.current = merged
       await flush()
@@ -356,7 +360,11 @@ export function useCloud() {
     await refresh()
   }, [evaluateSession, refresh])
 
-  const refreshNow = useCallback(() => refresh(), [refresh]) // never handed an event or other argument by mistake
+  // An editor's page keeps its own copy, so a refresh there takes the newer copy in (adminPoll) instead of only marking it as seen.
+  const refreshNow = useCallback(async () => {
+    if (admin && base.current) await adminPoll()
+    else await refresh()
+  }, [admin, adminPoll, refresh]) // never handed an event or other argument by mistake
   // A visitor with a saved copy can be shown the site before the cloud has finished starting.
   const early = status === "loading" && !!saved.current && !!remote
   return { status, admin, email, remote, loaded, error, savedAsOf, early, sync, syncMessage, recoverLocal, external, setWatchLive, refresh: refreshNow, push, overwrite, acceptRemote, signIn, signOut }

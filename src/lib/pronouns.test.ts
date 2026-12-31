@@ -16,3 +16,15 @@ describe("pronouns", () => {
     expect(applyPronouns("A lot of them were tired ones, and they will say so.", "she")).toBe("A lot of them were tired ones, and she will say so.")
   })
 })
+
+describe("pronouns with more verbs", () => {
+  it.each([
+    ["Which shots they take early, late and as a trip drags", "Which shots he takes early, late and as a trip drags"],
+    ["Who they win with and against", "Who he wins with and against"],
+    ["Did they score, and will they keep going?", "Did he score, and will he keep going?"],
+    ["What do they make?", "What does he make?"],
+    ["when they're the one on you", "when he's the one on you"],
+    ["Where are they now? They aren't here.", "Where is he now? He isn't here."],
+    ["Every play they made or missed", "Every play he made or missed"],
+  ])("%s", (said, he) => expect(applyPronouns(said, "he")).toBe(he))
+})

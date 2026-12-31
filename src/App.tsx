@@ -38,7 +38,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { installDataViz } from "@/lib/dataViz"
-import { keepCloudMarks } from "@/lib/keepCloudMarks"
+import { keepCloudMarks, onlyInCloud } from "@/lib/keepCloudMarks"
 import { savedCaptainLink } from "@/lib/draftRoom"
 import { mergeTeamSets } from "@/lib/draftMerge"
 import { adoptScorekeeperScores, findLiveGame } from "@/lib/live"
@@ -473,10 +473,9 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       {view.tab === "games" && view.sub === "" && who !== null && <HomeScreenTip />}
       {mode === "admin" && cloud && cloud.sync === "conflict" && (
         <div role="alert" className="flex flex-wrap items-center gap-2 rounded-xl border border-neg bg-card p-3 text-sm">
-          <span className="min-w-0 flex-1">The cloud has newer changes, maybe from another device. Your latest edit is not saved yet.</span>
+          <span className="min-w-0 flex-1">The cloud has newer changes, maybe from another device{onlyInCloud(real, cloud.remote?.state) && <>, including <b>{onlyInCloud(real, cloud.remote?.state)}</b> this device does not have</>}. Your latest edit here is not saved yet.</span>
           <Button
             size="sm"
-            variant="outline"
             onClick={async () => {
               const r = await cloud.acceptRemote()
               if (r) {
@@ -489,7 +488,10 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
           </Button>
           <Button
             size="sm"
+            variant="outline"
             onClick={async () => {
+              const lost = onlyInCloud(real, cloud.remote?.state)
+              if (!confirm(`Save this device's older copy over the shared one for everyone?${lost ? ` The shared copy has ${lost} this device does not (clip reviews are kept).` : ""}`)) return
               const saved = await cloud.overwrite(real)
               if (saved !== real) {
                 saveState(saved)

@@ -26,3 +26,19 @@ export function keepCloudMarks(local: PooleanState, cloud: PooleanState | null |
   })
   return changed ? { ...local, games } : local
 }
+
+// What the shared copy has that this device's copy does not, for the choice between them: "117 clip reviews, 2 players".
+export function onlyInCloud(local: PooleanState, cloud: PooleanState | null | undefined): string {
+  if (!cloud) return ""
+  const missing = (get: (s: PooleanState) => string[]) => {
+    const mine = new Set(get(local))
+    return get(cloud).filter((k) => !mine.has(k)).length
+  }
+  const parts: [number, string, string][] = [
+    [missing((s) => s.games.map((g) => g.id)), "game", "games"],
+    [missing((s) => (s.players ?? []).map((p) => p.id)), "player", "players"],
+    [missing((s) => s.games.flatMap((g) => (g.clipReviews ?? []).map((r) => `${g.id}|${r.key}`))), "clip review", "clip reviews"],
+    [missing((s) => (s.ruleNotes ?? []).map((n) => n.id)), "league rule", "league rules"],
+  ]
+  return parts.filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join(", ")
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { keepCloudMarks } from "./keepCloudMarks"
+import { keepCloudMarks, onlyInCloud } from "./keepCloudMarks"
 import type { PooleanState } from "./types"
 
 const state = (games: unknown[]) => ({ games }) as unknown as PooleanState
@@ -23,5 +23,15 @@ describe("keepCloudMarks", () => {
     const local = state([{ id: "g1", clipReviews: [{ key: "a", verdict: "keep" }] }])
     expect(keepCloudMarks(local, local)).toBe(local)
     expect(keepCloudMarks(local, null)).toBe(local)
+  })
+})
+
+describe("onlyInCloud", () => {
+  it("counts what the shared copy has and this device lacks", () => {
+    const local = state([{ id: "g1", clipReviews: [{ key: "a" }] }])
+    const cloud = { ...state([{ id: "g1", clipReviews: [{ key: "a" }, { key: "b" }, { key: "c" }] }]), players: [{ id: "new", name: "New" }] } as unknown as PooleanState
+    expect(onlyInCloud(local, cloud)).toBe("1 player, 2 clip reviews")
+    expect(onlyInCloud(cloud, cloud)).toBe("")
+    expect(onlyInCloud(local, null)).toBe("")
   })
 })

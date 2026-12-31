@@ -549,6 +549,12 @@ Carried over from Poolean's (asked "do all"). `src/lib/feel.ts`, all still with 
 takes them too, so an older copy on another phone cannot wipe them (11 reviews were lost that way on 2026-11-26). A review deleted on
 one device can come back if another device saves over it; that trade was chosen on purpose.
 
+An old copy could still wipe newer data (2026-12-29: 117 of 171 clip reviews, Josh and Joe, a rule note and a video start went; found 2026-12-31). A phone
+with unsent edits keeps the version they started from, but opening the page marked the newest version as seen, so the second opening saved the old
+copy with no question. Now `refresh` in useCloud.ts leaves that version alone while edits are unsent (`take` for Overwrite only), an editor's refresh takes the
+newer copy in, and the question says what the shared copy has that this phone lacks (`onlyInCloud`). `scripts/old-copy-rehearsal.mjs` (after a build, with
+a league data file) opens such a phone three times and fails if anything is saved unasked: run it after touching useCloud.ts.
+
 ## Security
 
 - Content Security Policy (`CSP` and the `security-meta` plugin in `vite.config.ts`): a meta tag in built pages only (GitHub Pages
