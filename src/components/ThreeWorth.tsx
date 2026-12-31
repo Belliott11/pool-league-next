@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react"
+import { Dumbbell } from "@/components/Dumbbell"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { breakEvenThree, leagueShooter, playerShooter, possessionOdds, PRIOR_SHOTS, shotKinds, situations, tripRates, type Shooter } from "@/lib/shotChoice"
 import { liveTargetOf } from "@/lib/live"
 import { playerName } from "@/lib/players"
-import { cn } from "@/lib/utils"
 import type { PooleanState } from "@/lib/types"
 
 // "Is a 3 worth it?": how often a 3 has to go in to beat a 2, at the scores that come up, for the league and for each player. Counts
@@ -20,11 +19,6 @@ function verdict(p3: number, need: number | null): { text: string; tone: "three"
   return p3 > need ? { text: "The 3", tone: "three" } : { text: "The 2", tone: "two" }
 }
 
-function Verdict({ p3, need }: { p3: number; need: number | null }) {
-  const v = verdict(p3, need)
-  return <span className={cn("font-semibold", v.tone === "three" && "text-pos", v.tone === "even" && "italic")}>{v.text}</span>
-}
-
 // The target most of the filmed games were played to, for the default.
 function usualTarget(state: PooleanState): number {
   const counts = new Map<number, number>()
@@ -34,6 +28,7 @@ function usualTarget(state: PooleanState): number {
 
 export function ThreeWorth({ state, pid, onOpenPlayer }: { state: PooleanState; pid?: string; onOpenPlayer?: (id: string) => void }) {
   const [target, setTarget] = useState(() => usualTarget(state))
+  const [spot, setSpot] = useState(1)
   const data = useMemo(() => {
     const league = leagueShooter(state)
     const kinds = shotKinds(state)
@@ -50,7 +45,6 @@ export function ThreeWorth({ state, pid, onOpenPlayer }: { state: PooleanState; 
   const { league, kinds, W, spots } = data
   if (kinds.three.att < 10 || kinds.two.att < 10) return null
   const mid = spots[1]
-  const late = spots[2]
   // How much the out-of-bounds difference moves the bar: the same with a missed 3 coming back as often as a missed 2.
   const flat = breakEvenThree(W, mid.a, mid.b, { ...league, keep3: league.keep2 })
   const real = breakEvenThree(W, mid.a, mid.b, league)
@@ -83,87 +77,24 @@ export function ThreeWorth({ state, pid, onOpenPlayer }: { state: PooleanState; 
             {mine.three.misses >= 5 ? `, and ${pct(mine.three.oob / mine.three.misses)} of the missed 3s went out of bounds` : ""}.
           </p>
         )}
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Your ball at</TableHead>
-              <TableHead className="text-right">3 must hit</TableHead>
-              <TableHead className="text-right">{pid ? "Hits" : "League"}</TableHead>
-              <TableHead>Better</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {spots.map((x) => {
-              const need = breakEvenThree(W, x.a, x.b, shooter)
-              return (
-                <TableRow key={x.label}>
-                  <TableCell>
-                    {x.label}
-                    <span className="block text-xs text-muted-foreground">
-                      {x.a}-{x.b}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{need === null ? "never" : pct(need)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{pct(shooter.p3)}</TableCell>
-                  <TableCell>
-                    <Verdict p3={shooter.p3} need={need} />
-                  </TableCell>
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
+        <Dumbbell wide from="A 3 has to go in" to={pid ? "Goes in" : "League's 3s go in"} kind="pct" unit="" last="Better" rows={spots.map((x) => {
+          const need = breakEvenThree(W, x.a, x.b, shooter)
+          return { id: null, name: `${x.label}\n${x.a}-${x.b}`, from: need, to: shooter.p3, right: verdict(shooter.p3, need).text, under: need === null ? "never enough" : `needs ${pct(need)}`, label: `${x.label}, ${x.a} to ${x.b}: a 3 has to go in ${need === null ? "more than it ever could" : pct(need)}, it goes in ${pct(shooter.p3)}. ${verdict(shooter.p3, need).text}.` }
+        })} />
         {!pid && data.players.length > 0 && (
           <div>
             <div className="mb-1 font-semibold">Player by player</div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Player</TableHead>
-                  <TableHead className="text-right">2s</TableHead>
-                  <TableHead className="text-right">3s</TableHead>
-                  <TableHead className="text-right">{mid.label}</TableHead>
-                  <TableHead className="text-right">Down 3, late</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.players.map(({ id, s }) => {
-                  const nMid = breakEvenThree(W, mid.a, mid.b, s)
-                  const nLate = breakEvenThree(W, late.a, late.b, s)
-                  const cell = (need: number | null) => (
-                    <span className={cn(need !== null && s.p3 > need && "font-semibold text-pos")}>{need === null ? "never" : pct(need)}</span>
-                  )
-                  return (
-                    <TableRow key={id}>
-                      <TableCell>
-                        {onOpenPlayer ? (
-                          <button className="underline-offset-2 hover:underline" onClick={() => onOpenPlayer(id)}>
-                            {playerName(state, id)}
-                          </button>
-                        ) : (
-                          playerName(state, id)
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {pct(s.p2)}
-                        <span className="block text-xs text-muted-foreground">
-                          {s.two.made}/{s.two.att}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {pct(s.p3)}
-                        <span className="block text-xs text-muted-foreground">
-                          {s.three.made}/{s.three.att}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">{cell(nMid)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{cell(nLate)}</TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-            <Hint className="mt-1 text-xs" text={<>The last two columns are how often each player's 3 has to go in. A green number is one that player's 3s clear. A better 2 shooter needs a better 3 to make the 3 worth it.</>} />
+            <div className="mb-2 flex flex-wrap gap-2">
+              {spots.map((x, i) => (
+                <Button key={x.label} size="sm" variant={i === spot ? "default" : "outline"} aria-pressed={i === spot} onClick={() => setSpot(i)}>{x.label}</Button>
+              ))}
+            </div>
+            <Dumbbell from="Has to go in" to="Their 3s go in" kind="pct" unit="" last="Better" onOpenPlayer={onOpenPlayer} rows={data.players.map(({ id, s }) => {
+              const need = breakEvenThree(W, spots[spot].a, spots[spot].b, s)
+              const v = verdict(s.p3, need).text
+              return { id, name: playerName(state, id), from: need, to: s.p3, right: v, under: need === null ? "never enough" : `needs ${pct(need)}`, note: `2s ${pct(s.p2)} (${s.two.made} of ${s.two.att}), 3s ${pct(s.p3)} (${s.three.made} of ${s.three.att})`, label: `${playerName(state, id)}: 3s go in ${pct(s.p3)}, ${need === null ? "never enough" : `they need ${pct(need)}`}. ${v}.` }
+            })} />
+            <Hint className="mt-1 text-xs" text={<>The blue dot past the grey one means take the 3. A better 2 shooter needs a better 3 to make the 3 worth it.</>} />
           </div>
         )}
         <ul className="flex list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">

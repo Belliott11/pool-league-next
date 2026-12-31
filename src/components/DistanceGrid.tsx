@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { PlaysToWatch } from "@/components/FilmRoom"
 import { Hint } from "@/components/Hint"
 import { SquareGrid } from "@/components/SquareGrid"
@@ -46,12 +47,12 @@ export function DistanceGridCard({ state, against = false, onOpenPlayer }: { sta
             id: r.id, name: name(r.id),
             cells: g.zones.map((z) => {
               const c = r.cells[z]
-              return c ? { key: z, text: c.pps.toFixed(1), tone: ((against ? -1 : 1) * c.lean) / FULL, size: c.share / most, plain: r.id === null, label: `${name(r.id)}, ${ZONE_LABEL[z].toLowerCase()}: ${c.pps.toFixed(1)} points a shot${against ? " allowed" : ""}, ${count(c.made)} of ${count(c.shots)}, ${pct(c.share)} of ${r.id ? "their" : "all"} shots` } : null
+              return c ? { key: z, text: c.pps.toFixed(1), tone: ((against ? -1 : 1) * c.lean) / FULL, size: c.share / most, plain: r.id === null, label: `${name(r.id)}, ${ZONE_LABEL[z].toLowerCase()}: ${c.pps.toFixed(1)} points a shot${against ? " allowed" : ""}, ${count(c.made)} of ${count(c.shots)}, ${pct(c.share)} of ${r.id ? forPlayer(r.id, "their") : "all"} shots` } : null
             }),
           }))}
           on={at} onPick={(id, key) => setAt({ id, key })} onOpenPlayer={onOpenPlayer}
         />
-        {pick && <p><b>{name(at.id)}</b>, {ZONE_LABEL[zone].toLowerCase()}: {count(pick.made)} of {count(pick.shots)}{against ? " went in" : ""}, {pick.pps.toFixed(2)} points a shot{at.id && g.league.cells[zone] ? ` (league ${g.league.cells[zone]!.pps.toFixed(2)})` : ""}, {pct(pick.share)} of {at.id ? "the shots they " + (against ? "guard" : "take") : "all shots"}.</p>}
+        {pick && <p><b>{name(at.id)}</b>, {ZONE_LABEL[zone].toLowerCase()}: {count(pick.made)} of {count(pick.shots)}{against ? " went in" : ""}, {pick.pps.toFixed(2)} points a shot{at.id && g.league.cells[zone] ? ` (league ${g.league.cells[zone]!.pps.toFixed(2)})` : ""}, {pct(pick.share)} of {at.id ? forPlayer(at.id, "the shots they " + (against ? "guard" : "take")) : "all shots"}.</p>}
         {plays.length > 0 && <PlaysToWatch key={`${at.id}${at.key}`} state={state} plays={plays} label={`Watch them (${plays.length})`} />}
       </CardContent>
     </Card>

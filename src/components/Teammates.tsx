@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Hint } from "@/components/Hint"
@@ -24,7 +25,7 @@ export function PlayerTeammates({ state, pid }: { state: PooleanState; pid: stri
       <CardContent className="flex flex-col gap-3 text-sm">
         <p>
           {best
-            ? `Best partner so far: ${playerName(state, best.id)}. ${name} adds ${signed(best.withPA)} points a game with them on the team against ${signed(best.withoutPA)} without (${best.together} filmed games together), ${signed(best.lift!)} once leaned toward no difference.`
+            ? `Best partner so far: ${playerName(state, best.id)}. ${name} adds ${signed(best.withPA)} points a game with ${forPlayer(best.id, "them")} on the team against ${signed(best.withoutPA)} without (${best.together} filmed games together), ${signed(best.lift!)} once leaned toward no difference.`
             : `No teammate stands out yet: the filmed games together are too few to tell a partner apart from a good night.`}
         </p>
         <div className="table-scroll overflow-x-auto">

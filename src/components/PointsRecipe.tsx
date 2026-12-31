@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { playerName } from "@/lib/players"
@@ -33,7 +34,7 @@ export function PointsRecipeCard({ state, highlight, onOpenPlayer }: { state: Po
       <CardContent className="flex flex-col gap-2 text-sm">
         {me && (
           <p>
-            {playerName(state, me.id)} scores {me.perGame.toFixed(1)} a game, {pct(own(me.share))} of it on their own (league {pct(own(r.league))}) and{" "}
+            {playerName(state, me.id)} scores {me.perGame.toFixed(1)} a game, {pct(own(me.share))} of it {forPlayer(me.id, "on their own")} (league {pct(own(r.league))}) and{" "}
             {pct(me.share.three + me.share.threeAst)} from 3s (league {pct(r.league.three + r.league.threeAst)}).
           </p>
         )}

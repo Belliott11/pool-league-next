@@ -1811,3 +1811,14 @@ Asked "All" of a chart plan. `src/lib/charts7.test.ts` checks them; the libs are
 - Less clutter (asked 2026-12-31, "Do all" of six): Where a trip goes has its labels inside boxes with bands only between them; the matchup grids and Passing chemistry
   fit a phone and leave empty pairs blank; circles on the court maps have no ring and thin ones take italics; the Partner grid has no dashed boxes; players
   short on one side of a Dumbbell fold into "Too few shots" (`src/lib/fewShots.ts`). In Poolean, table bars have no edge line and plain counts are grey (`barKind`).
+
+## He and she from the league data, and tables redrawn (2026-12-31)
+
+- Asked "Use he/she as marked in intel": all 22 players are marked (Josh and Joe he, set 2026-12-31). A line about one player goes through
+  `forPlayer(id, text)` (pronouns.ts) wherever the text says they, their or them; a line about anyone in general keeps they.
+- Asked "Also improve more graphs/stats and stuff": Who's improving, Is a 3 worth it? (by score, and player by player at the score picked) and Which end is
+  better? (`Direction.tsx`, in place of the classic lists) are two dots a row. `Dumbbell` takes a `kind` (points, pct, signed; `dumbbellScale.ts`), and `right`
+  and `under` for words in place of the change. Second chances (`secondChances.ts`, `SecondChances.tsx`) is a bar a player, a rebound with no video time
+  shown apart instead of as a miss. `charts8.test.ts` checks them; both libs are in the shared copy.
+- Shooter-Quality-Adjusted Defense takes a make rate from a true shooting rate, so nearly everyone reads as above expected, and Who stops whom
+  already answers it with one fit. Pitched for removal, waiting for Ben.

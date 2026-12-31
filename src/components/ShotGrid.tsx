@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { PlaysToWatch } from "@/components/FilmRoom"
 import { Hint } from "@/components/Hint"
 import { SquareGrid } from "@/components/SquareGrid"
@@ -41,14 +42,14 @@ export function ShotGridCard({ state, onOpenPlayer }: { state: PooleanState; onO
             id: r.id, name: name(r.id),
             cells: g.kinds.map((k) => {
               const c = r.cells[k]
-              return c ? { key: k, text: c.pps.toFixed(1), tone: c.lean / FULL, size: c.share / most, label: `${name(r.id)}, ${KIND_LABEL[k].toLowerCase()}: ${c.pps.toFixed(1)} points a shot, ${c.made} of ${c.shots}, ${pct(c.share)} of their shots` } : null
+              return c ? { key: k, text: c.pps.toFixed(1), tone: c.lean / FULL, size: c.share / most, label: `${name(r.id)}, ${KIND_LABEL[k].toLowerCase()}: ${c.pps.toFixed(1)} points a shot, ${c.made} of ${c.shots}, ${pct(c.share)} of ${r.id ? forPlayer(r.id, "their") : "all"} shots` } : null
             }),
           }))}
           on={{ id: at.id, key: at.kind }} onPick={(id, kind) => setAt({ id, kind: kind as Kind })} onOpenPlayer={onOpenPlayer}
         />
         {pick && (
           <p>
-            <b>{name(at.id)}</b>, {KIND_LABEL[at.kind].toLowerCase()}: {pick.made} of {pick.shots}, {pick.pps.toFixed(2)} points a shot, {pct(pick.share)} of {at.id ? "their" : "all"} shots.
+            <b>{name(at.id)}</b>, {KIND_LABEL[at.kind].toLowerCase()}: {pick.made} of {pick.shots}, {pick.pps.toFixed(2)} points a shot, {pct(pick.share)} of {at.id ? forPlayer(at.id, "their") : "all"} shots.
           </p>
         )}
         {at.id && plays.length > 0 && <PlaysToWatch key={`${at.id}${at.kind}`} state={state} plays={plays} label={`Watch them (${plays.length})`} />}

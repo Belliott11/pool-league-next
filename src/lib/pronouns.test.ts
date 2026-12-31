@@ -25,6 +25,7 @@ describe("pronouns with more verbs", () => {
     ["What do they make?", "What does he make?"],
     ["when they're the one on you", "when he's the one on you"],
     ["Where are they now? They aren't here.", "Where is he now? He isn't here."],
+    ["A faint zone is one they rarely shoot from", "A faint zone is one he rarely shoots from"],
     ["Every play they made or missed", "Every play he made or missed"],
   ])("%s", (said, he) => expect(applyPronouns(said, "he")).toBe(he))
 })

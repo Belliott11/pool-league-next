@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { SITE } from "@/lib/site"
+import { forPlayer } from "@/lib/pronouns"
 import { nbaComps } from "@/lib/nbaComps"
 import { metricsFor } from "@/lib/scouting"
 import { startNewSeason, suggestSeasonName } from "@/lib/newSeason"
@@ -7202,7 +7203,7 @@ function computePlayerTips(playerId) {
     });
     const favorite = zoneStats.reduce((a, b) => b.attempts > a.attempts ? b : a);
     if (favorite.share >= 35) {
-      candidates.push({ diff: favorite.share / 10, icon: icon("pin"), text: `Shot profile: ${formatPct(favorite.share)} of their field goal attempts come from ${favorite.zone.label} (${favorite.attempts} attempts). That's their go-to spot, worth knowing whether you're setting up to feed them there or trying to take it away.` });
+      candidates.push({ diff: favorite.share / 10, icon: icon("pin"), text: `Shot profile: ${formatPct(favorite.share)} of ${forPlayer(playerId, "their")} field goal attempts come from ${favorite.zone.label} (${favorite.attempts} attempts). That's their go-to spot, worth knowing whether you're setting up to feed them there or trying to take it away.` });
     }
     const meaningfulZones = zoneStats.filter(z => z.attempts >= 5 && z.leagueZoneFg !== null);
     if (meaningfulZones.length > 0) {
@@ -9504,7 +9505,7 @@ function renderNotableMatchups(playerId) {
       <span class="player-tip-icon">${iconHtml}</span>
       <span><button type="button" class="icon-btn notable-matchup-player-btn" data-player-id="${escapeHtml(r.scorer.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.scorer.name)}</button> ${verb} ${formatPct(r.fgPct)} against
       <button type="button" class="icon-btn notable-matchup-player-btn" data-player-id="${escapeHtml(r.defender.id)}" style="padding:0;font-weight:700;color:var(--accent)">${escapeHtml(r.defender.name)}</button>
-      (${r.fgm}/${r.fga}), ${Math.abs(r.deviation).toFixed(0)} points ${compare} their own ${formatPct(r.ownFgPct)} overall.${watchLinks}</span>
+      (${r.fgm}/${r.fga}), ${Math.abs(r.deviation).toFixed(0)} points ${compare} ${forPlayer(r.scorer.id, "their")} own ${formatPct(r.ownFgPct)} overall.${watchLinks}</span>
     </li>`;
   }).join("")}</ul>`;
   wrap.querySelectorAll(".notable-matchup-player-btn").forEach(btn => {

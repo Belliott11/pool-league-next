@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -36,7 +37,7 @@ export function BounceBackCard({ state, highlight, onOpenPlayer }: { state: Pool
           <p>
             After a miss or turnover, {playerName(state, me.id)} scores {me.afterPps.toFixed(2)} a shot on the next one against {me.pps.toFixed(2)} usually
             ({signed(me.bounce, 2)}), and the next play is another miss or turnover {pct(me.stackRate)} of the time against {pct(me.mistakeRate)} of all
-            their plays.
+            {forPlayer(me.id, "their")} plays.
           </p>
         )}
         <Table>

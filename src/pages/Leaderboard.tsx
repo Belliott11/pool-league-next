@@ -40,6 +40,8 @@ import { TripPaceCard } from "@/components/TripPace"
 import { ShotMixCard } from "@/components/ShotMix"
 import { DistanceGridCard } from "@/components/DistanceGrid"
 import { ShotCurveCard } from "@/components/ShotCurve"
+import { DirectionCard } from "@/components/Direction"
+import { SecondChancesCard } from "@/components/SecondChances"
 import { ShotGridCard } from "@/components/ShotGrid"
 import { DefenseLoadCard } from "@/components/DefenseLoad"
 import { DefenseMapCard } from "@/components/DefenseMap"
@@ -108,6 +110,8 @@ const JUMP_ITEMS: JumpItem[] = [
   { title: "Shot distance", group: "Shooting", sectionId: "lb-section-shooting", hint: "Points a shot from close, longer 2s, the line and deep, for every player" },
   { title: "What a shot is worth by distance", group: "Shooting", sectionId: "lb-section-shooting", hint: "The league's points a shot from the rim out to deep" },
   { title: "Shot distance against", group: "Defense", sectionId: "lb-section-defense", hint: "Points allowed a shot by distance, for every defender" },
+  { title: "Shooting & Wins by Direction", group: "Shooting", sectionId: "lb-section-shooting", hint: "Shooting and winning toward each end of the pool" },
+  { title: "Second-Chance Conversion", group: "Rebounding", sectionId: "lb-section-rebounding", hint: "Offensive rebounds, and how many became a basket" },
   { title: "Lead tracker", group: "Winning", sectionId: "lb-section-winning", hint: "Who led every filmed game, and the biggest comebacks" },
   { title: "How the ball gets lost", group: "Passing", sectionId: "lb-section-passing", hint: "Turnovers by type, for every player" },
   ...[...(TABLE_PANELS as { title: string; section: string }[]), ...(MOUNT_PANELS as { title: string; section: string }[])]
@@ -182,6 +186,8 @@ export function LeaderboardPage({
         {k === "shooting" && <ShotGridCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <DistanceGridCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotCurveCard state={season} />}
+        {k === "shooting" && <DirectionCard version={version} />}
+        {k === "rebounding" && <SecondChancesCard state={season} version={version} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotVolumeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <GuardedShootingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotQualityCard state={season} onOpenPlayer={onOpenPlayer} />}

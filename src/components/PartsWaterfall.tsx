@@ -1,4 +1,5 @@
 import type { Parts } from "@/lib/epa"
+import { forPlayer } from "@/lib/pronouns"
 import { bestAndWorst, waterfall } from "@/lib/waterfall"
 import { cn } from "@/lib/utils"
 
@@ -6,7 +7,7 @@ import { cn } from "@/lib/utils"
 
 const signed = (n: number) => `${n >= 0.05 ? "+" : n <= -0.05 ? "−" : ""}${Math.abs(n).toFixed(1)}`
 
-export function PartsWaterfall({ parts, name }: { parts: Parts; name: string }) {
+export function PartsWaterfall({ parts, name, id }: { parts: Parts; name: string; id?: string }) {
   const steps = waterfall(parts)
   const { best, worst } = bestAndWorst(steps)
   const lo = Math.min(0, ...steps.map((s) => Math.min(s.from, s.to)))
@@ -16,7 +17,7 @@ export function PartsWaterfall({ parts, name }: { parts: Parts; name: string }) 
   return (
     <div className="flex flex-col gap-2">
       {(best || worst) && (
-        <p>{best && <><b>{best.label}</b> {best.key === "passes" || best.key === "shots" || best.key === "boards" || best.key === "turnovers" ? "help" : "helps"} {name} most</>}{best && worst && ", and "}{worst && <><b>{best ? worst.label.toLowerCase() : worst.label}</b> {worst.key === "defense" ? "costs" : "cost"} {best ? "them" : name} most</>}.</p>
+        <p>{best && <><b>{best.label}</b> {best.key === "passes" || best.key === "shots" || best.key === "boards" || best.key === "turnovers" ? "help" : "helps"} {name} most</>}{best && worst && ", and "}{worst && <><b>{best ? worst.label.toLowerCase() : worst.label}</b> {worst.key === "defense" ? "costs" : "cost"} {best ? forPlayer(id ?? null, "them") : name} most</>}.</p>
       )}
       <ul className="flex flex-col">
         {steps.map((s, i) => (

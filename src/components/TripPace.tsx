@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dumbbell } from "@/components/Dumbbell"
@@ -35,7 +36,7 @@ export function TripPaceCard({ state, onOpenPlayer, highlight }: { state: Poolea
           <p>
             <span className="font-semibold">{me.name}</span> scores {pps(me.buckets.quick)} a shot on quick trips ({me.buckets.quick.shots}) and{" "}
             <span className={cn("font-semibold", tone(me.buckets.long.pps, L.long.pps))}>{pps(me.buckets.long)}</span> on long ones ({me.buckets.long.shots}),
-            and {Math.round(me.longShare * 100)}% of their shots come late. After their misses and turnovers the other team scored{" "}
+            and {Math.round(me.longShare * 100)}% of {forPlayer(me.id, "their shots come late. After their misses and turnovers")} the other team scored{" "}
             {me.backPer.toFixed(2)} quick points a time.
           </p>
         )}

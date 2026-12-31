@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Hint } from "@/components/Hint"
@@ -107,7 +108,7 @@ export function PlayerFormCard({ state, pid }: { state: PooleanState; pid: strin
       <CardContent className="flex flex-col gap-3">
         <p className="text-sm">
           <span className="font-display text-2xl font-bold tabular-nums">{signed(r.mean)}</span> points added a game right now, likely between{" "}
-          {signed(r.low)} and {signed(r.high)}. Their plain average is {signed(average(r))} over {r.games} {r.games === 1 ? "game" : "games"}; the rating leans that toward the
+          {signed(r.low)} and {signed(r.high)}. {forPlayer(pid, "Their")} plain average is {signed(average(r))} over {r.games} {r.games === 1 ? "game" : "games"}; the rating leans that toward the
           league average until more games say otherwise.
         </p>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name}'s form rating after each game`} className="h-36 w-full">

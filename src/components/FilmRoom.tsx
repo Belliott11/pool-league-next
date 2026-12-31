@@ -1,4 +1,5 @@
 import { THREE_LINE } from "@/lib/court"
+import { forPlayer } from "@/lib/pronouns"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useHeaderHeight } from "@/components/PageTabs"
 import { ChevronLeft, ChevronRight, Clapperboard, ListVideo, MessageSquare, Play, Repeat, Share2, Trash2, X } from "lucide-react"
@@ -413,7 +414,7 @@ export function PlayerFilm({ state, pid }: { state: PooleanState; pid: string })
           <Plays state={state} plays={film.worked} title="What worked" empty="No standout plays with video yet." dated viewer={viewer} notes={notes} />
           <Plays state={state} plays={film.didnt} title="What to fix" empty="No costly plays with video yet." dated viewer={viewer} notes={notes} />
           <Plays state={state} plays={film.stops} title="Stops on defense" empty="No stops with video yet." dated viewer={viewer} notes={notes} />
-          <Plays state={state} plays={film.scoredOn} title="Scored on" empty="Nobody scored on them on video." dated viewer={viewer} notes={notes} />
+          <Plays state={state} plays={film.scoredOn} title="Scored on" empty={forPlayer(pid, "Nobody scored on them on video.")} dated viewer={viewer} notes={notes} />
         </div>
         {beaten.length > 0 && (
           <div className="flex flex-col gap-2 border-t pt-3">

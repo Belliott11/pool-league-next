@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dumbbell } from "@/components/Dumbbell"
@@ -37,9 +38,9 @@ export function GuardedShootingCard({ state, onOpenPlayer, highlight }: { state:
             <span className={cn("font-semibold", me.change >= g.league.guarded.pps - g.league.open.pps ? "text-pos" : "text-neg")}>{signed(me.change, 2)}</span>
             . The league's change is {signed(g.league.guarded.pps - g.league.open.pps, 2)}.
             {me.adjusted !== null && me.faced !== null && <>
-              {" "}With who guarded them taken out, they score{" "}
+              {" "}{forPlayer(me.id, "With who guarded them taken out, they score")}{" "}
               <span className={cn("font-semibold", me.adjusted >= 0 ? "text-pos" : "text-neg")}>{signed(me.adjusted, 2)}</span> a shot against
-              the league, and the defenders they drew keep off {signed(me.faced, 2)} a shot ({me.faced >= 0 ? "tougher" : "easier"} than average).
+              the league, and {forPlayer(me.id, "the defenders they drew")} keep off {signed(me.faced, 2)} a shot ({me.faced >= 0 ? "tougher" : "easier"} than average).
             </>}
           </p>
         )}

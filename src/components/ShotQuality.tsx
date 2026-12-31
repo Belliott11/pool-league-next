@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -43,7 +44,7 @@ export function ShotQualityCard({ state, onOpenPlayer, highlight }: { state: Poo
         {view === "nights" ? <NightsView rows={trend} highlight={highlight} onOpenPlayer={onOpenPlayer} /> : <>
         {me && (
           <p>
-            <span className="font-semibold">{me.name}</span>'s shots are worth {me.xpps.toFixed(2)} a shot to an average shooter, and they score{" "}
+            <span className="font-semibold">{me.name}</span>'s shots are worth {me.xpps.toFixed(2)} a shot to an average shooter, and {forPlayer(me.id, "they score")}{" "}
             {me.pps.toFixed(2)}: <span className={cn("font-semibold", tone(me.choice))}>{signed(me.choice)}</span> a game from shot choice,{" "}
             <span className={cn("font-semibold", tone(me.making))}>{signed(me.making)}</span> from making them.
           </p>
@@ -95,7 +96,7 @@ function NightsView({ rows, highlight, onOpenPlayer }: { rows: ReturnType<typeof
       {rows.length === 0 && <p className="text-muted-foreground">Needs two filmed nights with {MIN_HALF}+ shots each for someone. It fills in as nights are added.</p>}
       {me && me.early && me.late && (
         <p>
-          <span className="font-semibold">{me.name}</span>'s shots were worth {me.early.xpps.toFixed(2)} a shot in their earlier nights and{" "}
+          <span className="font-semibold">{me.name}</span>'s shots were worth {me.early.xpps.toFixed(2)} a shot in {forPlayer(me.id, "their")} earlier nights and{" "}
           {me.late.xpps.toFixed(2)} lately: <span className={cn("font-semibold", tone(me.late.xpps - me.early.xpps))}>{signed(me.late.xpps - me.early.xpps, 2)}</span>.
         </p>
       )}

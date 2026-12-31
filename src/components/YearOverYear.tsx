@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Hint } from "@/components/Hint"
@@ -26,7 +27,7 @@ export function PlayerYearOverYear({ state, pid }: { state: PooleanState; pid: s
         <p>
           {y.filmed
             ? up === down
-              ? `${name} is about where they were at this point last season.`
+              ? `${name} is about where ${forPlayer(pid, "they were")} at this point last season.`
               : `${name} is ${up > down ? "ahead of" : "behind"} last season's pace on ${Math.max(up, down)} of ${y.rows.length}.`
             : "No filmed games to compare yet."}{" "}
           Record over the first {y.played} {y.played === 1 ? "game" : "games"}: {rec(y.record.now)} now, {rec(y.record.then)} then.

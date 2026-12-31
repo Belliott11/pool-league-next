@@ -23,7 +23,9 @@ export const LEADERBOARD_DROP = new Set(["Season Timeline", "Self-Inflicted vs. 
   "Defensive Load", "Shot Type Efficiency", "Turnover Type Breakdown", "Turnover Type Mix", "Two-Way/G Rank Over the Season",
   // Replaced 2026-12-31: Shot distance and Shot distance against (DistanceGrid.tsx), What a shot is worth by distance (ShotCurve.tsx), and
   // the comebacks, which are a view of Lead tracker.
-  "Shot Distance", "Defensive Shot Distance", "TS% by Shot Distance", "Comeback Tracker"])
+  "Shot Distance", "Defensive Shot Distance", "TS% by Shot Distance", "Comeback Tracker",
+  // Replaced later the same day: Which end is better? (Direction.tsx) and Second chances (SecondChances.tsx).
+  "Shooting & Wins by Direction", "Second-Chance Conversion"])
 
 export const LEADERBOARD_GROUPS: GroupDef[] = [
   { id: "recaps", title: "Recaps", home: "media", members: [["Season Recap", "Season"], ["Party Recap", "Party night"], ["Upset Tracker", "Upsets"]] },

@@ -1,4 +1,5 @@
 import { GradeStamp } from "@/components/GradeStamp"
+import { forPlayer } from "@/lib/pronouns"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { spotlight } from "@/lib/feel"
 import { Hint } from "@/components/Hint"
@@ -93,17 +94,17 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
             {record} with {r.points} {r.points === 1 ? "point" : "points"}, and {signed(r.added)} points added a game
             {r.usual !== null ? (
               <>
-                {" "}against {own ? "your" : "their"} usual {signed(r.usual)}
+                {" "}against {own ? "your" : forPlayer(pid, "their")} usual {signed(r.usual)}
                 {r.bar !== null && r.bar !== r.usual ? <> (the bar for a B: {signed(r.bar)}, a small step up)</> : null}
                 {r.twoWay !== null && r.twoUsual !== null && (
                   <>
-                    , and a Two-Way of {signed(r.twoWay)} against {own ? "your" : "their"} usual {signed(r.twoUsual)}
+                    , and a Two-Way of {signed(r.twoWay)} against {own ? "your" : forPlayer(pid, "their")} usual {signed(r.twoUsual)}
                   </>
                 )}
                 .
               </>
             ) : (
-              <>. {own ? "Your" : "Their"} first filmed night: a grade comes after the next one.</>
+              <>. {own ? "Your" : forPlayer(pid, "Their")} first filmed night: a grade comes after the next one.</>
             )}
           </p>
         </div>
@@ -131,7 +132,7 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
             <PlaysToWatch state={state} plays={[r.fix]} label="Watch it" />
             {r.watch && r.date === nights[0] && (
               <p className="text-xs text-muted-foreground">
-                The next filmed night&apos;s report checks {own ? "your" : "their"} {r.watch}.
+                The next filmed night&apos;s report checks {own ? "your" : forPlayer(pid, "their")} {r.watch}.
               </p>
             )}
           </div>
@@ -163,7 +164,7 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
         )}
         {r.grade && (
           <Hint className="text-xs" text={<>
-            Graded against {own ? "your" : "their"} own level, never anyone else&apos;s: half on Points added against {own ? "your" : "their"} form rating going in, half on Two-Way against {own ? "your" : "their"} own Two-Way going in, allowing for how much any night swings by chance. Below the league average, the bar for a B sits a quarter of the way up toward it, so a B means a step forward. A+ is one of {own ? "your" : "their"} best nights, C or D an off night.
+            Graded against {own ? "your" : forPlayer(pid, "their")} own level, never anyone else&apos;s: half on Points added against {own ? "your" : forPlayer(pid, "their")} form rating going in, half on Two-Way against {own ? "your" : forPlayer(pid, "their")} own Two-Way going in, allowing for how much any night swings by chance. Below the league average, the bar for a B sits a quarter of the way up toward it, so a B means a step forward. A+ is one of {own ? "your" : forPlayer(pid, "their")} best nights, C or D an off night.
           </>} />
         )}
       </div>

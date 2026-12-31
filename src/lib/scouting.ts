@@ -1,4 +1,5 @@
 import { beatRates, countsForBeatRate } from "@/lib/beatRate"
+import { forPlayer } from "@/lib/pronouns"
 import type { PooleanState, ScoringEvent } from "@/lib/types"
 
 // A scouting card for one player: where they sit against the league's middle on each stat, in plain words. It reads the same rates the
@@ -224,7 +225,7 @@ export function scoutCard(all: Metrics[], id: string): Card | null {
   return {
     strengths,
     workOn,
-    guard,
+    guard: guard.map((t) => forPlayer(id, t)),
     sample: {
       games: me.games,
       shots: me.shots,

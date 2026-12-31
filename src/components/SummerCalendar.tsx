@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { playerName } from "@/lib/players"
@@ -43,7 +44,7 @@ export function SummerCalendarCard({ state, pid }: { state: PooleanState; pid: s
         <CardTitle className="font-display">{name}'s summer {cal.year}</CardTitle>
         <Hint className="text-sm" text={<>
           Every night the league played. Each tile is that night's record, blue for a winning night and orange for a losing one, with the night
-          grade on top for filmed nights. A dashed tile is a night they missed. Every result counts, whatever the Filters.
+          grade on top for filmed nights. A dashed tile is a night {forPlayer(pid, "they")} missed. Every result counts, whatever the Filters.
         </>} />
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">

@@ -1,4 +1,5 @@
 import { perNormalGame } from "@/lib/stats"
+import { forPlayer } from "@/lib/pronouns"
 import reads from "@/data/preview-reads.json"
 import { currentForm } from "@/lib/form"
 import { pairRecord } from "@/lib/headToHead"
@@ -116,11 +117,11 @@ export function storyline(r: PreviewRow, name: (id: string) => string, extra: { 
   if (r.record) {
     const [w, l] = r.record
     const share = w / Math.max(1, w + l)
-    if (w + l >= 10 && share >= 0.58) facts.push(`won ${Math.round(share * 100)}% of their games`)
+    if (w + l >= 10 && share >= 0.58) facts.push(`won ${Math.round(share * 100)}% of ${forPlayer(r.id, "their")} games`)
     else if (w + l >= 10 && share <= 0.4) facts.push(`a ${w}-${l} summer to turn around`)
   }
   if (r.trend !== null && r.trend >= 0.3) facts.push("finished the summer on the way up")
-  if (extra.jumpVotes) facts.push(`${extra.jumpVotes} ${extra.jumpVotes === 1 ? "person picks" : "people pick"} them to make a jump`)
+  if (extra.jumpVotes) facts.push(`${extra.jumpVotes} ${extra.jumpVotes === 1 ? "person picks" : "people pick"} ${forPlayer(r.id, "them")} to make a jump`)
   if (extra.goal) facts.push(`set a goal: ${extra.goal}`)
   if (!facts.length && r.partner) facts.push(`best with ${name(r.partner.id)} (${r.partner.why})`)
   if (!facts.length) facts.push(`${r.parties} parties last summer`)

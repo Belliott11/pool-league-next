@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -81,7 +82,7 @@ export function PlayerDefense({ state, pid }: { state: PooleanState; pid: string
               {d.rank ? `, ${ordinalOf(d.rank)} of ${d.ranked} with ${MIN_RANK_SHOTS}+ shots guarded` : `. With fewer than ${MIN_RANK_SHOTS} shots guarded, it is an early read`}.
             </p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Tile label="Saved per 10 shots" value={signed(me.adjusted10)} good={me.adjusted10 > 0} note={`adjusted; ${signed(me.saved10)} against their usual`} />
+              <Tile label="Saved per 10 shots" value={signed(me.adjusted10)} good={me.adjusted10 > 0} note={`adjusted; ${signed(me.saved10)} against ${forPlayer(pid, "their")} usual`} />
               <Tile label="Shots guarded" value={shots(me.shots)} />
               <Tile label="Beaten on" value={`${Math.round((me.beaten / me.shots) * 100)}%`} note="shooter got past" />
               <Tile label="Heavy contests" value={me.contested ? `${Math.round((me.heavy / me.contested) * 100)}%` : "-"} note="of shots with a contest logged" />
@@ -100,7 +101,7 @@ export function PlayerDefense({ state, pid }: { state: PooleanState; pid: string
           <div>
             <div className="mb-1 font-semibold">When {name} shoots</div>
             {d.guardedBy.length ? (
-              <PairTable state={state} rows={d.guardedBy} who="Defender" against="Against them" defenseView={false} />
+              <PairTable state={state} rows={d.guardedBy} who="Defender" against={forPlayer(pid, "Against them")} defenseView={false} />
             ) : (
               <p className="text-muted-foreground">No defender yet with {MIN_PAIR_SHOTS} or more of {name}'s shots.</p>
             )}

@@ -210,7 +210,7 @@ export function PlayerPointsAdded({ state, pid }: { state: PooleanState; pid: st
           </p>
         )}
         {wins.show && w && <WinsNote preview={wins.preview} target={wins.target} />}
-        <PartsWaterfall parts={r.perGameParts} name={name} />
+        <PartsWaterfall parts={r.perGameParts} name={name} id={r.id} />
         <p className="text-xs text-muted-foreground">Points a game against an average trip. Each step starts where the one above it ended.</p>
       </CardContent>
     </Card>

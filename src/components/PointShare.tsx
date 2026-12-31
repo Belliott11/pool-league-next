@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { forPlayer } from "@/lib/pronouns"
 import { Hint } from "@/components/Hint"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -52,8 +53,8 @@ export function PointShareCard({ state, pid, onOpenPlayer }: { state: PooleanSta
       <CardContent className="flex flex-col gap-4 text-sm">
         <p>
           {me
-            ? <>{playerName(state, me.id)} scored {pct(me.share)} of their team's points, {pts(me.over)} an even split, and led or tied for the team lead in {me.led} of {me.games} games. The most was {pct(me.high.share)} on {formatDateDisplay(me.high.date)}.</>
-            : <>{playerName(state, top.id)} carried the most: {pct(top.share)} of their teams' points, {pts(top.over)} an even split.</>}
+            ? <>{playerName(state, me.id)} scored {pct(me.share)} of {forPlayer(me.id, "their")} team's points, {pts(me.over)} an even split, and led or tied for the team lead in {me.led} of {me.games} games. The most was {pct(me.high.share)} on {formatDateDisplay(me.high.date)}.</>
+            : <>{playerName(state, top.id)} carried the most: {pct(top.share)} of {forPlayer(top.id, "their")} teams' points, {pts(top.over)} an even split.</>}
         </p>
         <ul className="flex flex-col gap-2">
           {d.rows.map((r) => (

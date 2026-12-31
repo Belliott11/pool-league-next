@@ -22,8 +22,8 @@ export function applyPronouns(text: string, pick: Pick | undefined): string {
   return text
     .replace(/\b(they)['\u2019](re|ve)\b/gi, (_m, they: string) => `${keepCase(w.they, they)}'s`)
     .replace(/\b(do|are|were|have) they\b/gi, (_m, verb: string) => `${keepCase(VERBS[verb.toLowerCase()], verb)} ${w.they}`)
-    .replace(new RegExp(`\\b(they) (${VERB})\\b`, "gi"), (m, they: string, verb: string, at: number, all: string) =>
-      HELPER.test(all.slice(Math.max(0, at - 9), at)) ? m : `${keepCase(w.they, they)} ${VERBS[verb.toLowerCase()]}`)
+    .replace(new RegExp(`\\b(they)( rarely| usually| often| also| still| never| always)? (${VERB})\\b`, "gi"), (m, they: string, how: string | undefined, verb: string, at: number, all: string) =>
+      HELPER.test(all.slice(Math.max(0, at - 9), at)) ? m : `${keepCase(w.they, they)}${how ?? ""} ${VERBS[verb.toLowerCase()]}`)
     .replace(/\b(they|them|their|theirs|themselves)\b/gi, (m, _w, at: number, all: string) => {
       // "most of them" is about things, not the player.
       if (m.toLowerCase() === "them" && all.slice(Math.max(0, at - 3), at) === "of ") return m
