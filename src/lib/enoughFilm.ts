@@ -9,6 +9,7 @@ const inClose = (r: { gp: number; attempts: number }) => (r.gp >= CLOSE_GAMES ? 
 const COUNT: Record<string, (r: never) => number> = {
   "Second-Chance Points Allowed": (r: { situations: number }) => r.situations,
   "Points off Takeaways": (r: { pointsOffTakeaways: { takeaways: number } }) => r.pointsOffTakeaways.takeaways,
+  "Forced Turnover Credit": (r: { credit: { strips: number } }) => r.credit.strips, // 2026-12-31
   "Close-Game Shooting": inClose,
   "Close-Game Defense": inClose,
 }

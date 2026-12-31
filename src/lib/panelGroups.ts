@@ -25,7 +25,10 @@ export const LEADERBOARD_DROP = new Set(["Season Timeline", "Self-Inflicted vs. 
   // the comebacks, which are a view of Lead tracker.
   "Shot Distance", "Defensive Shot Distance", "TS% by Shot Distance", "Comeback Tracker",
   // Replaced later the same day: Which end is better? (Direction.tsx) and Second chances (SecondChances.tsx).
-  "Shooting & Wins by Direction", "Second-Chance Conversion"])
+  "Shooting & Wins by Direction", "Second-Chance Conversion",
+  // Cut 2026-12-31 (asked): the first took a make rate from a true shooting rate, so nearly everyone read as above expected, and Who stops
+  // whom answers it from one fit. Scoring when guarded shows open shots beside guarded ones, so Wide open said nothing new.
+  "Shooter-Quality-Adjusted Defense", "Wide-Open Shooting"])
 
 export const LEADERBOARD_GROUPS: GroupDef[] = [
   { id: "recaps", title: "Recaps", home: "media", members: [["Season Recap", "Season"], ["Party Recap", "Party night"], ["Upset Tracker", "Upsets"]] },

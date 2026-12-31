@@ -1360,7 +1360,7 @@ service's recent past before that, refetched from the archive later) and `.githu
 The archive host is blocked in cloud sessions, so run the workflow from the Actions tab rather than the script here. Games split at the
 median temperature (warmer against cooler) and at half cloud cover (sunnier against cloudier): field goal percentage, points per shot,
 share of 3s; a gap counts only past twice its standard error with 2+ nights a side. Players at 10+ shots each side, leaned toward no
-difference by 20 shots. Visitors see it from `MIN_NIGHTS` (6) filmed nights; the editor sees a preview before that. On 2026-11-26 only 3
+difference by 20 shots. It shows from `MIN_NIGHTS` (6) filmed nights. On 2026-11-26 only 3
 nights were filmed (the old site's results have no scores), so it says nothing yet. `src/lib/heat.ts` is unrelated (heat-map cell tints).
 
 ## Live win probability
@@ -1820,5 +1820,9 @@ Asked "All" of a chart plan. `src/lib/charts7.test.ts` checks them; the libs are
   better? (`Direction.tsx`, in place of the classic lists) are two dots a row. `Dumbbell` takes a `kind` (points, pct, signed; `dumbbellScale.ts`), and `right`
   and `under` for words in place of the change. Second chances (`secondChances.ts`, `SecondChances.tsx`) is a bar a player, a rebound with no video time
   shown apart instead of as a miss. `charts8.test.ts` checks them; both libs are in the shared copy.
-- Shooter-Quality-Adjusted Defense takes a make rate from a true shooting rate, so nearly everyone reads as above expected, and Who stops whom
-  already answers it with one fit. Pitched for removal, waiting for Ben.
+- Cut on both sites the same day (Ben: "cut those charts"): Shooter-Quality-Adjusted Defense ("Against good shooters"; it took a make rate from a true
+  shooting rate, so nearly everyone read as above expected, and Who stops whom answers it) and Wide-Open Shooting (Scoring when guarded has open against
+  guarded). Hidden until there is more film, then back by themselves: weather (6 filmed nights, for editors too) and Forced Turnover Credit (4 players
+  with 8 strips, `enoughFilm.ts`). Do not re-pitch the two that were cut.
+- Clip reviews put back (2026-12-31, Ben: "Yes restore the data"): the 117 reviews and the August 10 video start lost to the old copy came from snapshot 190,
+  and the leftover Reilly, Ben and Phillip draft was removed. Snapshot 200 is the data just before.

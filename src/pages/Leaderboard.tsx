@@ -98,7 +98,7 @@ const TEASERS: Record<string, string> = {
   passing: "Assists, who passes to whom, shots set up and every kind of turnover",
   rebounding: "Rebounds per chance, rebound battles and second chances",
   winning: "Points added, win chance added, close games and what decided each game",
-  comparison: "Player shape, how players moved over the season, form and who's improving, tiredness, weather and rule changes",
+  comparison: "Player shape, how players moved over the season, form and who's improving, tiredness and rule changes",
 }
 const HINTS = hints as Record<string, { hint: string }>
 const sectionTitle = (key: string) => SECTIONS.find((s) => s.key === key)?.title ?? key

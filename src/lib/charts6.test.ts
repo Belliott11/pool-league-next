@@ -45,8 +45,8 @@ test("the steps start where the one before ended and finish at the total", () =>
 })
 
 test("a panel waits until enough players have enough plays, and every other panel is always there", () => {
-  const rows = (k: number) => Array.from({ length: ENOUGH_PLAYERS }, () => ({ situations: k, pointsOffTakeaways: { takeaways: k } }))
-  for (const t of ["Second-Chance Points Allowed", "Points off Takeaways"]) {
+  const rows = (k: number) => Array.from({ length: ENOUGH_PLAYERS }, () => ({ situations: k, credit: { strips: k }, pointsOffTakeaways: { takeaways: k } }))
+  for (const t of ["Second-Chance Points Allowed", "Points off Takeaways", "Forced Turnover Credit"]) {
     expect(enoughFilm(t, () => rows(ENOUGH_PLAYS))).toBe(true)
     expect(enoughFilm(t, () => rows(ENOUGH_PLAYS - 1))).toBe(false)
     expect(enoughFilm(t, () => rows(ENOUGH_PLAYS).slice(1))).toBe(false)

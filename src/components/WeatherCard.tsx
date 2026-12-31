@@ -3,9 +3,8 @@ import { Hint } from "@/components/Hint"
 import { Sun } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDateDisplay } from "@/lib/format"
-import { useReadOnly } from "@/lib/mode"
 import { playerName } from "@/lib/players"
-import { MIN_NIGHTS, weatherGame, type Split } from "@/lib/weatherGame"
+import { weatherGame, type Split } from "@/lib/weatherGame"
 import type { PooleanState } from "@/lib/types"
 
 const pc = (x: number) => `${Math.round(x * 100)}%`
@@ -29,22 +28,18 @@ function SplitLine({ s }: { s: Split }) {
   )
 }
 
-// "Does the weather change the game?" on the Leaderboard's Trends tab (src/lib/weatherGame.ts). Visitors see it from MIN_NIGHTS filmed
-// nights; the editor sees it before that, marked as a preview.
+// "Does the weather change the game?" on the Leaderboard's Trends tab (src/lib/weatherGame.ts). Hidden from everyone,
+// the editor too, until MIN_NIGHTS nights are filmed (asked 2026-12-31).
 export function WeatherCard({ state }: { state: PooleanState }) {
-  const readOnly = useReadOnly()
   const w = useMemo(() => weatherGame(state), [state])
-  if (!w.nights.length || (!w.ready && readOnly)) return null
+  if (!w.ready) return null
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-display">
           <Sun aria-hidden className="size-5 text-gold" /> Does the weather change the game?
         </CardTitle>
-        <Hint className="text-sm" text={<>
-          Every filmed game against the weather it was played in, from Cherry Hill's hourly record.
-          {!w.ready && ` Preview, only you see it: ${w.nights.length} of ${MIN_NIGHTS} filmed nights so far, too few to say anything.`}
-        </>} />
+        <Hint className="text-sm" text="Every filmed game against the weather it was played in, from Cherry Hill's hourly record." />
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         {(w.temp || w.sky) && (
