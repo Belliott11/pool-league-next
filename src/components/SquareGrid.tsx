@@ -6,6 +6,13 @@ import { cn } from "@/lib/utils"
 export interface Square { key: string; text: string; tone: number; size?: number; plain?: boolean; label: string } // tone -1..1, size 0..1; plain: no color (the league's own row)
 export interface SquareRow { id: string | null; name: string; cells: (Square | null)[] }
 
+// Black or white, whichever has more contrast with the color under it (0.179 is the brightness where they are equal). An older browser that
+// cannot work it out keeps the page's own text color.
+const readsOn = (paint: string) => {
+  const c = (white: number) => `clamp(0, (0.179 - y) * 10000, ${white})`
+  return `color(from ${paint} xyz-d65 ${c(0.9505)} ${c(1)} ${c(1.089)})`
+}
+
 export function SquareGrid({ heads, rows, on, onPick, onOpenPlayer, highlight }: {
   heads: { key: string; text: string; title: string }[]
   rows: SquareRow[]
@@ -31,11 +38,11 @@ export function SquareGrid({ heads, rows, on, onPick, onOpenPlayer, highlight }:
             {r.cells.map((c, i) => {
               if (!c) return <td key={heads[i].key} className="h-12 p-0" />
               const picked = on?.id === r.id && on.key === c.key
-              const side = c.size === undefined ? 44 : 16 + 30 * Math.sqrt(c.size)
-              const paint = c.plain ? "var(--muted)" : `color-mix(in oklab, var(${c.tone >= 0 ? "--pos" : "--neg"}) ${Math.round(Math.min(1, Math.abs(c.tone)) * 75 + 10)}%, var(--card))`
+              const side = c.size === undefined ? 44 : 24 + 22 * Math.sqrt(c.size) // the smallest still holds its number
+              const paint = c.plain ? "var(--muted)" : `color-mix(in oklab, var(${c.tone >= 0 ? "--pos" : "--neg"}) ${Math.round(Math.min(1, Math.abs(c.tone)) * 90 + 10)}%, var(--card))`
               const inner = <>
                 <span aria-hidden className={cn("absolute rounded-md", picked && "ring-2 ring-foreground", c.plain && "border border-border")} style={{ width: side, height: c.size === undefined ? 36 : side, background: paint }} />
-                <span aria-hidden className="relative rounded-sm bg-card/85 px-0.5 text-xs font-semibold tabular-nums">{c.text}</span>
+                <span aria-hidden className="relative text-xs font-semibold tabular-nums" style={{ color: readsOn(paint) }}>{c.text}</span>
               </>
               return (
                 <td key={c.key} className="h-12 p-0 text-center align-middle">

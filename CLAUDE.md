@@ -1798,7 +1798,7 @@ Asked "All" of a chart plan. `src/lib/charts7.test.ts` checks them; the libs are
 - Shot distance and Shot distance against (`src/lib/distanceGrid.ts`, `DistanceGridCard`, Shooting and Defense tabs, in place of the classic tables): the
   Shot types grid by distance, colored against the league from the same distance.
 - `Dumbbell` (`src/components/Dumbbell.tsx`): two dots a player on one scale, for Scoring when guarded, Shooting by the score and Quick or patient
-  trips (a dot there needs `MIN_SIDE` 4 shots). `SquareGrid` draws Shot types, Shot distance and Stat Strengths. Shot choice and shot making opens on a
+  trips (a dot there needs `MIN_SIDE` 4 shots). `SquareGrid` draws Shot types, Shot distance and Stat Strengths. Its numbers have no box behind them (asked 2026-12-31): `readsOn` picks black or white. Shot choice and shot making opens on a
   scatter. What decided games opens with its bars showing.
 - Hidden until there is more film (`enoughFilm.ts`): Close-Game Shooting and Defense (4 players with 3 close games and 8 shots) and League TS% Over
   Time (4 nights). The classic Comeback Tracker is Lead tracker's "Comebacks" view.
