@@ -72,6 +72,10 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { takeaways } = await import("@/lib/takeaways")
   const { pointShare } = await import("@/lib/pointShare")
   const { gameDots } = await import("@/lib/gameDots")
+  const { oddsRace, oddsWords } = await import("@/lib/oddsRace")
+  const { spotOwners } = await import("@/lib/spotOwners")
+  const { pointsRun, pointsRunWords } = await import("@/lib/pointsRun")
+  const { rankRace } = await import("@/lib/rankRace")
   const { playerShapes } = await import("@/lib/playerShape")
   const { styleMap, styleWords } = await import("@/lib/styleMap")
   const bt = await import("@/lib/bets")
@@ -239,6 +243,10 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     turnout: turnout(state),
     takeaways: takeaways(state),
     pointShare: pointShare(state),
+    oddsRace: ((r) => r && { ...r, words: r.lines.map(oddsWords) })(oddsRace(state)),
+    spotOwners: spotOwners(state),
+    pointsRun: Object.fromEntries(state.games.map((g: { id: string }) => { const r = pointsRun(ot.oddsTimeline(g as never, ballRates(state)).steps); return [g.id, r && { ...r, words: pointsRunWords(r, (id) => id) }] })),
+    rankRace: rankRace(),
     gameDots: { points: gameDots(state, "points"), twoWay: gameDots(state, "twoWay"), added: gameDots(state, "added") },
     styleMap: ((shapes) => ({ map: styleMap(shapes), words: styleWords(shapes) }))(playerShapes(state, classicRows as never)),
     lineupLab: { pairs: lineupLab(state, 2), trios: lineupLab(state, 3), any: lineupLab(state, 2, 1).rows.slice(0, 20) },

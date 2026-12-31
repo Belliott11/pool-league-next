@@ -17,6 +17,9 @@ import { shareGameCard } from "@/lib/shareCard"
 import { GameVideoPanel } from "@/components/GameVideoPanel"
 import { ReviewsCard } from "./ReviewsCard"
 import { DeservedScore } from "@/components/DeservedScore"
+import { PointsRun } from "@/components/PointsRun"
+import { MIN_BASKETS } from "@/lib/pointsRun"
+import { timelineOf } from "@/lib/oddsTimeline"
 import { RunCheck } from "@/components/RunCheck"
 import { GameSummaryCard } from "@/components/GameSummaryCard"
 import { GameDrama } from "@/components/Drama"
@@ -363,6 +366,7 @@ export function GamePage({ state, update, game, onBack, onStatEntry, onOpenGame,
   const scoreA = liveOnly ? liveScoreOf(game, game.teamA) : teamScore(game, game.teamA)
   const scoreB = liveOnly ? liveScoreOf(game, game.teamB) : teamScore(game, game.teamB)
   const reviewed = game.scoringEvents.length > 0
+  const piled = timelineOf(state, game).steps.length >= MIN_BASKETS
   const control = useRef<PlayerControl | null>(null)
   const videoBox = useRef<HTMLDivElement>(null)
   const hasVideo = !!gameVideoUrl(state, game)
@@ -515,16 +519,28 @@ export function GamePage({ state, update, game, onBack, onStatEntry, onOpenGame,
         </TabsContent>
         <TabsContent value="shots">
           {!reviewed ? (
-            <Card>
-              <CardContent>
-                <EmptyState title="No stats for this game yet" hint={readOnly ? "The box score fills in once the editor logs this game's shots." : "Open Stat entry to log its shots while you watch the video, and the box score fills in."} />
-              </CardContent>
-            </Card>
+            <div className="flex flex-col gap-4">
+              {piled && (
+                <Panel title="How the points piled up" hint="Every scorer's points, basket by basket.">
+                  <PointsRun state={state} game={game} />
+                </Panel>
+              )}
+              <Card>
+                <CardContent>
+                  <EmptyState title="No stats for this game yet" hint={readOnly ? "The box score fills in once the editor logs this game's shots." : "Open Stat entry to log its shots while you watch the video, and the box score fills in."} />
+                </CardContent>
+              </Card>
+            </div>
           ) : (
             <div className="flex flex-col gap-4">
               <Panel title="Replay the game" hint="Every shot in order, where it was taken.">
                 <GameReplay state={state} game={game} />
               </Panel>
+              {piled && (
+                <Panel title="How the points piled up" hint="Every scorer's points, basket by basket.">
+                  <PointsRun state={state} game={game} />
+                </Panel>
+              )}
               {!game.stoppedEarly && (
                 <Panel title="Deserved score" hint="The score against what each team's shots were worth.">
                   <DeservedScore state={state} game={game} />

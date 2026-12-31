@@ -63,6 +63,9 @@ import { TurnoutCard } from "@/components/Turnout"
 import { TripFlowCard } from "@/components/TripFlow"
 import { PassingWebCard } from "@/components/PassingWeb"
 import { WinRaceCard } from "@/components/WinRace"
+import { OddsRaceCard } from "@/components/OddsRace"
+import { RankRaceCard } from "@/components/RankRace"
+import { SpotOwnersCard } from "@/components/SpotOwners"
 import { PointsRecipeCard } from "@/components/PointsRecipe"
 import { PartnerGridCard } from "@/components/PartnerGrid"
 import { BounceBackCard } from "@/components/BounceBack"
@@ -113,6 +116,9 @@ const JUMP_ITEMS: JumpItem[] = [
   { title: "Shot distance against", group: "Defense", sectionId: "lb-section-defense", hint: "Points allowed a shot by distance, for every defender" },
   { title: "Shooting & Wins by Direction", group: "Shooting", sectionId: "lb-section-shooting", hint: "Shooting and winning toward each end of the pool" },
   { title: "Second-Chance Conversion", group: "Rebounding", sectionId: "lb-section-rebounding", hint: "Offensive rebounds, and how many became a basket" },
+  { title: "Who owns which spot", group: "Shooting", sectionId: "lb-section-shooting", hint: "Who has scored the most from each part of the court" },
+  { title: "Wins against the odds", group: "Winning", sectionId: "lb-section-winning", hint: "Who won more than the pre-game odds expected, night by night" },
+  { title: "Power rankings, night by night", group: "History", sectionId: "lb-section-media", hint: "Who the room put first each night last summer, and everyone's line" },
   { title: "Lead tracker", group: "Winning", sectionId: "lb-section-winning", hint: "Who led every filmed game, and the biggest comebacks" },
   { title: "How the ball gets lost", group: "Passing", sectionId: "lb-section-passing", hint: "Turnovers by type, for every player" },
   { title: "Shot-making added", group: "Shooting", sectionId: "lb-section-shooting", hint: "Points above or below what a player's shots were worth (xPTS)" },
@@ -193,6 +199,7 @@ export function LeaderboardPage({
         {k === "shooting" && <ShotGridCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <DistanceGridCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotCurveCard state={season} />}
+        {k === "shooting" && <SpotOwnersCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotMakingCard state={season} version={version} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <DirectionCard version={version} />}
         {k === "rebounding" && <BoardsCard state={season} onOpenPlayer={onOpenPlayer} />}
@@ -223,6 +230,7 @@ export function LeaderboardPage({
         {k === "winning" && <WinChancePlaysCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <NetRatingCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <DecidedCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "winning" && <OddsRaceCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "winning" && <TripFlowCard state={season} />}
         {k === "winning" && <LeadTrackerCard state={season} />}
         {k === "winning" && <HeartbeatCard state={season} />}
@@ -263,6 +271,7 @@ export function LeaderboardPage({
         {k === "media" && <WinRaceCard state={state} />}
         {k === "media" && <ResultStripCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "media" && <TurnoutCard state={state} onOpenPlayer={onOpenPlayer} />}
+        {k === "media" && <RankRaceCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "comparison" && <RuleChangeCard state={state} />}
         {k === "style" && <OddsScoreCard state={state} />}
         {k === "style" && <CalibrationCard state={state} />}

@@ -1836,3 +1836,15 @@ Asked "All" of a chart plan. `src/lib/charts7.test.ts` checks them; the libs are
   Contests, both Head-to-Heads, Old Site Seasons, the Game Log (a bar a game, a tap for the whole line) and Highlights & Lowlights (the clips themselves). The league charts among them are TableCharts' and
   DefenseLoad's with `bare` (no card) and `highlight` (that player). Turnover Mix is dropped for How the ball gets lost; Who stops whom's two tables are two-dot rows. Maps, trend lines, awards and tiles
   were pictures already and stay classic. `playerCharts.test.ts` holds each to its old table on live data (a free throw no longer counts as a shot nobody guarded). Not in the shared copy.
+
+## Wins against the odds, spot owners, points piling up, rankings by night (2026-12-31)
+
+Asked "After all this is done any more nice data visualizations", then "Do all" of four. `src/lib/charts9.test.ts` checks them; all four libs are in the shared copy.
+- Wins against the odds (`oddsRace.ts`, `OddsRaceCard`, Stats and Player Winning tabs): a line a player, wins less the wins the pre-game calls expected
+  (`matchups` in evenTeams.ts). Every result with a call, whatever the Filters; `MIN_GAMES` 8; bold when past luck (`LUCK_Z` 1.28). On 2026-12-31: Adam +2.9 (within luck),
+  Evan +2.7 and Zach -3.5 (both past it), Ben -0.8.
+- Who owns which spot (`spotOwners.ts`, `SpotOwnersCard`, Shooting tab): the face of whoever scored the most points from each part of the court. Under `MIN_POINTS` 4 or more
+  than `MAX_SHARE` 2 level is up for grabs. Follows the Filters, so uneven games are out by default: Evan has close range, Ben 2s from the left, Adam three spots.
+- How the points piled up (`pointsRun.ts`, `PointsRun` on the game page's Shots tab): each scorer's points basket by basket from the odds timeline's steps, so a live-scored game has one without film.
+- Power rankings, night by night (`rankRace.ts`, `RankRaceCard`, History tab): the 15 ranked nights of summer 2026 as crossing lines, a face at first each night. In Poolean it sits
+  inside Old power rankings, the one place they show, in place of the small line a player.

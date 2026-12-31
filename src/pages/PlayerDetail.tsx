@@ -24,6 +24,7 @@ import { BounceBackCard } from "@/components/BounceBack"
 import { PlayerShapeCard } from "@/components/PlayerShape"
 import { SummerCalendarCard } from "@/components/SummerCalendar"
 import { WinRaceCard } from "@/components/WinRace"
+import { OddsRaceCard } from "@/components/OddsRace"
 import { PointsRecipeCard } from "@/components/PointsRecipe"
 import { PartnerGridCard } from "@/components/PartnerGrid"
 import { ValueMapCard } from "@/components/ValueMap"
@@ -394,6 +395,7 @@ export function PlayerDetailPage({
               {k === "passing" && <RoleMapCard state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "winning" && <PlayerPointsAdded state={season} pid={pid} />}
               {k === "winning" && <NetRatingCard state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "winning" && <OddsRaceCard key={`odds-${pid}`} state={state} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "winning" && <TripFlowCard state={season} pid={pid} />}
               {k === "winning" && <RidingOnCard key={`riding-${pid}`} state={season} pid={pid} />}
               {k === "winning" && <PlayerInsight state={season} pid={pid} />}
