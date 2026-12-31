@@ -57,7 +57,7 @@ import { RankLadderCard } from "@/components/RankLadder"
 import { GameDotsCard } from "@/components/GameDots"
 import { PointShareCard } from "@/components/PointShare"
 import { ScoreMapCard } from "@/components/ScoreMap"
-import { BoardsCard, CompanyCard, ContestsCard, MissesOutCard, SelfMadeCard, ShotMakingCard } from "@/components/TableCharts"
+import { BoardsCard, ContestsCard, MissesOutCard, ShotMakingCard } from "@/components/TableCharts"
 import { TakeawaysCard } from "@/components/Takeaways"
 import { TurnoutCard } from "@/components/Turnout"
 import { TripFlowCard } from "@/components/TripFlow"
@@ -77,6 +77,7 @@ import { FormRatingCard } from "@/components/FormRating"
 import { RuleChangeCard } from "@/components/RuleChanges"
 import { WeatherCard } from "@/components/WeatherCard"
 import { ImprovingCard } from "@/components/Improving"
+import { cardReady } from "@/lib/waitingCards"
 import { FatigueCard } from "@/components/Fatigue"
 import { RingRustCard } from "@/components/RingRust"
 import { CalibrationCard } from "./leaderboard/CalibrationCard"
@@ -104,7 +105,7 @@ const TEASERS: Record<string, string> = {
   passing: "Assists, who passes to whom, shots set up and every kind of turnover",
   rebounding: "Rebounds per chance, rebound battles and second chances",
   winning: "Points added, win chance added, close games and what decided each game",
-  comparison: "Player shape, how players moved over the season, form and who's improving, tiredness and rule changes",
+  comparison: "Player shape, how players moved over the season, form and who's improving, and how they play after a break or a mistake",
 }
 const HINTS = hints as Record<string, { hint: string }>
 const sectionTitle = (key: string) => SECTIONS.find((s) => s.key === key)?.title ?? key
@@ -127,10 +128,8 @@ const JUMP_ITEMS: JumpItem[] = [
   { title: "How the ball gets lost", group: "Passing", sectionId: "lb-section-passing", hint: "Turnovers by type, for every player" },
   { title: "Shot-making added", group: "Shooting", sectionId: "lb-section-shooting", hint: "Points above or below what a player's shots were worth (xPTS)" },
   { title: "Misses out of bounds", group: "Shooting", sectionId: "lb-section-shooting", hint: "How many of each player's misses go out" },
-  { title: "On their own or off a pass", group: "Passing", sectionId: "lb-section-passing", hint: "Self-creation: shots a player made for themselves against shots off a pass" },
   { title: "How hard they contest", group: "Defense", sectionId: "lb-section-defense", hint: "Contest level and defensive engagement, for every player" },
   { title: "Rebounds won", group: "Rebounding", sectionId: "lb-section-rebounding", hint: "Rebounds per chance, against an even share" },
-  { title: "Who they played with and against", group: "Matchups", sectionId: "lb-section-matchups", hint: "Teammate context: how good their teammates and opponents were" },
   ...[...(TABLE_PANELS as { title: string; section: string }[]), ...(MOUNT_PANELS as { title: string; section: string }[])]
     .filter((p) => !LEADERBOARD_DROP.has(p.title) && !placeOf(p.title, LEADERBOARD_GROUPS)?.editorOnly)
     .map((p) => {
@@ -189,6 +188,8 @@ export function LeaderboardPage({
   // Panels about how players are doing now follow the season start; league-wide ones get every game (see season.ts).
   const season = useMemo(() => seasonView(state, toggles.pastSeasons), [state, toggles.pastSeasons])
   const jumps = useMemo(() => { const out = new Set(waitingPanels()); return JUMP_ITEMS.filter((j) => !out.has(j.title)) }, [version]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Cards that wait for more film (waitingCards.ts). `version` too: the Filters change which games count.
+  const ready = useMemo(() => ({ lineups: cardReady("lineups", season), hotCold: cardReady("hotCold", season), tire: cardReady("tire", state), rules: cardReady("rules", state) }), [version, season]) // eslint-disable-line react-hooks/exhaustive-deps
   const readOnly = useReadOnly()
   const [tab, setTab] = useJumpTab("overview", tabOf)
   const tabs = TABS.filter((t) => !(readOnly && EDITOR_ONLY.has(t.key)))
@@ -215,7 +216,7 @@ export function LeaderboardPage({
         {k === "shooting" && <ScoreSplitsCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <TripPaceCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ShotMixCard state={season} onOpenPlayer={onOpenPlayer} />}
-        {k === "shooting" && <HotColdCard state={season} onOpenPlayer={onOpenPlayer} />}
+        {k === "shooting" && ready.hotCold && <HotColdCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <PointsRecipeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <PointShareCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "shooting" && <ThreeWorth state={state} onOpenPlayer={onOpenPlayer} />}
@@ -223,7 +224,6 @@ export function LeaderboardPage({
         {k === "shooting" && <MissesOutCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <PassingInsightCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <TurnoverKindsCard state={season} onOpenPlayer={onOpenPlayer} />}
-        {k === "passing" && <SelfMadeCard state={season} onOpenPlayer={onOpenPlayer} />}
         {k === "passing" && <PassingWebCard state={season} />}
         {k === "passing" && <PassMapCard state={season} />}
         {k === "passing" && <RoleMapCard state={season} onOpenPlayer={onOpenPlayer} />}
@@ -246,9 +246,8 @@ export function LeaderboardPage({
             tabs={[
               { value: "even", label: "How even were the teams?", node: <EvenTeamsCard state={state} /> },
               { value: "schedule", label: "Strength of schedule", node: <ScheduleCard state={state} onOpenPlayer={onOpenPlayer} /> },
-              { value: "company", label: "Played with and against", title: "Who they played with and against", node: <CompanyCard state={season} onOpenPlayer={onOpenPlayer} /> },
               { value: "trios", label: "Best trios", node: <TriosCard state={state} onOpenPlayer={onOpenPlayer} /> },
-              { value: "lab", label: "Lineup lab", node: <LineupLabCard state={season} onOpenPlayer={onOpenPlayer} /> },
+              ...(ready.lineups ? [{ value: "lab", label: "Lineup lab", node: <LineupLabCard state={season} onOpenPlayer={onOpenPlayer} /> }] : []),
               { value: "partners", label: "Partner grid", node: <PartnerGridCard state={state} /> },
               { value: "beats", label: "Who beats whom", node: <BeatGridCard state={state} /> },
               { value: "style", label: "Style map", node: <StyleMapCard state={season} onOpenPlayer={onOpenPlayer} /> },
@@ -266,7 +265,7 @@ export function LeaderboardPage({
         {k === "comparison" && (
           <ViewTabs
             tabs={[
-              { value: "tire", label: "Do players tire?", node: <FatigueCard state={state} onOpenPlayer={onOpenPlayer} /> },
+              ...(ready.tire ? [{ value: "tire", label: "Do players tire?", node: <FatigueCard state={state} onOpenPlayer={onOpenPlayer} /> }] : []),
               { value: "rust", label: "Ring rust", node: <RingRustCard state={state} onOpenPlayer={onOpenPlayer} /> },
               { value: "bounce", label: "Bounce-back", node: <BounceBackCard state={season} onOpenPlayer={onOpenPlayer} /> },
             ]}
@@ -278,7 +277,7 @@ export function LeaderboardPage({
         {k === "media" && <ResultStripCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "media" && <TurnoutCard state={state} onOpenPlayer={onOpenPlayer} />}
         {k === "media" && <RankRaceCard state={state} onOpenPlayer={onOpenPlayer} />}
-        {k === "comparison" && <RuleChangeCard state={state} />}
+        {k === "comparison" && ready.rules && <RuleChangeCard state={state} />}
         {k === "style" && <OddsScoreCard state={state} />}
         {k === "style" && <CalibrationCard state={state} />}
         {k === "style" && <FormVsReadCard state={state} />}

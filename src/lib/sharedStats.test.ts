@@ -226,9 +226,9 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     defenseMap: defenseMap(state),
     roleMap: roleMap(state),
     // The redrawn tables, each row's plays as a count.
-    tableCharts: (({ missesOut, contests, selfMade, shotMaking, boards, company }) => {
+    tableCharts: (({ missesOut, contests, shotMaking, boards }) => {
       const short = <T extends { plays: unknown[] }>(rows: T[]) => rows.map((r) => ({ ...r, plays: r.plays.length }))
-      return { missesOut: short(missesOut(state)), contests: short(contests(state)), selfMade: short(selfMade(state)), shotMaking: short(shotMaking(state)), boards: boards(state), company: company(state) }
+      return { missesOut: short(missesOut(state)), contests: short(contests(state)), shotMaking: short(shotMaking(state)), boards: boards(state) }
     })(tableCharts),
     passMap: passMap(state),
     leadTracker: leadTracker(state),

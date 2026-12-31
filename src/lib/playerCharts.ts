@@ -75,12 +75,6 @@ export function faced(state: PooleanState, pid: string | null): number[] {
   return parts
 }
 
-/** Of the shots a player made for themselves, how many were deep heaves. */
-export function ownHeaves(state: PooleanState, pid: string): { own: number; heaves: number } {
-  const own = shotsOf(qualifyingGamesForPlayer(state, pid)).filter(({ e }) => e.scorerId === pid && e.passerId === "none")
-  return { own: own.length, heaves: own.filter(({ e }) => kindOf(e) === "heave").length }
-}
-
 export interface LogRow { game: Game; result: "W" | "L" | "T" | null; load: string | null; stats: PlayerGameStats; shooting: ShootingStats; defense: DefenseStats; offense: number; twoWay: number; filmed: boolean; tag: "best" | "rough" | null }
 /** Every game a player was in, newest first. Best and rough go to full filmed games only, and only with two to choose from. */
 export function gameLog(state: PooleanState, pid: string): LogRow[] {

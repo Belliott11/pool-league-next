@@ -3,7 +3,7 @@ import { ClipTile } from "@/components/ClipTile"
 import { DefenseLoadCard } from "@/components/DefenseLoad"
 import { Dumbbell } from "@/components/Dumbbell"
 import { Hint } from "@/components/Hint"
-import { BLUE, ContestsCard, GREY, GOLD, Key, Lines, mix, pct, SelfMadeCard, ShotMakingCard, splitBar } from "@/components/TableCharts"
+import { BLUE, ContestsCard, GREY, GOLD, Key, Lines, mix, pct, ShotMakingCard, splitBar } from "@/components/TableCharts"
 import { gameClips, type Clip } from "@/lib/clips"
 import { formatDateDisplay, signed } from "@/lib/format"
 import { labelSpots } from "@/lib/labelSpots"
@@ -11,12 +11,12 @@ import {
   computeContestLevelFgSplit, computeLeagueZonePointsPerAttempt, computePlayerRealSeasons, computeRealContestedDefense, computeRealPlaymakingVolume, computeShootingByDirection,
   computeWeightedPassQuality, directionLabel, ordinal, turnoverTypeDetailForGame,
 } from "@/lib/legacy-core"
-import { faced, gameLog, ownHeaves, pairs, setUpBy, shotKinds, THIN_KIND, THIN_PAIR, type LogRow } from "@/lib/playerCharts"
+import { faced, gameLog, pairs, setUpBy, shotKinds, THIN_KIND, THIN_PAIR, type LogRow } from "@/lib/playerCharts"
 import { playerName } from "@/lib/players"
 import { forPlayer } from "@/lib/pronouns"
 import { KIND_LABEL } from "@/lib/shotMix"
 import { formatAstTov, trueShootingPct } from "@/lib/stats"
-import { contests, selfMade, shotMaking, ticksIn } from "@/lib/tableCharts"
+import { contests, shotMaking, ticksIn } from "@/lib/tableCharts"
 import type { PooleanState } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -47,17 +47,6 @@ function ShotKinds({ state, pid }: DrawnProps) {
         key: r.kind, name: KIND_LABEL[r.kind], thin: r.shots < THIN_KIND, plays: r.plays, bar: shotBar(r.made, r.shots, most), value: (r.points / r.shots).toFixed(2), under: r.league === null ? "" : `league ${r.league.toFixed(2)}`,
         detail: forPlayer(pid, `${r.made} of ${r.shots} went in for ${times(r.points, "point")}. That is ${pct(r.share)} of their shots.`),
       }))} />
-    </>
-  )
-}
-
-function OwnShots({ state, pid, onOpenPlayer }: DrawnProps) {
-  const h = useMemo(() => ownHeaves(state, pid), [state, pid])
-  const listed = useMemo(() => selfMade(state).some((r) => r.id === pid), [state, pid])
-  return (
-    <>
-      {!listed ? <Empty>{playerName(state, pid)} has nothing here under these Filters yet.</Empty> : h.own > 0 && <p className="text-sm">{h.heaves ? `${h.heaves} of the ${times(h.own, "shot")} ${playerName(state, pid)} made for ${forPlayer(pid, "themselves")} ${h.heaves === 1 ? "was a deep heave" : "were deep heaves"}.` : `None of the ${times(h.own, "shot")} ${playerName(state, pid)} made for ${forPlayer(pid, "themselves")} were deep heaves.`}</p>}
-      <SelfMadeCard bare state={state} highlight={pid} onOpenPlayer={onOpenPlayer} />
     </>
   )
 }
@@ -346,7 +335,6 @@ function Reel({ state, pid }: DrawnProps) {
 
 export const DRAWN: Record<string, { label?: string; draw: (p: DrawnProps) => ReactNode }> = {
   "Shot Types": { draw: (p) => <ShotKinds {...p} /> },
-  "Self-Creation": { label: "On their own", draw: (p) => <OwnShots {...p} /> },
   "Resistance Faced & Shot-Making Added": { label: "Tough shots", draw: (p) => <HardShots {...p} /> },
   "Shooting by Direction": { draw: (p) => <Ends {...p} /> },
   "Passing Quality & Volume": { label: "Looks set up", draw: (p) => <PassLooks {...p} /> },

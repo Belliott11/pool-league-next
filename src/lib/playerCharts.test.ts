@@ -3,7 +3,7 @@ import { expect, test, vi } from "vitest"
 import type { PooleanState } from "./types"
 
 vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} })
-const { faced, gameLog, ownHeaves, pairs, setUpBy, shotKinds } = await import("./playerCharts")
+const { faced, gameLog, pairs, setUpBy, shotKinds } = await import("./playerCharts")
 
 const shot = (id: string, scorerId: string, over: object = {}) => ({ id, scorerId, points: 2, made: false, ...over })
 const game = (over: object) => ({ id: "g", date: "2031-07-01", teamA: ["a", "c"], teamB: ["b", "d"], foulEvents: [], stealEvents: [], turnoverEvents: [], stats: [], winner: "A", scoringEvents: [], ...over })
@@ -28,7 +28,6 @@ test("a player's shots by kind, by opponent, by contest and by passer", () => {
   expect(faced(s, null)).toEqual([1, 0, 1, 1, 1])
   expect(setUpBy(s, "a")).toMatchObject({ makes: 2, share: 0.5, league: 1 / 3, rows: [{ id: "c", makes: 1 }, { id: null, makes: 1 }] })
   expect(setUpBy(s, "c")).toBeNull()
-  expect(ownHeaves(s, "a")).toEqual({ own: 2, heaves: 0 })
 })
 
 test("the game log is newest first, and an unfilmed or stopped game is never the best or the rough one", () => {
@@ -51,7 +50,7 @@ test("every drawn panel is a panel the page still lists", async () => {
   const titles = (PLAYER_PANELS as { title: string }[]).map((p) => p.title).filter((t) => !PLAYER_DROP.has(t))
   const src = fs.readFileSync(new URL("../components/PlayerCharts.tsx", import.meta.url), "utf8")
   const drawn = [...src.slice(src.indexOf("export const DRAWN")).matchAll(/^ {2}"([^"]+)": \{/gm)].map((m) => m[1])
-  expect(drawn).toHaveLength(13)
+  expect(drawn).toHaveLength(12)
   for (const t of drawn) expect(titles).toContain(t)
 })
 

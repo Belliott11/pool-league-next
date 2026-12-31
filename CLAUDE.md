@@ -1866,3 +1866,12 @@ Asked "2 4" of four. `src/lib/lastSummer.ts` (in the shared copy): The summer ra
 by night (by meeting for Tug of war), with a sentence ("Ben: 11 wins after 4 nights, 3 more than at the same point in summer 2026."). Nothing shows until two summers are ready. A summer is ready after `MIN_NIGHTS` 3
 nights with three players at the chart's own minimum (`readySummers`), so the first two nights of a new summer leave last summer up on these and on Who showed up; before, the charts vanished until then.
 `lastSummer.test.ts` tries it on a made-up 2027 (`PRETEND=<file>` writes that league for pictures).
+
+## Four charts cut, four waiting for film (2026-12-31)
+
+Asked "Do all" of a trim list, on both sites. Do not re-pitch the cut ones.
+- Cut, since another chart shows it: Assist Connections (Who passes to whom), On their own or off a pass (Points recipe; also the Player page's Self-Creation tab), Consistency (Every game as a dot), Who they
+  played with and against (Strength of schedule). The classic maths stays in legacy-core.
+- Hidden until there is more film, then back by themselves (`src/lib/waitingCards.ts`, `cardReady`, shared; the classic panels that wait are in `enoughFilm.ts`): Lineup lab (`LINEUP_PAIRS` 6 pairs with
+  `LINEUP_GAMES` 4 games together), Do players tire? and Early or late? (`TIRE_NIGHTS` 4 nights with a filmed first, second and third game), Hot and cold (`HOT_PLAYERS` 6 with `HOT_SHOTS` 30 shots), Did
+  the rule change work? (3 filmed games each side). They follow the Filters, except the rule change. A card that leans on a few games should wait the same way.
