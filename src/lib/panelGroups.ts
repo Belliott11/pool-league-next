@@ -14,7 +14,8 @@ export interface GroupDef {
 // Season Timeline retells Season Recap and Upset Tracker in order.
 // Player page panels left out because a newer card answers the same question: "Who makes <name> better" (Teammates.tsx) shows each
 // teammate's lift, the passes between them and their record together, leaned for small samples (2026-11-28).
-export const PLAYER_DROP = new Set(["Teammate Synergy (With/Without)"])
+// "Turnover Mix": How <name> loses the ball, on the same tab, has the kinds and the film (2026-12-31).
+export const PLAYER_DROP = new Set(["Teammate Synergy (With/Without)", "Turnover Mix"])
 // "Defender-Quality-Adjusted Offense" dropped 2026-12-21: Scoring when guarded's Adjusted column answers it from one fit of every shooter and
 // defender, not contested make rates against the defenders' average.
 export const LEADERBOARD_DROP = new Set(["Season Timeline", "Self-Inflicted vs. Forced Turnover Rate", "Defender-Quality-Adjusted Offense",

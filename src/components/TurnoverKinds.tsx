@@ -41,7 +41,7 @@ export function TurnoverKindsCard({ state, pid, onOpenPlayer }: { state: Poolean
   const middle = rates.length ? (rates[(rates.length - 1) >> 1] + rates[rates.length >> 1]) / 2 : null
   const hint = `Every turnover where the other team got the ball live, by the kind tagged in stat entry (a miss that goes out of bounds is a miss, not a turnover). Stolen is how often it was a steal; points off is what the other team scored before the ball changed hands again, from the games with video times. ${pid ? `The league's shares are beside ${name}'s.` : `Each bar is a player's turnovers a normal-length game, split by kind; tap one for the plays. Italics mean under ${MIN_TOV} turnovers.`}`
   return (
-    <Card data-panel={pid ? undefined : "How the ball gets lost"}>
+    <Card data-panel="How the ball gets lost">
       <CardHeader>
         <CardTitle className="font-display">{pid ? `How ${name} loses the ball` : "How the ball gets lost"}</CardTitle>
         <Hint className="text-sm" text={hint} />

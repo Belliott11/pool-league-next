@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { forPlayer } from "@/lib/pronouns"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Dumbbell } from "@/components/Dumbbell"
 import { defenseTable, MIN_PAIR_SHOTS, MIN_RANK_SHOTS, playerDefense, PRIOR_SHOTS, type Pair } from "@/lib/playerDefense"
 import { playerName } from "@/lib/players"
 import { ordinalOf } from "@/lib/ordinal"
@@ -26,34 +26,17 @@ function Tile({ label, value, note, good }: { label: string; value: string; note
   )
 }
 
-function PairTable({ state, rows, who, against, defenseView }: { state: PooleanState; rows: Pair[]; who: string; against: string; defenseView: boolean }) {
+// The shooter's usual points a shot against what they scored with this defender on them.
+function Pairs({ state, rows, against, defenseView }: { state: PooleanState; rows: Pair[]; against: string; defenseView: boolean }) {
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{who}</TableHead>
-          <TableHead className="text-right">Shots</TableHead>
-          <TableHead className="text-right">Usual</TableHead>
-          <TableHead className="text-right">{against}</TableHead>
-          <TableHead className="text-right">Saved</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((p) => {
-          const per = p.allowed / p.shots
-          const good = p.saved > 0
-          return (
-            <TableRow key={`${p.defenderId}|${p.scorerId}`} className={cn(p.shots < THIN && "italic")}>
-              <TableCell>{playerName(state, defenseView ? p.scorerId : p.defenderId)}</TableCell>
-              <TableCell className="text-right tabular-nums">{shots(p.shots)}</TableCell>
-              <TableCell className="text-right tabular-nums">{p.usual.toFixed(2)}</TableCell>
-              <TableCell className="text-right tabular-nums">{per.toFixed(2)}</TableCell>
-              <TableCell className={cn("text-right tabular-nums", good && "text-pos font-semibold")}>{signed(p.saved)}</TableCell>
-            </TableRow>
-          )
-        })}
-      </TableBody>
-    </Table>
+    <Dumbbell from="Usual" to={against} last="Saved" rows={rows.map((p) => {
+      const id = defenseView ? p.scorerId : p.defenderId
+      const per = p.allowed / p.shots
+      return {
+        id, name: playerName(state, id), from: p.usual, to: per, thin: p.shots < THIN, right: signed(p.saved), under: `${shots(p.shots)} shots`,
+        label: `${playerName(state, id)}, ${shots(p.shots)} shots: usually ${p.usual.toFixed(2)} a shot, ${per.toFixed(2)} here, ${signed(p.saved)} points saved`,
+      }
+    })} />
   )
 }
 
@@ -93,7 +76,7 @@ export function PlayerDefense({ state, pid }: { state: PooleanState; pid: string
           <div>
             <div className="mb-1 font-semibold">Guarding</div>
             {d.guarding.length ? (
-              <PairTable state={state} rows={d.guarding} who="Shooter" against={`On ${name}`} defenseView />
+              <Pairs state={state} rows={d.guarding} against={`On ${name}`} defenseView />
             ) : (
               <p className="text-muted-foreground">No shooter yet with {MIN_PAIR_SHOTS} or more shots against {name}.</p>
             )}
@@ -101,7 +84,7 @@ export function PlayerDefense({ state, pid }: { state: PooleanState; pid: string
           <div>
             <div className="mb-1 font-semibold">When {name} shoots</div>
             {d.guardedBy.length ? (
-              <PairTable state={state} rows={d.guardedBy} who="Defender" against={forPlayer(pid, "Against them")} defenseView={false} />
+              <Pairs state={state} rows={d.guardedBy} against={forPlayer(pid, "Against them")} defenseView={false} />
             ) : (
               <p className="text-muted-foreground">No defender yet with {MIN_PAIR_SHOTS} or more of {name}'s shots.</p>
             )}
@@ -112,7 +95,7 @@ export function PlayerDefense({ state, pid }: { state: PooleanState; pid: string
           Saved is the points kept off the board against that. The adjusted number fits every shot at once, each shooter's skill and each
           defender's together, leaning everyone toward average as if they had {PRIOR_SHOTS} more shots, so drawing the best shooters, or
           shooters who only scored on weak defenders, is taken into account; the ranking uses it. A shot guarded by two people counts half for each; with no defender tagged, the game's matchups list says who was on the shooter, but only on a contested shot (an
-          uncontested one usually means the listed defender was not there, so nobody is charged). Pairs with at least {MIN_PAIR_SHOTS} shots are listed; italic rows have fewer than {THIN}.
+          uncontested one usually means the listed defender was not there, so nobody is charged). Pairs with at least {MIN_PAIR_SHOTS} shots are listed; rows in italics have fewer than {THIN}.
         </>} />
       </CardContent>
     </Card>

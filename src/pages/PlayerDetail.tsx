@@ -10,6 +10,7 @@ import { HotColdCard } from "@/components/HotCold"
 import { RidingOnCard } from "@/components/RidingOn"
 import { ResultStripCard } from "@/components/ResultStrip"
 import { RankLadderCard } from "@/components/RankLadder"
+import { DRAWN, type DrawnProps } from "@/components/PlayerCharts"
 import { DefenseMapCard } from "@/components/DefenseMap"
 import { GameDotsCard } from "@/components/GameDots"
 import { PointShareCard } from "@/components/PointShare"
@@ -139,7 +140,7 @@ function PlayerPanelBody({ spec, pid, version, opened }: { spec: PlayerPanelSpec
   )
 }
 
-function PlayerPanel({ spec, pid, version }: { spec: PlayerPanelSpec; pid: string; version: unknown }) {
+function PlayerPanel({ spec, pid, version, drawn }: { spec: PlayerPanelSpec; pid: string; version: unknown; drawn: DrawnProps }) {
   // Charts draw to their container's width, which is 0 while a panel is closed: draw again on open.
   const [opened, setOpened] = useState(0)
   return (
@@ -156,23 +157,29 @@ function PlayerPanel({ spec, pid, version }: { spec: PlayerPanelSpec; pid: strin
         {spec.tag && <Badge variant="secondary">{spec.tag}</Badge>}
       </summary>
       <div className="flex min-w-0 flex-col gap-3 p-4 pt-0">
-        {spec.hint && <p className="text-sm text-muted-foreground">{spec.hint}</p>}
-        <PlayerPanelBody spec={spec} pid={pid} version={version} opened={opened} />
+        {DRAWN[spec.title] ? DRAWN[spec.title].draw(drawn) : (
+          <>
+            {spec.hint && <p className="text-sm text-muted-foreground">{spec.hint}</p>}
+            <PlayerPanelBody spec={spec} pid={pid} version={version} opened={opened} />
+          </>
+        )}
       </div>
     </details>
   )
 }
 
-function Panels({ section, pid, version }: { section: string; pid: string; version: unknown }) {
+// A panel in DRAWN is a chart that took the old table's place: same tab, same name in search, its own words.
+function Panels({ section, pid, version, state, onOpenPlayer }: { section: string; pid: string; version: unknown; state: PooleanState; onOpenPlayer: (id: string) => void }) {
+  const drawn: DrawnProps = { state, pid, version, onOpenPlayer }
   const layout = useMemo(() => arrange(PANELS, PLAYER_GROUPS, { drop: PLAYER_DROP }), [])
-  const body = (p: PlayerPanelSpec, opened: number) => (p.title === "League Rank" ? <LeagueRank pid={pid} /> : <PlayerPanelBody spec={p} pid={pid} version={version} opened={opened} />)
+  const body = (p: PlayerPanelSpec, opened: number) => (DRAWN[p.title] ? DRAWN[p.title].draw(drawn) : p.title === "League Rank" ? <LeagueRank pid={pid} /> : <PlayerPanelBody spec={p} pid={pid} version={version} opened={opened} />)
   const entries = layout.get(section) ?? []
   return (
     <>
       {entries.map((p) =>
         p.group ? (
           <PanelBoundary key={p.group.id} title={p.group.title}>
-            <PanelGroup title={p.group.title} section={section} frame={entries.length === 1 ? "flat" : "details"} tabs={p.members!.map((m) => ({ title: m.title, label: m.label, hint: m.item.hint, tag: m.item.tag, node: (opened) => body(m.item, opened) }))} />
+            <PanelGroup title={p.group.title} section={section} frame={entries.length === 1 ? "flat" : "details"} tabs={p.members!.map((m) => ({ title: m.title, label: DRAWN[m.title]?.label ?? m.label, hint: DRAWN[m.title] ? undefined : m.item.hint, tag: m.item.tag, node: (opened) => body(m.item, opened) }))} />
           </PanelBoundary>
         ) : (
           <PanelBoundary key={p.item!.title} title={p.item!.title}>
@@ -181,7 +188,7 @@ function Panels({ section, pid, version }: { section: string; pid: string; versi
                 <LeagueRank pid={pid} />
               </Panel>
             ) : (
-              <PlayerPanel spec={p.item!} pid={pid} version={version} />
+              <PlayerPanel spec={p.item!} pid={pid} version={version} drawn={drawn} />
             )}
           </PanelBoundary>
         ),
@@ -206,7 +213,7 @@ const JUMP_ITEMS: JumpItem[] = PANELS.filter((p) => !PLAYER_DROP.has(p.title)).m
   const g = placeOf(p.title, PLAYER_GROUPS)
   const home = g?.home ?? p.section
   return { title: p.title, group: `${SECTIONS.find((s) => s.key === home)?.title ?? "Overview"}${g ? `, ${g.title}` : ""}`, sectionId: `section-${home}`, hint: p.hint }
-})
+}).concat([{ title: "How the ball gets lost", group: "Passing & Ball Security", sectionId: "section-passing", hint: "Every live-ball turnover by kind, with the film: bad passes, lost handles, strips." }])
 
 function fmtRate(v: number) {
   return v.toFixed(1)
@@ -351,7 +358,7 @@ export function PlayerDetailPage({
             <PlayerRead state={state} season={season} pid={pid} />
             <ClipStrip state={season} clips={clips.slice(1)} />
             <PlayerCompare key={pid} state={season} pid={pid} />
-            <Panels section="overview" pid={pid} version={version} />
+            <Panels section="overview" pid={pid} version={version} state={season} onOpenPlayer={onChangePlayer} />
             <ScoutingCard state={season} pid={pid} update={update} />
             <PlayerShapeCard state={season} pid={pid} />
             <RankLadderCard key={`ladder-${pid}`} state={state} pid={pid} />
@@ -363,7 +370,7 @@ export function PlayerDetailPage({
           .sections.filter((k) => k !== "overview")
           .map((k, i, all) => (
             <TabGroup key={k} id={`section-${k}`} title={all.length > 1 || i > 0 ? SECTIONS.find((s) => s.key === k)!.title : null} icon={sectionIcon(k)} teaser={teasers[k] ?? ""}>
-              <Panels section={k} pid={pid} version={version} />
+              <Panels section={k} pid={pid} version={version} state={season} onOpenPlayer={onChangePlayer} />
               {/* Grouped by topic with the classic panels first and the newer cards after them (asked 2026-11-29). */}
               {k === "shooting" && <ShotVolumeCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}
               {k === "shooting" && <GuardedShootingCard state={season} highlight={pid} onOpenPlayer={onChangePlayer} />}

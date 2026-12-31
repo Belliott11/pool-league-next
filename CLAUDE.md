@@ -1831,3 +1831,8 @@ Asked "All" of a chart plan. `src/lib/charts7.test.ts` checks them; the libs are
   (self-creation, with balls lost trying), How hard they contest, Rebounds won (against an even share for the team sizes played), Who they played with and against (Two-Way
   a game of teammates across, opponents up). Turnover % joined How the ball gets lost (`rate`). A tap gives the exact numbers and the film. `tableCharts.test.ts` holds each to its old table on
   live data; the one difference is a missed free throw, no longer counted as a miss. In the shared copy. From here on a new stat is drawn first, and a table only where exact numbers must be looked up.
+- The Player page's old tables, drawn (2026-12-31, Ben: "Redraw the older panels on Intel's Player page too"): `src/lib/playerCharts.ts` and `src/components/PlayerCharts.tsx`. `DRAWN` is keyed by the
+  classic panel's title and takes its place in the same tab, so search and jump are unchanged: Shot Types, Self-Creation, Resistance, Shooting by Direction, Passing Quality, Assisted By, Defensive Load,
+  Contests, both Head-to-Heads, Old Site Seasons, the Game Log (a bar a game, a tap for the whole line) and Highlights & Lowlights (the clips themselves). The league charts among them are TableCharts' and
+  DefenseLoad's with `bare` (no card) and `highlight` (that player). Turnover Mix is dropped for How the ball gets lost; Who stops whom's two tables are two-dot rows. Maps, trend lines, awards and tiles
+  were pictures already and stay classic. `playerCharts.test.ts` holds each to its old table on live data (a free throw no longer counts as a shot nobody guarded). Not in the shared copy.
