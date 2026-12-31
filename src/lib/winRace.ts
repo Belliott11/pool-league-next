@@ -1,4 +1,5 @@
 import { allResults, oldGames } from "@/lib/hallOfFame"
+import { readySummers } from "@/lib/lastSummer"
 import type { RealGame } from "@/lib/real"
 import type { PooleanState } from "@/lib/types"
 
@@ -11,8 +12,9 @@ export const MIN_GAMES = 5 // games that summer before a player gets a line
 export interface RaceLine { id: string; wins: number[]; net: number[]; w: number; l: number }
 export interface Race { year: string; years: string[]; dates: string[]; lines: RaceLine[] }
 
+/** The summers with enough nights to chart: a new one waits, and last summer stays up, until its third night (`readySummers`). */
 export function raceYears(state: PooleanState, old: RealGame[] = oldGames()): string[] {
-  return [...new Set(allResults(state, old).map((r) => r.date.slice(0, 4)))].sort()
+  return readySummers(allResults(state, old).map((r) => ({ date: r.date, ids: [...r.won, ...r.lost] })), MIN_GAMES)
 }
 
 export function winRace(state: PooleanState, year?: string, old: RealGame[] = oldGames()): Race | null {

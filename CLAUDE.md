@@ -1859,3 +1859,10 @@ Asked "What else along these lines", then "All" of four. `src/lib/charts10.test.
   game numbers can differ from the Results list, which holds this site's games only. Each game is turned the way that moves the fewest people.
 - Everyone's shots (`shotSheet.ts`, `ShotSheetCard`, Shooting tab): a small court a player, the same shots as Who owns which spot.
 - `pairRecord` takes the league data now: before, Settle it, search and the tale of the tape read the old site's list alone and would have missed every game of a new season.
+
+## Last summer behind this one (2026-12-31)
+
+Asked "2 4" of four. `src/lib/lastSummer.ts` (in the shared copy): The summer race, Wins against the odds and Tug of war draw one player's (or pair's) line from the summer before, dashed, lined up
+by night (by meeting for Tug of war), with a sentence ("Ben: 11 wins after 4 nights, 3 more than at the same point in summer 2026."). Nothing shows until two summers are ready. A summer is ready after `MIN_NIGHTS` 3
+nights with three players at the chart's own minimum (`readySummers`), so the first two nights of a new summer leave last summer up on these and on Who showed up; before, the charts vanished until then.
+`lastSummer.test.ts` tries it on a made-up 2027 (`PRETEND=<file>` writes that league for pictures).

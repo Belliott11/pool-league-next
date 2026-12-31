@@ -17,10 +17,20 @@ export interface Tug {
   streak: { a: boolean; n: number } | null // the longest run of wins; null under MIN_STREAK or when both share it
 }
 
-export function tugOfWar(state: PooleanState, a: string, b: string, old: RealGame[] = oldGames()): Tug | null {
+/** The summers these two met in often enough for a line of their own, oldest first. */
+export function tugYears(state: PooleanState, a: string, b: string, old: RealGame[] = oldGames()): string[] {
+  const n = new Map<string, number>()
+  for (const g of allResults(state, old))
+    if ((g.won.includes(a) && g.lost.includes(b)) || (g.won.includes(b) && g.lost.includes(a))) n.set(g.date.slice(0, 4), (n.get(g.date.slice(0, 4)) ?? 0) + 1)
+  return [...n].filter(([, k]) => k >= MIN_MEETINGS).map(([y]) => y).sort()
+}
+
+/** Every meeting, or one summer's (`year`). */
+export function tugOfWar(state: PooleanState, a: string, b: string, old: RealGame[] = oldGames(), year?: string): Tug | null {
   const steps: Pull[] = []
   let lead = 0
   for (const g of allResults(state, old)) {
+    if (year && !g.date.startsWith(year)) continue
     const aWon = g.won.includes(a) && g.lost.includes(b)
     if (!aWon && !(g.won.includes(b) && g.lost.includes(a))) continue
     lead += aWon ? 1 : -1

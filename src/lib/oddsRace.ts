@@ -1,4 +1,5 @@
 import { matchups } from "@/lib/evenTeams"
+import { readySummers } from "@/lib/lastSummer"
 import type { PooleanState } from "@/lib/types"
 
 // Wins against the odds (asked 2026-12-31): each player's wins less the wins the pre-game odds expected of them, added up night by night
@@ -22,7 +23,7 @@ export interface OddsRace { year: string; years: string[]; dates: string[]; line
 
 export function oddsRace(state: PooleanState, year?: string): OddsRace | null {
   const called = matchups(state).filter((m) => m.pA !== null)
-  const years = [...new Set(called.map((m) => m.date.slice(0, 4)))].sort()
+  const years = readySummers(called.map((m) => ({ date: m.date, ids: [...m.a, ...m.b] })), MIN_GAMES)
   const y = year && years.includes(year) ? year : years.at(-1)
   if (!y) return null
   const rows = called.filter((m) => m.date.startsWith(y))

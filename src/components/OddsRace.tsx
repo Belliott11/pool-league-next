@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { Hint } from "@/components/Hint"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDateDisplay, signed } from "@/lib/format"
+import { oddsPace, pace, summerBefore } from "@/lib/lastSummer"
 import { beyondLuck, MIN_GAMES, oddsRace, oddsWords } from "@/lib/oddsRace"
 import { playerName } from "@/lib/players"
 import { forPlayer } from "@/lib/pronouns"
@@ -19,11 +20,17 @@ export function OddsRaceCard({ state, pid, onOpenPlayer }: { state: PooleanState
   const [year, setYear] = useState<string | undefined>()
   const race = useMemo(() => oddsRace(state, year), [state, year])
   const [picked, setPicked] = useState<string | null>(pid ?? null)
+  const prev = race ? summerBefore(race.years, race.year) : null
+  const before = useMemo(() => (prev ? oddsRace(state, prev) : null), [state, prev])
   if (!race || race.dates.length < 3 || race.lines.length < 3) return null
   const n = race.dates.length
   const line = race.lines.find((l) => l.id === picked) ?? race.lines[0]
-  const reach = Math.max(1, ...race.lines.flatMap((l) => l.line.map(Math.abs)))
-  const x = (i: number) => L + (i / n) * (W - L - R)
+  // Last summer behind this one (src/lib/lastSummer.ts), faint and dashed, lined up by night.
+  const ghost = before?.lines.find((l) => l.id === line.id)?.line
+  const p = pace(line.line, ghost)
+  const span = Math.max(n, ghost?.length ?? 0)
+  const reach = Math.max(1, ...(ghost ?? []).map(Math.abs), ...race.lines.flatMap((l) => l.line.map(Math.abs)))
+  const x = (i: number) => L + (i / span) * (W - L - R)
   const y = (v: number) => T + (1 - (v + reach) / (2 * reach)) * (H - T - B)
   const path = (v: number[]) => [0, ...v].map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(" ")
   const first = (id: string) => playerName(state, id).split(" ")[0]
@@ -61,17 +68,19 @@ export function OddsRaceCard({ state, pid, onOpenPlayer }: { state: PooleanState
           <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} stroke="var(--muted-foreground)" />
           <text x={L - 5} y={y(0)} dy="0.35em" textAnchor="end" fontSize={11} className="fill-muted-foreground">0</text>
           <text x={L} y={H - 4} fontSize={11} className="fill-muted-foreground">{formatDateDisplay(race.dates[0])}</text>
-          <text x={W - R} y={H - 4} fontSize={11} textAnchor="end" className="fill-muted-foreground">{formatDateDisplay(race.dates[n - 1])}</text>
+          <text x={W - R} y={H - 4} fontSize={11} textAnchor="end" className="fill-muted-foreground">{ghost ? `night ${span}` : formatDateDisplay(race.dates[n - 1])}</text>
           {race.lines.filter((l) => l !== line).map((l) => <path key={l.id} d={path(l.line)} fill="none" stroke={tone(l.over)} strokeOpacity={0.45} strokeWidth={1.6} strokeLinejoin="round" />)}
+          {ghost && <path d={path(ghost)} fill="none" stroke={tone(line.over)} strokeOpacity={0.6} strokeWidth={2} strokeDasharray="4 4" strokeLinejoin="round" />}
           <path d={path(line.line)} fill="none" stroke={tone(line.over)} strokeWidth={3.5} strokeLinejoin="round" />
           {ends.map(({ l, y: at }) => (
-            <text key={l.id} x={W - R + 6} y={at} dy="0.35em" fontSize={12} fontWeight={l === line ? 800 : 500} fill={l === line ? tone(l.over) : "var(--foreground)"}>{first(l.id)} {signed(l.over)}</text>
+            <text key={l.id} x={x(n) + 6} y={at} dy="0.35em" fontSize={12} fontWeight={l === line ? 800 : 500} fill={l === line ? tone(l.over) : "var(--foreground)"} stroke="var(--card)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">{first(l.id)} {signed(l.over)}</text>
           ))}
         </svg>
         <p aria-live="polite">
           <b>{playerName(state, line.id)}</b>: {forPlayer(line.id, oddsWords(line)).replace(/^./, (c) => c.toLowerCase())}{" "}
           {onOpenPlayer && line.id !== pid && <button type="button" className="font-medium text-primary hover:underline" onClick={() => onOpenPlayer(line.id)}>Open {first(line.id)}</button>}
         </p>
+        {p && <p>{oddsPace(first(line.id), p, prev!)} The dashed line is summer {prev}.</p>}
         <ul className="flex flex-col divide-y">
           {race.lines.map((l) => (
             <li key={l.id}>

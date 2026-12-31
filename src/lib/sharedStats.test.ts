@@ -78,6 +78,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const { rankRace } = await import("@/lib/rankRace")
   const { beatGrid } = await import("@/lib/beatGrid")
   const { tugOfWar, tugWords } = await import("@/lib/tugOfWar")
+  const { oddsPace, pace, tugPace, winsPace } = await import("@/lib/lastSummer")
   const { nightTeams } = await import("@/lib/nightTeams")
   const { shotSheet } = await import("@/lib/shotSheet")
   const { playerShapes } = await import("@/lib/playerShape")
@@ -253,6 +254,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     rankRace: rankRace(),
     beatGrid: ((g) => ({ ...g, cells: [...g.cells].sort(([a], [b]) => a.localeCompare(b)) }))(beatGrid(state)),
     tugOfWar: [["ben", "zach"], ["ben", "viraj"], ["alex", "zach"]].map(([a, b]) => { const t = tugOfWar(state, a, b); return t && { ...t, words: tugWords(t, a, b) } }),
+    lastSummer: [[[2, 5], [1, 2, 9]], [[-1, -2], [0, 1]], [[1, 0, 1, 2], [-1, 0]]].map(([now, then]) => { const p = pace(now, then)!; return { p, wins: winsPace("A", p, "wins", "2026"), net: winsPace("A", p, "net", "2026"), odds: oddsPace("A", p, "2026"), tug: tugPace("A", "B", now, then, "2026") } }),
     nightTeams: Object.fromEntries(["2026-07-13", "2026-08-10", ...new Set(state.games.map((g: { date: string }) => g.date))].map((d) => [d, nightTeams(state, d as string)])),
     shotSheet: shotSheet(state),
     gameDots: { points: gameDots(state, "points"), twoWay: gameDots(state, "twoWay"), added: gameDots(state, "added") },

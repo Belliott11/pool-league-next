@@ -80,6 +80,13 @@ export function HeadToHeadPage({
   const [a, setA] = useState(known(ga) ? ga : "")
   const [b, setB] = useState(known(gb) ? gb : "")
   const [copied, setCopied] = useState(false)
+  // A search for another pair, or Back, changes the address while this page stays up.
+  const [seen, setSeen] = useState(ids)
+  if (seen !== ids) {
+    setSeen(ids)
+    setA(known(ga) ? ga : "")
+    setB(known(gb) ? gb : "")
+  }
   const pick = (na: string, nb: string) => {
     setA(na)
     setB(nb)
