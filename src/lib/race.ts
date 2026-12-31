@@ -49,22 +49,29 @@ export function raceWin(a: number, b: number, target: number, q: number, mix: Mi
   return v
 }
 
+// Worked out as a table of numbers from the target back to the score asked (2026-12-31). It was a recursion that kept its answers under text
+// keys, which took most of the time a page of live odds needed on a phone. The same sums in the same order, so the same answers exactly
+// (raceTable.test.ts). Only scores with both teams short of the target, and not both at `floor` or past it, are still open.
 function raceFrom(a: number, b: number, target: number, q: number, mix: Mix): number {
   const tie = deuce(q, mix)
   const floor = target - WIN_BY + 1
-  const memo = new Map<string, number>()
-  const go = (x: number, y: number): number => {
+  const wide = Math.max(target, 1)
+  const v = new Float64Array(wide * wide)
+  const at = (x: number, y: number): number => {
     if (x >= target && x - y >= WIN_BY) return 1
     if (y >= target && y - x >= WIN_BY) return 0
     if (Math.min(x, y) >= floor) return tie(x - y)
-    const key = `${x}|${y}`
-    const hit = memo.get(key)
-    if (hit !== undefined) return hit
-    const v = mix.reduce((n, [k, w]) => n + w * (q * go(x + k, y) + (1 - q) * go(x, y + k)), 0)
-    memo.set(key, v)
-    return v
+    return v[x * wide + y]
   }
-  return go(a, b)
+  for (let x = target - 1; x >= a; x--) {
+    for (let y = target - 1; y >= b; y--) {
+      if (Math.min(x, y) >= floor) continue
+      let n = 0
+      for (let i = 0; i < mix.length; i++) n += mix[i][1] * (q * at(x + mix[i][0], y) + (1 - q) * at(x, y + mix[i][0]))
+      v[x * wide + y] = n
+    }
+  }
+  return at(a, b)
 }
 
 // A short line for the scoreboard: who won, who is one basket from it, or how far there is to go.

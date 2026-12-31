@@ -511,6 +511,9 @@ data), base-ui's tab row measuring the page on mount (the layout only moves), an
 The win impact model's fit (`fit` in winImpact.ts, run 91 times per `winImpact`: once, 60 resampled seasons, each night checked) keeps
 its players in flat index arrays and typed weights since 2026-12-16: the same sums in the same order, so the same numbers, about three
 times as fast; `winImpactFit.test.ts` holds it to the old fit exactly. Poolean warms it with the written reads.
+The race to the target (`raceFrom` in race.ts) is a table of numbers filled back from the target since 2026-12-31 (it was a recursion keeping its
+answers under text keys): the same sums in the same order, so the same answers to the last digit (`raceTable.test.ts` holds it to the old code), about
+seven times as fast. Poolean's Hall of fame spent most of its opening there.
 Avatars use 160px WebP copies (`public/photos/sm`, `playerThumbUrl`); run `scripts/photo-thumbs.sh` after adding a photo. The league
 data is fetched with a plain request (`fetchPublic` in `src/lib/cloud.ts`) while the database library loads.
 
