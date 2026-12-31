@@ -68,7 +68,7 @@ export function allTimeRecord(id: string): [number, number] {
 }
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
-const one = (v: number) => v.toFixed(1)
+const one = (v: number) => v.toFixed(1).replace("-", "−")
 
 export function taleOfTheTape(state: PooleanState, a: string, b: string): Tape {
   const board = computeLeaderboard(state)
@@ -97,7 +97,7 @@ export function taleOfTheTape(state: PooleanState, a: string, b: string): Tape {
     const [w, l] = allTimeRecord(id)
     return w + l >= MIN_GAMES ? w / (w + l) : null
   }
-  const vs = pairRecord(a, b).vs
+  const vs = pairRecord(a, b, state).vs
   const met = vs[0] + vs[1] > 0
   // How far each number is likely off, from the Leaderboard's own ranges over the same filmed games.
   const near = (stat: StatKey, x: number | null, y: number | null) => {

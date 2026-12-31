@@ -1848,3 +1848,14 @@ Asked "After all this is done any more nice data visualizations", then "Do all" 
 - How the points piled up (`pointsRun.ts`, `PointsRun` on the game page's Shots tab): each scorer's points basket by basket from the odds timeline's steps, so a live-scored game has one without film.
 - Power rankings, night by night (`rankRace.ts`, `RankRaceCard`, History tab): the 15 ranked nights of summer 2026 as crossing lines, a face at first each night. In Poolean it sits
   inside Old power rankings, the one place they show, in place of the small line a player.
+
+## Who beats whom, tug of war, how the teams moved, everyone's shots (2026-12-31)
+
+Asked "What else along these lines", then "All" of four. `src/lib/charts10.test.ts` checks them; all four libs are in the shared copy.
+- Who beats whom (`beatGrid.ts`, `BeatGridCard`, a view beside the Partner grid and on the Player page's Matchups tab): every regular's record against every other, read along the
+  row. Every result whatever the Filters, so a square always equals Settle it, which a tap opens. On 2026-12-31 the biggest edge was Lukas over Zach, 8-0.
+- Tug of war (`tugOfWar.ts`, `TugOfWarCard` on Settle it, 3+ meetings): the lead between two players, a step a game.
+- How the teams moved (`nightTeams.ts`, `NightTeamsChart` on the night recap, 3+ games): a column a game, winners shaded, a line a player. Every result of the night, filmed or not, so its
+  game numbers can differ from the Results list, which holds this site's games only. Each game is turned the way that moves the fewest people.
+- Everyone's shots (`shotSheet.ts`, `ShotSheetCard`, Shooting tab): a small court a player, the same shots as Who owns which spot.
+- `pairRecord` takes the league data now: before, Settle it, search and the tale of the tape read the old site's list alone and would have missed every game of a new season.

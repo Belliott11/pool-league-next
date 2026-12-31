@@ -79,7 +79,7 @@ export function SiteSearch({ state, open, onOpenChange, go, openPlayer, readOnly
     if (parts.length !== 2) return null
     const [x, y] = parts.map((s) => findPlayer(state, s))
     if (!x || !y || x === y) return null
-    const r = pairRecord(x, y)
+    const r = pairRecord(x, y, state)
     const nx = playerName(state, x), ny = playerName(state, y)
     const vs = r.vs[0] + r.vs[1] > 0 ? `${nx} ${r.vs[0]}-${r.vs[1]} against ${ny}` : "Never on opposite teams"
     const mates = r.together[0] + r.together[1] > 0 ? `${r.together[0]}-${r.together[1]} as teammates` : "never teammates"

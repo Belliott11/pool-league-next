@@ -26,6 +26,7 @@ import { usePublishedNight } from "@/lib/published"
 import type { Update } from "@/lib/store"
 import { NightReelButton } from "@/components/ReelButton"
 import { NightGrades } from "@/components/NightGrades"
+import { NightTeamsChart } from "@/components/NightTeams"
 import { NightGlance } from "@/components/NightGlance"
 import { trialOn } from "@/lib/ruleTrials"
 import { playerName } from "@/lib/players"
@@ -232,6 +233,8 @@ export function NightRecap({ state, update, onBack, onOpenGame, onStatEntry, onO
       )}
 
       <NightGlance state={state} ids={s.games.map((g) => g.id)} onOpenGame={onOpenGame} />
+
+      {date && <NightTeamsChart key={date} state={state} date={date} onOpenGame={onOpenGame} />}
 
       <section className="flex flex-col gap-2" aria-label="Results">
         <h3 className="font-display text-lg font-bold">Results</h3>

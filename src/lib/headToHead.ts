@@ -1,4 +1,4 @@
-import { realSeasonsInOrder } from "@/lib/real"
+import { allResults, oldGames } from "@/lib/hallOfFame"
 import { playerLine, scoreOf } from "@/lib/nightRecap"
 import type { Game, PooleanState } from "@/lib/types"
 
@@ -67,15 +67,14 @@ export function mostMetPair(state: PooleanState): [string, string] | null {
   return best ? (best[0].split("|") as [string, string]) : null
 }
 
-// Every result on record (the old site's list holds every game, filmed or not): x's record against y, and the two as teammates.
-export function pairRecord(x: string, y: string): { vs: [number, number]; together: [number, number] } {
+// Every result on record: x's record against y, and the two as teammates. With the league data, this site's games after the old site's list
+// count too (until 2026-12-31 they did not, so a new season's games would never have shown); without it, the old list alone.
+export function pairRecord(x: string, y: string, state?: PooleanState): { vs: [number, number]; together: [number, number] } {
   const out = { vs: [0, 0] as [number, number], together: [0, 0] as [number, number] }
-  for (const s of realSeasonsInOrder())
-    for (const g of s.games) {
-      const xa = g.a.includes(x), xb = g.b.includes(x), ya = g.a.includes(y), yb = g.b.includes(y)
-      const xWon = (xa && g.w === "A") || (xb && g.w === "B")
-      if ((xa && yb) || (xb && ya)) out.vs[xWon ? 0 : 1]++
-      else if ((xa && ya) || (xb && yb)) out.together[xWon ? 0 : 1]++
-    }
+  for (const g of allResults(state ?? ({ players: [], games: [] } as unknown as PooleanState), oldGames())) {
+    const xWon = g.won.includes(x), yWon = g.won.includes(y)
+    if ((!xWon && !g.lost.includes(x)) || (!yWon && !g.lost.includes(y))) continue
+    out[xWon === yWon ? "together" : "vs"][xWon ? 0 : 1]++
+  }
   return out
 }

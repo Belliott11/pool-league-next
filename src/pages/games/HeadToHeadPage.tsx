@@ -12,6 +12,7 @@ import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import type { Game, PooleanState } from "@/lib/types"
 import { HeadToHeadCard } from "./HeadToHeadCard"
+import { TugOfWarCard } from "@/components/TugOfWar"
 import { PlayerShapeCard } from "@/components/PlayerShape"
 import { syncLegacyFor } from "@/lib/legacy"
 import type { Toggles } from "@/lib/toggles"
@@ -85,7 +86,7 @@ export function HeadToHeadPage({
     if (na && nb && na !== nb) onPick?.(`${na},${nb}`)
   }
   const ok = known(a) && known(b) && a !== b
-  const r = ok ? pairRecord(a, b) : null
+  const r = ok ? pairRecord(a, b, state) : null
   const tape = useMemo(() => (ok ? taleOfTheTape(state, a, b) : null), [state, a, b, ok])
   const best = useMemo(() => (ok ? bestAgainst(state, a, b) : []), [state, a, b, ok])
   const name = (id: string) => playerName(state, id)
@@ -154,6 +155,8 @@ export function HeadToHeadPage({
             </dl>
             <p className="text-xs text-muted-foreground">Every result on record, filmed or not.</p>
           </section>
+
+          <TugOfWarCard state={state} a={a} b={b} />
 
           <Card>
             <CardHeader>

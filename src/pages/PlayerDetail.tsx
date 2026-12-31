@@ -27,6 +27,7 @@ import { WinRaceCard } from "@/components/WinRace"
 import { OddsRaceCard } from "@/components/OddsRace"
 import { PointsRecipeCard } from "@/components/PointsRecipe"
 import { PartnerGridCard } from "@/components/PartnerGrid"
+import { BeatGridCard } from "@/components/BeatGrid"
 import { ValueMapCard } from "@/components/ValueMap"
 import { ThreeWorth } from "@/components/ThreeWorth"
 import { MissMapCard } from "@/components/MissMap"
@@ -403,6 +404,7 @@ export function PlayerDetailPage({
               {k === "matchups" && <TriosCard state={state} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "matchups" && <LineupLabCard state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "matchups" && <PartnerGridCard state={state} pid={pid} />}
+              {k === "matchups" && <BeatGridCard state={state} pid={pid} />}
               {k === "matchups" && <StyleMapCard state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "matchups" && <LeagueTwinsCard state={state} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "trends" && (
