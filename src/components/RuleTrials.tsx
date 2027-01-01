@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { formatDateDisplay, uid } from "@/lib/format"
 import { MIN_SIDE_GAMES } from "@/lib/ruleImpact"
-import { trialResult } from "@/lib/ruleTrials"
+import { firstNightOf, trialNights, trialResult } from "@/lib/ruleTrials"
 import type { Update } from "@/lib/store"
 import type { PooleanState, RuleTrial } from "@/lib/types"
 
@@ -19,6 +19,10 @@ const setTrials = (update: Update, f: (ts: RuleTrial[]) => RuleTrial[]) => updat
 function Trial({ state, trial, update }: { state: PooleanState; trial: RuleTrial; update?: Update }) {
   const r = useMemo(() => trialResult(state, trial), [state, trial])
   const [night, setNight] = useState(today())
+  const nights = trialNights(state, trial)
+  const first = trial.firstOf ? firstNightOf(state, trial.firstOf) : null
+  // Taking off the first night also stops the trial following it.
+  const takeOff = (d: string) => setTrials(update!, (ts) => ts.map((t) => (t.id === trial.id ? { ...t, dates: t.dates.filter((x) => x !== d), firstOf: d === first ? undefined : t.firstOf } : t)))
   return (
     <section aria-label={trial.name} className="flex flex-col gap-2 rounded-lg border p-3">
       <div className="flex items-start gap-2">
@@ -34,12 +38,12 @@ function Trial({ state, trial, update }: { state: PooleanState; trial: RuleTrial
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="text-muted-foreground">Nights:</span>
-        {trial.dates.length === 0 && <span className="italic text-muted-foreground">none yet</span>}
-        {[...trial.dates].sort().map((d) => (
+        {nights.length === 0 && <span className="italic text-muted-foreground">{trial.firstOf ? `the first night of ${trial.firstOf}, no date yet` : "none yet"}</span>}
+        {nights.map((d) => (
           <span key={d} className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5">
-            {formatDateDisplay(d)}
+            {d === first ? `First night, ${formatDateDisplay(d)}` : formatDateDisplay(d)}
             {update && (
-              <button type="button" aria-label={`Take ${formatDateDisplay(d)} off this trial`} onClick={() => setTrials(update, (ts) => ts.map((t) => (t.id === trial.id ? { ...t, dates: t.dates.filter((x) => x !== d) } : t)))}>
+              <button type="button" aria-label={`Take ${formatDateDisplay(d)} off this trial`} onClick={() => takeOff(d)}>
                 <X className="size-3" />
               </button>
             )}
@@ -49,7 +53,7 @@ function Trial({ state, trial, update }: { state: PooleanState; trial: RuleTrial
       {update && (
         <div className="flex items-center gap-2 text-sm">
           <Input type="date" value={night} onChange={(e) => setNight(e.target.value)} className="h-9 w-40" aria-label="A night played under this trial" />
-          <Button size="sm" variant="outline" disabled={!night || trial.dates.includes(night) || (state.ruleTrials ?? []).some((t) => t.id !== trial.id && t.dates.includes(night))} onClick={() => setTrials(update, (ts) => ts.map((t) => (t.id === trial.id ? { ...t, dates: [...t.dates, night] } : t)))}>
+          <Button size="sm" variant="outline" disabled={!night || (state.ruleTrials ?? []).some((t) => trialNights(state, t).includes(night))} onClick={() => setTrials(update, (ts) => ts.map((t) => (t.id === trial.id ? { ...t, dates: [...t.dates, night] } : t)))}>
             Add this night
           </Button>
         </div>
@@ -75,10 +79,15 @@ export function RuleTrials({ state, update }: { state: PooleanState; update?: Up
   const [name, setName] = useState("")
   const [detail, setDetail] = useState("")
   const [first, setFirst] = useState(today())
+  // While a summer is still to come, a new trial can wait for its first night, unless another trial already does.
+  const opening = state.openingNight?.date
+  const year = opening && opening >= today() && !trials.some((t) => trialNights(state, t).includes(opening)) ? opening.slice(0, 4) : ""
+  const [onFirst, setOnFirst] = useState(true)
+  const follow = !!year && onFirst
   if (!trials.length && !update) return null
   const start = () => {
     if (!update || !name.trim()) return
-    setTrials(update, (ts) => [...ts, { id: uid("trial"), name: name.trim(), detail: detail.trim(), dates: first ? [first] : [] }])
+    setTrials(update, (ts) => [...ts, { id: uid("trial"), name: name.trim(), detail: detail.trim(), dates: !follow && first ? [first] : [], ...(follow ? { firstOf: year } : {}) }])
     setName("")
     setDetail("")
   }
@@ -99,10 +108,18 @@ export function RuleTrials({ state, update }: { state: PooleanState; update?: Up
             <p className="font-medium">Start a trial</p>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name, such as 3-point line moved in" aria-label="Trial name" maxLength={60} />
             <Input value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="What changes, such as the line at half the pool's length" aria-label="What the trial changes" maxLength={200} />
-            <label className="flex items-center gap-2">
-              <span className="text-muted-foreground">First night</span>
-              <Input type="date" value={first} onChange={(e) => setFirst(e.target.value)} className="h-9 w-40" />
-            </label>
+            {year && (
+              <label className="flex min-h-9 items-center gap-2">
+                <input type="checkbox" checked={onFirst} onChange={(e) => setOnFirst(e.target.checked)} className="size-4 accent-primary" />
+                <span>On the first night of {year}, whatever date it lands on</span>
+              </label>
+            )}
+            {!follow && (
+              <label className="flex items-center gap-2">
+                <span className="text-muted-foreground">Night</span>
+                <Input type="date" value={first} onChange={(e) => setFirst(e.target.value)} className="h-9 w-40" />
+              </label>
+            )}
             <Button className="self-start" disabled={!name.trim()} onClick={start}>
               Start the trial
             </Button>

@@ -156,6 +156,7 @@ export interface RuleTrial {
   name: string // "3-point line moved in"
   detail: string // what exactly changes
   dates: string[] // the nights played under it, YYYY-MM-DD
+  firstOf?: string // "2027": also that summer's first night, whatever date it lands on (trialNights in ruleTrials.ts)
 }
 
 export interface Review {

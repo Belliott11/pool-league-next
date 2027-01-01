@@ -694,7 +694,9 @@ Contact (asked the same day, a `ruleNotes` line): shoving a player off the ball 
 on-ball hugs and a written penalty for off-ball contact were pitched and not picked.
 No hugs is the first trial rule (`ruleTrials`, `trial-nohugs-20261229`, asked the same day), set for opening night, 2027-06-01: hugging on the ball had become
 the only defense and wore people out. Pushing the player with the ball is allowed, holding them is not (Ben: "cut just one of pushing or hugging"); one warning each, then a hug is a foul. If the league keeps it, the cuddle bear
-rule comes out of Poolean's rulebook (Ben: it "doesn't need to survive"). If opening night moves, the trial's date must be moved by hand.
+rule comes out of Poolean's rulebook (Ben: it "doesn't need to survive"). Since 2026-12-31 (asked) it follows the first party by itself: `firstOf: "2027"` on a
+`RuleTrial` and no typed date. `trialNights` (ruleTrials.ts) gives the summer's first day with a game, until then the party booked in Poolean (its Rules
+tab only), else opening night. Read a trial's nights through `trialNights`, never `dates`. New trials offer it while opening night is ahead.
 
 ## Points against true shooting (2026-11-30)
 
