@@ -90,13 +90,18 @@ export const likeness = (c: Pick<Clip, "label" | "note">, said: string[]) =>
 // "posterizes Sean", "past a beat Alex") or missing it ("Zach airs a 3"). The editor's own good or bad marks always win.
 const AGAINST = /\b(on|posteriz\w*|past|over|beat|beats)\s+(?:a\s+)?(?:beat\s+|defeated\s+)?$/
 const ROUGH_AFTER = /^\s*(miss\w*|airball\w*|airs|loses|lost|throws it off|puts it into his own|almost scores on himself|thinks he)/
-export function notePlayers(state: PooleanState, c: Pick<Clip, "note" | "playerId">, looks: Record<string, string> = {}): { who: string[]; rough: string[] } {
+// A first name two players share (Michael T and Michael K, the two Logans) means the one who was in that game, and nobody when neither was.
+export function notePlayers(state: PooleanState, c: Pick<Clip, "note" | "playerId"> & { gameId?: string }, looks: Record<string, string> = {}): { who: string[]; rough: string[] } {
   const who: string[] = [], rough: string[] = []
   if (!c.note) return { who, rough }
   const t = c.note.toLowerCase()
+  const firstOf = (name: string) => name.split(" ")[0].toLowerCase().replace(/[^a-z]/g, "")
+  const game = state.games?.find((g) => g.id === c.gameId)
   for (const p of state.players) {
-    const first = p.name.split(" ")[0].toLowerCase().replace(/[^a-z]/g, "")
+    const first = firstOf(p.name)
     if (first.length < 2) continue
+    const shared = state.players.some((o) => o.id !== p.id && firstOf(o.name) === first)
+    if (shared && p.id !== c.playerId && !(game && [...game.teamA, ...game.teamB].includes(p.id))) continue
     const re = new RegExp(`\\b${first}(?:'?s)?\\b`, "g")
     let m: RegExpExecArray | null
     let named = false, bad = false
@@ -161,7 +166,7 @@ function workGameClips(state: PooleanState, g: Game): Clip[] {
 
 const reviewed = (c: Clip, r: ClipReview, state?: PooleanState): Clip => {
   const looks = Object.entries(r.looks ?? {})
-  const said = state ? notePlayers(state, { note: r.note?.trim(), playerId: c.playerId }, r.looks) : { who: [], rough: [] }
+  const said = state ? notePlayers(state, { note: r.note?.trim(), playerId: c.playerId, gameId: c.gameId }, r.looks) : { who: [], rough: [] }
   const caption = captionFor(c.gameId, r.key, r.note)
   return { ...c, ...(r.note?.trim() ? { note: r.note.trim() } : {}), ...(r.rule ? { rule: r.rule } : {}), ...(caption ? { caption } : {}), reviewed: true, frame: r.frame, ...(r.track?.length && !r.still ? { track: r.track } : {}) /* a still is one frame: never followed, even if made from a followed clip */, ...(r.from !== undefined && r.to !== undefined && r.to > r.from ? { from: r.from, to: r.to } : {}), who: [...new Set([...(r.who ?? []), ...said.who])], good: looks.filter(([, v]) => v === "good").map(([id]) => id), rough: [...new Set([...(c.rough ?? []).filter((id) => r.looks?.[id] !== "good"), ...looks.filter(([, v]) => v === "bad").map(([id]) => id), ...said.rough])] }
 }

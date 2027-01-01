@@ -24,6 +24,13 @@ describe("the editor's notes decide where a clip goes", () => {
     expect(notePlayers(state, { note: "Ian dunks on lukas", playerId: "i" }, { l: "good" }).rough).toEqual([])
     expect(notePlayers(state, { note: "Alex assist into adam 3", playerId: "a" }).rough).toEqual([])
   })
+
+  it("takes a shared first name as the one who was in the game", () => {
+    const two = { players: [{ id: "mt", name: "Michael T" }, { id: "mk", name: "Michael K" }, { id: "i", name: "Ian" }, { id: "z", name: "Zach" }], games: [{ id: "g", teamA: ["mt", "i"], teamB: ["z"] }, { id: "h", teamA: ["i"], teamB: ["z"] }] } as unknown as typeof state
+    expect(notePlayers(two, { note: "ian throws it into michael", playerId: "z", gameId: "g" }).who).toEqual(["mt", "i"])
+    expect(notePlayers(two, { note: "ian throws it into michael", playerId: "z", gameId: "h" }).who).toEqual(["i"])
+    expect(notePlayers(two, { note: "Michael misses", playerId: "mt", gameId: "g" }).who).toEqual([])
+  })
 })
 
 describe("captions", () => {
