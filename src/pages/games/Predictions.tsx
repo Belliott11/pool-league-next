@@ -10,7 +10,7 @@ import { myPlayerId, useWho } from "@/lib/identity"
 import { isOffseason } from "@/lib/offseason"
 import { ordinalOf } from "@/lib/ordinal"
 import { playerName } from "@/lib/players"
-import { actualResults, AWARD_PICKS, duoKey, JUMP_SPOTS, jumpPicks, MAX_JUMPS, priorSeason, scorePredictions, type Entry, type Picks } from "@/lib/predictions"
+import { actualResults, AWARD_PICKS, duoKey, entriesOf, JUMP_SPOTS, jumpPicks, MAX_JUMPS, priorSeason, scorePredictions, type Entry, type Picks } from "@/lib/predictions"
 import { loadAllPredictions, savePrediction } from "@/lib/predictionsCloud"
 import type { PooleanState } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -31,7 +31,7 @@ export function usePredictions(state: PooleanState) {
   useEffect(() => {
     refresh()
   }, [refresh])
-  const entries: Entry[] = useMemo(() => all.filter((e) => e.season === season), [all, season])
+  const entries: Entry[] = useMemo(() => entriesOf(all, season), [all, season])
   const mine = entries.find((e) => e.voter === me)
   const save = async (patch: Picks) => {
     if (!client || !season || !me) return false

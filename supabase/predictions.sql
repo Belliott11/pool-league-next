@@ -34,14 +34,17 @@ as $$
 declare
   h text;
   n int;
+  s_key text;
 begin
   if jsonb_typeof(p_picks) <> 'object' or length(p_picks::text) > 4000 or length(coalesce(p_key, '')) < 16 or length(p_key) > 200
      or length(coalesce(p_season, '')) = 0 or length(p_season) > 40 or length(coalesce(p_voter, '')) = 0 or length(p_voter) > 80 then
     return false;
   end if;
   h := encode(sha256(convert_to(p_key, 'UTF8')), 'hex');
+  -- One summer, one key: when opening night moves, this year's picks stay under the date they were first saved with.
+  select p.season into s_key from public.season_predictions p where left(p.season, 4) = left(p_season, 4) order by p.season limit 1;
   insert into public.season_predictions as s (season, voter, picks, updated_at, owner_hash)
-  values (p_season, p_voter, p_picks, now(), h)
+  values (coalesce(s_key, p_season), p_voter, p_picks, now(), h)
   on conflict (season, voter) do update
     set picks = excluded.picks, updated_at = now(), owner_hash = coalesce(s.owner_hash, excluded.owner_hash)
     where s.owner_hash is null or s.owner_hash = excluded.owner_hash;

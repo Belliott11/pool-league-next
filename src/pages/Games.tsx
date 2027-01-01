@@ -17,7 +17,6 @@ import { findLiveGame } from "@/lib/live"
 import { upcomingRsvp } from "@/lib/upcomingNight"
 import { showHub } from "@/lib/offseason"
 import { OffseasonHub } from "./games/OffseasonHub"
-import { NewSeasonPrompt } from "./games/NewSeasonPrompt"
 import { MyCard } from "./games/MyCard"
 import { TopPlays } from "./games/TopPlays"
 import { GameAlerts } from "@/components/GameAlerts"
@@ -183,7 +182,6 @@ export function GamesPage({
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="flex min-w-0 flex-col gap-4">
         {readOnly && <LiveBanner state={state} onOpen={() => go("live")} />}
-        {!readOnly && <NewSeasonPrompt state={state} update={update} />}
         {(!readOnly || (!findLiveGame(state) && getClient())) && (
           <Button className="self-start" variant={readOnly ? "outline" : "default"} onClick={() => go("live")}>
             <Radio />

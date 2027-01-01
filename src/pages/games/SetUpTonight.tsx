@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { PlayerChips, toggleId } from "@/components/PlayerChips"
-import { formatDateDisplay, formatTime, uid } from "@/lib/format"
+import { typeOpening } from "@/lib/bookedNights"
+import { formatDateDisplay, formatDateLong, formatTime, uid } from "@/lib/format"
 import { playerName } from "@/lib/players"
 import { useReplies } from "@/lib/rsvpReplies"
 import { pregamePrediction } from "@/lib/scorecard"
@@ -198,12 +199,14 @@ function CreateGame({ state, update, onCreated }: { state: PooleanState; update:
 
 // The first night of next season. While it is in the future, the Games tab turns into the offseason hub.
 function OpeningNightCard({ state, update }: { state: PooleanState; update: Update }) {
-  const o = state.openingNight
+  const booked = state.typedOpening !== undefined ? state.openingNight : null // a party booked in Poolean stands in for the typed date
+  const o = booked ? state.typedOpening : state.openingNight
   const set = (patch: { date?: string; time?: string }) =>
     update((s) => {
-      const date = patch.date ?? s.openingNight?.date ?? ""
-      const time = patch.time ?? s.openingNight?.time ?? ""
-      return { ...s, openingNight: date ? { date, time: time || undefined } : null }
+      const was = s.typedOpening !== undefined ? s.typedOpening : s.openingNight
+      const date = patch.date ?? was?.date ?? ""
+      const time = patch.time ?? was?.time ?? ""
+      return typeOpening(s, date ? { date, time: time || undefined } : null)
     })
   return (
     <Card>
@@ -211,7 +214,12 @@ function OpeningNightCard({ state, update }: { state: PooleanState; update: Upda
         <CardTitle className="font-display">Opening night</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">Set the first night of next season. Until then, everyone sees the countdown, Season Wrapped, the predicted power ranking and preseason predictions at the top of Games.</p>
+        <p className="text-sm text-muted-foreground">Set the first night of next season. Until then, everyone sees the countdown, Season Wrapped, the predicted power ranking and preseason predictions at the top of Games. A party booked in Poolean sets it by itself; this date is used when none is booked.</p>
+        {booked && (
+          <p className="text-sm font-medium">
+            Everyone sees {formatDateLong(booked.date)}{booked.time ? ` at ${formatTime(booked.time)}` : ""}, from Poolean.
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <Input type="date" className="w-44" value={o?.date ?? ""} onChange={(e) => set({ date: e.target.value })} aria-label="Opening night date" />
           <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -219,7 +227,7 @@ function OpeningNightCard({ state, update }: { state: PooleanState; update: Upda
             <Input type="time" className="w-32" value={o?.time ?? ""} onChange={(e) => set({ time: e.target.value })} aria-label="Opening night start time" />
           </label>
           {o && (
-            <Button size="sm" variant="ghost" onClick={() => update((s) => ({ ...s, openingNight: null }))}>
+            <Button size="sm" variant="ghost" onClick={() => update((s) => typeOpening(s, null))}>
               Clear
             </Button>
           )}

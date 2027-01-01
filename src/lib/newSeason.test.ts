@@ -20,7 +20,7 @@ test("starting a season only records dates: games, players and recordings are al
   expect(startNewSeason(state, "2027-06-01", "  The first one ").seasonHistory?.[0].label).toBe("The first one")
 })
 
-test("the editor is asked from opening night until the season is started", () => {
+test("a season is due from opening night until it has started", () => {
   expect(seasonDue(state, "2027-05-31")).toBeNull()
   expect(seasonDue(state, "2027-06-01")).toBe("2027-06-01")
   expect(seasonDue(state, "2027-06-20")).toBe("2027-06-01")

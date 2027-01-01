@@ -221,6 +221,10 @@ export interface PooleanState {
   ruleTrials?: RuleTrial[]
   // The first night of next season. While it is in the future the app is in the offseason.
   openingNight?: { date: string; time?: string } | null
+  // Laid over when the data is read, never saved (bookedNights.ts): the parties booked in Poolean, and the editor's own opening night
+  // while a booked party's date stands in for it.
+  bookedNights?: { date: string; time?: string; end?: string }[]
+  typedOpening?: { date: string; time?: string } | null
   [key: string]: unknown
 }
 

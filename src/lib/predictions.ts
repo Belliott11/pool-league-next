@@ -4,7 +4,8 @@ import { computeLeaderboard } from "@/lib/stats"
 import type { PooleanState } from "@/lib/types"
 
 // Preseason predictions: before opening night, everyone calls the award winners and the top three. They live in their
-// own table (supabase/predictions.sql, read and saved in predictionsCloud.ts), keyed by the opening night date, and are scored
+// own table (supabase/predictions.sql, read and saved in predictionsCloud.ts), keyed by the opening night date they were made under, and
+// belong to that summer: they are matched by year, so moving opening night keeps them. They are scored
 // as the new season plays out. No database code here: Poolean's shared copy uses the same scoring.
 export interface Picks {
   mvp?: string
@@ -47,8 +48,14 @@ export function jumpers(before: string[], after: string[]): string[] {
   return now.filter((id, i) => was.indexOf(id) - i >= JUMP_SPOTS)
 }
 
-// The season before this one: the latest opening night earlier than it, or everything before it when there is none.
-export const priorSeason = (seasons: string[], season: string) => [...seasons].filter((s) => s < season).sort().at(-1) ?? ""
+const yearOf = (date: string) => date.slice(0, 4)
+export const sameSeason = (a: string | undefined, b: string | undefined) => !!a && !!b && yearOf(a) === yearOf(b)
+
+// Everyone's entries for the summer `season` (an opening night) is in.
+export const entriesOf = <T extends { season: string }>(all: T[], season: string | undefined): T[] => all.filter((e) => sameSeason(e.season, season))
+
+// The season before this one: the latest opening night of an earlier year, or everything before it when there is none.
+export const priorSeason = (seasons: string[], season: string) => [...seasons].filter((s) => yearOf(s) < yearOf(season)).sort().at(-1) ?? ""
 
 export const duoKey = (a: string, b: string) => [a, b].sort().join("|")
 
@@ -106,12 +113,14 @@ export interface PastSeason {
 // Finished seasons, newest first: each one runs from its opening night to the next. A season is finished once a later
 // opening night has been set. Each gets its best set of predictions.
 export function pastSeasons(state: PooleanState, all: (Entry & { season: string })[]): PastSeason[] {
-  const keys = [...new Set([...all.map((e) => e.season), ...(state.openingNight?.date ? [state.openingNight.date] : [])])].sort()
+  // One per summer, from its first night: the earliest of the dates it was known by and the first game played in it.
+  const dates = [...all.map((e) => e.season), ...(state.openingNight?.date ? [state.openingNight.date] : [])]
+  const keys = [...new Set(dates.map(yearOf))].sort().map((y) => [...dates, ...state.games.filter((g) => !g.test).map((g) => g.date || "")].filter((d) => yearOf(d) === y).sort()[0])
   return keys
     .slice(0, -1)
     .map((season, i) => {
       const next = keys[i + 1]
-      const entries = all.filter((e) => e.season === season)
+      const entries = entriesOf(all, season)
       const best = scorePredictions(entries, actualResults(state, season, next, keys[i - 1] ?? ""))[0]
       return { season, picks: best && best.points > 0 ? best : undefined }
     })

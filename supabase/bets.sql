@@ -62,6 +62,11 @@ begin
     end if;
     if p_key in ('mvp', 'best-player', 'dpoy') then
       start := coalesce(d->>'currentSeasonStartedAt', '');
+      -- A new summer starts by itself with its first game (src/lib/newSeason.ts), before an editor's next save writes it down.
+      if p_game_id ~ '^season:[0-9]{4}-[0-9]{2}-[0-9]{2}$' and left(substr(p_game_id, 8), 4) > left(coalesce(nullif(start, ''),
+           (select min(x->>'date') from jsonb_array_elements(d->'games') x where coalesce(x->>'date', '') <> '')), 4) then
+        start := substr(p_game_id, 8);
+      end if;
       if p_game_id <> 'season:' || start
          or not exists (select 1 from jsonb_array_elements(d->'games') x
                         where coalesce(x->>'date', '') >= start and coalesce(x->>'date', '') <> ''

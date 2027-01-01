@@ -576,12 +576,27 @@ the database functions `cast_pickem_vote` and `save_season_prediction` keep only
 key (`supabase/pickem.sql`, `supabase/predictions.sql`). Direct writes to both tables are refused (only the read policies remain), so
 the functions are the only way in.
 
+## Opening night, predictions and the season keep themselves (2027-01-01)
+
+Asked "Yes all" of three. Both sites lay these over the league data as they read it (`usePooled` here, `counted` in Poolean's intelLeague.ts, `fetchLeague` in
+vite.config.ts); all in the shared copy. `src/lib/bookedNights.test.ts`.
+- `src/lib/bookedNights.ts`: opening night is the first party booked in Poolean for the summer (May to September; a winter party is a night, never opening
+  night), the typed date when none is booked, and the night that was played once the summer has a game. Every booked night reaches the calendar,
+  `nights.ics` (`state.bookedNights`) and the reminder (the `game-alerts` function runs a byte-for-byte copy). Poolean shares them at
+  `https://poolean.net/api/v1/nights`: each party's start and end only, never the address, notes, names or answers, and not a party for some people
+  only. Read `state.openingNight` as before. Nothing laid over is saved: `settleNights` puts the typed date back (`typedOpening`), and Set Up Tonight writes
+  through `typeOpening`.
+- Preseason predictions are matched by year (`entriesOf`, `sameSeason`), and `save_season_prediction` keeps one key a year, so moving opening night
+  keeps them. Opening night's "I'm in" answers stay with their date: people are asked again.
+- The new season starts with the first finished game of a later year (`startedByItself` in newSeason.ts), never from a test game, one still live or one dated
+  past tomorrow. The editor's next change saves it; until then `cast_bet` accepts the new season's futures. The "Start the new season" card is gone; the
+  classic Data Management button still starts one by hand.
+
 ## New season
 
 `startNewSeason` (`src/lib/newSeason.ts`) closes a season by recording dates only: the ended season goes into `seasonHistory` with its
 name, and `currentSeasonStartedAt` moves to the new date. Games, players, labels and recordings (`masterVideos`, which every game video and
-clip plays from) are never touched. From opening night until a season is started, the editor's Games home asks for it
-(`src/pages/games/NewSeasonPrompt.tsx`, starting on the opening night's date). The classic Data Management button uses the same function;
+clip plays from) are never touched. It starts by itself with the first game (above). The classic Data Management button uses the same function;
 it used to clear `masterVideos`, which on this site would have broken every game video. Rehearsed on a copy of live data (2026-11-24):
 standings and award races start empty, season panels borrow the last 10 games with a note, records and all 153 clips are unchanged.
 Season Wrapped follows the current season, so last season's Wrapped goes once the new season starts.

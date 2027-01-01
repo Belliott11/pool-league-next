@@ -8,20 +8,27 @@
 export interface Night {
   date: string // YYYY-MM-DD
   time?: string // HH:MM, 24-hour, local
+  end?: string // HH:MM, when the party booked in Poolean says
   title: string
 }
 
-type Data = { openingNight?: { date: string; time?: string } | null; rsvps?: { date: string; time?: string }[] }
+type Data = { openingNight?: { date: string; time?: string } | null; rsvps?: { date: string; time?: string }[]; bookedNights?: { date: string; time?: string; end?: string }[] }
 
 const SITE = "https://intel.poolean.net/"
 const TZ = "America/New_York"
-const HOURS = 3 // how long a night runs in the calendar
+const HOURS = 3 // how long a night runs in the calendar when nobody said
 
-// Upcoming game nights (today on), earliest first, one per date.
+// Upcoming game nights (today on), earliest first, one per date: opening night, the parties booked in Poolean (bookedNights.ts, whose
+// times win) and the nights the editor set up.
 export function gameNights(data: Data, today: string): Night[] {
   const out = new Map<string, Night>()
   const o = data.openingNight
-  if (o?.date && o.date >= today) out.set(o.date, { date: o.date, time: o.time, title: "Pool basketball: opening night" })
+  const booked = data.bookedNights ?? []
+  if (o?.date && o.date >= today) {
+    const end = booked.find((b) => b.date === o.date)?.end
+    out.set(o.date, { date: o.date, time: o.time, ...(end ? { end } : {}), title: "Pool basketball: opening night" })
+  }
+  for (const b of booked) if (b.date >= today && !out.has(b.date)) out.set(b.date, { ...b, title: "Pool basketball" })
   for (const r of data.rsvps ?? []) if (r.date >= today && !out.has(r.date)) out.set(r.date, { date: r.date, time: r.time, title: "Pool basketball" })
   return [...out.values()].sort((a, b) => a.date.localeCompare(b.date))
 }
@@ -35,7 +42,7 @@ function event(n: Night, now: Date): string[] {
   if (n.time && /^\d\d:\d\d$/.test(n.time)) {
     const [h, m] = n.time.split(":").map(Number)
     const endH = h + HOURS
-    const end = endH < 24 ? `${compact(n.date)}T${String(endH).padStart(2, "0")}${String(m).padStart(2, "0")}00` : `${compact(n.date)}T235900`
+    const end = n.end && n.end > n.time ? `${compact(n.date)}T${n.end.replace(":", "")}00` : endH < 24 ? `${compact(n.date)}T${String(endH).padStart(2, "0")}${String(m).padStart(2, "0")}00` : `${compact(n.date)}T235900`
     lines.push(`DTSTART;TZID=${TZ}:${compact(n.date)}T${String(h).padStart(2, "0")}${String(m).padStart(2, "0")}00`, `DTEND;TZID=${TZ}:${end}`)
   } else {
     const next = new Date(`${n.date}T12:00:00Z`)

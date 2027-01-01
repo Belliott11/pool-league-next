@@ -9,7 +9,7 @@
 //   POST {close}    called by the trigger when a live game's baskets change: sends one "close game" alert per game when it is tight near
 //                   the end (the leader within CLOSE_GAP of the other team and within CLOSE_LEFT of the target). Never for a test game.
 //   POST {reminder} sends "Game night tomorrow" once per night when tomorrow (league time) is opening night or a night the editor set up
-//                   (state.rsvps). Called once a day by .github/workflows/night-reminder.yml. {reminder, dry: true, on: "YYYY-MM-DD"}
+//                   (state.rsvps) or a party is booked in Poolean (bookedNights.ts, a copy of the site's own). Called once a day by .github/workflows/night-reminder.yml. {reminder, dry: true, on: "YYYY-MM-DD"}
 //                   only says what would go out for that night, sending and recording nothing.
 //   GET ?key=1      the site's public signing key, which a phone needs to turn alerts on.
 //   POST {hello}    a "you're set" notification to a phone that just turned alerts on (once per phone, and only a saved one).
@@ -17,6 +17,7 @@
 // In Supabase: Verify JWT is off (the trigger and visitors are not signed in). SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY come from Supabase.
 import { createClient } from "npm:@supabase/supabase-js@2"
 import { b64u, send, type Subscription, type Vapid } from "./webpush.ts"
+import { withNights, type PartyTimes } from "./bookedNights.ts"
 import { milestoneBook, reachedIn, type MGame, type OldResult } from "./milestones.ts"
 import oldResults from "./old-results.json" with { type: "json" }
 
@@ -30,7 +31,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 type Score = { pid: string; points: number }
 type Game = { test?: boolean; id: string; date: string; teamA: string[]; teamB: string[]; liveInProgress?: boolean; winner?: string | null; endedAt?: string; liveScores?: Score[]; scorekeeperScores?: Score[]; liveTarget?: number }
-type State = { games: Game[]; players: { id: string; name: string }[]; openingNight?: { date: string; time?: string } | null; rsvps?: { date: string; time?: string; playerIds?: string[] }[] }
+type State = { games: Game[]; players: { id: string; name: string }[]; openingNight?: { date: string; time?: string } | null; rsvps?: { date: string; time?: string; playerIds?: string[] }[]; bookedNights?: { date: string; time?: string }[] }
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } })
 
@@ -56,18 +57,31 @@ type Alert = { id: string; kind: Kind; title: string; body: string; url: string 
 // A day in the league's own time zone (Cherry Hill), as YYYY-MM-DD.
 const leagueDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/New_York" })
 
-// "Game night tomorrow" for the night on `day`, if one is set: opening night or a night the editor set up.
+// The parties booked in Poolean (only when each starts and ends). None when Poolean cannot be reached: the editor's own dates then.
+async function booked(): Promise<PartyTimes[]> {
+  try {
+    const res = await fetch("https://poolean.net/api/v1/nights", { signal: AbortSignal.timeout(8000) })
+    const list = res.ok ? await res.json() : []
+    return Array.isArray(list) ? list : []
+  } catch {
+    return []
+  }
+}
+
+// "Game night tomorrow" for the night on `day`, if one is set: opening night, a party booked in Poolean or a night the editor set up.
 function reminderFor(state: State, day: string): Alert | null {
   const opening = state.openingNight?.date === day ? state.openingNight : null
-  const night = opening ?? (state.rsvps ?? []).find((r) => r.date === day)
+  const signedUp = (state.rsvps ?? []).find((r) => r.date === day)
+  const party = (state.bookedNights ?? []).find((n) => n.date === day)
+  const night = opening ?? party ?? signedUp
   if (!night) return null
   const t = night.time && /^\d\d:\d\d$/.test(night.time) ? (() => { const [h, m] = night.time!.split(":").map(Number); return ` at ${((h + 11) % 12) + 1}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}` })() : ""
-  const coming = opening ? 0 : ((night as { playerIds?: string[] }).playerIds ?? []).length
+  const coming = opening ? 0 : (signedUp?.playerIds ?? []).length
   return {
     id: `night-${day}`,
     kind: "reminder",
     title: opening ? `Opening night is tomorrow${t}` : `Game night tomorrow${t}`,
-    body: `${coming ? `${coming} in so far. ` : ""}Tap to say if you're in and see who's coming.`,
+    body: `${coming ? `${coming} in so far. ` : ""}${opening || signedUp ? "Tap to say if you're in and see who's coming." : "Say if you're in on the Poolean app."}`,
     url: SITE,
   }
 }
@@ -152,8 +166,9 @@ Deno.serve(async (req) => {
     if (req.method === "GET") return json({ publicKey: publicKey(await vapid()) })
     const body = (await req.json().catch(() => ({}))) as { hello?: string; close?: boolean; reminder?: boolean; dry?: boolean; on?: string }
     if (body.reminder) {
-      const state = await leagueState()
-      if (!state) return json({ sent: 0 })
+      const league = await leagueState()
+      if (!league) return json({ sent: 0 })
+      const state = withNights(league, await booked())
       const day = typeof body.on === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.on) ? body.on : leagueDay(new Date(Date.now() + 24 * 3600 * 1000))
       const a = reminderFor(state, day)
       if (body.dry) return json({ day, would: a })

@@ -1,4 +1,5 @@
 import { forVisitors } from "@/lib/visibility"
+import { settleNights } from "@/lib/bookedNights"
 import { dropPooled, settlePooled } from "@/lib/pooleanGames"
 import { usePooled } from "@/lib/pooledCloud"
 import { PreviewBar } from "@/components/PreviewNote"
@@ -384,7 +385,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
     const onChanged = async () => {
       const { getLegacyState } = await import("@/lib/legacy-core")
       if (readOnly || previewOn()) return // the classic tools' copy holds the preview's example data then: never save it
-      const next = dropPooled(structuredClone(getLegacyState()) as PooleanState)
+      const next = settleNights(dropPooled(structuredClone(getLegacyState()) as PooleanState))
       persist(next)
       setState(next)
     }
@@ -400,7 +401,8 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       return
     }
     // The edit sees what is on screen, Poolean's games included; one it changed joins the league data, the rest are left out of the save.
-    const next = syncWinnerFlags(pooled === real ? fn(real) : settlePooled(pooled, fn(pooled)))
+    // Booked parties are left out too (the typed opening night is what is saved); a season that started by itself is saved here.
+    const next = syncWinnerFlags(pooled === real ? fn(real) : settleNights(settlePooled(pooled, fn(pooled))))
     persist(next)
     setState(next)
   }
