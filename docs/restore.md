@@ -1,6 +1,6 @@
 # Putting the league data back
 
-**First, the quick way.** The database keeps the last 100 versions of the league data by itself. Signed in as the editor on
+**First, the quick way.** The database keeps the last 200 versions of the league data by itself, and one a day for a year. Signed in as the editor on
 intel.poolean.net, open the account menu, "Past versions", and pick one. Use this for a bad save or a game deleted by mistake.
 
 **From a nightly backup**, when the history is no help or other tables were lost too:
