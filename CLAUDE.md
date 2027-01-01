@@ -1904,3 +1904,14 @@ Asked "Do all" of a trim list, on both sites. Do not re-pitch the cut ones.
 - Hidden until there is more film, then back by themselves (`src/lib/waitingCards.ts`, `cardReady`, shared; the classic panels that wait are in `enoughFilm.ts`): Lineup lab (`LINEUP_PAIRS` 6 pairs with
   `LINEUP_GAMES` 4 games together), Do players tire? and Early or late? (`TIRE_NIGHTS` 4 nights with a filmed first, second and third game), Hot and cold (`HOT_PLAYERS` 6 with `HOT_SHOTS` 30 shots), Did
   the rule change work? (3 filmed games each side). They follow the Filters, except the rule change. A card that leans on a few games should wait the same way.
+
+## Gameplan (2027-01-01)
+
+Asked "How can i gameplan certain players", "What about general rules and principles", then "Sure" to a card. `src/lib/gameplan.ts` (in the shared copy), cards in
+`src/components/Gameplan.tsx`: "How to play <name>" on a player's Matchups tab, "Gameplan" with a picker on your own, and "Your gameplan" on both live screens until the first
+basket (tonight's opponents, the one Who should guard whom gives you first; nothing for someone not playing). Up to 3 things to do on defense (take away or live with a kind of shot,
+get a hand up, press the ball or the passing lanes, make them use the clock) and 2 on offense (go at them or move the ball, drive at them, look after the ball), each with its
+count, then what has happened between the two of you, your own best and worst shot, and "Against anyone" (each line only while the league's numbers say so).
+- Every filmed game whatever the Filters, each number leaned on the league by `LEAN` 6 shots. Minimums: 5 shots of a kind, 8 guarded, 8 each side of a split, 5 turnovers; italics under `THIN` 25
+  filmed shots. Someone with nothing past the minimums gets no card.
+- Everyone sees the same lines about everyone, so an opponent can read Ben's.

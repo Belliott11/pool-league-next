@@ -90,6 +90,7 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
   const ri = await import("@/lib/ruleIdeas")
   const rt = await import("@/lib/ruleTrials")
   const { guardPlan } = await import("@/lib/guardPlan")
+  const gp = await import("@/lib/gameplan")
   const wr = await import("@/lib/wrapped")
   const ms = await import("@/lib/milestones")
   const { fatigue } = await import("@/lib/fatigue")
@@ -174,6 +175,11 @@ test.skipIf(!dir)("write the expected answers for Poolean's shared/stats", async
     })(),
     // Before the tip, on the live screen: the guard plan and film before you play for every fixture game's teams.
     pregame: Object.fromEntries(state.games.map((g: { id: string; teamA: string[]; teamB: string[] }) => [g.id, { guard: guardPlan(state, g as never), scout: fr.scoutGame(state, [...g.teamA, ...g.teamB]) }])),
+    // Gameplan: how to play everyone (from p-ace's side), everyone's own shots, what holds against anyone, and a game's opponents in order.
+    gameplan: {
+      plans: gp.planned(state, "p-ace"), own: Object.fromEntries(state.players.map((p: { id: string }) => [p.id, gp.yourShots(state, p.id)])), basics: gp.basics(state),
+      tonight: Object.fromEntries(state.games.map((g: { id: string; teamA: string[]; teamB: string[] }) => [g.id, gp.opponentsTonight(state, g, g.teamA[0])])),
+    },
     // The betting board on made-up bets over the fixture games, whole and in a window of dates (Poolean's Poker screen).
     betting: (() => {
       const gs = state.games as { id: string; date: string; teamA: string[]; teamB: string[] }[]

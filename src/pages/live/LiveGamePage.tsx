@@ -1,4 +1,5 @@
 import { gameOver, raceLine } from "@/lib/race"
+import { LiveGameplan } from "@/components/Gameplan"
 import { GuardPlanCard } from "@/components/GuardPlan"
 import { PregameFilm } from "@/components/PregameFilm"
 import { Announcer } from "@/components/Announcer"
@@ -402,6 +403,7 @@ function Board({ game, state, update, onClose, onRecap }: { game: Game; state: P
       <LiveMoreProps state={state} game={game} />
       <LiveBets state={state} game={game} />
       <LiveFantasy state={state} game={game} />
+      <LiveGameplan state={state} game={game} />
       <GuardPlanCard state={state} game={game} />
       <PregameFilm state={state} game={game} />
       <LiveOdds game={game} />

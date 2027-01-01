@@ -41,6 +41,7 @@ import { PlayerTeammates } from "@/components/Teammates"
 import { TriosCard } from "@/components/Trios"
 import { LineupLabCard } from "@/components/LineupLab"
 import { NetRatingCard } from "@/components/NetRating"
+import { GameplanCard } from "@/components/Gameplan"
 import { LeagueTwinsCard } from "@/components/LeagueTwins"
 import { PlayerYearOverYear } from "@/components/YearOverYear"
 import { PlayerRead } from "@/pages/PlayerRead"
@@ -407,6 +408,7 @@ export function PlayerDetailPage({
               {k === "matchups" && <PartnerGridCard state={state} pid={pid} />}
               {k === "matchups" && <BeatGridCard state={state} pid={pid} />}
               {k === "matchups" && <StyleMapCard state={season} pid={pid} onOpenPlayer={onChangePlayer} />}
+              {k === "matchups" && <GameplanCard key={`plan-${pid}`} state={state} pid={pid} />}
               {k === "matchups" && <LeagueTwinsCard state={state} pid={pid} onOpenPlayer={onChangePlayer} />}
               {k === "trends" && (
                 <>

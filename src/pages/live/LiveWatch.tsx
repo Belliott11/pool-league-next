@@ -1,5 +1,6 @@
 import { GameSummaryCard } from "@/components/GameSummaryCard"
 import { gameOver, raceLine } from "@/lib/race"
+import { LiveGameplan } from "@/components/Gameplan"
 import { GuardPlanCard } from "@/components/GuardPlan"
 import { PregameFilm } from "@/components/PregameFilm"
 import { Announcer } from "@/components/Announcer"
@@ -156,6 +157,7 @@ export function LiveWatch({ state, onClose, onRecap }: { state: PooleanState; on
       {isLive && <LiveMoreProps state={state} game={game} />}
       {isLive && <LiveBets state={state} game={game} />}
       {isLive && <LiveFantasy state={state} game={game} />}
+      {isLive && <LiveGameplan state={state} game={game} />}
       {isLive && <GuardPlanCard state={state} game={game} />}
       {isLive && <PregameFilm state={state} game={game} />}
       {isLive && <LiveOdds game={game} />}
