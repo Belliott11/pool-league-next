@@ -25,7 +25,7 @@ export function SyncChip({ cloud }: { cloud: CloudState }) {
   const waiting = cloud.sync === "error" || (!online && cloud.sync === "saving")
   const { label, Icon, tone } = !online
     ? { label: "Offline, kept on this phone", Icon: CloudOff, tone: "text-gold" }
-    : cloud.sync === "conflict"
+    : ["conflict", "refused", "old"].includes(cloud.sync)
       ? { label: "Needs a look", Icon: CloudOff, tone: "text-neg" }
       : waiting
         ? { label: "Will retry", Icon: CloudUpload, tone: "text-gold" }

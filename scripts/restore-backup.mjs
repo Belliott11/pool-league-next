@@ -40,6 +40,7 @@ export function restoreSql(files, only = Object.keys(KEYS)) {
     const update = t === "film_notes" ? "nothing" : `update set ${set.join(", ")}${league ? "" : ` where ${t}.updated_at <= excluded.updated_at`}`
     if (league) {
       out.push(
+        "select set_config('app.league_replace', '1', true);", // the save guard (supabase/history.sql): this is meant
         "insert into public.league_state_history (data, version_at, game_count, player_count)",
         "  select data, updated_at, coalesce(jsonb_array_length(data->'games'), 0), coalesce(jsonb_array_length(data->'players'), 0) from public.league_state;",
       )

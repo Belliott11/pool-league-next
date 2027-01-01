@@ -417,6 +417,17 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+
+  // After a refused save: drop this device's unsent edits for the shared copy, saying first what only this device has.
+  const takeShared = async () => {
+    const mine = onlyInCloud(cloud?.remote?.state ?? real, real)
+    if (mine && !confirm(`This device has ${mine} the shared copy does not. Using the shared copy throws them away.`)) return
+    const r = await cloud?.acceptRemote()
+    if (!r) return
+    saveState(r.state)
+    setState(r.state)
+  }
+
   return (
     <ReadOnlyContext.Provider value={readOnly}>
     <UpdateContext.Provider value={readOnly ? null : update}>
@@ -475,16 +486,10 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       {view.tab === "games" && view.sub === "" && who !== null && <HomeScreenTip />}
       {mode === "admin" && cloud && cloud.sync === "conflict" && (
         <div role="alert" className="flex flex-wrap items-center gap-2 rounded-xl border border-neg bg-card p-3 text-sm">
-          <span className="min-w-0 flex-1">The cloud has newer changes, maybe from another device{onlyInCloud(real, cloud.remote?.state) && <>, including <b>{onlyInCloud(real, cloud.remote?.state)}</b> this device does not have</>}. Your latest edit here is not saved yet.</span>
+          <span className="min-w-0 flex-1 max-sm:basis-full">The cloud has newer changes, maybe from another device{onlyInCloud(real, cloud.remote?.state) && <>, including <b>{onlyInCloud(real, cloud.remote?.state)}</b> this device does not have</>}. Your latest edit here is not saved yet.</span>
           <Button
             size="sm"
-            onClick={async () => {
-              const r = await cloud.acceptRemote()
-              if (r) {
-                saveState(r.state)
-                setState(r.state)
-              }
-            }}
+            onClick={() => void takeShared()}
           >
             Use the cloud version
           </Button>
@@ -505,6 +510,28 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
           </Button>
         </div>
       )}
+      {/* The database's save guard said no (supabase/history.sql). */}
+      {mode === "admin" && cloud && (cloud.sync === "refused" || cloud.sync === "old") && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-xl border border-neg bg-card p-3 text-sm">
+          <span className="min-w-0 flex-1 max-sm:basis-full">{cloud.syncMessage}{cloud.sync === "refused" && " Your latest edit is kept on this device until you choose."}</span>
+          {cloud.sync === "old" ? (
+            <Button size="sm" onClick={() => location.reload()}>Reload</Button>
+          ) : (
+            <>
+              <Button size="sm" onClick={() => void takeShared()}>Use the shared version</Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  if (confirm("Save this device's copy for everyone, with those things removed? The shared copy as it is now stays in Past versions.")) void cloud.saveAnyway()
+                }}
+              >
+                Save mine anyway
+              </Button>
+            </>
+          )}
+        </div>
+      )}
       {mode === "admin" && view.sub === "" && (Math.max(headlinesBehind(state), readsBehind(state)) > 0 || readsFormulaStale() || headlinesFormulaStale()) && (
         <p className="rounded-xl border border-gold bg-card p-3 text-sm">
           {Math.max(headlinesBehind(state), readsBehind(state)) > 0 && (
@@ -516,7 +543,7 @@ function AppShell({ initial, mode, cloud }: { initial: PooleanState; mode: Mode;
       )}
       {mode === "admin" && cloud && cloud.loaded && !cloud.remote && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 text-sm">
-          <span className="min-w-0 flex-1">Nothing is shared yet. Publish this data so visitors can open the link and view it.</span>
+          <span className="min-w-0 flex-1 max-sm:basis-full">Nothing is shared yet. Publish this data so visitors can open the link and view it.</span>
           <Button size="sm" onClick={() => void cloud.overwrite(real)}>
             Publish to the cloud
           </Button>

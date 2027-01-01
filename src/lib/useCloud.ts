@@ -11,7 +11,7 @@ import { watchAuth } from "./authWatch"
 import type { PooleanState } from "./types"
 
 export type CloudStatus = "loading" | "off" | "ready"
-export type SyncState = "idle" | "saving" | "saved" | "error" | "conflict"
+export type SyncState = "idle" | "saving" | "saved" | "error" | "conflict" | "refused" | "old"
 
 const SAVE_DELAY_MS = 1500
 // A save that fails (no signal at the court) is retried by itself, backing off to a minute, and right away
@@ -77,6 +77,8 @@ export function useCloud() {
   const base = useRef<Remote | null>(null)
   const baseState = () => (base.current && base.current.updatedAt === version.current ? base.current.state : null)
   const inflight = useRef(false)
+  // The editor said the next save may remove a lot (Past versions, Overwrite, Save mine anyway); good for that one save.
+  const replace = useRef(false)
   const mergeTries = useRef(0)
 
   // `early`: the data already fetched without the library on the first load, used instead of fetching again.
@@ -237,9 +239,11 @@ export function useCloud() {
     if (!c || !next) return
     pending.current = null
     inflight.current = true
-    const r = await saveRemote(c, next, version.current).finally(() => {
+    const r = await saveRemote(c, next, version.current, replace.current).finally(() => {
       inflight.current = false
     })
+    // A dropped connection tries the same save again; any answer from the database uses the permission up.
+    if (r.ok || r.conflict || r.refused) replace.current = false
     if (r.ok) {
       mergeTries.current = 0
       version.current = r.updatedAt
@@ -273,9 +277,9 @@ export function useCloud() {
         }
       }
       pending.current ??= next
-      setSync(r.conflict ? "conflict" : "error")
+      setSync(r.conflict ? "conflict" : r.refused === "much" ? "refused" : r.refused === "old" ? "old" : "error")
       setSyncMessage(r.message)
-      if (!r.conflict) {
+      if (!r.conflict && !r.refused) {
         clearTimeout(timer.current)
         timer.current = setTimeout(() => void flush(), retryMs.current)
         retryMs.current = Math.min(retryMs.current * 2, RETRY_MAX_MS)
@@ -315,6 +319,7 @@ export function useCloud() {
       const latest = await refresh(undefined, true)
       const merged = keepCloudMarks(state, latest?.state)
       pending.current = merged
+      replace.current = true
       await flush()
       await refresh()
       return merged
@@ -322,9 +327,22 @@ export function useCloud() {
     [flush, refresh],
   )
 
+  // The editor chose to go back to a past version: the save that follows may remove a lot.
+  const allowReplace = useCallback(() => {
+    replace.current = true
+  }, [])
+
+  // After the save guard said no: the editor means it. The copy as it was is kept in Past versions.
+  const saveAnyway = useCallback(async () => {
+    replace.current = true
+    setSync("saving")
+    await flush()
+  }, [flush])
+
   // After a conflict: drop the unsaved local change and take what the cloud has.
   const acceptRemote = useCallback(async () => {
     clearTimeout(timer.current)
+    replace.current = false
     pending.current = null
     lsSet(UNSENT_KEY, "0")
     const r = await refresh()
@@ -367,7 +385,7 @@ export function useCloud() {
   }, [admin, adminPoll, refresh]) // never handed an event or other argument by mistake
   // A visitor with a saved copy can be shown the site before the cloud has finished starting.
   const early = status === "loading" && !!saved.current && !!remote
-  return { status, admin, email, remote, loaded, error, savedAsOf, early, sync, syncMessage, recoverLocal, external, setWatchLive, refresh: refreshNow, push, overwrite, acceptRemote, signIn, signOut }
+  return { status, admin, email, remote, loaded, error, savedAsOf, early, sync, syncMessage, recoverLocal, external, setWatchLive, refresh: refreshNow, push, overwrite, allowReplace, saveAnyway, acceptRemote, signIn, signOut }
 }
 
 export type Cloud = ReturnType<typeof useCloud>

@@ -70,10 +70,56 @@ try {
   for (const t of Object.keys(KEYS).slice(1)) check(`${t} back`, sql(`select count(*) from ${t}`), files[t].length)
 
   // A league emptied by mistake: it comes back, and the emptied copy is kept in the history.
-  sql(`update league_state set data = '{"games":[],"players":[]}'`)
+  const wipe = `update league_state set data = '{"games":[],"players":[]}'`
+  const meant = "select set_config('app.league_replace', '1', true);"
+  sql(`begin; ${meant} ${wipe}; commit`)
   sql(restoreSql(files, ["league_state"]))
   check("back after being emptied", sql("select jsonb_array_length(data->'games') from league_state"), games)
   check("the emptied copy is in the history", sql("select count(*) > 0 from league_state_history where game_count = 0"), "t")
+
+  // The save guard (supabase/history.sql).
+  const now = () => sql("select md5(data::text) from league_state")
+  const was = now()
+  const tries = (q, by = "") => {
+    try {
+      sql(`begin; ${by} ${q}; commit`)
+      return "saved"
+    } catch (e) {
+      return String(e.stderr).match(/ERROR: +(.*)/)?.[1] ?? String(e.stderr)
+    }
+  }
+  const undo = () => sql(`begin; ${meant} ${restoreSql(files, ["league_state"]).replace(/^(begin|commit);$/gm, "")} commit`)
+  const set = (path, value) => `update league_state set data = jsonb_set(data, '{${path}}', ${value})`
+  const list = (path, keep) => `(select coalesce(jsonb_agg(x order by i), '[]') from jsonb_array_elements(data#>'{${path}}') with ordinality t(x, i) where ${keep})`
+  const by = (page) => `select set_config('request.jwt.claims', '{"role":"authenticated"}', true), set_config('request.headers', '{"x-intel-page":"${page}"}', true);`
+  check("a save that empties the league is refused", tries(wipe).startsWith("Not saved: it would remove "), true)
+  check("so is one that loses two players", tries(set("players", list("players", "i > 2"))), "Not saved: it would remove 2 players from the shared copy.")
+  const most = files.league_state[0].data.games.map((x, i) => [x.clipReviews?.length ?? 0, i]).sort((x, y) => y[0] - x[0])[0]
+  check("and one that loses a game's clip reviews", tries(set(`games,${most[1]},clipReviews`, "'[]'")), `Not saved: it would remove ${most[0]} clip reviews from the shared copy.`)
+  check("something that is not league data is refused", tries("update league_state set data = '{}'"), "Not saved: that is not league data.")
+  check("the row cannot be deleted", tries("delete from league_state"), "The league data cannot be deleted.")
+  check("a page from before the guard is told to reload", tries(set("x", "'1'"), by("")).includes("older version"), true)
+  check("nothing changed through all of that", now() === was, true)
+  check("an up to date page saves", tries(set("x", "'1'"), by("1")), "saved")
+  check("an up to date page still cannot lose two players", tries(set("players", list("players", "i > 2")), by("1")).includes("2 players"), true)
+  check("with the editor's say-so it can", tries(set("players", list("players", "i > 2")), `${by("1")} select set_config('request.headers', '{"x-intel-page":"1","x-league-replace":"1"}', true);`), "saved")
+  undo()
+  const copies = () => Number(sql("select count(*) from league_state_history"))
+  let n = copies()
+  check("one player can be deleted", tries(set("players", list("players", "i > 1")), by("1")), "saved")
+  check("and a copy from just before is kept", copies(), n + 1)
+  undo()
+  n = copies()
+  check("one game can be deleted", tries(set("games", list("games", "i > 1")), by("1")), "saved")
+  check("and a copy is kept", copies(), n + 1)
+  undo()
+  check("a live game can be thrown away", tries(`${set("games", "data->'games' || '[{\"id\":\"l1\",\"liveInProgress\":true},{\"id\":\"l2\",\"test\":true}]'")}; ${set("games", list("games", "x->>'id' not in ('l1', 'l2')"))}`, by("1")), "saved")
+  undo()
+  sql("insert into league_state_history (data, version_at, saved_at) select '{}', now(), now() - (i || ' hours')::interval from generate_series(1, 2400) i")
+  n = copies()
+  tries(set("players", list("players", "i > 1")))
+  check("old copies thin out to one a day", copies() < 330 && Number(sql("select count(distinct saved_at::date) from league_state_history")) >= 100, true)
+  undo()
 
   // Made-up answers from a phone, backed up with the backup's own lists of columns, restored into a second database.
   const K1 = "phone-one-secret-key"

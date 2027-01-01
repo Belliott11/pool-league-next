@@ -555,6 +555,18 @@ copy with no question. Now `refresh` in useCloud.ts leaves that version alone wh
 newer copy in, and the question says what the shared copy has that this phone lacks (`onlyInCloud`). `scripts/old-copy-rehearsal.mjs` (after a build, with
 a league data file) opens such a phone three times and fails if anything is saved unasked: run it after touching useCloud.ts.
 
+### The save guard in the database (2027-01-01)
+
+Asked after the overwrites: "add the save guard", then "any other guards that may help". One trigger, `snapshot_league_state` (`supabase/history.sql`), on every save of the league row:
+- Refuses a save that removes a lot at once (`league_state_too_much`: 2 games, 2 players, 5 clip reviews, 10 logged plays or 3 league rules; one delete at a
+  time is fine, and a live or test game can be thrown away). Run over all 111 saved copies it would have refused two saves, both real accidents:
+  11 reviews on 2026-11-26 and December 29. The page then says what would go, with "Use the shared version" or "Save mine anyway" (header `x-league-replace: 1`, good for one
+  save; Past versions and Overwrite send it too). In SQL: `select set_config('app.league_replace', '1', true);` first, in the same transaction.
+- Refuses an editor's page older than `min_page` and asks for a reload (`PAGE_VERSION` in cloud.ts). After fixing a bug in saving, raise both, the site first.
+- Refuses anything without games and players, and deleting the row.
+- Keeps a copy in `league_state_history` before any save that removes something or changes 3 or more games (else every 30 minutes). The newest 200 stay, and one a day for a year.
+`scripts/restore-rehearsal.mjs` tests every rule (nightly too) and `scripts/old-copy-rehearsal.mjs` the page's side.
+
 ## Security
 
 - Content Security Policy (`CSP` and the `security-meta` plugin in `vite.config.ts`): a meta tag in built pages only (GitHub Pages

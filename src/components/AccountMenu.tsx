@@ -15,6 +15,8 @@ const SYNC_LABEL: Record<Cloud["sync"], string> = {
   saved: "Saved to the cloud",
   error: "Could not save, will retry on the next change",
   conflict: "Newer data exists in the cloud",
+  refused: "Waiting for you",
+  old: "Reload needed",
 }
 
 // Header control for the shared data. Everyone else sees the stats read-only; an editor signs in here.
@@ -61,6 +63,7 @@ export function AccountMenu({ cloud, state, inline = false, onRestore }: { cloud
       if (!(await snapshotCurrent(c))) throw new Error("Could not keep the current version first, so nothing was changed.")
       const data = await fetchVersion(c, v.id)
       if (!data) throw new Error("That version could not be loaded.")
+      cloud.allowReplace()
       onRestore(data)
       setVersions(null)
     } catch (e) {
@@ -104,7 +107,7 @@ export function AccountMenu({ cloud, state, inline = false, onRestore }: { cloud
         {cloud.admin && (
           <span
             aria-hidden
-            className={`size-2 rounded-full ${cloud.sync === "error" || cloud.sync === "conflict" ? "bg-neg" : cloud.sync === "saving" ? "bg-gold" : "bg-pos"}`}
+            className={`size-2 rounded-full ${["error", "conflict", "refused", "old"].includes(cloud.sync) ? "bg-neg" : cloud.sync === "saving" ? "bg-gold" : "bg-pos"}`}
           />
         )}
         {cloud.admin ? <PencilLine aria-hidden className="size-4" /> : <LockKeyhole aria-hidden className="size-4" />}

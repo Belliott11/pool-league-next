@@ -15,7 +15,12 @@ export interface Remote {
   updatedAt: string
 }
 
-export type SaveResult = { ok: true; updatedAt: string } | { ok: false; conflict: boolean; message: string }
+// `refused`: the database's save guard turned it down (supabase/history.sql), because it would remove a lot at once or this page is too old.
+export type SaveResult = { ok: true; updatedAt: string } | { ok: false; conflict: boolean; message: string; refused?: "much" | "old" }
+
+// Sent with every save. When a bug in saving is fixed, raise this and `min_page` in supabase/history.sql together (publish the site first):
+// pages opened before the fix then cannot save until they are reloaded.
+export const PAGE_VERSION = 1
 
 let client: SupabaseClient | null = null
 
@@ -74,7 +79,7 @@ export interface VersionInfo {
 // Past versions of the shared data (see supabase/history.sql). Editors only; returns [] when the
 // history table has not been created yet.
 export async function listVersions(c: SupabaseClient): Promise<VersionInfo[]> {
-  const { data, error } = await c.from("league_state_history").select("id,version_at,game_count,player_count").order("id", { ascending: false }).limit(100)
+  const { data, error } = await c.from("league_state_history").select("id,version_at,game_count,player_count").order("id", { ascending: false }).limit(400)
   if (error) return []
   return (data ?? []).map((r) => ({ id: r.id as number, versionAt: r.version_at as string, games: r.game_count as number, players: r.player_count as number }))
 }
@@ -106,8 +111,8 @@ export async function isEditor(c: SupabaseClient): Promise<boolean | null> {
 }
 
 // Writes only if the row is still the version this device last saw, so two devices cannot silently
-// overwrite each other. `expected` is null when no row exists yet.
-export async function saveRemote(c: SupabaseClient, state: PooleanState, expected: string | null): Promise<SaveResult> {
+// overwrite each other. `expected` is null when no row exists yet. `replace`: the editor has said a save that removes a lot is meant.
+export async function saveRemote(c: SupabaseClient, state: PooleanState, expected: string | null, replace = false): Promise<SaveResult> {
   const { data: s } = await c.auth.getSession()
   const uid = s.session?.user.id
   const now = new Date().toISOString()
@@ -116,13 +121,15 @@ export async function saveRemote(c: SupabaseClient, state: PooleanState, expecte
     if (error) return { ok: false, conflict: error.code === "23505", message: error.message }
     return { ok: true, updatedAt: (data?.[0]?.updated_at as string) ?? now }
   }
-  const { data, error } = await c
+  const save = c
     .from("league_state")
     .update({ data: state, updated_at: now, updated_by: uid })
     .eq("id", 1)
     .eq("updated_at", expected)
     .select("updated_at")
-  if (error) return { ok: false, conflict: false, message: error.message }
+    .setHeader("x-intel-page", String(PAGE_VERSION))
+  const { data, error } = await (replace ? save.setHeader("x-league-replace", "1") : save)
+  if (error) return { ok: false, conflict: false, message: error.message, ...(error.code === "LG001" ? { refused: "much" as const } : error.code === "LG002" ? { refused: "old" as const } : {}) }
   if (!data || data.length === 0) return { ok: false, conflict: true, message: "The cloud copy changed since this device last loaded it." }
   return { ok: true, updatedAt: data[0].updated_at as string }
 }

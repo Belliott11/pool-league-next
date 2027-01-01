@@ -13,7 +13,8 @@ const news = structuredClone(old)
 news.players.push({ id: "g-newcomer", name: "Newcomer" })
 const OLD_AT = "2026-12-02T17:36:30.063+00:00", TOKEN = "editor-token"
 const USER = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "editor@example.com" }
-let row, saves
+let row, saves, guard = false
+const pages = []
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" }
 const server = createServer(async (q, s) => {
   const url = new URL(q.url, "http://x")
@@ -25,7 +26,12 @@ const server = createServer(async (q, s) => {
   if (url.pathname === "/rest/v1/league_state") {
     if (q.method === "GET") return send(one ? row : [row])
     if (url.searchParams.get("updated_at") !== `eq.${row.updated_at}`) return send([])
-    row = { ...row, ...JSON.parse(Buffer.concat(chunks).toString()) }
+    const sent = JSON.parse(Buffer.concat(chunks).toString())
+    // The save guard, as far as this rehearsal needs it (supabase/history.sql; its real rules are checked by restore-rehearsal.mjs).
+    if (guard === "old") return send({ code: "LG002", message: "Not saved: this page is an older version of the site. Reload it to send your edits." }, 400)
+    if (guard && !q.headers["x-league-replace"] && sent.data.players.length < row.data.players.length) return send({ code: "LG001", message: "Not saved: it would remove 2 players from the shared copy." }, 400)
+    pages.push(q.headers["x-intel-page"])
+    row = { ...row, ...sent }
     saves++
     return send([{ updated_at: row.updated_at }])
   }
@@ -49,7 +55,7 @@ const { chromium } = createRequire(import.meta.url)("playwright")
 const browser = await chromium.launch()
 let failed = 0
 const is = (name, got, want) => { const ok = got === want; if (!ok) failed++; console.log(ok ? "ok  " : "FAIL", name, ok ? "" : `got ${got}, wanted ${want}`) }
-const phone = async (unsent) => {
+const phone = async (unsent, at = OLD_AT) => {
   row = { id: 1, data: structuredClone(news), updated_at: "2026-12-23T16:42:20.871834+00:00" }
   saves = 0
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", serviceWorkers: "block", bypassCSP: true })
@@ -62,7 +68,7 @@ const phone = async (unsent) => {
     localStorage.setItem("pooleanIntelCloudVersion", at)
     localStorage.setItem("pooleanIntelUnsent", waiting ? "1" : "0")
     localStorage.setItem("pooleanIntelAuth", JSON.stringify({ access_token: token, refresh_token: "r", token_type: "bearer", expires_in: 1e7, expires_at: Math.floor(Date.now() / 1000) + 1e7, user }))
-  }, [JSON.stringify(old), OLD_AT, TOKEN, USER, unsent])
+  }, [JSON.stringify(old), at, TOKEN, USER, unsent])
   const p = await ctx.newPage()
   p.setDefaultTimeout(15000)
   p.on("dialog", (d) => d.accept())
@@ -84,6 +90,30 @@ is("nothing was saved", saves, 0)
 await p.getByRole("button", { name: /overwrite/i }).first().click()
 await p.waitForTimeout(3000)
 is("choosing this device's copy saves it", saves > 0 && !has(), true)
+
+// The save guard: an old copy that looks up to date (how 2026-12-29 happened). Nothing is lost unless the editor says so.
+guard = true
+for (const pick of ["Use the shared version", "Save mine anyway"]) {
+  const g = await phone(true, "2026-12-23T16:42:20.871834+00:00")
+  await g.goto(base + "#/games")
+  const said = await g.getByRole("alert").filter({ hasText: "it would remove 2 players" }).waitFor({ timeout: 12000 }).then(() => true, () => false)
+  is("a refused save says what it would remove", said, true)
+  if (process.env.SHOT) await g.screenshot({ path: `${process.env.SHOT}-much.png` })
+  is("and the shared copy is untouched", has() && saves === 0, true)
+  await g.getByRole("button", { name: pick }).click()
+  await g.waitForTimeout(3000)
+  is(`${pick}: the shared copy`, has(), pick === "Use the shared version")
+  is(`${pick}: the note is gone`, await g.getByRole("button", { name: pick }).count(), 0)
+}
+guard = "old"
+const o = await phone(true, "2026-12-23T16:42:20.871834+00:00")
+await o.goto(base + "#/games")
+is("a page too old to save offers a reload", await o.getByRole("button", { name: "Reload", exact: true }).waitFor({ timeout: 12000 }).then(() => true, () => false), true)
+guard = false
+await o.getByRole("button", { name: "Reload", exact: true }).click()
+await o.waitForTimeout(6000)
+is("and its edit is sent after the reload", saves > 0, true)
+is("every save says which page it came from", pages.length > 0 && pages.every((p) => p === "1"), true)
 await browser.close()
 server.close()
 site.close()
