@@ -1916,3 +1916,8 @@ count, then what has happened between the two of you, your own best and worst sh
 - Every filmed game whatever the Filters, each number leaned on the league by `LEAN` 6 shots. Minimums: 5 shots of a kind, 8 guarded, 8 each side of a split, 5 turnovers; italics under `THIN` 25
   filmed shots. Someone with nothing past the minimums gets no card.
 - Everyone sees the same lines about everyone, so an opponent can read Ben's.
+- Film behind every line, newer summers, and a check (2027-01-01, asked "2 3 4"): each `Tip` carries its `plays` and a "Watch 17 plays" button (`tipPlays`; a play two people guarded counts half in the text and once in the
+  list). A game from an earlier summer counts `OLD` 0.5; a line with `MIN_KIND` shots in both gives them side by side ("10 of 15 this summer, 3 of 15 last summer"), and `changed` says so past `CHANGE_Z`. Nothing differs until a 2027
+  game is filmed.
+- Did the plan work? (`src/lib/planCheck.ts`, in the night report, shared): up to 3 lines on that night's opponents, the plan from earlier nights only (`goingIn`) against the games they were on the other team. Worked,
+  Did not work, or About as usual. Nights before `PLANS_FROM` say what the plan would have been.

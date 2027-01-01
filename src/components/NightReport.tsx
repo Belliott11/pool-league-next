@@ -11,8 +11,32 @@ import { myPlayerId, useWho } from "@/lib/identity"
 import { followWords, nightGrade, nightReport, nightsOf, playLine } from "@/lib/nightReport"
 import { playerName } from "@/lib/players"
 import { cn } from "@/lib/utils"
+import { tipPlays, verdictOf, watchLabel } from "@/lib/gameplan"
+import { planCheck, PLANS_FROM } from "@/lib/planCheck"
 import type { PooleanState } from "@/lib/types"
 
+
+// Did the plan work? (planCheck.ts): what the Gameplan said about the night's opponents going in, against what happened.
+function PlanChecks({ state, pid, date }: { state: PooleanState; pid: string; date: string }) {
+  const rows = useMemo(() => planCheck(state, pid, date).map((c) => ({ ...c, film: tipPlays(state, c.plays) })), [state, pid, date])
+  if (!rows.length) return null
+  return (
+    <div className="flex flex-col gap-2">
+      <h4 className="font-semibold">Did the plan work?</h4>
+      <ul className="flex flex-col gap-2">
+        {rows.map((c) => (
+          <li key={`${c.them}|${c.key}`}>
+            <span className="font-medium">{playerName(state, c.them)}: {c.say}.</span>{" "}
+            <span className={cn("font-semibold", c.worked === true ? "text-pos" : c.worked === false ? "text-neg" : "text-muted-foreground")}>{verdictOf(c.worked)}.</span>
+            <span className="block text-muted-foreground">{c.text}</span>
+            <PlaysToWatch state={state} plays={c.film} label={watchLabel(c.film.length)} />
+          </li>
+        ))}
+      </ul>
+      <Hint className="text-xs" text={`${date < PLANS_FROM ? "What the Gameplan would have said going in" : "What the Gameplan said going in"}, from earlier nights only, against the games that player was on the other team. One night is a small sample.`} />
+    </div>
+  )
+}
 
 // A player's filmed night, graded (nightReport.ts), near the top of their page: the last one, or any earlier one from the picker. "Your
 // night" on your own page.
@@ -114,6 +138,7 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
             {followWords(r.followUp, formatDateDisplay)}
           </p>
         )}
+        <PlanChecks key={r.date} state={state} pid={pid} date={r.date} />
         {r.best && (
           <div className="flex flex-col gap-1">
             <p>
