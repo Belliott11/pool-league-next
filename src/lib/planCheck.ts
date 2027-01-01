@@ -11,7 +11,6 @@ import type { Game, PooleanState } from "@/lib/types"
 
 export interface PlanCheck { them: string; key: string; say: string; text: string; worked: boolean | null; plays: PlayRef[] }
 
-export const PLANS_FROM = "2027-01-01" // the Gameplan's first day: nights before it say what the plan would have been
 export const MIN_TONIGHT = 4
 const MIN_MINE = 3 // your own shots against them
 const NEAR = 0.05 // shares this close are the same
@@ -28,12 +27,14 @@ function goingIn(state: PooleanState, date: string): PooleanState {
   return m.get(date) ?? m.set(date, { ...state, games: state.games.filter((g) => (g.date || "") < date) }).get(date)!
 }
 
-export function planCheck(state: PooleanState, pid: string, date: string): PlanCheck[] {
+/** `only`: the opponents whose plan was opened (planLooks.ts); everyone when left out. */
+export function planCheck(state: PooleanState, pid: string, date: string, only?: Set<string>): PlanCheck[] {
   const games = (filmedGames(state) as Game[]).filter((g) => g.date === date && (g.teamA.includes(pid) || g.teamB.includes(pid)))
   const other = (g: Game) => (g.teamA.includes(pid) ? g.teamB : g.teamA)
   const then = goingIn(state, date), past = bookOf(then)
   const out: (PlanCheck & { size: number })[] = []
   for (const them of [...new Set(games.flatMap(other))]) {
+    if (only && !only.has(them)) continue
     const plan = gameplan(then, them), was = past.people.get(them)
     if (!plan || !was) continue
     const met = games.filter((g) => other(g).includes(them))

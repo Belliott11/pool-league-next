@@ -47,6 +47,8 @@ it.skipIf(!existsSync(FILE))("the plan check uses earlier nights only, and its c
     seen += rows.length
     expect(rows.length).toBeLessThanOrEqual(3)
     expect(planCheck({ ...state, games: state.games.filter((g) => g.date <= d) }, p.id, d)).toEqual(rows) // later nights change nothing
+    expect(planCheck(state, p.id, d, new Set())).toEqual([])
+    for (const them of new Set(rows.map((r) => r.them))) expect(new Set(planCheck(state, p.id, d, new Set([them])).map((r) => r.them))).toEqual(new Set([them]))
     for (const r of rows) {
       expect(r.say + r.text).not.toMatch(/[—!]|undefined|NaN|\bthem\b|\btheir\b|\bthey\b/)
       for (const ref of r.plays) {

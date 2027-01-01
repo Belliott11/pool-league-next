@@ -1,19 +1,21 @@
-import { useMemo, useState } from "react"
-import { Target } from "lucide-react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { ChevronRight, Target } from "lucide-react"
 import { PlaysToWatch } from "@/components/FilmRoom"
 import { Hint } from "@/components/Hint"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { basics, gameplan, opponentsTonight, planned, THIN, tipPlays, watchLabel, yourShots, type Plan, type Tip } from "@/lib/gameplan"
 import { myPlayerId, useWho } from "@/lib/identity"
 import { liveOpenForVotes } from "@/lib/pickem"
+import { markLook } from "@/lib/planLooksStore"
 import { playerName } from "@/lib/players"
+import { forPlayer } from "@/lib/pronouns"
 import { cn } from "@/lib/utils"
 import type { Game, PooleanState } from "@/lib/types"
 
 // Gameplan (src/lib/gameplan.ts): how to play one person, each thing to do with its number. On a player's Matchups tab it is about that
 // player; on your own it has a picker. On the live screens, until the first basket, it is tonight's opponents for whoever this phone is.
+// Always closed until somebody opens it, and opening one is what makes the next night report check it (planLooks.ts, asked 2027-01-01).
 
-const NOTE = `From every filmed game, whatever the Filters, the latest summer counting double. A tendency, not a promise; in italics under ${THIN} filmed shots.`
+const NOTE = `Your next night report checks the plans you open. From every filmed game, whatever the Filters, the latest summer counting double. A tendency, not a promise; in italics under ${THIN} filmed shots.`
 
 function Watch({ state, tip }: { state: PooleanState; tip: Tip }) {
   const plays = useMemo(() => tipPlays(state, tip.plays), [state, tip])
@@ -75,53 +77,72 @@ const Anyone = ({ state }: { state: PooleanState }) => {
   ) : null
 }
 
+function Closed({ title, line, open, onOpen, children }: { title: ReactNode; line: string; open: boolean; onOpen: (open: boolean) => void; children: ReactNode }) {
+  return (
+    <details className="group rounded-xl border bg-card" data-gameplan open={open} onToggle={(e) => onOpen(e.currentTarget.open)}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 p-4 [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+        <span className="flex-1">
+          <span className="chyron flex items-center gap-2 font-display text-base font-bold">{title}</span>
+          <span className="block text-sm text-muted-foreground group-open:hidden">{line}</span>
+        </span>
+      </summary>
+      {open && <div className="flex flex-col gap-4 p-4 pt-0">{children}</div>}
+    </details>
+  )
+}
+
+/** Note that this phone's player has this plan open. */
+function useLook(me: string | null | undefined, them: string | null) {
+  useEffect(() => {
+    if (me && them && me !== them) markLook(me, them)
+  }, [me, them])
+}
+
 export function GameplanCard({ state, pid }: { state: PooleanState; pid: string }) {
   const me = myPlayerId(useWho(), state.players)
   const mine = me === pid
+  const [open, setOpen] = useState(false)
   const list = useMemo(() => (mine ? planned(state, pid) : []), [state, pid, mine])
   const [picked, setPicked] = useState("")
   const plan = useMemo(() => (mine ? null : gameplan(state, pid, me)), [state, pid, me, mine])
-  const shown = mine ? (list.find((p) => p.id === picked) ?? list[0] ?? null) : plan
+  // On your own page nobody is picked for you: a plan is opened by choosing who it is for.
+  const shown = mine ? (list.find((p) => p.id === picked) ?? null) : plan
   const own = useMemo(() => (mine ? yourShots(state, pid) : []), [state, pid, mine])
-  if (!shown) return null
+  useLook(me, open && shown ? shown.id : null)
+  if (mine ? !list.length : !plan) return null
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="font-display">{mine ? "Gameplan" : `How to play ${playerName(state, pid)}`}</CardTitle>
-        <Hint className="text-sm" text={NOTE} />
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {mine && <Picker state={state} ids={list.map((p) => p.id)} value={shown.id} onChange={setPicked} />}
-        <PlanBody key={shown.id} state={state} plan={shown} />
-        <Tips state={state} title="Your own shots" tips={own} />
-        {mine && <Anyone state={state} />}
-      </CardContent>
-    </Card>
+    <Closed title={mine ? "Gameplan" : `How to play ${playerName(state, pid)}`} line={me ? "Open it before a night and your night report says if it worked." : forPlayer(pid, "How to stop and score on them, with the number behind it.")} open={open} onOpen={setOpen}>
+      <Hint className="text-sm" text={NOTE} />
+      {mine && <Picker state={state} ids={list.map((p) => p.id)} value={shown?.id ?? ""} onChange={setPicked} />}
+      {shown ? <PlanBody key={shown.id} state={state} plan={shown} /> : <p className="text-sm text-muted-foreground">Pick who you are playing.</p>}
+      <Tips state={state} title="Your own shots" tips={own} />
+      {mine && <Anyone state={state} />}
+    </Closed>
   )
 }
 
 export function LiveGameplan({ state, game }: { state: PooleanState; game: Game }) {
   const me = myPlayerId(useWho(), state.players)
-  const open = liveOpenForVotes(game)
+  const canPlan = liveOpenForVotes(game)
+  const [open, setOpen] = useState(false)
   const tonight = useMemo(() => {
-    if (!me || !open) return null
+    if (!me || !canPlan) return null
     const { ids, yours } = opponentsTonight(state, game, me)
     return { yours, plans: ids.map((id) => gameplan(state, id, me)).filter((p): p is Plan => p !== null) }
-  }, [state, game, me, open])
+  }, [state, game, me, canPlan])
   const [picked, setPicked] = useState("")
-  if (!tonight?.plans.length) return null
-  const shown = tonight.plans.find((p) => p.id === picked) ?? tonight.plans[0]
+  const shown = tonight?.plans.find((p) => p.id === picked) ?? tonight?.plans[0] ?? null
+  useLook(me, open && shown ? shown.id : null)
+  if (!tonight || !shown) return null
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-3" aria-label="Your gameplan">
-      <h3 className="flex items-center gap-2 text-sm font-semibold">
-        <Target aria-hidden className="size-4 text-accent" /> Your gameplan
-      </h3>
+    <Closed title={<><Target aria-hidden className="size-4 text-accent" /> Your gameplan</>} line="How to play tonight's opponents. Open it and your night report says if it worked." open={open} onOpen={setOpen}>
       <p className="text-xs text-muted-foreground">
         {tonight.yours === shown.id ? `${playerName(state, shown.id)} is the best matchup for you to guard. ` : ""}From every filmed game. Gone at the first basket.
       </p>
       {tonight.plans.length > 1 && <Picker state={state} ids={tonight.plans.map((p) => p.id)} value={shown.id} onChange={setPicked} />}
       <PlanBody key={shown.id} state={state} plan={shown} />
       <Anyone state={state} />
-    </section>
+    </Closed>
   )
 }

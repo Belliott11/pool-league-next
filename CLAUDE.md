@@ -1920,4 +1920,7 @@ count, then what has happened between the two of you, your own best and worst sh
   list). A game from an earlier summer counts `OLD` 0.5; a line with `MIN_KIND` shots in both gives them side by side ("10 of 15 this summer, 3 of 15 last summer"), and `changed` says so past `CHANGE_Z`. Nothing differs until a 2027
   game is filmed.
 - Did the plan work? (`src/lib/planCheck.ts`, in the night report, shared): up to 3 lines on that night's opponents, the plan from earlier nights only (`goingIn`) against the games they were on the other team. Worked,
-  Did not work, or About as usual. Nights before `PLANS_FROM` say what the plan would have been.
+  Did not work, or About as usual.
+- Opened, not shown (2027-01-01, asked: "something that needs to be opened by the user and they only get feedback if they look"): every gameplan starts closed on every visit, and on your own page no opponent is picked for you. Opening one is kept
+  on that phone (`planLooks.ts`, shared; `planLooksStore.ts`, localStorage `pooleanPlanLooks`), and Did the plan work? shows on your own page only, for the opponents whose plan was opened after the last filmed night and by the day
+  of this one (`lookedFor`). The app keeps its own, so a plan opened there is checked there.
