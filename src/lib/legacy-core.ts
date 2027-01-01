@@ -9851,7 +9851,7 @@ function renderDunkReview() {
 }
 
 const SHOT_TYPES = [
-  { key: "catchAndShoot", label: "Catch-and-shoot", cssClass: "shot-seg-type-cs", about: "Received the ball and shot without a dribble move or drive first." },
+  { key: "catchAndShoot", label: "Catch-and-shoot", cssClass: "shot-seg-type-cs", about: "Received the ball and shot without a move or drive first." },
   { key: "deepHeave", label: "Deep heave", cssClass: "shot-seg-type-heave", about: "A long attempt taken right off a checked-in ball or a rebound, before the defense sets up." },
   { key: "drive", label: "Drive", cssClass: "shot-seg-type-drive", about: "Put the ball on the floor and attacked toward the basket before shooting, whether or not it ended at the rim." },
   { key: "move", label: "Move", cssClass: "shot-seg-type-move", about: "A shot after a specific move without a full drive: a spin, a hesitation, a pump fake, and so on." },
@@ -9880,8 +9880,8 @@ function shotTypeButtonsHtml(current, attr) {
 
 const TURNOVER_TYPES = [
   { key: "badPass", label: "Bad Pass", about: "Pass is inaccurate, intercepted, thrown away, or a teammate can't reasonably handle it. Tells us about passing/playmaking." },
-  { key: "lostHandle", label: "Lost Handle", about: "Dribble off the foot, lose control, or mishandle the ball without a defender directly causing it. Tells us about ball handling." },
-  { key: "stripped", label: "Stripped", about: "A defender knocks the ball away while dribbling or attacking. Tells us about ball security under pressure." },
+  { key: "lostHandle", label: "Lost Handle", about: "Lose control of the ball or mishandle it without a defender directly causing it. Tells us about ball handling." },
+  { key: "stripped", label: "Stripped", about: "A defender knocks the ball away while they hold it or attack. Tells us about ball security under pressure." },
   { key: "driveError", label: "Drive/Finish Error", about: "Travel, offensive foul, losing the ball while gathering, or stepping out while attacking. Tells us about scoring creation." },
   { key: "decisionError", label: "Possession/Decision Error", about: "Holding the ball too long, getting trapped with no outlet, or another clear bad decision that doesn't fit the categories above. Tells us about decision-making." },
   { key: "other", label: "Other", about: "Anything genuinely outside the categories above." }

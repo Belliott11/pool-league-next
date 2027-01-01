@@ -75,6 +75,7 @@ The Poolean theme (`data-accent="poolean"` in index.css: Adam's blue #0B63D6 and
   `src/lib/noRatings.test.ts` fails if a page or component reads its overall or skill ratings.
 - No em dashes in any site text. Avoid "worst" style labels (one exception, asked 2026-11-27: the voted award is called "Worst Duo"). Use they/them for anyone whose pronouns are not stated (the regulars are
   he, Kayla is she).
+- Nobody dribbles in this league (Ben, 2027-01-01): never say dribble in site text, advice or chat. `src/lib/noDribble.test.ts` fails if it comes back.
 - Push finished work to `main` without asking (Ben, 2026-12-16: "always push"). Before pushing: `npx tsc -p tsconfig.app.json --noEmit`, `npx vitest run`, `npm run build`. After pushing to `main`, check the deploy
   run passed before saying anything is live. If it fails with "No artifacts named github-pages were found", rerun it.
 - Poolean too (Ben, 2026-12-30: "always merge and publish"): once every check passes, merge Ben's own pull request there and publish it over the air

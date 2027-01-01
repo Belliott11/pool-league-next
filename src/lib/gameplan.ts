@@ -156,7 +156,7 @@ function stopTips(p: Person, league: Person): Tip[] {
   const over = rate(p) / (rate(league) || 1)
   if (p.tov.n >= MIN_TOV && over >= 1.2) {
     const pass = p.tov.pass > p.tov.handle
-    const kind = pass ? `${p.tov.pass} on bad passes` : p.tov.handle ? `${p.tov.handle} on the dribble` : ""
+    const kind = pass ? `${p.tov.pass} on bad passes` : p.tov.handle ? `${p.tov.handle} lost or stripped` : ""
     out.push({
       key: "press", say: pass ? "Play the passing lanes" : "Press the ball", score: 0.4 * over,
       why: `${n0(p.tov.n)} turnovers in ${p.games} ${p.games === 1 ? "game" : "games"}${kind ? `, ${kind}` : ""}.`,
