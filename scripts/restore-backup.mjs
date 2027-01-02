@@ -17,6 +17,7 @@ export const KEYS = {
   fantasy_picks: ["week", "voter"],
   poty_votes: ["bracket", "match", "owner_hash"],
   season_goals: ["season", "player", "slot"],
+  challenges: ["id"],
   film_notes: ["id"],
 }
 

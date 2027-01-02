@@ -41,7 +41,7 @@ const load = (d) =>
       }
     }),
   )
-const FILES = ["schema", "history", "labels", "storage", "pickem", "predictions", "rsvp", "props", "poty", "goals", "filmNotes", "bets", "fantasy", "awards", "alerts", "ruleSuggestions", "rls-initplan"]
+const FILES = ["schema", "history", "labels", "storage", "pickem", "predictions", "rsvp", "props", "poty", "goals", "filmNotes", "bets", "fantasy", "challenges", "awards", "alerts", "ruleSuggestions", "rls-initplan"]
 const build = (db) => {
   sql(`create database ${db}`, "postgres")
   // What Supabase itself provides, as far as these files use it.
@@ -130,6 +130,24 @@ try {
   const note = (n) => `add_film_note(${text(g.id)}, ${text(g.scoringEvents[0].id)}, '${n}', ${text(a)}, '${K1}')`
   const week = sql("select (date_trunc('week', (now() at time zone 'America/New_York')::date) + interval '7 days')::date")
   const roster = (ids) => `save_fantasy_pick('${week}', ${text(a)}, '${JSON.stringify(ids)}', '${K1}')`
+  // Challenges (supabase/challenges.sql): each rule, from two phones.
+  const send = (from, to, kind, k) => sql(`select send_challenge(to_char(now(), 'YYYY'), ${text(from)}, ${text(to)}, '${kind}', '${k}')`)
+  const answer = (act, k, kind = "ppg") => sql(`select answer_challenge((select id from challenges where kind = '${kind}' order by created_at desc limit 1), '${act}', '${k}')`)
+  check("a challenge is sent", send(a, b, "ppg", K1), "ok")
+  check("the same one back the other way is refused", send(b, a, "ppg", K2), "same")
+  check("so is a made-up number, yourself, and somebody unknown", [send(a, b, "x", K1), send(a, a, "apg", K1), send(a, "nobody", "apg", K1)], "no,no,no")
+  check("the phone that sent it cannot accept it", answer("accept", K1), "f")
+  check("the other phone cannot withdraw it", answer("withdraw", K2), "f")
+  check("the other phone accepts", answer("accept", K2), "t")
+  check("it counts from that day", sql("select starts = ((now() at time zone 'America/New_York')::date)::text from challenges"), "t")
+  check("it cannot be accepted twice", answer("accept", K2), "f")
+  check("a third phone cannot end it", answer("end", "phone-three-secret-key"), "f")
+  check("either of the two can end it", answer("end", K1), "t")
+  check("and then it can be sent again", send(b, a, "ppg", K2), "ok")
+  check("turned down", answer("decline", K1), "t")
+  check("taken back", [send(a, c, "ts", K1), answer("withdraw", K1, "ts")], "ok,t")
+  check("five going at once at most", ["ppg", "apg", "rpg", "wins", "stocks", "ts"].map((k) => send(a, d, k, K1)), "ok,ok,ok,ok,ok,full")
+  check("a visitor cannot write the table", sql("grant usage on schema public to anon; grant all on public.challenges to anon; set role anon; update challenges set status = 'ended'; reset role; select count(*) from challenges where status = 'open'").split("\n").at(-1), 5)
   sql(`select save_rsvp('2027-06-01', ${text(a)}, true, '${K1}'), save_season_goal('2027', ${text(a)}, 1, 'ppg', 8, '${K1}'), ${note("note")}, ${roster([b, c, d])};
     insert into prop_picks (game_id, pid, voter, pick, line, owner_hash) values ('g', ${text(b)}, ${text(a)}, 'over', 4.5, ${h});
     insert into bets (game_id, kind, key, voter, pick, owner_hash) values ('g', 'first', 'first', ${text(a)}, ${text(b)}, ${h});

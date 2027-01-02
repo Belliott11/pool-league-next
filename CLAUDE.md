@@ -1924,3 +1924,18 @@ count, then what has happened between the two of you, your own best and worst sh
 - Opened, not shown (2027-01-01, asked: "something that needs to be opened by the user and they only get feedback if they look"): every gameplan starts closed on every visit, and on your own page no opponent is picked for you. Opening one is kept
   on that phone (`planLooks.ts`, shared; `planLooksStore.ts`, localStorage `pooleanPlanLooks`), and Did the plan work? shows on your own page only, for the opponents whose plan was opened after the last filmed night and by the day
   of this one (`lookedFor`). The app keeps its own, so a plan opened there is checked there.
+- Your call first (2027-01-01, asked "1 3 4" of four interactive ideas; "Guess your grade" was not picked): on an opponent's plan you first say up to 2 things you think will work (`src/lib/ownPlan.ts`, `CALLS`), or skip with one tap, and only
+  then see the numbers. Locked until your next filmed night. Did the plan work? checks your calls beside the plan's (`callChecks`, `callRecord` in planCheck.ts) and keeps a record ("you 2 of 3, the app 2 of 4"). Kept on that phone
+  (`pooleanOwnCalls`, all three stores in planLooksStore.ts). Someone who has not said who they are goes straight to the numbers.
+
+## Your one thing (2027-01-01)
+
+`src/lib/focus.ts` (shared), `src/components/FocusCard.tsx`, on your own page above the summer goals: choose one of 13 things to work on (your scouting report's Work on first). The next night report opens with how it went against your usual
+(`focusNight`, Better, About the same, Not yet, or Too few to tell), then the card asks Keep it or Change it. Kept on that phone (`pooleanFocus`), nobody else sees it. In Poolean it takes the place of the app's own pick in the party plan card.
+
+## Challenges (2027-01-01)
+
+`src/lib/challengeCore.ts` (shared: the 13 kinds, wording, score), `src/lib/challenges.ts` (the database half), `src/components/Challenges.tsx` under the summer goals, and a "Next up for you" step for one waiting on you. "More points a game than you this
+summer": the other accepts or turns it down, it counts from the day they accept, and both pages show who is ahead, worked out from the league data and never saved. Table `challenges` (`supabase/challenges.sql`), readable by everyone, changed only through
+`send_challenge` and `answer_challenge` with the phone's key: only a phone other than the sender's can answer, either side's phone can call one off, one of a kind at a time between two people, 5 going a sender. Poolean reads and saves the same rows.
+Backed up nightly, and the restore rehearsal checks every rule. Stub the table when trying the page: never write test rows to it.

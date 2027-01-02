@@ -6,8 +6,8 @@ import { currentSet, teamOf } from "@/lib/seasonTeams"
 import type { PooleanState } from "@/lib/types"
 
 // "Next up for you" on the Games home (MyCard): the few things worth doing right now for the player who said who they are, most
-// pressing first. Each step says where it goes: a Games screen (`sub`), a tab of their own Player page, or a card further down this page.
-export type StepGo = { kind: "sub"; sub: string } | { kind: "tab"; tab: string } | { kind: "scroll"; id: string }
+// pressing first. Each step says where it goes: a Games screen (`sub`), a tab or card of their own Player page, or a card further down this page.
+export type StepGo = { kind: "sub"; sub: string } | { kind: "tab"; tab: string } | { kind: "scroll"; id: string } | { kind: "page"; id: string }
 
 export interface Step {
   key: string
@@ -18,13 +18,14 @@ export interface Step {
 
 export const MAX_STEPS = 4
 
-export function nextSteps(state: PooleanState, me: string, opts: { mixtape?: boolean; rival?: string | null; today?: string; ballotDone?: boolean; night?: { grade: string; date: string } | null } = {}): Step[] {
+export function nextSteps(state: PooleanState, me: string, opts: { mixtape?: boolean; rival?: string | null; today?: string; ballotDone?: boolean; night?: { grade: string; date: string } | null; challengedBy?: string | null } = {}): Step[] {
   const out: Step[] = []
   const live = findLiveGame(state)
   if (live && !live.test) {
     const playing = live.teamA.includes(me) || live.teamB.includes(me)
     out.push({ key: "live", text: playing ? "You are in the game on now." : "A game is on now.", button: "Follow it live", go: { kind: "sub", sub: "live" } })
   }
+  if (opts.challengedBy) out.push({ key: "challenge", text: `${opts.challengedBy} challenged you for the summer.`, button: "Answer", go: { kind: "page", id: "challenges-card" } })
   if (openForVotes(state).some((g) => !g.test)) out.push({ key: "pickem", text: "Pick'em is open: call who wins before the first basket.", button: "Make your pick", go: { kind: "scroll", id: "pickem-card" } })
   const ballot = state.awardBallots?.at(-1)
   if (ballot?.open && !opts.ballotDone) out.push({ key: "awards", text: `Vote for the ${ballot.label} awards: MVP and more. Nobody sees your ballot.`, button: "Vote", go: { kind: "sub", sub: "awards" } })

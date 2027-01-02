@@ -74,6 +74,8 @@ import { ChevronRight } from "lucide-react"
 import { IconChip } from "@/components/IconChip"
 import { panelIcon, sectionIcon } from "@/lib/panelIcons"
 import { PlayerGlance } from "@/pages/PlayerGlance"
+import { Challenges } from "@/components/Challenges"
+import { FocusCard } from "@/components/FocusCard"
 import { SummerGoals } from "@/components/SummerGoals"
 import { PlayerFilm } from "@/components/FilmRoom"
 import { PageTabs, TabGroup, useJumpTab } from "@/components/PageTabs"
@@ -347,7 +349,9 @@ export function PlayerDetailPage({
 
       <PlayerGlance state={season} pid={pid} />
       <NightReportCard state={state} pid={pid} />
+      <FocusCard key={`focus-${pid}`} state={state} pid={pid} scouted={season} />
       <SummerGoals state={state} pid={pid} scouted={season} />
+      <Challenges key={`ch-${pid}`} state={state} pid={pid} />
 
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">

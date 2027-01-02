@@ -61,7 +61,7 @@ export const pps = (t: Count) => (t.shots ? t.points / t.shots : 0)
 const leaned = (t: Tally, to: number, by: number) => (t.points + by * to) / (t.shots + by) - to
 const before = (t: Tally): Count => ({ shots: t.all.shots - t.now.shots, made: t.all.made - t.now.made, points: t.all.points - t.now.points })
 
-interface Person {
+export interface Person {
   games: number
   all: Tally
   area: Record<Area, Tally>

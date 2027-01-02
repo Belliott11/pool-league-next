@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -15,6 +15,9 @@ import { computeLeaderboard } from "@/lib/stats"
 import type { PooleanState } from "@/lib/types"
 import mixtapes from "@/data/mixtapes.json"
 import { openPageTab } from "@/lib/jump"
+import { challengeSeason, waitingFor } from "@/lib/challengeCore"
+import { loadChallenges } from "@/lib/challenges"
+import { getClient } from "@/lib/cloud"
 import { nextSteps, type Step } from "@/lib/nextSteps"
 import { nightGrade } from "@/lib/nightReport"
 import { ChevronRight } from "lucide-react"
@@ -23,6 +26,16 @@ import { ChevronRight } from "lucide-react"
 // and whether they are down for the next night. Nothing here is new data; it is the league's numbers with the reader picked out.
 export function MyCard({ state, onOpenPlayer, go }: { state: PooleanState; onOpenPlayer: (id: string) => void; go: (sub: string) => void }) {
   const me = myPlayerId(useWho(), state.players)
+  // Somebody waiting for an answer to a challenge leads the steps.
+  const [by, setBy] = useState<string | null>(null)
+  const season = challengeSeason(state)
+  useEffect(() => {
+    const client = getClient()
+    if (!me || !client) return
+    let on = true
+    void loadChallenges(client, season).then((all) => on && setBy(waitingFor(all ?? [], me, season)[0]?.from ?? null))
+    return () => void (on = false)
+  }, [me, season])
   const d = useMemo(() => {
     if (!me) return null
     const board = computeLeaderboard(state).filter((r) => r.gp >= MIN_RANKED)
@@ -39,15 +52,25 @@ export function MyCard({ state, onOpenPlayer, go }: { state: PooleanState; onOpe
       mvp: season.mvp.some((p) => p.id === me) ? season.mvp.filter((p) => p.now > season.mvp.find((x) => x.id === me)!.now).length : -1,
       rival,
       next: upcomingRsvp(state),
-      steps: nextSteps(state, me, { mixtape: me in (mixtapes as Record<string, unknown>), rival: rival ? (rival.a === me ? rival.b : rival.a) : null, night: report && report.grade ? { grade: report.grade, date: report.date } : null }),
+      steps: nextSteps(state, me, { mixtape: me in (mixtapes as Record<string, unknown>), rival: rival ? (rival.a === me ? rival.b : rival.a) : null, challengedBy: by ? playerName(state, by) : null, night: report && report.grade ? { grade: report.grade, date: report.date } : null }),
     }
-  }, [state, me])
+  }, [state, me, by])
   if (!me || !d) return null
   const follow = (s: Step) => {
     if (s.go.kind === "sub") go(s.go.sub)
     else if (s.go.kind === "tab") {
       onOpenPlayer(me)
       openPageTab("player", s.go.tab)
+    } else if (s.go.kind === "page") {
+      // The page and then the card itself load after this tap, so look for the card for a few seconds.
+      const { id } = s.go
+      let left = 40
+      onOpenPlayer(me)
+      const look = setInterval(() => {
+        const el = document.getElementById(id)
+        if (el) el.scrollIntoView({ block: "center" })
+        if (el || --left <= 0) clearInterval(look)
+      }, 100)
     } else document.getElementById(s.go.id)?.scrollIntoView({ behavior: "smooth", block: "start" })
   }
   const lines: string[] = []

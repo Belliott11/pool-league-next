@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { ChevronRight, Target } from "lucide-react"
 import { PlaysToWatch } from "@/components/FilmRoom"
+import { Chips } from "@/components/Chips"
+import { Button } from "@/components/ui/button"
 import { Hint } from "@/components/Hint"
 import { basics, gameplan, opponentsTonight, planned, THIN, tipPlays, watchLabel, yourShots, type Plan, type Tip } from "@/lib/gameplan"
 import { myPlayerId, useWho } from "@/lib/identity"
 import { liveOpenForVotes } from "@/lib/pickem"
-import { markLook } from "@/lib/planLooksStore"
+import { nightsOf } from "@/lib/nightReport"
+import { CALL_GROUPS, calledIt, CALLS, MAX_CALLS, standing, toggleCall } from "@/lib/ownPlan"
+import { makeCalls, markLook, useOwnCalls } from "@/lib/planLooksStore"
 import { playerName } from "@/lib/players"
 import { forPlayer } from "@/lib/pronouns"
 import { cn } from "@/lib/utils"
@@ -55,15 +59,41 @@ function PlanBody({ state, plan }: { state: PooleanState; plan: Plan }) {
 }
 
 function Picker({ state, ids, value, onChange }: { state: PooleanState; ids: string[]; value: string; onChange: (id: string) => void }) {
+  return <Chips label="Opponent" options={ids.map((id) => ({ key: id, label: playerName(state, id) }))} picked={[value]} onPick={onChange} />
+}
+
+// Your call first (src/lib/ownPlan.ts, asked 2027-01-01): what you think will work, before the numbers. Locked once they have been seen,
+// until your next filmed night. Skipping is one tap. Someone who has not said who they are goes straight to the numbers.
+function CallFirst({ state, me, them, nights }: { state: PooleanState; me: string; them: string; nights: string[] }) {
+  const [picked, setPicked] = useState<string[]>([])
   return (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Opponent">
-      {ids.map((id) => (
-        <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)}
-          className={cn("min-h-9 rounded-md border px-3 text-sm", id === value ? "border-2 border-accent font-bold" : "text-muted-foreground")}>
-          {playerName(state, id)}
-        </button>
+    <div className="flex flex-col gap-3" data-call-first>
+      <p className="text-sm"><b>Your call first.</b> What will work against {playerName(state, them)}? Pick up to {MAX_CALLS}, then see what the numbers say. Your night report checks both.</p>
+      {CALL_GROUPS.map((g) => (
+        <div key={g}>
+          <p className="mb-1 text-xs text-muted-foreground">{g}</p>
+          <Chips label={g} full={picked.length >= MAX_CALLS} options={CALLS.filter((c) => c.group === g).map((c) => ({ key: c.id, label: forPlayer(them, c.chip) }))} picked={picked} onPick={(id) => setPicked(toggleCall(picked, id))} />
+        </div>
       ))}
+      <Button size="sm" className="self-start" variant={picked.length ? "default" : "outline"} onClick={() => makeCalls(me, them, picked, nights)}>{picked.length ? "Lock it in" : "Skip, just show me"}</Button>
     </div>
+  )
+}
+
+/** One opponent: your call, then the plan. */
+function Against({ state, me, plan }: { state: PooleanState; me: string | null | undefined; plan: Plan }) {
+  const all = useOwnCalls()
+  const nights = useMemo(() => (me ? nightsOf(state, me) : []), [state, me])
+  const made = me ? standing(all, me, plan.id, nights) : null
+  const shown = !me || !!made
+  useLook(me, shown ? plan.id : null)
+  if (!shown) return <CallFirst state={state} me={me} them={plan.id} nights={nights} />
+  const mine = calledIt(plan, made?.calls ?? [])
+  return (
+    <>
+      {mine && <p className="rounded-md border p-3 text-sm"><b>Your call:</b> {mine.said} <span className="text-muted-foreground">{mine.against}</span></p>}
+      <PlanBody state={state} plan={plan} />
+    </>
   )
 }
 
@@ -109,13 +139,12 @@ export function GameplanCard({ state, pid }: { state: PooleanState; pid: string 
   // On your own page nobody is picked for you: a plan is opened by choosing who it is for.
   const shown = mine ? (list.find((p) => p.id === picked) ?? null) : plan
   const own = useMemo(() => (mine ? yourShots(state, pid) : []), [state, pid, mine])
-  useLook(me, open && shown ? shown.id : null)
   if (mine ? !list.length : !plan) return null
   return (
     <Closed title={mine ? "Gameplan" : `How to play ${playerName(state, pid)}`} line={me ? "Open it before a night and your night report says if it worked." : forPlayer(pid, "How to stop and score on them, with the number behind it.")} open={open} onOpen={setOpen}>
       <Hint className="text-sm" text={NOTE} />
       {mine && <Picker state={state} ids={list.map((p) => p.id)} value={shown?.id ?? ""} onChange={setPicked} />}
-      {shown ? <PlanBody key={shown.id} state={state} plan={shown} /> : <p className="text-sm text-muted-foreground">Pick who you are playing.</p>}
+      {shown ? <Against key={shown.id} state={state} me={me} plan={shown} /> : <p className="text-sm text-muted-foreground">Pick who you are playing.</p>}
       <Tips state={state} title="Your own shots" tips={own} />
       {mine && <Anyone state={state} />}
     </Closed>
@@ -133,7 +162,6 @@ export function LiveGameplan({ state, game }: { state: PooleanState; game: Game 
   }, [state, game, me, canPlan])
   const [picked, setPicked] = useState("")
   const shown = tonight?.plans.find((p) => p.id === picked) ?? tonight?.plans[0] ?? null
-  useLook(me, open && shown ? shown.id : null)
   if (!tonight || !shown) return null
   return (
     <Closed title={<><Target aria-hidden className="size-4 text-accent" /> Your gameplan</>} line="How to play tonight's opponents. Open it and your night report says if it worked." open={open} onOpen={setOpen}>
@@ -141,7 +169,7 @@ export function LiveGameplan({ state, game }: { state: PooleanState; game: Game 
         {tonight.yours === shown.id ? `${playerName(state, shown.id)} is the best matchup for you to guard. ` : ""}From every filmed game. Gone at the first basket.
       </p>
       {tonight.plans.length > 1 && <Picker state={state} ids={tonight.plans.map((p) => p.id)} value={shown.id} onChange={setPicked} />}
-      <PlanBody key={shown.id} state={state} plan={shown} />
+      <Against key={shown.id} state={state} me={me} plan={shown} />
       <Anyone state={state} />
     </Closed>
   )

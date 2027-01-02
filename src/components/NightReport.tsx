@@ -5,6 +5,7 @@ import { spotlight } from "@/lib/feel"
 import { Hint } from "@/components/Hint"
 import { ChevronRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { FocusLine } from "@/components/FocusCard"
 import { PlaysToWatch } from "@/components/FilmRoom"
 import { formatDateDisplay, signed } from "@/lib/format"
 import { myPlayerId, useWho } from "@/lib/identity"
@@ -12,30 +13,53 @@ import { followWords, nightGrade, nightReport, nightsOf, playLine } from "@/lib/
 import { playerName } from "@/lib/players"
 import { cn } from "@/lib/utils"
 import { tipPlays, verdictOf, watchLabel } from "@/lib/gameplan"
-import { planCheck } from "@/lib/planCheck"
+import { callChecks, callRecord, planCheck } from "@/lib/planCheck"
+import { callsFor, recordWords } from "@/lib/ownPlan"
 import { lookedFor } from "@/lib/planLooks"
-import { planLooks } from "@/lib/planLooksStore"
+import { planLooks, useOwnCalls } from "@/lib/planLooksStore"
 import type { PooleanState } from "@/lib/types"
 
 
-// Did the plan work? (planCheck.ts): what the Gameplan said about the night's opponents going in, against what happened. On your own page
-// only, and only for the opponents whose plan you opened before the night (planLooks.ts).
+// Did the plan work? (planCheck.ts): your own calls (ownPlan.ts) first, then what the Gameplan said about the night's opponents going in,
+// against what happened. On your own page only, and only for the opponents whose plan you opened before the night (planLooks.ts).
 function PlanChecks({ state, pid, date }: { state: PooleanState; pid: string; date: string }) {
-  const rows = useMemo(() => planCheck(state, pid, date, lookedFor(planLooks(), pid, date, nightsOf(state, pid))).map((c) => ({ ...c, film: tipPlays(state, c.plays) })), [state, pid, date])
-  if (!rows.length) return null
+  const calls = useOwnCalls()
+  const { mine, rows, record } = useMemo(() => {
+    const nights = nightsOf(state, pid), called = callsFor(calls, pid, date, nights)
+    const mine = callChecks(state, pid, date, called)
+    return {
+      mine: mine.map((c) => ({ ...c, film: tipPlays(state, c.check?.plays ?? []) })),
+      rows: planCheck(state, pid, date, lookedFor(planLooks(), pid, date, nights), new Set(mine.map((c) => `${c.them}|${c.id}`))).map((c) => ({ ...c, film: tipPlays(state, c.plays) })),
+      record: mine.length ? recordWords(callRecord(state, pid, nights.filter((d) => d <= date).map((d) => ({ date: d, calls: callsFor(calls, pid, d, nights) })))) : "",
+    }
+  }, [state, pid, date, calls])
+  if (!rows.length && !mine.length) return null
+  const verdict = (worked: boolean | null) => <span className={cn("font-semibold", worked === true ? "text-pos" : worked === false ? "text-neg" : "text-muted-foreground")}>{verdictOf(worked)}.</span>
+  const whose = (text: string) => <span className="block text-xs font-semibold text-muted-foreground">{text}</span>
   return (
     <div className="flex flex-col gap-2">
       <h4 className="font-semibold">Did the plan work?</h4>
       <ul className="flex flex-col gap-2">
-        {rows.map((c) => (
-          <li key={`${c.them}|${c.key}`}>
+        {mine.map((c) => (
+          <li key={`you|${c.them}|${c.id}`}>
+            {whose(c.agreed ? "You and the numbers" : "Your call")}
             <span className="font-medium">{playerName(state, c.them)}: {c.say}.</span>{" "}
-            <span className={cn("font-semibold", c.worked === true ? "text-pos" : c.worked === false ? "text-neg" : "text-muted-foreground")}>{verdictOf(c.worked)}.</span>
+            {c.check ? verdict(c.check.worked) : <span className="font-semibold text-muted-foreground">Too few to tell.</span>}
+            {c.check && <span className="block text-muted-foreground">{c.check.text}</span>}
+            <PlaysToWatch state={state} plays={c.film} label={watchLabel(c.film.length)} />
+          </li>
+        ))}
+        {rows.map((c) => (
+          <li key={`${c.them}|${c.id}`}>
+            {mine.length > 0 && whose("The numbers")}
+            <span className="font-medium">{playerName(state, c.them)}: {c.say}.</span>{" "}
+            {verdict(c.worked)}
             <span className="block text-muted-foreground">{c.text}</span>
             <PlaysToWatch state={state} plays={c.film} label={watchLabel(c.film.length)} />
           </li>
         ))}
       </ul>
+      {record && <p className="font-medium">{record}</p>}
       <Hint className="text-xs" text="Only the plans you opened before the night, as they read going in, against the games that player was on the other team. One night is a small sample." />
     </div>
   )
@@ -111,6 +135,7 @@ export function NightReportCard({ state, pid }: { state: PooleanState; pid: stri
             </select>
           </label>
         )}
+        {own && <FocusLine key={`f-${r.date}`} state={state} pid={pid} date={r.date} />}
         <div className="flex items-center gap-4">
           {r.grade && (
             <span ref={stamp} className="inline-block">
