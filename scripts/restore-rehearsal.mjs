@@ -41,7 +41,7 @@ const load = (d) =>
       }
     }),
   )
-const FILES = ["schema", "history", "labels", "storage", "pickem", "predictions", "rsvp", "props", "poty", "goals", "filmNotes", "bets", "fantasy", "challenges", "awards", "alerts", "ruleSuggestions", "rls-initplan"]
+const FILES = ["schema", "history", "labels", "storage", "pickem", "predictions", "rsvp", "props", "poty", "goals", "filmNotes", "bets", "fantasy", "challenges", "awards", "alerts", "challengeNews", "ruleSuggestions", "rls-initplan"]
 const build = (db) => {
   sql(`create database ${db}`, "postgres")
   // What Supabase itself provides, as far as these files use it.
@@ -131,14 +131,18 @@ try {
   const week = sql("select (date_trunc('week', (now() at time zone 'America/New_York')::date) + interval '7 days')::date")
   const roster = (ids) => `save_fantasy_pick('${week}', ${text(a)}, '${JSON.stringify(ids)}', '${K1}')`
   // Challenges (supabase/challenges.sql): each rule, from two phones.
-  const send = (from, to, kind, k) => sql(`select send_challenge(to_char(now(), 'YYYY'), ${text(from)}, ${text(to)}, '${kind}', '${k}')`)
+  const news = (e, to) => sql(`select count(*) from challenge_news where event = '${e}' and to_player = ${text(to)}`)
+  // Next summer's, so the rules hold on any day of the year (one finishes on October 1).
+  const send = (from, to, kind, k) => sql(`select send_challenge(to_char(now() + interval '1 year', 'YYYY'), ${text(from)}, ${text(to)}, '${kind}', '${k}')`)
   const answer = (act, k, kind = "ppg") => sql(`select answer_challenge((select id from challenges where kind = '${kind}' order by created_at desc limit 1), '${act}', '${k}')`)
   check("a challenge is sent", send(a, b, "ppg", K1), "ok")
+  check("the other player is told", [news("sent", b), news("sent", a)], "1,0")
   check("the same one back the other way is refused", send(b, a, "ppg", K2), "same")
   check("so is a made-up number, yourself, and somebody unknown", [send(a, b, "x", K1), send(a, a, "apg", K1), send(a, "nobody", "apg", K1)], "no,no,no")
   check("the phone that sent it cannot accept it", answer("accept", K1), "f")
   check("the other phone cannot withdraw it", answer("withdraw", K2), "f")
   check("the other phone accepts", answer("accept", K2), "t")
+  check("the sender is told, once", [news("accepted", a), news("accepted", b)], "1,0")
   check("it counts from that day", sql("select starts = ((now() at time zone 'America/New_York')::date)::text from challenges"), "t")
   check("it cannot be accepted twice", answer("accept", K2), "f")
   check("a third phone cannot end it", answer("end", "phone-three-secret-key"), "f")
@@ -146,8 +150,19 @@ try {
   check("and then it can be sent again", send(b, a, "ppg", K2), "ok")
   check("turned down", answer("decline", K1), "t")
   check("taken back", [send(a, c, "ts", K1), answer("withdraw", K1, "ts")], "ok,t")
+  check("nothing left to answer, nothing to tell", news("sent", c), 0)
+  sql(`update challenges set season = '2020' where kind = 'ppg' and status = 'declined'; update challenges set status = 'accepted' where season = '2020'`)
+  check("a finished one cannot be called off", sql(`select answer_challenge((select id from challenges where season = '2020'), 'end', '${K2}')`), "f")
+  sql("update challenges set status = 'declined' where season = '2020'")
   check("five going at once at most", ["ppg", "apg", "rpg", "wins", "stocks", "ts"].map((k) => send(a, d, k, K1)), "ok,ok,ok,ok,ok,full")
   check("a visitor cannot write the table", sql("grant usage on schema public to anon; grant all on public.challenges to anon; set role anon; update challenges set status = 'ended'; reset role; select count(*) from challenges where status = 'open'").split("\n").at(-1), 5)
+  check("five told a day at most", [sql(`insert into challenges (season, from_player, to_player, kind, from_hash) select '2030', 'x' || i, ${text(d)}, 'ppg', 'h' from generate_series(1, 9) i; select count(*) from challenge_news where to_player = ${text(d)}`)], 5)
+  sql("delete from challenges where season = '2030'")
+  check("a visitor can read the news and not write it, nor see who leads", ["insert into challenge_news (challenge, event, to_player, by_player, kind, season) select id, 'passed', 'a', 'b', 'ppg', '2027' from challenges", "delete from challenge_news", "select * from challenge_leaders", "select count(*) from challenge_news"].map((q) => { try { sql(`set role anon; ${q}`); return "yes" } catch { return "no" } }), "no,no,no,yes")
+  const push = (e, who, k) => sql(`select set_push_player('${e}', ${text(who)}, '${k}')`)
+  sql(`select save_push_subscription('https://push.example/1', '${"p".repeat(60)}', '${"a".repeat(20)}', '${K1}')`)
+  check("only the phone itself says whose it is, and only a real player", [push("https://push.example/1", a, K2), push("https://push.example/1", "nobody", K1), push("https://push.example/1", a, K1)], "f,f,t")
+  check("and can take it back", [push("https://push.example/1", "", K1), sql("select player is null from push_subscriptions")], "t,t")
   sql(`select save_rsvp('2027-06-01', ${text(a)}, true, '${K1}'), save_season_goal('2027', ${text(a)}, 1, 'ppg', 8, '${K1}'), ${note("note")}, ${roster([b, c, d])};
     insert into prop_picks (game_id, pid, voter, pick, line, owner_hash) values ('g', ${text(b)}, ${text(a)}, 'over', 4.5, ${h});
     insert into bets (game_id, kind, key, voter, pick, owner_hash) values ('g', 'first', 'first', ${text(a)}, ${text(b)}, ${h});

@@ -21,6 +21,8 @@ export const CHALLENGES: { kind: GoalKind; group: string; what: string }[] = [
   { kind: "wins", group: "Winning", what: "More games won" },
   { kind: "winPct", group: "Winning", what: "Better win rate" },
 ]
+/** A summer's challenges finish on October 1: what was played before it counts, and whoever is ahead then won. */
+export const finishes = (season: string) => `${season}-10-01`
 export const CHALLENGE_GROUPS = [...new Set(CHALLENGES.map((c) => c.group))]
 export const challengeDef = (k: string) => CHALLENGES.find((c) => c.kind === k) ?? null
 
@@ -35,10 +37,11 @@ export function readChallenge(r: Record<string, unknown>): Challenge | null {
 }
 
 const SHOWN: ChallengeStatus[] = ["accepted", "open"]
-/** What a page shows, running ones first: on your own, what waits for an answer as well; on anyone else's, only what was accepted. */
-export function shownFor(all: Challenge[], pid: string, season: string, own: boolean): Challenge[] {
+/** What a page shows, running ones first: on your own, what waits for an answer as well; on anyone else's, only what was accepted. `last`
+ *  is a finished summer whose results are still up (lastResults). */
+export function shownFor(all: Challenge[], pid: string, season: string, own: boolean, last: string | null = null): Challenge[] {
   return all
-    .filter((c) => c.season === season && (c.from === pid || c.to === pid) && (c.status === "accepted" || (own && c.status === "open")))
+    .filter((c) => (c.season === season || (c.season === last && c.status === "accepted")) && (c.from === pid || c.to === pid) && (c.status === "accepted" || (own && c.status === "open")))
     .sort((a, b) => Number(b.status === "open" && b.to === pid) - Number(a.status === "open" && a.to === pid) || SHOWN.indexOf(a.status) - SHOWN.indexOf(b.status) || a.at.localeCompare(b.at))
 }
 /** Waiting for this player's answer. */
@@ -60,14 +63,14 @@ export interface Score {
 
 export function challengeScore(state: PooleanState, c: Challenge, name: (id: string) => string, day = today()): Score {
   const def = goalDef(c.kind)!
-  const games = seasonGames(state, c.season).filter((g) => !c.starts || g.date >= c.starts)
+  const games = seasonGames(state, c.season).filter((g) => g.date < finishes(c.season) && (!c.starts || g.date >= c.starts))
   const [a, b] = [def.value(games, c.from), def.value(games, c.to)]
   const has = (x: { value: number | null; n: number }) => (x.n ? x.value : null)
   const [from, to] = [has(a), has(b)]
   const show = (v: number | null) => (v === null ? "-" : def.pct ? `${Math.round(v)}%` : Number.isInteger(v) ? String(v) : v.toFixed(1))
   const shown: [string, string] = [show(from), show(to)]
   const min = Math.max(1, def.min), counts = a.n >= min && b.n >= min
-  const final = day.slice(0, 4) > c.season
+  const final = day >= finishes(c.season)
   const leader = from === null || to === null || shown[0] === shown[1] ? null : (def.low ? from < to : from > to) ? c.from : c.to
   const top = Math.max(from ?? 0, to ?? 0)
   const unit = def.of === "shots" ? "shots" : "games"
@@ -77,7 +80,38 @@ export function challengeScore(state: PooleanState, c: Challenge, name: (id: str
     : leader ? `${name(leader)} ${final ? "won it" : "is ahead"}.` : final ? "It finished even." : "Dead even."
   return { from, to, shown, share: [from, to].map((v) => (top > 0 ? Math.max(0, v ?? 0) / top : 0)) as [number, number], leader: counts ? leader : null, counts, final, line }
 }
-export const challengeSeason = goalSeason
+
+/** The summer a challenge sent today is for: opening night's, or the next one once this one's have finished. */
+export function challengeSeason(state: PooleanState, day = today()): string {
+  const year = Number(day.slice(0, 4)) + (day >= finishes(day.slice(0, 4)) ? 1 : 0)
+  return String(Math.max(year, Number(goalSeason(state)) || 0))
+}
+/** The summer just finished, until the next one has a game: its results stay on the players' pages. */
+export function lastResults(state: PooleanState, day = today()): string | null {
+  const season = challengeSeason(state, day)
+  return seasonGames(state, season).length ? null : String(Number(season) - 1)
+}
+
+export interface ChallengeRecord { id: string; won: number; lost: number; even: number }
+/** Everybody's finished challenges, best record first. One called off, never answered, or without enough games on either side counts for
+ *  nobody. */
+export function challengeRecords(state: PooleanState, all: Challenge[], day = today()): ChallengeRecord[] {
+  const out = new Map<string, ChallengeRecord>()
+  const of = (id: string) => out.get(id) ?? out.set(id, { id, won: 0, lost: 0, even: 0 }).get(id)!
+  for (const c of all) {
+    if (c.status !== "accepted" || day < finishes(c.season)) continue
+    const s = challengeScore(state, c, (id) => id, day)
+    if (!s.counts) continue
+    for (const id of [c.from, c.to]) of(id)[s.leader === null ? "even" : s.leader === id ? "won" : "lost"]++
+  }
+  return [...out.values()].sort((a, b) => b.won - b.lost - (a.won - a.lost) || b.won - a.won || a.id.localeCompare(b.id))
+}
+/** "2-1", or "2-1-1" with one that finished even. */
+export const recordText = (r: ChallengeRecord) => [r.won, r.lost, ...(r.even ? [r.even] : [])].join("-")
+
+/** Who each running challenge has in front, for the "passed you" alert: null while nobody is, or there is not enough to count. */
+export const challengeLeaders = (state: PooleanState, all: Challenge[], day = today()): Record<string, string | null> =>
+  Object.fromEntries(all.filter((c) => c.status === "accepted" && day < finishes(c.season)).map((c) => [c.id, challengeScore(state, c, (id) => id, day).leader]))
 
 /** What a refused challenge says. */
 export const REFUSED: Record<string, string> = {

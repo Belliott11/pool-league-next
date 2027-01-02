@@ -1939,3 +1939,17 @@ count, then what has happened between the two of you, your own best and worst sh
 summer": the other accepts or turns it down, it counts from the day they accept, and both pages show who is ahead, worked out from the league data and never saved. Table `challenges` (`supabase/challenges.sql`), readable by everyone, changed only through
 `send_challenge` and `answer_challenge` with the phone's key: only a phone other than the sender's can answer, either side's phone can call one off, one of a kind at a time between two people, 5 going a sender. Poolean reads and saves the same rows.
 Backed up nightly, and the restore rehearsal checks every rule. Stub the table when trying the page: never write test rows to it.
+
+## Party day card, challenge record, challenge alerts (2027-01-02)
+
+Asked "1 4 5" of five ideas (Run it back, rematches, and Team plan, a plan shared by a team, were not picked).
+- Party day card (`src/lib/partyToday.ts`, shared; `src/pages/games/PartyDay.tsx`): first on the Games home on the day of a party (`gameNights`, or a game dated today), for someone who has said who they are. Your one thing, up to 3
+  challenges (rivals who are coming first) and who is coming that you have made no call on, with the call made right there. Who is coming here is the night's answers and everyone already in a game today: a party booked in Poolean shares
+  only its time. Poolean's Home knows the real list.
+- Challenges finish on October 1 (`finishes` in challengeCore.ts): later games do not count, `answer_challenge` refuses to call one off after it, and one sent from then on is for the next summer (`challengeSeason`). Last summer's results stay on the pages
+  until the next summer has a game (`lastResults`). `challengeRecords` is won, lost and even; one called off, unanswered or without enough games counts for nobody. On each player's challenges card, and "Challenge record" in the
+  Hall of Fame, hidden until a summer's have finished.
+- Alerts: `challenge_news` (`supabase/challengeNews.sql`) gets a row when a challenge is sent or accepted (a trigger) or its leader changes. The `challenge-alerts` function pushes each once to that player's phones with Game alerts on;
+  the phone says whose it is through `set_push_player` (`tellAlertsWho`). `.github/workflows/challenge-leaders.yml` works out the leaders hourly with the site's own code (`scripts/challenge-leaders.mjs`, the league data from
+  `scripts/league-data.ts`, which the build uses too) and hands them over with GitHub's signed token, so there is no secret: renaming that workflow or the repository breaks it. Passed is told once a day a challenge, and five sent a day a player.
+  The app's own notifications come from Poolean's server reading `challenge_news`. Its words are in `src/lib/challengeWords.ts`, copied into the function and into Poolean's `web/pb_hooks/challenge_alerts.js`.

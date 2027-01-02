@@ -33,7 +33,7 @@ export function MyCard({ state, onOpenPlayer, go }: { state: PooleanState; onOpe
     const client = getClient()
     if (!me || !client) return
     let on = true
-    void loadChallenges(client, season).then((all) => on && setBy(waitingFor(all ?? [], me, season)[0]?.from ?? null))
+    void loadChallenges(client).then((all) => on && setBy(waitingFor(all ?? [], me, season)[0]?.from ?? null))
     return () => void (on = false)
   }, [me, season])
   const d = useMemo(() => {

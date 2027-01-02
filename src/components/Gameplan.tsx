@@ -81,7 +81,7 @@ function CallFirst({ state, me, them, nights }: { state: PooleanState; me: strin
 }
 
 /** One opponent: your call, then the plan. */
-function Against({ state, me, plan }: { state: PooleanState; me: string | null | undefined; plan: Plan }) {
+export function Against({ state, me, plan }: { state: PooleanState; me: string | null | undefined; plan: Plan }) {
   const all = useOwnCalls()
   const nights = useMemo(() => (me ? nightsOf(state, me) : []), [state, me])
   const made = me ? standing(all, me, plan.id, nights) : null

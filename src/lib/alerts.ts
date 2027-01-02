@@ -2,6 +2,7 @@ import { getClient, loadCloudConfig } from "@/lib/cloud"
 import { deviceKey } from "@/lib/deviceKey"
 
 // Game alerts: a notification on this phone when a game goes live and when it ends (supabase/alerts.sql, the game-alerts function).
+// Challenge alerts (challengeWords.ts) go only to the player this phone said it is, kept beside its push address.
 // Turned on from a tap (phones only ask for permission then). An iPhone can only get them from the site saved to its Home Screen.
 
 export type AlertSupport = "yes" | "home-screen-first" | "no"
@@ -38,6 +39,24 @@ export async function alertsOn(): Promise<boolean> {
   if (alertSupport() !== "yes" || Notification.permission !== "granted") return false
   const reg = await navigator.serviceWorker.getRegistration()
   return !!(await reg?.pushManager.getSubscription())
+}
+
+const GUEST = "guest"
+const TOLD = "pooleanAlertPlayer"
+/** Tell the alerts who this phone is, once for each answer to "Who are you?". Nothing happens on a phone without alerts. */
+export async function tellAlertsWho(who: string | null): Promise<void> {
+  const player = who && who !== GUEST ? who : ""
+  try {
+    if (!(await alertsOn())) return
+    const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()
+    const client = getClient()
+    const now = `${player}|${sub?.endpoint ?? ""}`
+    if (!sub || !client || localStorage.getItem(TOLD) === now) return
+    const { data, error } = await client.rpc("set_push_player", { p_endpoint: sub.endpoint, p_player: player, p_key: deviceKey() })
+    if (!error && data === true) localStorage.setItem(TOLD, now)
+  } catch {
+    /* next visit */
+  }
 }
 
 // Turns alerts on. Call from a tap. Says why when it cannot.

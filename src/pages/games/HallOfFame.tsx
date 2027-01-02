@@ -15,6 +15,8 @@ import { joinNames, tiedRanks } from "@/lib/format"
 import { RECORD_KEYS, RECORD_LABEL, holders, recordBook } from "@/lib/records"
 import { rivalries } from "@/lib/rivalries"
 import { getClient } from "@/lib/cloud"
+import { challengeRecords, type Challenge } from "@/lib/challengeCore"
+import { loadChallenges } from "@/lib/challenges"
 import { pastSeasons, type PastSeason } from "@/lib/predictions"
 import { loadAllPredictions } from "@/lib/predictionsCloud"
 import type { PooleanState } from "@/lib/types"
@@ -65,6 +67,27 @@ function ReplayBoard({ state, onOpenPlayer }: { state: PooleanState; onOpenPlaye
         <Row key={p.id} i={i} state={state} id={p.id} value={`${p.overturned}-${p.stood}`} sub={`${p.flagged} flagged`} onOpenPlayer={onOpenPlayer} />
       ))}
       {t.players.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Overturned and stood, of the reviews each person flagged.</p>}
+    </Board>
+  )
+}
+
+// Challenges between players (challengeCore.ts): who wins them. Shows once a summer's have finished.
+function ChallengeBoard({ state, onOpenPlayer }: { state: PooleanState; onOpenPlayer: (id: string) => void }) {
+  const [all, setAll] = useState<Challenge[]>([])
+  useEffect(() => {
+    const client = getClient()
+    let on = true
+    if (client) void loadChallenges(client).then((x) => on && x && setAll(x))
+    return () => void (on = false)
+  }, [])
+  const rows = useMemo(() => challengeRecords(state, all), [state, all])
+  if (!rows.length) return null
+  const ranks = tiedRanks(rows.map((r) => r.won - r.lost))
+  return (
+    <Board title="Challenge record" hint="Challenges between two players, won and lost. Each summer's finish on October 1. One called off counts for nobody.">
+      {rows.map((r, i) => (
+        <Row key={r.id} i={i} rank={ranks[i]} state={state} id={r.id} value={`${r.won}-${r.lost}`} sub={r.even ? `${r.even} finished even` : ""} onOpenPlayer={onOpenPlayer} />
+      ))}
     </Board>
   )
 }
@@ -249,6 +272,7 @@ export function HallOfFame({ state, onBack, onOpenPlayer, onOpenGame }: { state:
       </Board>
 
       <ReplayBoard state={state} onOpenPlayer={onOpenPlayer} />
+      <ChallengeBoard state={state} onOpenPlayer={onOpenPlayer} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Board title="Longest win streaks" hint="Every result, including the old site's games that were never filmed.">

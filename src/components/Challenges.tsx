@@ -4,7 +4,7 @@ import { Hint } from "@/components/Hint"
 import { PlayerAvatar } from "@/components/PlayerAvatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { CHALLENGE_GROUPS, CHALLENGES, challengeDef, challengeScore, challengeSeason, onAlready, REFUSED, shownFor, type Challenge } from "@/lib/challengeCore"
+import { CHALLENGE_GROUPS, CHALLENGES, challengeDef, challengeRecords, challengeScore, challengeSeason, lastResults, onAlready, recordText, REFUSED, shownFor, type Challenge } from "@/lib/challengeCore"
 import { answerChallenge, loadChallenges, sendChallenge } from "@/lib/challenges"
 import { getClient } from "@/lib/cloud"
 import { pulse } from "@/lib/feel"
@@ -43,7 +43,7 @@ export function Challenges({ state, pid }: { state: PooleanState; pid: string })
   const [to, setTo] = useState("")
   const [msg, setMsg] = useState("")
   const [busy, setBusy] = useState(false)
-  const refresh = useCallback(() => (client ? loadChallenges(client, season).then((x) => x && setAll(x)) : undefined), [client, season])
+  const refresh = useCallback(() => (client ? loadChallenges(client).then((x) => x && setAll(x)) : undefined), [client])
   useEffect(() => void refresh(), [refresh])
   const name = (id: string) => playerName(state, id)
   // Whoever has played most recently first.
@@ -53,7 +53,8 @@ export function Challenges({ state, pid }: { state: PooleanState; pid: string })
     return state.players.filter((p) => p.id !== me).sort((a, b) => (last.get(b.id) ?? "").localeCompare(last.get(a.id) ?? "") || a.name.localeCompare(b.name))
   }, [state, me])
   if (!client || !all) return null
-  const rows = shownFor(all, pid, season, own)
+  const rows = shownFor(all, pid, season, own, lastResults(state))
+  const record = challengeRecords(state, all).find((r) => r.id === pid)
   const rival = own ? to : pid
   if (!rows.length && !me) return null
 
@@ -83,6 +84,7 @@ export function Challenges({ state, pid }: { state: PooleanState; pid: string })
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-muted-foreground">
             <Swords aria-hidden className="size-4 text-accent" /> {own ? "Your challenges" : `${name(pid)}'s challenges`}
+            {record && <span className="font-normal tabular-nums">{recordText(record)}</span>}
           </h2>
           {me && !making && <Button size="sm" variant="outline" onClick={() => (setMaking(true), setMsg(""))}>{own ? "Challenge someone" : `Challenge ${name(pid)}`}</Button>}
         </div>
@@ -138,7 +140,7 @@ export function Challenges({ state, pid }: { state: PooleanState; pid: string })
                 </div>
               </div>
             ))}
-            <Hint className="text-xs" text={`A tap sends it. It counts from the day ${rival ? name(rival) : "they"} accepts, over every filmed game (games won counts every result).`} />
+            <Hint className="text-xs" text={`A tap sends it. It counts from the day ${rival ? name(rival) : "they"} accepts, over every filmed game (games won counts every result), until October 1.`} />
             <Button size="sm" variant="ghost" className="self-start" onClick={() => setMaking(false)}>Cancel</Button>
           </div>
         )}

@@ -16,6 +16,8 @@ import { PickEmCard } from "./games/PickEm"
 import { findLiveGame } from "@/lib/live"
 import { upcomingRsvp } from "@/lib/upcomingNight"
 import { showHub } from "@/lib/offseason"
+import { gameNights } from "@/lib/calendar"
+import { today } from "@/lib/fantasy"
 import { OffseasonHub } from "./games/OffseasonHub"
 import { MyCard } from "./games/MyCard"
 import { TopPlays } from "./games/TopPlays"
@@ -43,6 +45,7 @@ const GoingIn = lazyPage(() => import("./games/GoingIn").then((m) => ({ default:
 const NightPreviewCard = lazyPage(() => import("./games/NightPreview").then((m) => ({ default: m.NightPreviewCard })))
 // The awards and Play of the Year cards load with their pages' code, only when the Games home shows them.
 const AwardsCard = lazyPage(() => import("./games/AwardVote").then((m) => ({ default: m.AwardsCard })))
+const PartyDayCard = lazyPage(() => import("./games/PartyDay"))
 const PotyCard = lazyPage(() => import("./games/PlayOfYear").then((m) => ({ default: m.PotyCard })))
 const ThenNowPage = lazyPage(() => import("./games/ThenNowPage").then((m) => ({ default: m.ThenNowPage })))
 const DreamMatchupPage = lazyPage(() => import("./games/DreamMatchupPage").then((m) => ({ default: m.DreamMatchupPage })))
@@ -178,6 +181,8 @@ export function GamesPage({
     )
   }
 
+  const day = today()
+  const partyOn = gameNights(state, day)[0]?.date === day || state.games.some((g) => g.date === day && !g.test)
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="flex min-w-0 flex-col gap-4">
@@ -188,6 +193,7 @@ export function GamesPage({
             {findLiveGame(state) ? "Resume live game" : "Start a live game"}
           </Button>
         )}
+        {partyOn && <Suspense fallback={null}><PartyDayCard state={state} onOpenPlayer={onOpenPlayer} /></Suspense>}
         <MyCard state={state} onOpenPlayer={onOpenPlayer} go={go} />
         <Explore
           tiles={[

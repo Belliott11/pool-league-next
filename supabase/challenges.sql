@@ -88,7 +88,9 @@ begin
   elsif p_action = 'withdraw' then
     update public.challenges c set status = 'withdrawn', updated_at = now() where c.id = p_id and c.status = 'open' and c.from_hash = h;
   elsif p_action = 'end' then
-    update public.challenges c set status = 'ended', updated_at = now() where c.id = p_id and c.status = 'accepted' and h in (c.from_hash, c.to_hash);
+    -- Not once it has finished (October 1, `finishes` in challengeCore.ts), so nobody calls off a loss.
+    update public.challenges c set status = 'ended', updated_at = now() where c.id = p_id and c.status = 'accepted' and h in (c.from_hash, c.to_hash)
+      and (now() at time zone 'America/New_York')::date < (c.season || '-10-01')::date;
   else
     return false;
   end if;

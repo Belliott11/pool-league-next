@@ -4,8 +4,9 @@ import { deviceKey } from "@/lib/deviceKey"
 import type { GoalKind } from "@/lib/goalDefs"
 
 // Challenges' loading and saving (supabase/challenges.sql). The kinds, the score and the wording are in challengeCore.ts.
-export async function loadChallenges(client: SupabaseClient, season: string): Promise<Challenge[] | null> {
-  const { data, error } = await client.from("challenges").select("id,season,from_player,to_player,kind,status,starts,created_at").eq("season", season).in("status", ["open", "accepted"])
+/** Every challenge waiting or accepted, every summer's: the finished ones are the record. */
+export async function loadChallenges(client: SupabaseClient): Promise<Challenge[] | null> {
+  const { data, error } = await client.from("challenges").select("id,season,from_player,to_player,kind,status,starts,created_at").in("status", ["open", "accepted"])
   return error || !data ? null : data.map(readChallenge).filter((c): c is Challenge => c !== null)
 }
 
