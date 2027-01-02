@@ -1953,3 +1953,10 @@ Asked "1 4 5" of five ideas (Run it back, rematches, and Team plan, a plan share
   the phone says whose it is through `set_push_player` (`tellAlertsWho`). `.github/workflows/challenge-leaders.yml` works out the leaders hourly with the site's own code (`scripts/challenge-leaders.mjs`, the league data from
   `scripts/league-data.ts`, which the build uses too) and hands them over with GitHub's signed token, so there is no secret: renaming that workflow or the repository breaks it. Passed is told once a day a challenge, and five sent a day a player.
   The app's own notifications come from Poolean's server reading `challenge_news`. Its words are in `src/lib/challengeWords.ts`, copied into the function and into Poolean's `web/pb_hooks/challenge_alerts.js`.
+
+## Poolean's Home by moment, and practice night (2027-01-02)
+
+- Asked "Do all" of five ideas. In Poolean: Home shows only what fits the moment (`src/lib/homeMoment.ts` there: a party on, one today, the two days after one, or none), and its profile's old tables are drawn from
+  `playerCharts.ts`, which is in the shared copy now (`FILES`). Change a player chart's maths here, then copy.
+- `docs/practice-night.md` is the checklist for trying everything on real phones. Never practice with a real party: ending one is kept for good in Poolean's history, and a real finished game starts the 2027 season on both sites.
+- Counting which screens get opened (weekly totals, nothing about who) is a Poolean pull request labelled `needs-adam`: the App Store privacy answer comes first.
