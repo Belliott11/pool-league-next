@@ -10,6 +10,10 @@ export const MIN_GAMES = 3
 export const MIN_SHOTS = 15
 export const WEAK = 0.3 // below this closeness no comparison is shown
 
+// How far from average a trait has to be, on both sides, before the line names it (0.4 spreads, since the scale is halved; 0.6 until 2027-01-02, when
+// the pool became only players in the NBA now and a clear defender could read as if defense were not the match).
+const NOTABLE = 0.2
+
 export const TRAITS = ["scoring", "passing", "rebounding", "defense", "range", "rim", "efficiency", "creation"] as const
 export type Trait = (typeof TRAITS)[number]
 type Profile = Partial<Record<Trait, number>>
@@ -36,10 +40,11 @@ export const SAY_LOW: Record<Trait, string> = {
   creation: "scores off other people's work",
 }
 
-// The NBA players' profiles come from their real stats (scripts/nba-profiles.mjs, Basketball Reference 2000-01 to 2024-25): each trait
-// measured against the same season's league, averaged over a career weighted by minutes, for everyone with 12,000+ minutes in seasons
-// of 1,000+. Put on the same scale as the league side here (clipped at 2 spreads, halved). Asked 2026-12-14: "could you do it off of
-// stats?", after "more accurate nba profiles not necessarily based on good players" (that list was written by hand).
+// The NBA players are all playing now (Ben, 2027-01-02: "make nba players current players"): anyone who has played in the season going on,
+// with 2,500+ minutes in the last three full seasons. Their profiles come from their real stats in those seasons (scripts/nba-profiles.mjs,
+// Basketball Reference): each trait measured against the same season's league, averaged by minutes. Put on the same scale as the league
+// side here (clipped at 2 spreads, halved). Real stats were asked 2026-12-14: "could you do it off of stats?", after "more accurate nba
+// profiles not necessarily based on good players" (that list was written by hand). Run the script again each season.
 const half = (z: number) => Math.max(-2, Math.min(2, z)) / 2
 export const NBA: { name: string; years: string; p: Profile }[] = (profiles.players as { name: string; years: string; p: Record<Trait, number> }[]).map((n) => ({
   name: n.name,
@@ -125,8 +130,8 @@ export function nbaComps(all: Metrics[]): Map<string, Comp> {
     const v = z.get(id)!
     const n = NBA[k]
     // Shared traits, in order of how much they stand out for our player (the line describes them, not the NBA player).
-    const ups = TRAITS.filter((t) => (n.p[t] ?? 0) > 0.3 && v[t] > 0.1).sort((a, b) => v[b] - v[a]).map((t) => SAY[t])
-    const downs = TRAITS.filter((t) => (n.p[t] ?? 0) < -0.3 && v[t] < -0.1).sort((a, b) => v[a] - v[b]).map((t) => SAY_LOW[t])
+    const ups = TRAITS.filter((t) => (n.p[t] ?? 0) > NOTABLE && v[t] > NOTABLE).sort((a, b) => v[b] - v[a]).map((t) => SAY[t])
+    const downs = TRAITS.filter((t) => (n.p[t] ?? 0) < -NOTABLE && v[t] < -NOTABLE).sort((a, b) => v[a] - v[b]).map((t) => SAY_LOW[t])
     // Two things they do when there are two; else what they do and what they do not.
     const top = [...ups, ...downs].slice(0, 2)
     out.set(id, { id, name: n.name, why: top.join(" and "), match: use.s })

@@ -1,10 +1,13 @@
 // NBA style profiles for "Plays like" (src/lib/nbaComps.ts), worked out from real stats (Ben, 2026-12-14: "could you do it off of stats?").
 //
-// Reads Basketball Reference's advanced, per-100-possessions and shooting tables for the 2000-01 to 2024-25 seasons (one page every 4 s,
-// cached in --cache, default .nba-cache, which git ignores) and writes src/data/nba-profiles.json. Only the derived numbers are kept.
+// Current players only (Ben, 2027-01-02: "make nba players current players"): someone is in when they have played in the season going on now
+// (NOW), and is measured on the last three full seasons, so the match is to who they are today. Before that it was careers back to 2000.
 //
-// Each trait is measured against the same season's league (player-seasons of MIN_MINUTES or more), so the 3-point boom does not make
-// every older player look like a post player: z = (x - season mean) / season spread. A player's profile is the minutes-weighted mean
+// Reads Basketball Reference's advanced, per-100-possessions and shooting tables for those seasons (one page every 4 s,
+// cached in --cache, default .nba-cache, which git ignores; delete NOW's page to read it again) and writes src/data/nba-profiles.json. Only the derived numbers are kept.
+//
+// Each trait is measured against the same season's league (player-seasons of MIN_MINUTES or more), so a change in how the league plays does not
+// change who a player is: z = (x - season mean) / season spread. A player's profile is the minutes-weighted mean
 // of their seasons' z, for anyone with POOL_MINUTES or more qualifying minutes. The traits match the league side in nbaComps.ts:
 //   scoring     points per 100 possessions
 //   passing     assist %
@@ -19,10 +22,11 @@
 import fs from "node:fs"
 import path from "node:path"
 
-const FIRST = 2001
-const LAST = 2025
+const NOW = 2027 // the season going on, by the year it ends; after a season ends, add one
+const LAST = NOW - 1
+const FIRST = LAST - 2
 const MIN_MINUTES = 1000
-const POOL_MINUTES = 12000
+const POOL_MINUTES = 2500
 const TRAITS = ["scoring", "passing", "rebounding", "defense", "range", "rim", "efficiency", "creation"]
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d }
@@ -105,6 +109,8 @@ for (let y = FIRST; y <= LAST; y++) {
   console.error(`${y}: ${list.length} player-seasons`)
 }
 
+const playing = new Set([...rows(await page(NOW, "advanced"))].filter(([, a]) => num(a.mp) > 0).map(([id]) => id))
+console.error(`${playing.size} players have played this season`)
 const byPlayer = new Map()
 for (const r of seasons) {
   const p = byPlayer.get(r.id) ?? { name: r.name, mp: 0, first: r.year, last: r.year, sum: {}, w: {} }
@@ -114,10 +120,10 @@ for (const r of seasons) {
   for (const t of TRAITS) if (r.z[t] !== null) { p.sum[t] = (p.sum[t] ?? 0) + r.z[t] * r.mp; p.w[t] = (p.w[t] ?? 0) + r.mp }
   byPlayer.set(r.id, p)
 }
-const profiles = [...byPlayer.values()]
+const profiles = [...byPlayer].filter(([id]) => playing.has(id)).map(([, p]) => p)
   .filter((p) => p.mp >= POOL_MINUTES && TRAITS.every((t) => p.w[t]))
   .map((p) => ({ name: p.name, years: `${p.first - 1}-${String(p.last).slice(2)}`, p: Object.fromEntries(TRAITS.map((t) => [t, Math.round((p.sum[t] / p.w[t]) * 100) / 100])) }))
   .sort((a, b) => a.name.localeCompare(b.name))
-const out = { source: "Basketball Reference, regular seasons 2000-01 to 2024-25", minMinutes: MIN_MINUTES, poolMinutes: POOL_MINUTES, traits: TRAITS, players: profiles }
+const out = { source: `Basketball Reference, regular seasons ${FIRST - 1}-${String(FIRST).slice(2)} to ${LAST - 1}-${String(LAST).slice(2)}, players who have played in ${NOW - 1}-${String(NOW).slice(2)}`, minMinutes: MIN_MINUTES, poolMinutes: POOL_MINUTES, traits: TRAITS, players: profiles }
 fs.writeFileSync("src/data/nba-profiles.json", JSON.stringify(out, null, 0).replace(/\},\{"name"/g, '},\n{"name"') + "\n")
 console.error(`wrote ${profiles.length} profiles`)

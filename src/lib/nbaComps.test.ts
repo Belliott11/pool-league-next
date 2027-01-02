@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import fs from "node:fs"
 import { nbaComps, NBA } from "./nbaComps"
 import type { Metrics } from "./scouting"
+import profiles from "@/data/nba-profiles.json"
 
 const m = (id: string, o: Partial<Metrics>): Metrics => ({
   id, games: 5, shots: 30, pts: 4, reb: 2, ast: 1, stl: 0.5, blk: 0.2, liveTov: 1, fg: 0.45, rimFg: null, lineFg: null, deepFg: null,
@@ -51,8 +52,8 @@ describe("nbaComps", () => {
     it("names what a player does not do when that is the match", () => {
       expect(c.get("chucker")?.why).toMatch(/ and (rarely|takes the hard|lets others|leaves|saves|stays away|scores off)/)
     })
-    it("the pool is everyone with a real career, not only stars", () => {
-      expect(NBA.length).toBeGreaterThanOrEqual(300)
+    it("the pool is everyone who plays a real part now, not only stars", () => {
+      expect(NBA.length).toBeGreaterThanOrEqual(200)
       expect(NBA.filter((n) => (n.p.scoring ?? 0) < 0).length).toBeGreaterThanOrEqual(NBA.length / 3)
     })
   })
@@ -66,14 +67,18 @@ describe("nbaComps", () => {
       }
     })
     it("known styles read as themselves", () => {
-      expect(by("Kyle Korver").range).toBeGreaterThan(0.6)
-      expect(by("Kyle Korver").creation).toBeLessThan(0)
+      expect(by("Sam Hauser").range).toBeGreaterThan(0.6)
+      expect(by("Sam Hauser").creation).toBeLessThan(0)
       expect(by("Rudy Gobert").rim).toBeGreaterThan(0.6)
       expect(by("Rudy Gobert").rebounding).toBeGreaterThan(0.6)
       expect(by("Rudy Gobert").range).toBeLessThan(-0.3)
-      expect(by("Steve Nash").passing).toBeGreaterThan(0.6)
-      expect(by("Ben Wallace").defense).toBeGreaterThan(0.6)
-      expect(by("Ben Wallace").scoring).toBeLessThan(-0.3)
+      expect(by("Trae Young").passing).toBeGreaterThan(0.6)
+      expect(by("Victor Wembanyama").defense).toBeGreaterThan(0.6)
+      expect(by("Kris Dunn").scoring).toBeLessThan(-0.3)
+    })
+    it("only players who are playing now", () => {
+      expect(profiles.source).toMatch(/players who have played in \d{4}-\d{2}$/)
+      for (const gone of ["Kobe Bryant", "Steve Nash", "Ben Wallace"]) expect(NBA.some((n) => n.name === gone), gone).toBe(false)
     })
   })
   const live = "public/test-data.json"
